@@ -2,8 +2,8 @@
 id: ai
 status: draft
 phase: P2 (DNA) / P3 (other engines)
-version: 1.1
-updated: 2026-10-30
+version: 1.2
+updated: 2026-12-01
 ---
 
 # Artificial intelligence — six engines
@@ -50,6 +50,38 @@ updated: 2026-10-30
 - **AI-060** Monitor official Instagram and TikTok sources; record publication, region, gradual rollout, impact and actions.
 - **AI-061** Separate `confirmed`, `testing`, `rumor`. Critical alerts per event; daily/weekly digests ([NTF-008](notifications.md)).
 
+## Mia — candidate umbrella (received 2026-12-01)
+
+Beatriz's mockups present the AI front door as **mia.** ("Sua parceira de inteligência
+estratégica", with a line "12 capacidades • uma única inteligência"). Status: candidate,
+pending [D-36](../planning/risks-open-decisions.md). Only the **names** are known; no
+behaviour, phase or data for them is in the source material yet.
+
+| Mia capability | Mockup icon (described) | Matching spec engine (name match only) | Phase |
+| --- | --- | --- | --- |
+| Mia Intelligence | magnifier | — | ? |
+| Mia Strategy | target | — | ? |
+| Mia Creative | pen nib | — | ? |
+| Mia Growth | rising line | — | ? |
+| Mia Insights | bar chart | — | ? |
+| Mia Radar | radar | Conceito Radar (AI-030) | P3 |
+| Mia Feedback | speech bubble | — | ? |
+| Mia Health | pulse line | — | ? |
+| Mia Voice | microphone | — | ? |
+| Mia Lab | flask | Conceito Lab (AI-020) | P3 |
+| Mia Command | terminal prompt | — | ? |
+| Mia Ads | megaphone | — | ? |
+
+The engines Conceito DNA (AI-010), Pulse (AI-040), Trends (AI-050) and Updates
+(AI-060) have **no confirmed Mia name yet**. Mapping them is a decision, not a guess.
+
+Rules for the candidate:
+
+- **AI-008** Until D-36 is decided, the engine names above stay the binding names in this file, and "Mia" is a label for the AI area only (sidebar item 6, [navigation](../ux/navigation-responsive.md)).
+- **AI-009** Mia suggestions shown anywhere (for example the dashboard's Mia Insights) are recommendations with a link to the action. They MUST NOT publish, send, contract or change client data on their own (AI-001).
+- **AI-070** Each Mia capability MUST get its own requirement IDs, phase and data before it is built. Names alone do not create scope.
+- Open question for Beatriz: the 2026-12-01 feedback image shows a chat response captioned "Assim não" ("not like this") under the Mia grid. The request that produced it is not in the material. Ask what should change before any AI copy is written.
+
 ## Data
 
 `brand_dna`, `experiments`, `trend_signals`, `platform_updates`, `research_sources`, `executions`.
@@ -61,6 +93,7 @@ updated: 2026-10-30
 ## Open decisions
 
 - D-06 AI providers and budget per task. D-13 Trend sources and licenses.
+- D-36 Mia umbrella, twelve capability names and the mapping to the six engines.
 
 ## Evidence
 

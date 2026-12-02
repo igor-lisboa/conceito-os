@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 1.3
-updated: 2026-11-16
+version: 1.4
+updated: 2026-12-01
 ---
 
 # Screen inventory and behavior
@@ -84,6 +84,27 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 | SaaS billing | Filter, view history, resend charge, apply exception | Subscription detail + audit |
 | Restricted access | Pay, update method, export | Dashboard after webhook |
 | Administration | Invite/revoke, webhooks, policies, audit | Back to origin with confirmation |
+
+### Dashboard candidate content (SCR-040, from mockups 2026-12-01)
+
+Candidate layout for `/dashboard/` from Beatriz's mockup. Status: candidate, pending
+[D-37](../planning/risks-open-decisions.md). Widget names are the mockup's; the rules
+are PROPOSAL where marked.
+
+| Block | Content | Rules |
+| --- | --- | --- |
+| Header | Greeting, sub-line, period selector (last 30 days in the mockup), notifications, account | Period filter lives in the URL (SCR-010) |
+| KPI cards | Active clients; scheduled content; pending approvals; growth (total reach vs previous period); productivity (percentage points vs previous period) | Each number opens its filtered list (NAV-010). Growth and productivity formulas are **not defined**: PROPOSAL pending D-37. Missing data shows `N/D`. |
+| Mia Insights | One summary line and up to three suggested actions, each opening the relevant screen | Suggestions only. Nothing is published, sent or contracted from here (AI-001). Each suggestion states its basis and date (AI-004). |
+| Meu dia | The signed-in user's tasks for today, with due time, a check box and a link | Only tasks the user can see (PRM-009). Completing a task is recorded like any task change. |
+| Clientes que precisam de atenção | Up to three clients with status ("Ação necessária" or "Atenção"), a short reason and a link | **Criteria for each status are not defined.** PROPOSAL pending D-37. Status MUST also be shown as text, not colour alone (DSG-014). |
+| Desempenho de conteúdo | Line chart of a reach or engagement series over the period, with "Ver detalhes" | Series source is [metrics-reports](../modules/metrics-reports.md); no data means empty state, not a drawn line. |
+| Resumo operacional | Mini calendar and today's counts: scheduled publications, content in production, pending approvals, active campaigns | Counts link to their screens. |
+
+Rules for every block:
+
+- **SCR-041** Figures in the mockup are **demo data**. A build or presentation that shows them MUST label them as demo (product rule: demo data always labeled). Real figures MUST NOT be shown as demo, and missing figures MUST show `N/D`.
+- **SCR-042** Each block implements the empty, loading, success, recoverable-error and forbidden states (SCR-001); the mockup shows only the success state.
 
 ## Cross-cutting features (SCR-010)
 

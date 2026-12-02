@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.2
-updated: 2026-11-16
+version: 1.3
+updated: 2026-12-01
 ---
 
 # Roles and permissions
@@ -77,3 +77,4 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 
 - D-16 Permission flag granularity.
 - D-20 Job function → role mapping.
+- D-38 Financeiro visibility: mockup says exclusive to owner/admin; the matrix above gives account managers "Limited, configurable" access to prices and internal finance. Divergence, not decided.

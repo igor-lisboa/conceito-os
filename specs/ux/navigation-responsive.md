@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 1.4
-updated: 2026-11-16
+version: 1.5
+updated: 2026-12-01
 ---
 
 # Navigation and responsiveness
@@ -74,6 +74,45 @@ with separate paths for existing users and prospective clients.
 This implements the currently available module subset; it does not introduce the
 future sidebar destinations proposed above or resolve their full scope (D-02).
 
+## Candidate sidebar from Beatriz's mockups (received 2026-12-01)
+
+The mockups show twelve sidebar items in this order. **Status: candidate, pending
+[D-35](../planning/risks-open-decisions.md).** Labels are pt-BR in the mockup; the
+English labels and routes below are PROPOSAL and follow the English-route rule.
+
+| # | Mockup label (pt-BR) | Mockup sub-line | Maps to (spec) | Phase | Visible to |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Início | Dashboard, Meu dia and smart alerts | `/dashboard/` ([SCR](screens.md)) | MVP | All internal roles |
+| 2 | Planejamento | Strategy, editorial calendar and tasks | `/calendar`, tasks; strategy in `/clients/:id/strategy` | MVP calendar and tasks; P2 strategy | Per role matrix |
+| 3 | Conteúdo | Kanban, creative studio and feed simulator | `/production` (board), `/content/:id` | MVP; **feed simulator not in specs** | Per role matrix |
+| 4 | Publicações | Scheduling and automatic publishing | Calendar scheduling (MVP, manual); automatic publishing via [social-integrations](../modules/social-integrations.md) (P2) | MVP manual / P2 | Owner, account manager |
+| 5 | Aprovações | Client portal and version control | `/approvals`, `/content/:id/compare/` | MVP / P2 | Per role matrix |
+| 6 | Mia | Integrated strategic intelligence | `/intelligence/*` ([ai-intelligence](../modules/ai-intelligence.md), see D-36) | P2 / P3 | Per AI module |
+| 7 | Analytics | Automatic metrics and reports | `/metrics`, `/reports` ([metrics-reports](../modules/metrics-reports.md)) | MVP manual / P2 | Per role matrix |
+| 8 | Campanhas | Boosts and performance | Campaigns (CAL-001 built); **paid boosts ("Impulsionamentos") not in specs** | MVP (campaign entity) / ? | Per role matrix |
+| 9 | Clientes | CRM, onboarding, DNA and documents | `/clients`; CRM is **not an item in the mockup** (see below) | MVP | Assigned clients |
+| 10 | Equipe | Collaborators, tasks and permissions | `/settings` team section (AUTH-011, AUTH-012) | MVP | Owner/admin |
+| 11 | Financeiro | Cash flow and profitability — exclusive to ADM | `/finance` ([agency-finance](../modules/agency-finance.md)) | P2 | **Owner/admin only** (see divergence below) |
+| 12 | Configurações | Connections, security and personalization | `/settings` | MVP / P2 | Owner/admin |
+
+### Divergences to resolve (not decided here)
+
+- **CRM is missing from the candidate sidebar.** The spec's sidebar and the current
+  shell include CRM (`/crm`, NAV-017). Options: (a) add CRM under Clientes;
+  (b) add a thirteenth item; (c) keep CRM outside the sidebar. See D-35.
+- **Automações and Biblioteca are missing.** `/automations` (P3) and the cross-client
+  `/library` (P2) have no item in the mockup. See D-35.
+- **"Impulsionamentos" (paid boosts) and "simulador de feed" are not in any spec.**
+  They are new capabilities. They need a module and requirement IDs before build
+  (Beatriz to describe them; no behaviour is invented here). See D-35.
+- **Financeiro is exclusive to ADM.** The roles matrix gives account managers
+  "Limited, configurable" access to prices and internal finance. See D-38.
+
+### Candidate rules
+
+- **NAV-019** The sidebar MUST show only the items the user can open; the server MUST still block the routes (NAV-007, PRM-009).
+- **NAV-020** Nothing in the candidate list is built until D-35 is decided; the current shell stays as implemented under NAV-017.
+
 ## Evidence
 
 - `apps/core/tests/test_public_site.py`: public entry, Portuguese text, protected
@@ -120,4 +159,5 @@ CLIENT PORTAL (restricted access)
 
 ## Open decisions
 
-- D-02 Desktop sidebar items. D-03 Mobile bottom bar.
+- D-02 Desktop sidebar items (see candidate list above; now D-35). D-03 Mobile bottom bar.
+- D-35 Candidate sidebar: CRM, Automações, Biblioteca, Impulsionamentos, simulador de feed. D-38 Financeiro visibility.

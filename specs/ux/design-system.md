@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.3
-updated: 2026-11-16
+version: 1.4
+updated: 2026-12-01
 ---
 
 # Conceito OS visual identity and design system
@@ -25,6 +25,60 @@ Derived from Conceito Co with a more technological character. Approved direction
 | Theme | Light first; prepare dark mode | |
 
 > Colors are suggestions from the visual specification, **not** a certified color sample of the artwork.
+
+## Candidate identity: "MídiaOS" direction (received 2026-12-01)
+
+Beatriz sent a second identity package with 10 images (logo system, palette, typography, visual direction, product navigation, dashboard and the "mia." AI screens). **Status: candidate, not binding.** The reference tokens above remain the implemented values until the product owner decides [D-33](../planning/risks-open-decisions.md) and [D-34](../planning/risks-open-decisions.md). Nothing in this section changes code.
+
+### Candidate tokens
+
+| Token | Value | Name in package | Intended use |
+| --- | --- | --- | --- |
+| `color.brand.petroleum` | `#103F49` | Azul Petróleo | Primary fill, sidebar, primary buttons |
+| `color.brand.petrol-dark` | `#0E2F36` | Petrol Escuro | Dark surfaces, sidebar, dark-mode background |
+| `color.brand.pink` | `#FF91B5` | Rosa Suave | Accent fill, highlights, icons on dark surfaces |
+| `color.brand.teal-light` | `#DCE9E9` | Teal Claro | Card and panel fill |
+| `color.background` | `#FAF9F6` | Off-white | Page background |
+| Heading and UI font | Plus Jakarta Sans | Tipografia primária | Titles, highlights, brand communication |
+| Body font | Inter | Tipografia de apoio | Interface and long text |
+
+### Candidate contrast (WCAG 2.x, computed 2026-12-01)
+
+| Foreground on background | Ratio | Verdict |
+| --- | --- | --- |
+| `petroleum` on `background` | 10.90:1 | Passes AA/AAA for text |
+| `petrol-dark` on `background` | 13.49:1 | Passes AA/AAA for text |
+| `petroleum` on `teal-light` | 9.23:1 | Passes AA/AAA for text |
+| `off-white` on `petrol-dark` | 13.49:1 | Passes; use for text on dark surfaces |
+| `pink` on `petrol-dark` | 6.74:1 | Passes AA for text and icons on dark surfaces |
+| `petrol-dark` on `pink` | 6.74:1 | Passes; use for text on pink buttons |
+| `pink` on `background` | 2.00:1 | **Fails** text (4.5:1) and non-text UI (3:1); fill and decoration only |
+| `pink` on `teal-light` | 1.69:1 | **Fails**; decoration only |
+| `teal-light` on `background` | < 1.2:1 | **Fails** as text; fill only |
+
+Consequence (same rule as the approved direction): pink and teal-light MUST NOT be used as text, icon, link, focus ring or sole input border on the light background. Pink text is allowed only on the dark surface, and only where the pair above passes.
+
+### Candidate logo system
+
+- **Principal logo** (preferred use): symbol (two overlapping wave-like strokes in teal and petroleum with a pink dot) + wordmark `MídiaOS`.
+- **Secondary logo** (typographic): `MídiaOS` wordmark only, for small or wide spaces.
+- **Icon / monogram**: the symbol alone on a dark rounded square (app icon, favicon, interface).
+- Final vector files are pending: **D-14** (human designer; the AI MUST NOT produce final logos, see BRD-010).
+
+### Candidate brand essence
+
+Words from the package: **tecnologia, estratégia, organização, clareza, produtividade, inteligência**. These are guidance for copy and tone; they are not requirements.
+
+### Candidate visual direction
+
+Interfaces are intuitive; cards and strategic metrics; modular components; consistent icons; organic and connected shapes; soft gradients (petroleum and pink over off-white). Dashboard figures in the package are **demo data** and MUST be labeled as demo when used in any build or presentation (see [SCR](screens.md) dashboard rules).
+
+### Candidate rules
+
+- **DSG-011** The candidate palette, fonts and logo system MUST NOT replace the reference tokens in code until D-33 and D-34 are decided.
+- **DSG-012** If adopted, the new fonts MUST be self-hosted under the OFL licence (same rule as D-15).
+- **DSG-013** Light and dark variants of the candidate palette MUST each pass the contrast table above before use; the dark variant uses `petrol-dark` as background.
+- **DSG-014** Pink and teal-light MUST NOT carry meaning alone (status must also use text or an icon), per DSG-009.
 
 ## Contrast check (estimated, verify with a tool)
 
@@ -75,3 +129,6 @@ at mobile/desktop widths in light/dark themes. This is not a screen-reader audit
 - D-15 Font licensing and loading (both fonts are published under the SIL Open Font License on Google Fonts; confirm and decide self-hosting).
 - D-14 Final logo vector.
 - D-23 Dark mode timing.
+- D-32 Product name (Conceito OS or MídiaOS).
+- D-33 Which visual identity is binding (approved lilac direction, MídiaOS candidate, or a separate agency brand).
+- D-34 Font pair (Playfair Display + Montserrat, or Plus Jakarta Sans + Inter).

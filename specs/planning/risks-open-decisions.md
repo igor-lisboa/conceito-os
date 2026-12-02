@@ -2,8 +2,8 @@
 id: rsk
 status: draft
 phase: all
-version: 1.3
-updated: 2026-11-16
+version: 1.4
+updated: 2026-12-01
 ---
 
 # Risks and open decisions
@@ -29,6 +29,13 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 
 | # | Decision | Where | Initial recommendation |
 | --- | --- | --- | --- |
+| D-32 | Product name: Conceito OS or MídiaOS | [design system](../ux/design-system.md), [vision](../product/00-vision.md), specs README, UI, emails | Beatriz's 2026-12-01 package shows **MídiaOS** as the product name; specs, code and UI say **Conceito OS**. Options: (A) keep Conceito OS; (B) rename everywhere to MídiaOS; (C) keep Conceito OS as the company product and use MídiaOS only as a brand on the new identity. No rename has been made. Recommendation: decide before any new visible copy, logo or email is written. |
+| D-33 | Which visual identity is binding | [design system](../ux/design-system.md) | Three directions were received: the approved lilac direction (Montserrat, Playfair Display; the source moodboard), the new teal/pink **MídiaOS** candidate (Plus Jakarta Sans, Inter), and a separate lilac agency brand **"bea. MÍDIA"** (`@beamidia.social`, Montserrat). Options: (A) keep lilac; (B) adopt MídiaOS; (C) keep the agency brand separate from the product. Recommendation: choose one product direction and treat the agency brand separately. Code keeps the reference tokens until decided. |
+| D-34 | Font pair | [design system](../ux/design-system.md) | Candidate Plus Jakarta Sans + Inter vs current Playfair Display + Montserrat. Both are OFL. Recommendation: follow D-33; self-host (D-15). |
+| D-35 | Candidate sidebar items | [navigation](../ux/navigation-responsive.md) | Mockup: Início, Planejamento, Conteúdo, Publicações, Aprovações, Mia, Analytics, Campanhas, Clientes, Equipe, Financeiro, Configurações. Missing from it: **CRM**, Automações, Biblioteca. New without spec: "Impulsionamentos" (paid boosts) and "simulador de feed". Recommendation: adopt the 12 items; put CRM under Clientes (or add it as a 13th item, owner's choice); add Biblioteca under Clientes; give paid boosts and feed simulator their own module only after Beatriz describes them. Routes stay English. |
+| D-36 | Mia: twelve capabilities and engines | [AI](../modules/ai-intelligence.md) | Mockup names twelve capabilities (Intelligence, Strategy, Creative, Growth, Insights, Radar, Feedback, Health, Voice, Lab, Command, Ads); specs name six engines (DNA, Lab, Radar, Pulse, Trends, Updates). Options: (A) Mia is the umbrella brand and the engines stay as modules; (B) the engines are renamed to Mia capabilities; (C) the twelve are a new product list. Recommendation: (A), mapping only Lab and Radar by name, and asking Beatriz for the other mappings and phases. Also ask what the "Assim não" feedback refers to. |
+| D-37 | Dashboard content and rules | [screens](../ux/screens.md) | Mockup KPIs (clients, content, approvals, growth, productivity), "Clientes que precisam de atenção" and "Desempenho" have demo values and no formulas. Needed: formula for "crescimento" (reach vs previous period?) and "produtividade" (what percentage?), criteria for "Ação necessária" and "Atenção", and whether Mia Insights suggestions are generated daily. Recommendation: define the formulas and criteria; until then show `N/D` and label demo data. |
+| D-38 | Financeiro visibility | [roles](../product/01-roles-permissions.md), [finance](../modules/agency-finance.md) | Mockup: "Fluxo de caixa e rentabilidade — exclusivo ADM" (owner/admin only). Roles matrix: account managers have "Limited, configurable" access to prices and internal finance. This is a spec divergence. Options: (A) owner/admin only, matrix changed to "No"; (B) keep the matrix and remove "exclusive" from the label. Recommendation: (A), because the mockup says the rule explicitly. |
 
 ## Decided
 
