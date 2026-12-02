@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% load i18n %}
-{% block title %}{% trans "More room to create" %} · Conceito OS{% endblock %}
+{% block title %}{% trans "More room to create" %} · MídiaOS{% endblock %}
 {% block main_class %}landing{% endblock %}
 {% block content %}
   <section class="hero">
@@ -40,8 +40,8 @@
 
   <section class="how-section" id="how-it-works"><div><p class="eyebrow">{% trans "LESS FRICTION, FROM THE START" %}</p><h2>{% trans "A shared process." %}<br><em>{% trans "Room for every role." %}</em></h2><p>{% trans "For the people creating, the people organizing and the clients following along." %}</p></div><ol class="how-steps"><li><span>01</span><div><h3>{% trans "Bring the context" %}</h3><p>{% trans "Start with the client, the briefing and the people involved." %}</p></div></li><li><span>02</span><div><h3>{% trans "Let the work move" %}</h3><p>{% trans "Plan content, assign tasks and keep feedback close to each piece." %}</p></div></li><li><span>03</span><div><h3>{% trans "Stay on the same page" %}</h3><p>{% trans "Review versions, collect approvals and follow the next steps together." %}</p></div></li></ol></section>
 
-  <section class="start-section" id="get-started"><p class="eyebrow">{% trans "YOUR NEXT STEP STARTS HERE" %}</p><h2>{% trans "Shall we make it flow?" %}</h2><p>{% trans "Choose how you would like to join Conceito OS." %}</p><div class="entry-options">
+  <section class="start-section" id="get-started"><p class="eyebrow">{% trans "YOUR NEXT STEP STARTS HERE" %}</p><h2>{% trans "Shall we make it flow?" %}</h2><p>{% trans "Choose how you would like to join MídiaOS." %}</p><div class="entry-options">
     <a class="entry-card" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}"><span class="feature-icon">{% include 'components/icon.html' with name='user' %}</span><div><h3>{% trans "I already have access" %}</h3><p>{% trans "I'm part of a team or a client with an invitation. Take me to my workspace." %}</p><span class="entry-action">{% trans "Sign in to my account" %}{% include 'components/icon.html' with name='arrow' %}</span></div></a>
-    <a class="entry-card" href="{% url 'contact' %}"><span class="feature-icon">{% include 'components/icon.html' with name='spark' %}</span><div><h3>{% trans "I want to become a client" %}</h3><p>{% trans "I'd like to talk about my brand, a project or using Conceito OS with my team." %}</p><span class="entry-action">{% trans "Tell us about your project" %}{% include 'components/icon.html' with name='arrow' %}</span></div></a>
+    <a class="entry-card" href="{% url 'contact' %}"><span class="feature-icon">{% include 'components/icon.html' with name='spark' %}</span><div><h3>{% trans "I want to become a client" %}</h3><p>{% trans "I'd like to talk about my brand, a project or using MídiaOS with my team." %}</p><span class="entry-action">{% trans "Tell us about your project" %}{% include 'components/icon.html' with name='arrow' %}</span></div></a>
   </div></section>
 {% endblock %}

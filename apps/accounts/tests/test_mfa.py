@@ -57,7 +57,7 @@ class TotpTests(TestCase):
         uri = mfa.provisioning_uri("ABC123", "ana@conceito.com.br")
         self.assertTrue(uri.startswith("otpauth://totp/"))
         self.assertIn("secret=ABC123", uri)
-        self.assertIn("issuer=Conceito%20OS", uri)
+        self.assertIn("issuer=M%C3%ADdiaOS", uri)
 
 
 class MFAFlowTests(TestCase):

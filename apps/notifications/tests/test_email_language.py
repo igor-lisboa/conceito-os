@@ -41,7 +41,7 @@ class NotificationEmailLanguageTests(TestCase):
         _send_email(self._notify())
 
         self.assertIn("está aguardando sua aprovação.", mail.outbox[0].body)
-        self.assertIn("Conceito OS:", mail.outbox[0].subject)
+        self.assertIn("MídiaOS:", mail.outbox[0].subject)
 
     def test_email_falls_back_to_the_default_language_when_nothing_was_chosen(self):
         self.assertEqual(self.client_member.user.language, "")

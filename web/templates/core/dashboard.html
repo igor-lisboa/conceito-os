@@ -3,11 +3,55 @@
 
 {% block content %}
   <h1>{% trans "Home" %}</h1>
-  <section class="counts" aria-label="{% trans 'Summary' %}">
-    <div class="card"><strong>{{ counts.internal_review }}</strong>{% trans "In internal review" %}</div>
-    <div class="card"><strong>{{ counts.client_review }}</strong>{% trans "Waiting for client" %}</div>
-    <div class="card"><strong>{{ counts.scheduled }}</strong>{% trans "Scheduled" %}</div>
-    <div class="card"><strong>{{ counts.failed }}</strong>{% trans "Publishing failures" %}</div>
+
+  <section class="counts" aria-label="{% trans 'Key figures' %}">
+    <div class="card"><strong>{{ kpis.active_clients }}</strong>{% trans "Active clients" %}</div>
+    <div class="card"><strong>{{ kpis.scheduled }}</strong>{% trans "Scheduled content" %}</div>
+    <div class="card"><strong>{{ kpis.pending_approvals }}</strong>{% trans "Pending approvals" %}</div>
+    <div class="card">
+      <strong>{% if kpis.productivity is None %}{% trans "No data" %}{% else %}{{ kpis.productivity }}%{% endif %}</strong>
+      {% trans "Productivity" %}
+      <small>{% trans "Planned content published on its planned day" %}</small>
+    </div>
   </section>
-  <p><a href="{% url 'content_list' %}">{% trans "See all content" %}</a></p>
+
+  <section class="dashboard-block" aria-labelledby="my-day-title">
+    <h2 id="my-day-title">{% trans "My day" %}</h2>
+    {% if my_day %}
+      <ul class="plain-list">
+        {% for task in my_day %}
+          <li>{{ task.title }} <small>{% trans "Due" %}: {{ task.due_date|date:"SHORT_DATE_FORMAT" }}</small></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{% trans "No tasks due today or overdue." %}</p>
+    {% endif %}
+    <p><a href="{% url 'task_list' %}">{% trans "All tasks" %}</a></p>
+  </section>
+
+  <section class="dashboard-block" aria-labelledby="operations-title">
+    <h2 id="operations-title">{% trans "Operations summary" %}</h2>
+    <ul class="plain-list">
+      <li>{% trans "Publications scheduled for today" %}: <strong>{{ operations.publications_today }}</strong></li>
+      <li>{% trans "Content in production" %}: <strong>{{ operations.in_production }}</strong></li>
+      <li>{% trans "Pending approvals" %}: <strong>{{ kpis.pending_approvals }}</strong></li>
+      <li>{% trans "Publishing failures" %}: <strong>{{ counts.failed }}</strong></li>
+    </ul>
+    <p><a href="{% url 'content_list' %}">{% trans "See all content" %}</a></p>
+  </section>
+
+  <section class="dashboard-block" aria-labelledby="attention-title">
+    <h2 id="attention-title">{% trans "Clients that need attention" %}</h2>
+    <p class="muted">{% trans "Attention rules are not set yet, so no client is flagged." %}</p>
+  </section>
+
+  <section class="dashboard-block" aria-labelledby="performance-title">
+    <h2 id="performance-title">{% trans "Content performance" %}</h2>
+    <p class="muted">{% trans "No performance data yet." %}</p>
+  </section>
+
+  <section class="dashboard-block" aria-labelledby="mia-title">
+    <h2 id="mia-title">{% trans "Mia Insights" %}</h2>
+    <p class="muted">{% trans "Mia is not available yet." %}</p>
+  </section>
 {% endblock %}

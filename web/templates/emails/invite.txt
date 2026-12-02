@@ -1,4 +1,4 @@
-{% load i18n %}{% trans "You were invited to join a team on Conceito OS." %}
+{% load i18n %}{% trans "You were invited to join a team on MídiaOS." %}
 
 {% blocktrans with org=organization %}Organization: {{ org }}{% endblocktrans %}
 
@@ -9,4 +9,4 @@
 
 {% trans "If you did not expect this invitation, you can ignore this email." %}
 
--- Conceito OS
+-- MídiaOS

@@ -1,5 +1,5 @@
 /*
- * Conceito OS: shared theme tokens, application shell and public experience.
+ * MídiaOS: shared theme tokens, application shell and public experience.
  * Colors come from specs/ux/design-system.md. Lilac, nude pink and gray are used
  * as fills only. Text and links use the graphite and the darker "strong" purple
  * (contrast checked: see the design system spec).
@@ -7,61 +7,61 @@
 /* Light is the default. Dark (D-23, answer 10B) is PROPOSAL: the values are checked for
    contrast by apps/core/tests/test_theme_contrast.py, but the designer has not confirmed them. */
 :root {
-  --color-background: #f8f7fa;
+  --color-background: #faf9f6;
   --color-surface: #ffffff;
-  --color-primary: #c9b8e9;
-  --color-accent: #e7d6dd;
-  --color-neutral: #d9d9e0;
-  --color-text: #1e1e24;
-  --color-link: #5b3f9a;
+  --color-primary: #ff91b5;
+  --color-accent: #dce9e9;
+  --color-neutral: #e6efef;
+  --color-text: #0e2f36;
+  --color-link: #103f49;
   --color-danger: #8a1c3a;
   --radius: 12px;
   --sidebar-width: 244px;
-  --color-muted: #696371;
-  --color-border: #e6e2eb;
-  --color-soft: #f0ebf7;
-  --color-strong: #573b83;
-  --color-on-strong: #ffffff;
-  --color-input-border: #8c8495;
+  --color-muted: #4d6468;
+  --color-border: #d5e3e4;
+  --color-soft: #eaf3f3;
+  --color-strong: #103f49;
+  --color-on-strong: #faf9f6;
+  --color-input-border: #6e8b90;
   --shadow: 0 8px 32px rgba(30, 30, 36, 0.05);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-background: #17161c;
-    --color-surface: #24232c;
-    --color-primary: #4b3d70;
-    --color-accent: #4a3c46;
-    --color-neutral: #3d3c48;
-    --color-text: #f1f0f5;
-    --color-link: #c9b8e9;
+    --color-background: #0e2f36;
+    --color-surface: #103f49;
+    --color-primary: #1f5f6c;
+    --color-accent: #17505b;
+    --color-neutral: #1a4a54;
+    --color-text: #faf9f6;
+    --color-link: #9fd6df;
     --color-danger: #f2a7b9;
-    --color-muted: #bbb5c7;
-    --color-border: #393542;
-    --color-soft: #2e273c;
-    --color-strong: #c9b8e9;
-    --color-on-strong: #21192e;
-    --color-input-border: #827a90;
+    --color-muted: #b9d0d3;
+    --color-border: #24535e;
+    --color-soft: #15444d;
+    --color-strong: #ff91b5;
+    --color-on-strong: #0e2f36;
+    --color-input-border: #7fa3a8;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-background: #17161c;
-  --color-surface: #24232c;
-  --color-primary: #4b3d70;
-  --color-accent: #4a3c46;
-  --color-neutral: #3d3c48;
-  --color-text: #f1f0f5;
-  --color-link: #c9b8e9;
+  --color-background: #0e2f36;
+  --color-surface: #103f49;
+  --color-primary: #1f5f6c;
+  --color-accent: #17505b;
+  --color-neutral: #1a4a54;
+  --color-text: #faf9f6;
+  --color-link: #9fd6df;
   --color-danger: #f2a7b9;
-  --color-muted: #bbb5c7;
-  --color-border: #393542;
-  --color-soft: #2e273c;
-  --color-strong: #c9b8e9;
-  --color-on-strong: #21192e;
-  --color-input-border: #827a90;
+  --color-muted: #b9d0d3;
+  --color-border: #24535e;
+  --color-soft: #15444d;
+  --color-strong: #ff91b5;
+  --color-on-strong: #0e2f36;
+  --color-input-border: #7fa3a8;
   color-scheme: dark;
 }
 
@@ -71,7 +71,7 @@ body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-text);
-  font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
 }
 
@@ -279,6 +279,13 @@ th, td { padding: 14px 16px; border-color: var(--color-border); }
 .counts { gap: 18px; }
 .counts .card { text-align: left; }
 .counts strong { margin-bottom: 8px; color: var(--color-link); }
+.counts small { display: block; color: var(--color-muted); font-size: 12px; margin-top: 4px; }
+.dashboard-block { margin-top: 28px; padding: 20px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.dashboard-block h2 { margin-top: 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.plain-list li:last-child { border-bottom: 0; }
+.muted { color: var(--color-muted); }
 .page-heading { margin-bottom: 28px; }
 .page-heading h1 { margin-bottom: 10px; }
 .page-heading p { color: var(--color-muted); font-size: 13px; margin: 0; line-height: 1.7; }

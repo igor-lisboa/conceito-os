@@ -97,7 +97,7 @@ class WelcomeEmailTests(TestCase):
             User.objects.create_user("carla", email="carla@conceito.com.br", password="x")
 
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, "Bem-vindo ao Conceito OS")
+        self.assertEqual(mail.outbox[0].subject, "Bem-vindo ao MídiaOS")
         self.assertIn("/accounts/login/", mail.outbox[0].body)
 
     def test_welcome_is_not_sent_when_the_transaction_rolls_back(self):

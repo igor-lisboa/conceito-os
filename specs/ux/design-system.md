@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.4
-updated: 2026-12-01
+version: 1.5
+updated: 2026-12-02
 ---
 
 # Conceito OS visual identity and design system
@@ -28,7 +28,7 @@ Derived from Conceito Co with a more technological character. Approved direction
 
 ## Candidate identity: "MídiaOS" direction (received 2026-12-01)
 
-Beatriz sent a second identity package with 10 images (logo system, palette, typography, visual direction, product navigation, dashboard and the "mia." AI screens). **Status: decided 2026-12-01 (D-33 answer 2B, D-34 answer 3A), pending Beatriz's confirmation. Not yet applied.** The reference tokens above remain the implemented values until the code is changed. Nothing in this section changes code yet.
+Beatriz sent a second identity package with 10 images (logo system, palette, typography, visual direction, product navigation, dashboard and the "mia." AI screens). **Status: decided 2026-12-01 (D-33 answer 2B, D-34 answer 3A), pending Beatriz's confirmation. Partly applied in code on 2026-12-02:** light and dark colour tokens in `web/static/css/app.css` (dark uses the petrol palette, per D-41 12d), the product name and wordmark, and the body font (Inter). **Not yet applied:** Plus Jakarta Sans for headings, self-hosted font files (D-15, DSG-012), and the logo vector (D-14).
 
 ### Candidate tokens
 

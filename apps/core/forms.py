@@ -21,7 +21,7 @@ class ContactForm(forms.Form):
             ("", _("Select an option")),
             ("social", _("Social media management")),
             ("content", _("Content planning and production")),
-            ("platform", _("Conceito OS for my team")),
+            ("platform", _("MídiaOS for my team")),
             ("other", _("Something else")),
         ],
     )

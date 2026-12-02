@@ -2,7 +2,7 @@
 id: rsk
 status: draft
 phase: all
-version: 1.6
+version: 1.7
 updated: 2026-12-02
 ---
 
@@ -44,8 +44,8 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 
 | # | Decision | Date | Outcome |
 | --- | --- | --- | --- |
-| D-32 | Product name | 2026-12-01 | Answer 1B by Igor Lisboa: rename everything to **MídiaOS** (UI, emails, titles, logo). Pending Beatriz's confirmation. Rename not yet applied; code and specs still say Conceito OS. |
-| D-33 | Visual identity | 2026-12-01 | Answer 2B by Igor Lisboa: adopt the **MídiaOS** direction (candidate palette in [design system](../ux/design-system.md)). Pending Beatriz's confirmation; tokens in code not yet changed. The "bea. MÍDIA" agency brand is not covered by this answer. |
+| D-32 | Product name | 2026-12-01 | Answer 1B by Igor Lisboa: rename everything to **MídiaOS** (UI, emails, titles, logo). Pending Beatriz's confirmation. Applied 2026-12-02 in the UI, wordmark, emails, translations and tests. Not changed: `.env` files, the sender domain `conceito.com.br`, docs and the `.claude` skills, which still say Conceito OS. |
+| D-33 | Visual identity | 2026-12-01 | Answer 2B by Igor Lisboa: adopt the **MídiaOS** direction (candidate palette in [design system](../ux/design-system.md)). Light and dark colour tokens applied in code on 2026-12-02. Pending Beatriz's confirmation. The "bea. MÍDIA" agency brand is not covered by this answer. |
 | D-34 | Font pair | 2026-12-01 | Answer 3A by Igor Lisboa: Plus Jakarta Sans + Inter, self-hosted (follows D-15). Pending Beatriz's confirmation. |
 | D-35 | Sidebar items | 2026-12-01 | Answer 4A by Igor Lisboa: 12 mockup items; CRM and Biblioteca live under Clientes; Automações stays out until P3. Paid boosts and feed simulator need a description before any module. Pending Beatriz's confirmation. |
 | D-36 | Mia | 2026-12-01 | Answer 5B by Igor Lisboa: engines are renamed to Mia capabilities. Lab and Radar match by name; mapping for DNA, Pulse, Trends and Updates is open (see Open items below). Pending Beatriz's confirmation. |

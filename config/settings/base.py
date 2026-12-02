@@ -206,7 +206,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=False)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", default=False)
 EMAIL_TIMEOUT = 15
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Conceito OS <no-reply@conceito.com.br>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "MídiaOS <no-reply@conceito.com.br>")
 
 # Public address of the site, used to build links inside emails.
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8080").rstrip("/")

@@ -1,9 +1,9 @@
-# Conceito OS: Brazilian Portuguese translations.
+# MídiaOS: Brazilian Portuguese translations.
 # Source strings are the English msgids. After changing a string in the code or in
 # a template, add or update its entry here and run: python scripts/compile_translations.py
 msgid ""
 msgstr ""
-"Project-Id-Version: Conceito OS\n"
+"Project-Id-Version: MídiaOS\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -473,14 +473,14 @@ msgstr "Sua nova senha foi salva. Você já pode entrar."
 
 # --- Accounts: emails
 # -----------------------------------------------------------
-msgid "Welcome to Conceito OS"
-msgstr "Bem-vindo ao Conceito OS"
+msgid "Welcome to MídiaOS"
+msgstr "Bem-vindo ao MídiaOS"
 
 msgid "Hello, %(name)s!"
 msgstr "Olá, %(name)s!"
 
-msgid "Your access to Conceito OS is ready."
-msgstr "Seu acesso ao Conceito OS está pronto."
+msgid "Your access to MídiaOS is ready."
+msgstr "Seu acesso ao MídiaOS está pronto."
 
 msgid "Sign in with this email address:"
 msgstr "Entre com este endereço de e-mail:"
@@ -498,15 +498,15 @@ msgstr ""
 msgid "If you did not expect this message, you can ignore it."
 msgstr "Se você não esperava esta mensagem, pode ignorá-la."
 
-msgid "Reset your Conceito OS password"
-msgstr "Redefinir sua senha do Conceito OS"
+msgid "Reset your MídiaOS password"
+msgstr "Redefinir sua senha do MídiaOS"
 
 msgid ""
 "You are receiving this email because a password reset was requested for your"
-" account at Conceito OS."
+" account at MídiaOS."
 msgstr ""
 "Você recebeu este e-mail porque foi solicitada a redefinição de senha da sua"
-" conta no Conceito OS."
+" conta no MídiaOS."
 
 msgid "Choose a new password here:"
 msgstr "Escolha uma nova senha aqui:"
@@ -611,11 +611,11 @@ msgstr "A última proprietária da organização não pode ser removida."
 msgid "This membership belongs to another organization."
 msgstr "Este vínculo pertence a outra organização."
 
-msgid "You were invited to join a team on Conceito OS."
-msgstr "Você foi convidado para fazer parte de uma equipe no Conceito OS."
+msgid "You were invited to join a team on MídiaOS."
+msgstr "Você foi convidado para fazer parte de uma equipe no MídiaOS."
 
-msgid "You were invited to %(org)s on Conceito OS"
-msgstr "Você foi convidado para %(org)s no Conceito OS"
+msgid "You were invited to %(org)s on MídiaOS"
+msgstr "Você foi convidado para %(org)s no MídiaOS"
 
 msgid "Organization: %(org)s"
 msgstr "Organização: %(org)s"
@@ -1166,8 +1166,8 @@ msgstr "Idioma dos e-mails"
 msgid "Not chosen (Portuguese)"
 msgstr "Não escolhido (português)"
 
-msgid "Emails from Conceito OS are sent in this language."
-msgstr "Os e-mails do Conceito OS são enviados neste idioma."
+msgid "Emails from MídiaOS are sent in this language."
+msgstr "Os e-mails do MídiaOS são enviados neste idioma."
 
 msgid "English"
 msgstr "Inglês"
@@ -1437,8 +1437,8 @@ msgstr "Aprovação"
 msgid "Approvals without the noise"
 msgstr "Aprovações sem ruído"
 
-msgid "Back to Conceito OS"
-msgstr "Voltar ao Conceito OS"
+msgid "Back to MídiaOS"
+msgstr "Voltar ao MídiaOS"
 
 msgid "Brand stories"
 msgstr "Histórias da marca"
@@ -1453,8 +1453,8 @@ msgstr ""
 msgid "Bring the context"
 msgstr "Comece pelo contexto"
 
-msgid "Choose how you would like to join Conceito OS."
-msgstr "Escolha como você quer fazer parte do Conceito OS."
+msgid "Choose how you would like to join MídiaOS."
+msgstr "Escolha como você quer fazer parte do MídiaOS."
 
 msgid "Clear approvals"
 msgstr "Aprovações claras"
@@ -1478,8 +1478,8 @@ msgstr "Fechar menu"
 msgid "Company or brand"
 msgstr "Empresa ou marca"
 
-msgid "Conceito OS for my team"
-msgstr "Conceito OS para minha equipe"
+msgid "MídiaOS for my team"
+msgstr "MídiaOS para minha equipe"
 
 msgid ""
 "Connect the calendar, production board and tasks to understand what comes "
@@ -1507,8 +1507,8 @@ msgstr ""
 msgid "Creative team"
 msgstr "Equipe criativa"
 
-msgid "Discover Conceito OS"
-msgstr "Conheça o Conceito OS"
+msgid "Discover MídiaOS"
+msgstr "Conheça o MídiaOS"
 
 msgid "EVERYTHING IN ITS PLACE"
 msgstr "CADA COISA EM SEU LUGAR"
@@ -1540,10 +1540,10 @@ msgstr "Do briefing à entrega."
 
 msgid ""
 "From the first idea to the next approval. Bring your clients, content and "
-"team together with Conceito OS."
+"team together with MídiaOS."
 msgstr ""
 "Da primeira ideia à próxima aprovação. Conecte clientes, conteúdos e equipe "
-"com o Conceito OS."
+"com o MídiaOS."
 
 msgid "GOOD PROJECTS START WITH A CONVERSATION"
 msgstr "BONS PROJETOS COMEÇAM COM UMA CONVERSA"
@@ -1571,11 +1571,10 @@ msgid "I want to become a client"
 msgstr "Quero ser cliente"
 
 msgid ""
-"I'd like to talk about my brand, a project or using Conceito OS with my "
-"team."
+"I'd like to talk about my brand, a project or using MídiaOS with my team."
 msgstr ""
-"Quero conversar sobre minha marca, um projeto ou usar o Conceito OS com "
-"minha equipe."
+"Quero conversar sobre minha marca, um projeto ou usar o MídiaOS com minha "
+"equipe."
 
 msgid ""
 "I'm part of a team or a client with an invitation. Take me to my workspace."
@@ -1822,3 +1821,65 @@ msgstr "seu espaço de trabalho"
 
 msgid "Choose a client and month to view the recorded results."
 msgstr "Escolha um cliente e um mês para consultar os resultados registrados."
+
+msgid "The system behind your strategy"
+msgstr "O sistema por trás da sua estratégia."
+
+msgid "Key figures"
+msgstr "Números principais"
+
+msgid "Active clients"
+msgstr "Clientes ativos"
+
+msgid "Scheduled content"
+msgstr "Conteúdos programados"
+
+msgid "Pending approvals"
+msgstr "Aprovações pendentes"
+
+msgid "No data"
+msgstr "N/D"
+
+msgid "Productivity"
+msgstr "Produtividade"
+
+msgid "Planned content published on its planned day"
+msgstr "Conteúdos planejados publicados no dia planejado"
+
+msgid "My day"
+msgstr "Meu dia"
+
+msgid "No tasks due today or overdue."
+msgstr "Nenhuma tarefa com prazo hoje ou atrasada."
+
+msgid "All tasks"
+msgstr "Todas as tarefas"
+
+msgid "Operations summary"
+msgstr "Resumo operacional"
+
+msgid "Publications scheduled for today"
+msgstr "Publicações programadas para hoje"
+
+msgid "Content in production"
+msgstr "Conteúdos em produção"
+
+msgid "Clients that need attention"
+msgstr "Clientes que precisam de atenção"
+
+msgid "Attention rules are not set yet, so no client is flagged."
+msgstr ""
+"As regras de atenção ainda não foram definidas, então nenhum cliente está "
+"sinalizado."
+
+msgid "Content performance"
+msgstr "Desempenho de conteúdo"
+
+msgid "No performance data yet."
+msgstr "Ainda não há dados de desempenho."
+
+msgid "Mia Insights"
+msgstr "Mia Insights"
+
+msgid "Mia is not available yet."
+msgstr "A Mia ainda não está disponível."

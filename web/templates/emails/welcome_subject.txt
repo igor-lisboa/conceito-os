@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans %}Welcome to Conceito OS{% endblocktrans %}
+{% load i18n %}{% blocktrans %}Welcome to MídiaOS{% endblocktrans %}

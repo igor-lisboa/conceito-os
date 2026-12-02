@@ -107,6 +107,8 @@ Rules for every block:
 - **SCR-041** Figures in the mockup are **demo data**. A build or presentation that shows them MUST label them as demo (product rule: demo data always labeled). Real figures MUST NOT be shown as demo, and missing figures MUST show `N/D`.
 - **SCR-042** Each block implements the empty, loading, success, recoverable-error and forbidden states (SCR-001); the mockup shows only the success state.
 
+Implementation status (2026-12-02): **partially implemented.** Built: KPI cards (active clients, scheduled content, pending approvals, productivity), "Meu dia" (own open tasks due today or overdue), operations summary, and honest empty states for attention clients, content performance and Mia Insights. Not built: attention rules (thresholds N and X still to be supplied), Mia Insights generation, and the performance chart. Evidence: `apps/core/tests/test_dashboard_kpis.py` (productivity no-data and 50% cases, my-day scope), `apps/core/tests/test_client_wall.py` (dashboard counts visible only).
+
 ## Cross-cutting features (SCR-010)
 
 Permission-aware global search; in-app/email notifications; comments with mentions; change logs; attachments and media previews; saved filters; template duplication; import/export; version history; segmented seasonal calendar; quality checklists; accessibility; contextual help; notification preferences; agency timezone; publishing date/time per channel.

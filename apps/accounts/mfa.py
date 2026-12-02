@@ -45,7 +45,7 @@ def verify(secret, code, now=None):
     return any(matches)
 
 
-def provisioning_uri(secret, account_email, issuer="Conceito OS"):
+def provisioning_uri(secret, account_email, issuer="MídiaOS"):
     label = quote(f"{issuer}:{account_email}")
     return f"otpauth://totp/{label}?secret={secret}&issuer={quote(issuer)}&digits={DIGITS}&period={STEP_SECONDS}"
 

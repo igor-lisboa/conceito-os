@@ -53,7 +53,7 @@ class AccountLanguageForm(forms.ModelForm):
         label=_("Email language"),
         choices=[("", _("Not chosen (Portuguese)")), *EMAIL_LANGUAGE_CHOICES],
         required=False,
-        help_text=_("Emails from Conceito OS are sent in this language."),
+        help_text=_("Emails from MídiaOS are sent in this language."),
     )
 
     class Meta:

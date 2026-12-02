@@ -1,6 +1,6 @@
 {% load i18n %}{% blocktrans with name=user.get_full_name|default:user.username %}Hello, {{ name }}!{% endblocktrans %}
 
-{% trans "Your access to Conceito OS is ready." %}
+{% trans "Your access to MídiaOS is ready." %}
 
 {% trans "Sign in with this email address:" %} {{ user.email }}
 
@@ -10,4 +10,4 @@
 
 {% trans "If you did not expect this message, you can ignore it." %}
 
--- Conceito OS
+-- MídiaOS

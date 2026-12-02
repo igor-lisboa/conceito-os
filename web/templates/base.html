@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c9b8e9">
-  <meta name="description" content="{% trans 'From the first idea to the next approval. Bring your clients, content and team together with Conceito OS.' %}">
-  <title>{% block title %}Conceito OS{% endblock %}</title>
+  <meta name="description" content="{% trans 'From the first idea to the next approval. Bring your clients, content and team together with MídiaOS.' %}">
+  <title>{% block title %}MídiaOS{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script>
     try {
@@ -29,14 +29,14 @@
       <nav class="side-nav" aria-label="{% trans 'Main' %}">
         {% for group in navigation_groups %}<div class="nav-group"><p class="nav-group-label">{{ group.label }}</p>{% for item in group.items %}{% include 'components/nav_link.html' %}{% endfor %}</div>{% endfor %}
       </nav>
-      <a class="sidebar-about" href="{% url 'landing' %}">{% include 'components/icon.html' with name='spark' %}<span>{% trans "Discover Conceito OS" %}</span>{% include 'components/icon.html' with name='arrow' %}</a>
+      <a class="sidebar-about" href="{% url 'landing' %}">{% include 'components/icon.html' with name='spark' %}<span>{% trans "Discover MídiaOS" %}</span>{% include 'components/icon.html' with name='arrow' %}</a>
     </aside>
     <button class="menu-overlay" type="button" data-menu-close aria-label="{% trans 'Close menu' %}" hidden></button>
   {% endif %}
   <header class="topbar">
     {% if user.is_authenticated and request.membership and not public_page %}
       <button class="icon-button mobile-menu-toggle" type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false" aria-label="{% trans 'Open menu' %}">{% include 'components/icon.html' with name='menu' %}</button>
-      <div class="workspace-context"><span>Conceito OS</span><span class="context-divider">/</span><strong>{{ current_section }}</strong></div>
+      <div class="workspace-context"><span>MídiaOS</span><span class="context-divider">/</span><strong>{{ current_section }}</strong></div>
     {% else %}
       {% include 'components/brand.html' with destination='landing' %}
       <nav class="public-nav" aria-label="{% trans 'Main' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a></nav>
@@ -67,7 +67,7 @@
   {% if user.is_authenticated and request.membership and not public_page %}
     <nav class="bottom-nav" aria-label="{% trans 'Quick navigation' %}">{% for item in mobile_navigation %}{% include 'components/nav_link.html' %}{% endfor %}<button type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false">{% include 'components/icon.html' with name='menu' %}<span>{% trans "More" %}</span></button></nav>
   {% else %}
-    <footer class="public-footer"><div>{% include 'components/brand.html' with destination='landing' %}<p>{% trans "A little more flow. A lot more concept." %}</p></div><span>{% trans "Made for creative routines." %} &copy; {% now 'Y' %} Conceito OS</span><a href="{% url 'contact' %}">{% trans "Let's talk" %}{% include 'components/icon.html' with name='arrow' %}</a></footer>
+    <footer class="public-footer"><div>{% include 'components/brand.html' with destination='landing' %}<p>{% trans "A little more flow. A lot more concept." %}</p></div><span>{% trans "Made for creative routines." %} &copy; {% now 'Y' %} MídiaOS</span><a href="{% url 'contact' %}">{% trans "Let's talk" %}{% include 'components/icon.html' with name='arrow' %}</a></footer>
   {% endif %}
   {% block extra_scripts %}{% endblock %}
 </body>

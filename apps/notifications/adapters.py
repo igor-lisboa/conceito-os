@@ -132,8 +132,8 @@ def _send_email(notification):
         return
     with translation.override(recipient.language or DEFAULT_EMAIL_LANGUAGE):
         message = notification.message
-        body = f"{message}\n\n{settings.SITE_URL}{notification.url}\n\n-- Conceito OS"
-        subject = f"Conceito OS: {message}"
+        body = f"{message}\n\n{settings.SITE_URL}{notification.url}\n\n-- MídiaOS"
+        subject = f"MídiaOS: {message}"
     try:
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient.email])
     except Exception:
