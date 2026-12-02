@@ -77,7 +77,7 @@ The engines Conceito DNA (AI-010), Pulse (AI-040), Trends (AI-050) and Updates
 
 Rules for the candidate:
 
-- **AI-008** Until D-36 is decided, the engine names above stay the binding names in this file, and "Mia" is a label for the AI area only (sidebar item 6, [navigation](../ux/navigation-responsive.md)).
+- **AI-008** Decided 2026-12-01 (D-36, answer 5B, pending Beatriz's confirmation): the engines are renamed to Mia capabilities, and "Mia" is the AI area's label (sidebar item 6, [navigation](../ux/navigation-responsive.md)). Mapping for DNA, Pulse, Trends and Updates is open (D-36a). Until the rename is applied, the engine names above stay binding in code and docs.
 - **AI-009** Mia suggestions shown anywhere (for example the dashboard's Mia Insights) are recommendations with a link to the action. They MUST NOT publish, send, contract or change client data on their own (AI-001).
 - **AI-070** Each Mia capability MUST get its own requirement IDs, phase and data before it is built. Names alone do not create scope.
 - Open question for Beatriz: the 2026-12-01 feedback image shows a chat response captioned "Assim não" ("not like this") under the Mia grid. The request that produced it is not in the material. Ask what should change before any AI copy is written.

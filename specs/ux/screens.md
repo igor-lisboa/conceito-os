@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 1.4
-updated: 2026-12-01
+version: 1.5
+updated: 2026-12-02
 ---
 
 # Screen inventory and behavior
@@ -87,17 +87,18 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 
 ### Dashboard candidate content (SCR-040, from mockups 2026-12-01)
 
-Candidate layout for `/dashboard/` from Beatriz's mockup. Status: candidate, pending
-[D-37](../planning/risks-open-decisions.md). Widget names are the mockup's; the rules
+Candidate layout for `/dashboard/` from Beatriz's mockup. Status: rules decided 2026-12-01
+([D-37](../planning/risks-open-decisions.md), pending Beatriz's confirmation); attention
+thresholds still to be supplied. Widget names are the mockup's; the rules
 are PROPOSAL where marked.
 
 | Block | Content | Rules |
 | --- | --- | --- |
 | Header | Greeting, sub-line, period selector (last 30 days in the mockup), notifications, account | Period filter lives in the URL (SCR-010) |
-| KPI cards | Active clients; scheduled content; pending approvals; growth (total reach vs previous period); productivity (percentage points vs previous period) | Each number opens its filtered list (NAV-010). Growth and productivity formulas are **not defined**: PROPOSAL pending D-37. Missing data shows `N/D`. |
-| Mia Insights | One summary line and up to three suggested actions, each opening the relevant screen | Suggestions only. Nothing is published, sent or contracted from here (AI-001). Each suggestion states its basis and date (AI-004). |
+| KPI cards | Active clients; scheduled content; pending approvals; productivity (share of planned content published on the planned date) | Each number opens its filtered list (NAV-010). Missing data shows `N/D`. The growth card is **removed from this release** and moves to the next phase (D-37, 8a). |
+| Mia Insights | One summary line and up to three suggested actions, each opening the relevant screen. Generated when the dashboard loads and cached for the day (D-37, 8d) | Suggestions only. Nothing is published, sent or contracted from here (AI-001). Each suggestion states its basis and date (AI-004). |
 | Meu dia | The signed-in user's tasks for today, with due time, a check box and a link | Only tasks the user can see (PRM-009). Completing a task is recorded like any task change. |
-| Clientes que precisam de atenção | Up to three clients with status ("Ação necessária" or "Atenção"), a short reason and a link | **Criteria for each status are not defined.** PROPOSAL pending D-37. Status MUST also be shown as text, not colour alone (DSG-014). |
+| Clientes que precisam de atenção | Up to three clients with status ("Ação necessária" or "Atenção"), a short reason and a link | Rule-based (D-37, 8c): "Ação necessária" when approvals wait more than N days; "Atenção" when there is no publication for N days or engagement falls more than X%. **N and X are to be supplied by Beatriz.** Status MUST also be shown as text, not colour alone (DSG-014). |
 | Desempenho de conteúdo | Line chart of a reach or engagement series over the period, with "Ver detalhes" | Series source is [metrics-reports](../modules/metrics-reports.md); no data means empty state, not a drawn line. |
 | Resumo operacional | Mini calendar and today's counts: scheduled publications, content in production, pending approvals, active campaigns | Counts link to their screens. |
 

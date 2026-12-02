@@ -28,7 +28,7 @@ Derived from Conceito Co with a more technological character. Approved direction
 
 ## Candidate identity: "MídiaOS" direction (received 2026-12-01)
 
-Beatriz sent a second identity package with 10 images (logo system, palette, typography, visual direction, product navigation, dashboard and the "mia." AI screens). **Status: candidate, not binding.** The reference tokens above remain the implemented values until the product owner decides [D-33](../planning/risks-open-decisions.md) and [D-34](../planning/risks-open-decisions.md). Nothing in this section changes code.
+Beatriz sent a second identity package with 10 images (logo system, palette, typography, visual direction, product navigation, dashboard and the "mia." AI screens). **Status: decided 2026-12-01 (D-33 answer 2B, D-34 answer 3A), pending Beatriz's confirmation. Not yet applied.** The reference tokens above remain the implemented values until the code is changed. Nothing in this section changes code yet.
 
 ### Candidate tokens
 

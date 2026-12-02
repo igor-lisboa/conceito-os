@@ -2,8 +2,8 @@
 id: rsk
 status: draft
 phase: all
-version: 1.4
-updated: 2026-12-01
+version: 1.6
+updated: 2026-12-02
 ---
 
 # Risks and open decisions
@@ -29,18 +29,28 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 
 | # | Decision | Where | Initial recommendation |
 | --- | --- | --- | --- |
-| D-32 | Product name: Conceito OS or MídiaOS | [design system](../ux/design-system.md), [vision](../product/00-vision.md), specs README, UI, emails | Beatriz's 2026-12-01 package shows **MídiaOS** as the product name; specs, code and UI say **Conceito OS**. Options: (A) keep Conceito OS; (B) rename everywhere to MídiaOS; (C) keep Conceito OS as the company product and use MídiaOS only as a brand on the new identity. No rename has been made. Recommendation: decide before any new visible copy, logo or email is written. |
-| D-33 | Which visual identity is binding | [design system](../ux/design-system.md) | Three directions were received: the approved lilac direction (Montserrat, Playfair Display; the source moodboard), the new teal/pink **MídiaOS** candidate (Plus Jakarta Sans, Inter), and a separate lilac agency brand **"bea. MÍDIA"** (`@beamidia.social`, Montserrat). Options: (A) keep lilac; (B) adopt MídiaOS; (C) keep the agency brand separate from the product. Recommendation: choose one product direction and treat the agency brand separately. Code keeps the reference tokens until decided. |
-| D-34 | Font pair | [design system](../ux/design-system.md) | Candidate Plus Jakarta Sans + Inter vs current Playfair Display + Montserrat. Both are OFL. Recommendation: follow D-33; self-host (D-15). |
-| D-35 | Candidate sidebar items | [navigation](../ux/navigation-responsive.md) | Mockup: Início, Planejamento, Conteúdo, Publicações, Aprovações, Mia, Analytics, Campanhas, Clientes, Equipe, Financeiro, Configurações. Missing from it: **CRM**, Automações, Biblioteca. New without spec: "Impulsionamentos" (paid boosts) and "simulador de feed". Recommendation: adopt the 12 items; put CRM under Clientes (or add it as a 13th item, owner's choice); add Biblioteca under Clientes; give paid boosts and feed simulator their own module only after Beatriz describes them. Routes stay English. |
-| D-36 | Mia: twelve capabilities and engines | [AI](../modules/ai-intelligence.md) | Mockup names twelve capabilities (Intelligence, Strategy, Creative, Growth, Insights, Radar, Feedback, Health, Voice, Lab, Command, Ads); specs name six engines (DNA, Lab, Radar, Pulse, Trends, Updates). Options: (A) Mia is the umbrella brand and the engines stay as modules; (B) the engines are renamed to Mia capabilities; (C) the twelve are a new product list. Recommendation: (A), mapping only Lab and Radar by name, and asking Beatriz for the other mappings and phases. Also ask what the "Assim não" feedback refers to. |
-| D-37 | Dashboard content and rules | [screens](../ux/screens.md) | Mockup KPIs (clients, content, approvals, growth, productivity), "Clientes que precisam de atenção" and "Desempenho" have demo values and no formulas. Needed: formula for "crescimento" (reach vs previous period?) and "produtividade" (what percentage?), criteria for "Ação necessária" and "Atenção", and whether Mia Insights suggestions are generated daily. Recommendation: define the formulas and criteria; until then show `N/D` and label demo data. |
-| D-38 | Financeiro visibility | [roles](../product/01-roles-permissions.md), [finance](../modules/agency-finance.md) | Mockup: "Fluxo de caixa e rentabilidade — exclusivo ADM" (owner/admin only). Roles matrix: account managers have "Limited, configurable" access to prices and internal finance. This is a spec divergence. Options: (A) owner/admin only, matrix changed to "No"; (B) keep the matrix and remove "exclusive" from the label. Recommendation: (A), because the mockup says the rule explicitly. |
+| D-37 | Dashboard formulas and attention criteria | 2026-12-01 | Answer 6A: define them now. Needed from Beatriz: growth formula (reach vs previous period?), productivity formula (what percentage?), criteria for "Ação necessária" and "Atenção", and whether Mia Insights is generated daily. Until then: `N/D` and demo labels. |
+| D-36a | Mia mapping for the four remaining engines | 2026-12-01 | Answer 9B by Igor Lisboa: keep Conceito DNA, Pulse, Trends and Updates as modules under Mia, with their current names. Pending Beatriz's confirmation. |
+| D-39 | Paid boosts ("Impulsionamentos") and feed simulator | 2026-12-01 | Answer 10B by Igor Lisboa: leave both out of the roadmap. Pending Beatriz's confirmation. |
+| D-40 | "Assim não" feedback | 2026-12-01 | Answer 11B by Igor Lisboa: no change until Beatriz explains what to change. |
+| D-42 | Meaning of "10 expected users" | 2026-12-01 | Answer 13 by Igor Lisboa: both A and B (10 concurrent users and 10 active users per organization). Pending Beatriz's confirmation; the load-test sizing (NFR-031/032) must be re-checked against the combined meaning. |
+| D-43 | Idle sign-out period | 2026-12-01 | Answer 14 by Igor Lisboa: 8 hours by default, configurable. Pending Beatriz's confirmation. |
+| D-44 | AI budget and trend sources | 2026-12-01 | Answer 15 by Igor Lisboa: deferred to the next phase. Ambiguous: "next phase" after MVP is P2, but AI engines are P2/P3; to confirm. |
+| D-45 | Legal bases before real personal data | 2026-12-01 | Answer 16 by Igor Lisboa: B, no lawyer gate. **Flag:** this conflicts with D-17 (lawyer confirms bases before real personal data). Kept open until Beatriz confirms the change; D-17 stays binding. |
+| D-37 | Dashboard formulas and attention criteria | 2026-12-01 | Answers by Igor Lisboa: 8a growth card removed from the plan and moved to next phase; 8b productivity = share of planned content published on the planned date; 8c "Ação necessária" / "Atenção" by rules with thresholds (N days, X% drop), **thresholds still to be supplied by Beatriz**; 8d Mia Insights generated when the dashboard loads, cached for the day. Pending Beatriz's confirmation. |
+| D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-01 | Answers by Igor Lisboa: 12a D-09 grace period 3 days, **configurable by environment variable**; 12b D-11 **one invoices table with a type field** (flag: conflicts with the rule that the two financial contexts stay separate; needs Beatriz's confirmation); 12c D-19 fixed technical states, labels renameable (for now); 12d D-23 dark palette derived from the MídiaOS candidate; 12e D-25 assume and build, swappable; 12f PRO-003 **step editor on phones now** (flag: changes MVP scope and reverses the earlier single-page decision; roadmap and production-approval spec must be updated); 12g D-32 to D-38 confirmed. Pending Beatriz's confirmation. |
 
 ## Decided
 
 | # | Decision | Date | Outcome |
 | --- | --- | --- | --- |
+| D-32 | Product name | 2026-12-01 | Answer 1B by Igor Lisboa: rename everything to **MídiaOS** (UI, emails, titles, logo). Pending Beatriz's confirmation. Rename not yet applied; code and specs still say Conceito OS. |
+| D-33 | Visual identity | 2026-12-01 | Answer 2B by Igor Lisboa: adopt the **MídiaOS** direction (candidate palette in [design system](../ux/design-system.md)). Pending Beatriz's confirmation; tokens in code not yet changed. The "bea. MÍDIA" agency brand is not covered by this answer. |
+| D-34 | Font pair | 2026-12-01 | Answer 3A by Igor Lisboa: Plus Jakarta Sans + Inter, self-hosted (follows D-15). Pending Beatriz's confirmation. |
+| D-35 | Sidebar items | 2026-12-01 | Answer 4A by Igor Lisboa: 12 mockup items; CRM and Biblioteca live under Clientes; Automações stays out until P3. Paid boosts and feed simulator need a description before any module. Pending Beatriz's confirmation. |
+| D-36 | Mia | 2026-12-01 | Answer 5B by Igor Lisboa: engines are renamed to Mia capabilities. Lab and Radar match by name; mapping for DNA, Pulse, Trends and Updates is open (see Open items below). Pending Beatriz's confirmation. |
+| D-37 | Dashboard formulas | 2026-12-01 | Answer 6A by Igor Lisboa: formulas and attention criteria to be defined now. Definitions not yet supplied; see Open items below. |
+| D-38 | Financeiro visibility | 2026-12-01 | Answer 7A by Igor Lisboa: owner/admin only; account managers' finance access becomes "No". Permission change not yet applied in code. Pending Beatriz's confirmation. |
 | D-04 | Database engine | 2026-11-16 | PostgreSQL only. MySQL removed at the owner's request (Igor Lisboa): read/write primary, optional read-only replica, local Docker PostgreSQL 17 for development and tests. Pending Beatriz's confirmation. Was: MySQL 8 (2026-11-01, Beatriz). |
 | — | Backend framework | 2026-11-01 | Django 5.2 LTS (product owner). See [docs/architecture.md](../../docs/architecture.md). |
 | — | Architecture of the content context | 2026-11-01 | Hexagonal + DDD tactical patterns in `production`; simple services in `clients` and `accounts`. |

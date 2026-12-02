@@ -35,7 +35,7 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 | Schedule/publish to networks | Yes | If permitted | Not by default | No | No |
 | Read metrics | All | Assigned | If permitted | Not by default | Own accounts only |
 | Prospect and move CRM | Yes | Only if an owner grants it per person (decided 2026-11-16, D-16) | Not by default | No | No |
-| Prices, contracts, internal finance | Full | Limited, configurable | No | No | Own published proposals/contracts only |
+| Prices, contracts, internal finance | Full | No (decided 2026-12-01, D-38, answer 7A; pending Beatriz's confirmation) | No | No | Own published proposals/contracts only |
 | Manage credentials and integrations | Yes | Not by default | No | No | Only authorize own accounts via secure flow |
 | Export/delete data | Yes, audited | Limited | No | No | Request own data per policy |
 
@@ -77,4 +77,4 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 
 - D-16 Permission flag granularity.
 - D-20 Job function → role mapping.
-- D-38 Financeiro visibility: mockup says exclusive to owner/admin; the matrix above gives account managers "Limited, configurable" access to prices and internal finance. Divergence, not decided.
+- D-38 Financeiro visibility: decided 2026-12-01 (answer 7A) — owner/admin only. Pending Beatriz's confirmation. Code not yet changed.

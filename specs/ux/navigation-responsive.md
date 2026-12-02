@@ -76,8 +76,9 @@ future sidebar destinations proposed above or resolve their full scope (D-02).
 
 ## Candidate sidebar from Beatriz's mockups (received 2026-12-01)
 
-The mockups show twelve sidebar items in this order. **Status: candidate, pending
-[D-35](../planning/risks-open-decisions.md).** Labels are pt-BR in the mockup; the
+The mockups show twelve sidebar items in this order. **Status: decided 2026-12-01
+(D-35, answer 4A: 12 items; CRM and Biblioteca under Clientes; Automações out until P3),
+pending Beatriz's confirmation.** Not yet built. Labels are pt-BR in the mockup; the
 English labels and routes below are PROPOSAL and follow the English-route rule.
 
 | # | Mockup label (pt-BR) | Mockup sub-line | Maps to (spec) | Phase | Visible to |
