@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.5
-updated: 2026-12-02
+version: 1.6
+updated: 2026-12-04
 ---
 
 # Conceito OS visual identity and design system
@@ -110,6 +110,7 @@ Consequence: lilac, nude pink and gray are **fill colors**. They MUST NOT be use
   role visibility and backend permissions remain authoritative (NAV-017, NAV-018).
 - **DSG-008** Add a darker "strong" variant of the primary color for links, focus rings, active states and borders, reaching ≥ 4.5:1 on `background`. Value chosen by the designer. PROPOSAL, follows from the contrast check.
 - **DSG-009** Semantic status colors (success, warning, error, info) with accessible contrast, never conveying meaning by color alone. PROPOSAL.
+- **DSG-015** Internal CRUD screens use a shared visual language: a page header with grouped actions, readable-width forms with a distinct action footer, compact collapsible filter panels with an explicit reset action, bordered data-table containers that become labeled cards on phones, and dedicated workflow cards for board views. Existing permissions, filter URLs and server-side behavior remain authoritative.
 
 ## Visual reference
 
@@ -121,6 +122,11 @@ themes. Local Chromium checks covered six viewport widths (360–1440 px), theme
 persistence, account/logout, mobile menu/Escape and zero horizontal page overflow;
 axe-core WCAG A/AA checks covered the public pages, dashboard, reports and account
 at mobile/desktop widths in light/dark themes. This is not a screen-reader audit.
+
+Evidence for DSG-015: the shared CRUD primitives in `web/static/css/app.css` and
+the client, task, CRM, production, report, audit and team templates under
+`web/templates/`. Django tests cover the unchanged filter and permission behavior;
+the table card labels and form/filter layout are CSS-responsive at 760 px.
 
 `Conceito_OS_Especificacao_Completa_Visual.pdf` (approved moodboard and wireframes) — not in this repository yet; suggested location: a folder under docs/ (not created yet).
 

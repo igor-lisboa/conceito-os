@@ -2,22 +2,24 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Clients" %}</h1>
-  <p><a class="button" href="{% url 'client_create' %}">{% trans "New client" %}</a></p>
+  <div class="page-header">
+    <div><h1>{% trans "Clients" %}</h1></div>
+    <div class="page-actions"><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}{% include 'components/icon.html' with name='arrow' %}</a></div>
+  </div>
 
   {% if clients %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "Brand" %}</th><th>{% trans "Client approval" %}</th></tr></thead>
       <tbody>
         {% for client in clients %}
           <tr>
-            <td><a href="{% url 'client_detail' client.pk %}">{{ client.name }}</a></td>
-            <td>{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</td>
+            <td data-label="{% trans 'Brand' %}"><a class="entity-cell" href="{% url 'client_detail' client.pk %}"><span class="entity-avatar">{{ client.name|first|upper }}</span><strong>{{ client.name }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></td>
+            <td data-label="{% trans 'Client approval' %}"><span class="state-badge">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span></td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
-    <p class="card">{% trans "No clients available for you yet." %}</p>
+    <div class="card empty-state">{% include 'components/icon.html' with name='users' %}<h2>{% trans "No clients available for you yet." %}</h2><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}</a></div>
   {% endif %}
 {% endblock %}

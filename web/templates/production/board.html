@@ -4,13 +4,13 @@
 {% block title %}{% trans "Board" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Production board" %}</h1>
+  <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div></div>
 
   <details class="filters card"{% if filters.active %} open{% endif %}>
     <summary>{% trans "Filters" %}</summary>
-    <form method="get" class="actions">
+    <form method="get" class="filter-form filter-form-wide">
       {{ filters.as_p }}
-      <button class="button-secondary">{% trans "Filter" %}</button>
+      <div class="filter-actions"><a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>
     </form>
   </details>
 
@@ -33,7 +33,7 @@
       </section>
     {% endfor %}
   </div>
-  <p><small>{% trans "Drag a card to the next stage when the team can move it by hand. Approvals, scheduling and publishing are on the piece page. Each change is recorded." %}</small></p>
+  <p class="page-note"><small>{% trans "Drag a card to the next stage when the team can move it by hand. Approvals, scheduling and publishing are on the piece page. Each change is recorded." %}</small></p>
 
   {{ drag_moves|json_script:"board-drag-moves" }}
   <script>

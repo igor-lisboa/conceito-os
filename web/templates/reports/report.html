@@ -23,20 +23,20 @@
   </form>
 
   {% if client %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}
           <tr>
-            <td>{{ row.platform }}</td>
-            <td>{{ row.metric }}</td>
-            <td>{% if row.missing %}<span class="state-badge">{% trans "N/D" %}</span>{% else %}{{ row.value }}{% endif %}</td>
+            <td data-label="{% trans 'Network' %}">{{ row.platform }}</td>
+            <td data-label="{% trans 'Metric' %}">{{ row.metric }}</td>
+            <td data-label="{% trans 'Value' %}">{% if row.missing %}<span class="state-badge">{% trans "N/D" %}</span>{% else %}{{ row.value }}{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     <p><small>{% trans "N/D means no value was entered for this month. No number is estimated." %}</small></p>
-    {% if can_enter %}<p><a class="button" href="{% url 'metric_entry' %}">{% trans "Enter a value" %}</a></p>{% endif %}
+    {% if can_enter %}<p class="page-actions"><a class="button button-primary" href="{% url 'metric_entry' %}">{% trans "Enter a value" %}</a></p>{% endif %}
   {% else %}
     <div class="card empty-state">{% include 'components/icon.html' with name='chart' %}<h2>{% trans "No clients available for you yet." %}</h2></div>
   {% endif %}

@@ -4,29 +4,31 @@
 {% block title %}{% trans "Audit log" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Audit log" %}</h1>
-  <form method="get" class="card actions">
-    <label for="action-filter">{% trans "Action starts with" %}</label>
-    <input type="text" name="action" id="action-filter" value="{{ request.GET.action }}" placeholder="content.">
-    <button class="button-secondary">{% trans "Filter" %}</button>
-  </form>
+  <div class="page-header"><div><h1>{% trans "Audit log" %}</h1></div></div>
+  <details class="filters card"{% if request.GET.action %} open{% endif %}>
+    <summary>{% trans "Filters" %}</summary>
+    <form method="get" class="filter-form">
+      <p><label for="action-filter">{% trans "Action starts with" %}</label><input type="text" name="action" id="action-filter" value="{{ request.GET.action }}" placeholder="content."></p>
+      <div class="filter-actions"><a class="button button-secondary" href="{% url 'audit_log' %}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>
+    </form>
+  </details>
 
   {% if events %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "When" %}</th><th>{% trans "Who" %}</th><th>{% trans "Action" %}</th><th>{% trans "Item" %}</th></tr></thead>
       <tbody>
         {% for event in events %}
           <tr>
-            <td>{{ event.created_at }}</td>
-            <td>{{ event.actor.email|default:"—" }}</td>
-            <td><code>{{ event.action }}</code></td>
-            <td>{{ event.entity_type }} #{{ event.entity_id }}</td>
+            <td data-label="{% trans 'When' %}">{{ event.created_at }}</td>
+            <td data-label="{% trans 'Who' %}">{{ event.actor.email|default:"—" }}</td>
+            <td data-label="{% trans 'Action' %}"><code>{{ event.action }}</code></td>
+            <td data-label="{% trans 'Item' %}">{{ event.entity_type }} #{{ event.entity_id }}</td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
-    {% if page_obj.has_next %}<p><a href="?page={{ page_obj.next_page_number }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}">{% trans "Next page" %}</a></p>{% endif %}
+    </table></div>
+    {% if page_obj.has_next %}<p class="pagination"><a class="button button-secondary" href="?page={{ page_obj.next_page_number }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}">{% trans "Next page" %}</a></p>{% endif %}
   {% else %}
-    <p class="card">{% trans "No events match this filter." %}</p>
+    <div class="card empty-state">{% include 'components/icon.html' with name='shield' %}<h2>{% trans "No events match this filter." %}</h2></div>
   {% endif %}
 {% endblock %}

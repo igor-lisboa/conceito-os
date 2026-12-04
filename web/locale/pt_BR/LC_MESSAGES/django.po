@@ -1229,6 +1229,9 @@ msgstr "Conteúdos agendados e planejados, visão mensal"
 msgid "Filters"
 msgstr "Filtros"
 
+msgid "Clear filters"
+msgstr "Limpar filtros"
+
 msgid ""
 "Drag a card to the next stage when the team can move it by hand. Approvals, "
 "scheduling and publishing are on the piece page. Each change is recorded."

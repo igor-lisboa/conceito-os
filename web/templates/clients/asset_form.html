@@ -4,10 +4,9 @@
 {% block content %}
   <h1>{% trans "Add to library" %} · {{ client_record.name }}</h1>
   <p class="card">{% trans "Paste the link to the file (Drive, Dropbox or similar). The file itself stays there." %}</p>
-  <form method="post" class="card">
+  <form method="post" class="card crud-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Save link" %}</button>
-    <a href="{% url 'client_detail' client_record.pk %}">{% trans "Cancel" %}</a>
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'client_detail' client_record.pk %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save link" %}</button></div>
   </form>
 {% endblock %}

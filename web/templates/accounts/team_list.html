@@ -4,72 +4,71 @@
 {% block title %}{% trans "Team" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Team" %}</h1>
-  <p><a class="button" href="{% url 'team_invite' %}">{% trans "Invite person" %}</a></p>
+  <div class="page-header"><div><h1>{% trans "Team" %}</h1></div><div class="page-actions"><a class="button button-primary" href="{% url 'team_invite' %}">{% trans "Invite person" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
-  <table>
+  <div class="table-shell"><table class="data-table">
     <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th></th></tr></thead>
     <tbody>
       {% for member in members %}
         <tr>
-          <td>{{ member.user.email }}</td>
-          <td>{{ member.get_role_display }}</td>
-          <td>
+          <td data-label="{% trans 'Email' %}"><div class="entity-cell"><span class="entity-avatar">{{ member.user.email|first|upper }}</span><strong>{{ member.user.email }}</strong></div></td>
+          <td data-label="{% trans 'Role' %}"><span class="state-badge">{{ member.get_role_display }}</span></td>
+          <td data-label="{% trans 'Clients' %}">
             {% if member.role == 'owner' %}{% trans "All clients" %}{% else %}
               {% for access in member.client_accesses.all %}{{ access.client.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None" %}{% endfor %}
             {% endif %}
           </td>
-          <td>
+          <td data-label="{% trans 'CRM' %}">
             {% if member.role == 'account_manager' %}
               <form method="post" action="{% url 'team_crm_access' member.pk %}">
                 {% csrf_token %}
                 {% if member.crm_access %}
                   <input type="hidden" name="allowed" value="0">
-                  <button class="button-secondary">{% trans "Stop CRM access" %}</button>
+                  <button class="button-secondary button-small">{% trans "Stop CRM access" %}</button>
                 {% else %}
                   <input type="hidden" name="allowed" value="1">
-                  <button class="button-secondary">{% trans "Allow CRM access" %}</button>
+                  <button class="button-secondary button-small">{% trans "Allow CRM access" %}</button>
                 {% endif %}
               </form>
             {% elif member.role == 'owner' %}{% trans "Always" %}{% endif %}
           </td>
-          <td>
+          <td class="row-actions" data-label="{% trans 'Action' %}">
             {% if member.pk != request.membership.pk %}
               <form method="post" action="{% url 'team_remove' member.pk %}">
                 {% csrf_token %}
-                <button class="button-secondary">{% trans "Remove access" %}</button>
+                <button class="link-button danger-link">{% trans "Remove access" %}</button>
               </form>
             {% endif %}
           </td>
         </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 
-  <section>
+  <section class="subsection">
     <h2>{% trans "Removed people" %}</h2>
     <p>{% trans "Their access is off. Their records stay. Anonymizing replaces their name and email; this cannot be undone." %}</p>
     {% if removed_members %}
-      <table>
+      <div class="table-shell"><table class="data-table">
         <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Removed on" %}</th><th></th></tr></thead>
         <tbody>
           {% for member, anonymized in removed_members %}
             <tr>
-              <td>{% if anonymized %}{% trans "Anonymized" %}{% else %}{{ member.user.email }}{% endif %}</td>
-              <td>{{ member.get_role_display }}</td>
-              <td>{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
-              <td>
+              <td data-label="{% trans 'Email' %}">{% if anonymized %}{% trans "Anonymized" %}{% else %}{{ member.user.email }}{% endif %}</td>
+              <td data-label="{% trans 'Role' %}">{{ member.get_role_display }}</td>
+              <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
+              <td data-label="{% trans 'Action' %}">
                 {% if not anonymized %}
                   <form method="post" action="{% url 'team_anonymize' member.pk %}">
                     {% csrf_token %}
-                    <button class="button-secondary">{% trans "Anonymize personal data" %}</button>
+                    <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
                   </form>
                 {% endif %}
               </td>
             </tr>
           {% endfor %}
         </tbody>
-      </table>
+      </table></div>
     {% else %}
       <p>{% trans "No removed people." %}</p>
     {% endif %}

@@ -4,12 +4,10 @@
 {% block title %}{% trans "Enter a value" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Enter a value" %}</h1>
-  <p class="card">{% trans "Type the number as it appears in the network's insights. Entering the same month again updates the value." %}</p>
-  <form method="post" class="card">
+  <div class="page-header form-page-header"><div><h1>{% trans "Enter a value" %}</h1><p>{% trans "Type the number as it appears in the network's insights. Entering the same month again updates the value." %}</p></div></div>
+  <form method="post" class="card crud-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Save value" %}</button>
-    <a href="{% url 'report' %}">{% trans "Back to report" %}</a>
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'report' %}">{% trans "Back to report" %}</a><button type="submit" class="button-primary">{% trans "Save value" %}</button></div>
   </form>
 {% endblock %}

@@ -2,32 +2,33 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Content" %}</h1>
+  <div class="page-header">
+    <div><h1>{% trans "Content" %}</h1></div>
+    <div class="page-actions"><a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a></div>
+  </div>
 
   <details class="filters card"{% if request.GET %} open{% endif %}>
     <summary>{% trans "Filters" %}</summary>
-    <form method="get">
+    <form method="get" class="filter-form">
       {{ filter_form.as_p }}
-      <button type="submit" class="button-secondary">{% trans "Filter" %}</button>
+      <div class="filter-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Clear filters" %}</a><button type="submit" class="button-primary">{% trans "Filter" %}</button></div>
     </form>
   </details>
 
-  <p><a class="button" href="{% url 'content_create' %}">{% trans "New content" %}</a></p>
-
   {% if items %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Client" %}</th><th>{% trans "Stage" %}</th></tr></thead>
       <tbody>
         {% for item in items %}
           <tr>
-            <td><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
-            <td>{{ item.client.name }}</td>
-            <td><span class="state-badge">{{ item.get_state_display }}</span></td>
+            <td data-label="{% trans 'Title' %}"><a class="row-link" href="{% url 'content_detail' item.pk %}"><strong>{{ item.title }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></td>
+            <td data-label="{% trans 'Client' %}">{{ item.client.name }}</td>
+            <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
-    <p class="card">{% trans "No content found." %}</p>
+    <div class="card empty-state">{% include 'components/icon.html' with name='layers' %}<h2>{% trans "No content found." %}</h2><a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}</a></div>
   {% endif %}
 {% endblock %}

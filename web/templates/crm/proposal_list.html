@@ -4,23 +4,19 @@
 {% block title %}{% trans "Proposals" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Proposals" %}</h1>
-  <p class="actions">
-    <a class="button" href="{% url 'proposal_create' %}">{% trans "New proposal" %}</a>
-    <a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Leads" %}</a>
-  </p>
+  <div class="page-header"><div><h1>{% trans "Proposals" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Leads" %}</a><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
   {% if proposals %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Amount (BRL)" %}</th><th>{% trans "Status" %}</th><th>{% trans "Update" %}</th></tr></thead>
       <tbody>
         {% for proposal in proposals %}
           <tr>
-            <td>{{ proposal.title }}<br><small>{% if proposal.client %}{{ proposal.client.name }}{% elif proposal.lead %}{{ proposal.lead.name }}{% endif %}</small></td>
-            <td>R$ {{ proposal.amount }}</td>
-            <td><span class="state-badge">{{ proposal.get_status_display }}</span></td>
-            <td>
-              <form method="post" action="{% url 'proposal_status' proposal.pk %}" class="actions">
+            <td data-label="{% trans 'Title' %}"><strong>{{ proposal.title }}</strong><br><small class="muted">{% if proposal.client %}{{ proposal.client.name }}{% elif proposal.lead %}{{ proposal.lead.name }}{% endif %}</small></td>
+            <td data-label="{% trans 'Amount (BRL)' %}"><strong>R$ {{ proposal.amount }}</strong></td>
+            <td data-label="{% trans 'Status' %}"><span class="state-badge">{{ proposal.get_status_display }}</span></td>
+            <td data-label="{% trans 'Update' %}">
+              <form method="post" action="{% url 'proposal_status' proposal.pk %}" class="inline-editor">
                 {% csrf_token %}
                 <label class="visually-hidden" for="status-{{ proposal.pk }}">{% trans "Status" %}</label>
                 <select name="status" id="status-{{ proposal.pk }}">
@@ -28,14 +24,14 @@
                     <option value="{{ value }}"{% if value == proposal.status %} selected{% endif %}>{{ label }}</option>
                   {% endfor %}
                 </select>
-                <button class="button-secondary">{% trans "Save" %}</button>
+                <button class="button-secondary button-small">{% trans "Save" %}</button>
               </form>
             </td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
-    <p class="card">{% trans "No proposals yet." %}</p>
+    <div class="card empty-state">{% include 'components/icon.html' with name='trend' %}<h2>{% trans "No proposals yet." %}</h2><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}</a></div>
   {% endif %}
 {% endblock %}

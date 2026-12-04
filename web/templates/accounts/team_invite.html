@@ -4,12 +4,10 @@
 {% block title %}{% trans "Invite person" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Invite person" %}</h1>
-  <p class="card">{% trans "We will email a link so they can create their own password." %}</p>
-  <form method="post" class="card">
+  <div class="page-header form-page-header"><div><h1>{% trans "Invite person" %}</h1><p>{% trans "We will email a link so they can create their own password." %}</p></div></div>
+  <form method="post" class="card crud-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{% trans "Send invitation" %}</button>
-    <a href="{% url 'team_list' %}">{% trans "Cancel" %}</a>
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'team_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Send invitation" %}</button></div>
   </form>
 {% endblock %}
