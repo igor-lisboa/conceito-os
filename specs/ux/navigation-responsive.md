@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 1.5
-updated: 2026-12-01
+version: 1.6
+updated: 2026-12-04
 ---
 
 # Navigation and responsiveness
@@ -121,12 +121,17 @@ English labels and routes below are PROPOSAL and follow the English-route rule.
   contact validation, CSRF, URL encoding, escaping and absence of outgoing email.
 - `apps/core/tests/test_theme_toggle.py`, `test_theme_contrast.py`, `test_i18n.py`:
   theme controls, existing contrast pairs and language selection/catalog.
+- NAV-012: Chrome layout checks on the rendered Django pages at 320–1440 px
+  covered the closed and open menus, board columns and long table values in
+  English and Portuguese.
 
 ## Behavior rules
 
 - **NAV-010** Filters reflected in the URL when possible.
 - **NAV-011** Back preserves context; navigation keeps the selected client.
 - **NAV-012** No unnecessary horizontal scrolling on desktop or mobile.
+  Workspace menus fit within the viewport. The leads and production boards wrap
+  their stage columns into rows as space narrows and stack them on phones.
 - **NAV-013** Forms, uploads, alerts and confirmations work by touch and keyboard.
 - **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible.
 

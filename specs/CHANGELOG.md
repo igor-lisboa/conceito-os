@@ -1,5 +1,7 @@
 # Spec changelog
 
+- 2026-12-04 · ux/navigation-responsive.md (NAV-012), workspace styles and proposal list template · wrapped board columns and kept menus and long table values within the available width.
+
 - 2026-12-04 · ux/design-system.md (DSG-015), web/static/css/app.css, CRUD and filter templates · unified the internal CRUD experience with shared page actions, readable forms, collapsible filters with reset actions, responsive labeled data cards, empty states and workflow-board styling; no permission or backend behavior changed.
 
 Format: `YYYY-MM-DD · file(s) · change · reason`. Newest first.

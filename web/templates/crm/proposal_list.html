@@ -12,7 +12,14 @@
       <tbody>
         {% for proposal in proposals %}
           <tr>
-            <td data-label="{% trans 'Title' %}"><strong>{{ proposal.title }}</strong><br><small class="muted">{% if proposal.client %}{{ proposal.client.name }}{% elif proposal.lead %}{{ proposal.lead.name }}{% endif %}</small></td>
+            <td data-label="{% trans 'Title' %}">
+              <div>
+                <strong>{{ proposal.title }}</strong>
+                {% if proposal.client or proposal.lead %}
+                  <br><small class="muted">{% if proposal.client %}{{ proposal.client.name }}{% else %}{{ proposal.lead.name }}{% endif %}</small>
+                {% endif %}
+              </div>
+            </td>
             <td data-label="{% trans 'Amount (BRL)' %}"><strong>R$ {{ proposal.amount }}</strong></td>
             <td data-label="{% trans 'Status' %}"><span class="state-badge">{{ proposal.get_status_display }}</span></td>
             <td data-label="{% trans 'Update' %}">
