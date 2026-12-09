@@ -98,6 +98,12 @@ class AccountProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.initial_email = self.instance.email
 
+    @property
+    def email_changing(self):
+        """True when the submitted email is different from the saved one: only then is the password asked."""
+        submitted = (self.data.get("email") or "").strip().lower() if self.is_bound else ""
+        return bool(submitted) and submitted != self.initial_email
+
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():

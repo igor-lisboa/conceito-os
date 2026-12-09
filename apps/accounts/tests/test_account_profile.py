@@ -161,3 +161,44 @@ class TeamMemberEditTests(TestCase):
         self.client.force_login(outsider.user)
 
         self.assertEqual(self.client.get(reverse("team_edit", args=[self.manager.pk])).status_code, 404)
+
+
+class AccountFormGatesTests(TestCase):
+    """Only the parts the person needs are open: the current password (AUTH-025) and the password form."""
+
+    def setUp(self):
+        self.agency = make_organization()
+        self.membership = make_membership(self.agency, Role.CREATIVE, username="bia")
+        self.user = self.membership.user
+        self.user.set_password(PASSWORD)
+        self.user.save()
+        self.client.force_login(self.user)
+
+    def test_the_current_password_field_is_hidden_when_the_email_is_not_changing(self):
+        response = self.client.get(reverse("account"))
+
+        self.assertContains(response, 'name="current_password"')
+        self.assertContains(response, "data-gated-field hidden")
+
+    def test_the_current_password_field_is_shown_when_the_email_is_changing(self):
+        response = self.client.post(reverse("account"), {
+            "section": "profile", "first_name": "", "last_name": "", "email": "nova@example.com",
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "data-gated-field>", status_code=400)
+        self.assertNotContains(response, "data-gated-field hidden", status_code=400)
+        self.assertContains(response, "Enter your current password to change your email.", status_code=400)
+
+    def test_the_password_form_is_closed_by_default(self):
+        response = self.client.get(reverse("account"))
+
+        self.assertContains(response, '<details class="card account-disclosure" id="password">')
+
+    def test_the_password_form_opens_when_it_has_errors(self):
+        response = self.client.post(reverse("account"), {
+            "section": "password", "old_password": "errada", "new_password1": "x", "new_password2": "y",
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, 'id="password" open', status_code=400)

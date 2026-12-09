@@ -49,7 +49,6 @@
           <summary aria-label="{% trans 'Account menu' %}"><span class="user-avatar">{{ user.get_full_name|default:user.username|first|upper }}</span><span class="account-name">{{ user.get_full_name|default:user.username }}</span>{% include 'components/icon.html' with name='chevron' %}</summary>
           <div class="dropdown-panel"><div class="account-identity"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.email }}</small></div>
             <a href="{% url 'account' %}">{% include 'components/icon.html' with name='user' %}{% trans "Account" %}</a>
-            <a href="{% url 'mfa_setup' %}">{% include 'components/icon.html' with name='shield' %}{% trans "Security" %}</a>
             {% include 'components/language_switch.html' %}
             <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">{% include 'components/icon.html' with name='logout' %}{% trans "Log out" %}</button></form>
           </div>

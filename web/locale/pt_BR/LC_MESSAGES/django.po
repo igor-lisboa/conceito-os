@@ -1122,9 +1122,7 @@ msgstr ""
 "abaixo, ou abra o link no celular:"
 
 msgid "QR code for your authenticator app"
-msgstr ""
-"QR code para o seu aplicativo autenticador2. Adicione uma conta com esta "
-"chave, ou abra o link abaixo no celular:"
+msgstr "QR code para o seu aplicativo autenticador"
 
 msgid "3. Type the 6-digit code the app shows now:"
 msgstr "3. Digite o código de 6 dígitos que o aplicativo mostra agora:"
@@ -2050,3 +2048,41 @@ msgstr "A confirmação em duas etapas não está ativa."
 
 msgid "Two-step sign-in is off."
 msgstr "A confirmação em duas etapas foi desligada."
+
+msgid "Your name, sign-in email, password and two-step sign-in."
+msgstr "Seu nome, o email de acesso, a senha e a verificação em duas etapas."
+
+msgid "Your name, and the email you sign in with."
+msgstr "Seu nome e o email com que você entra."
+
+msgid "Changing it signs out your other browsers."
+msgstr "Alterá-la desconecta seus outros navegadores."
+
+msgid "On"
+msgstr "Ativada"
+
+msgid "Off"
+msgstr "Desativada"
+
+msgid "After your password, you enter a code from your authenticator app."
+msgstr ""
+"Depois da senha, você digita um código do seu aplicativo autenticador."
+
+msgid ""
+"Adds a code from an authenticator app after your password, each time you "
+"sign in."
+msgstr ""
+"Pede um código do aplicativo autenticador depois da senha, sempre que você "
+"entra."
+
+msgid "Can't scan it? Enter this key in the app:"
+msgstr "Não consegue escanear? Digite esta chave no aplicativo:"
+
+msgid "Open an authenticator app on your phone."
+msgstr "Abra um aplicativo autenticador no seu celular."
+
+msgid "Scan the code, or enter the key."
+msgstr "Escaneie o código ou digite a chave."
+
+msgid "Type the 6-digit code the app shows now."
+msgstr "Digite o código de 6 dígitos que o aplicativo mostra agora."

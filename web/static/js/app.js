@@ -74,4 +74,16 @@
   window.matchMedia("(min-width: 1024px)").addEventListener("change", function (event) {
     if (event.matches && document.body.classList.contains("menu-open")) setMenu(false);
   });
+  // Account page: ask for the current password only once the email is being changed.
+  // The server still checks it (AUTH-025); without this script the field is shown after a failed save.
+  document.querySelectorAll("form[data-email-gate]").forEach(function (form) {
+    const email = form.querySelector("input[name=email]");
+    const gated = form.querySelector("[data-gated-field]");
+    if (!email || !gated) return;
+    const original = (form.dataset.originalEmail || "").trim().toLowerCase();
+    email.addEventListener("input", function () {
+      const value = email.value.trim().toLowerCase();
+      gated.hidden = value === "" || value === original;
+    });
+  });
 })();

@@ -4,52 +4,131 @@
 {% block title %}{% trans "Account" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Account" %}</h1></div></div>
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Account" %}</h1>
+      <p>{% trans "Your name, sign-in email, password and two-step sign-in." %}</p>
+    </div>
+  </div>
 
-  <form method="post" class="card crud-form account-section" id="profile">
-    {% csrf_token %}
-    <input type="hidden" name="section" value="profile">
-    <h2>{% trans "Your details" %}</h2>
-    {{ profile.as_p }}
-    <p class="form-help">{% trans "Emails from MídiaOS are sent in the website language you chose with the language selector:" %} <strong>{{ email_language }}</strong></p>
-    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
-  </form>
+  <div class="account-page">
 
-  <form method="post" class="card crud-form account-section" id="password">
-    {% csrf_token %}
-    <input type="hidden" name="section" value="password">
-    <h2>{% trans "Password" %}</h2>
-    {{ password.as_p }}
-    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Change password" %}</button></div>
-  </form>
-
-  <section class="card crud-form account-section" id="security">
-    <h2>{% trans "Two-step sign-in" %}</h2>
-    {% if mfa_device.confirmed %}
-      <p>{% trans "Two-step sign-in is on. You will be asked for a code from your app after your password." %}</p>
-      <form method="post" action="{% url 'mfa_disable' %}" class="account-subform">
+    <section class="account-section card" id="profile" aria-labelledby="profile-title">
+      <div class="account-intro">
+        <h2 id="profile-title">{% trans "Your details" %}</h2>
+        <p>{% trans "Your name, and the email you sign in with." %}</p>
+      </div>
+      <form method="post" class="account-body" data-email-gate data-original-email="{{ profile.initial_email }}">
         {% csrf_token %}
-        <p class="form-help">{% trans "To turn it off, enter your current password." %}</p>
-        {{ mfa_disable_form.as_p }}
-        <button type="submit" class="button-secondary">{% trans "Turn off two-step sign-in" %}</button>
+        <input type="hidden" name="section" value="profile">
+        {{ profile.non_field_errors }}
+        {% for field in profile %}{% if field.name != "current_password" %}
+          <div class="account-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endif %}{% endfor %}
+        {# The current password is asked only when the email is being changed (AUTH-025). #}
+        <div class="account-field" data-gated-field{% if not profile.email_changing and not profile.current_password.errors %} hidden{% endif %}>
+          <label for="{{ profile.current_password.id_for_label }}">{{ profile.current_password.label }}</label>
+          {{ profile.current_password }}
+          <p class="form-help">{{ profile.current_password.help_text }}</p>
+          {{ profile.current_password.errors }}
+        </div>
+        <p class="form-help">{% trans "Emails from MídiaOS are sent in the website language you chose with the language selector:" %} <strong>{{ email_language }}</strong></p>
+        <div class="account-actions">
+          <button type="submit" class="button-primary">{% trans "Save" %}</button>
+        </div>
       </form>
-    {% else %}
-      <ol class="mfa-steps">
-        <li>{% trans "Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar)." %}</li>
-        <li>{% trans "Scan this code with the app, or add an account with the key below, or open the link on the phone:" %}
-          {% if mfa_qr_svg %}<div class="mfa-qr" role="img" aria-label="{% trans 'QR code for your authenticator app' %}">{{ mfa_qr_svg|safe }}</div>{% endif %}
-          <p><code>{{ mfa_device.secret }}</code></p>
-          <p><a href="{{ mfa_uri }}">{% trans "Open in my authenticator app" %}</a></p>
-        </li>
-        <li>
-          {% trans "Type the 6-digit code the app shows now:" %}
-          <form method="post" action="{% url 'mfa_setup' %}" class="account-subform">
+    </section>
+
+    {# Closed by default: opens only when the person asks to change the password, or when that form has errors. #}
+    <details class="card account-disclosure" id="password"{% if password.errors or password.non_field_errors %} open{% endif %}>
+      <summary>
+        <span class="account-intro-text">
+          <span class="account-title">{% trans "Password" %}</span>
+          <span class="account-hint">{% trans "Changing it signs out your other browsers." %}</span>
+        </span>
+        <span class="account-summary-action">{% trans "Change password" %}{% include "components/icon.html" with name="chevron" %}</span>
+      </summary>
+      <form method="post" class="account-body account-body-plain">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="password">
+        {{ password.non_field_errors }}
+        {% for field in password %}
+          <div class="account-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <div class="account-actions">
+          <button type="submit" class="button-primary">{% trans "Save new password" %}</button>
+        </div>
+      </form>
+    </details>
+
+    <section class="account-section card" id="security" aria-labelledby="security-title">
+      <div class="account-intro">
+        <h2 id="security-title">{% trans "Two-step sign-in" %}</h2>
+        {% if mfa_device.confirmed %}
+          <span class="account-status is-on">{% trans "On" %}</span>
+          <p>{% trans "After your password, you enter a code from your authenticator app." %}</p>
+        {% else %}
+          <span class="account-status">{% trans "Off" %}</span>
+          <p>{% trans "Adds a code from an authenticator app after your password, each time you sign in." %}</p>
+        {% endif %}
+      </div>
+
+      {% if mfa_device.confirmed %}
+        <form method="post" action="{% url 'mfa_disable' %}" class="account-body">
+          {% csrf_token %}
+          <h3 class="account-subtitle">{% trans "Turn off two-step sign-in" %}</h3>
+          <p class="form-help">{% trans "To turn it off, enter your current password." %}</p>
+          {% for field in mfa_disable_form %}
+            <div class="account-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+          <div class="account-actions">
+            <button type="submit" class="button-secondary">{% trans "Turn off two-step sign-in" %}</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="account-body mfa-setup">
+          <div class="mfa-scan">
+            {% if mfa_qr_svg %}
+              <div class="mfa-qr" role="img" aria-label="{% trans 'QR code for your authenticator app' %}">{{ mfa_qr_svg|safe }}</div>
+            {% endif %}
+            <p class="form-help">{% trans "Can't scan it? Enter this key in the app:" %}</p>
+            <code class="mfa-key">{{ mfa_device.secret }}</code>
+            <p><a href="{{ mfa_uri }}">{% trans "Open in my authenticator app" %}</a></p>
+          </div>
+          <form method="post" action="{% url 'mfa_setup' %}" class="mfa-confirm">
             {% csrf_token %}
-            {{ mfa_form.as_p }}
-            <button type="submit" class="button-primary">{% trans "Turn on" %}</button>
+            <ol class="mfa-steps">
+              <li>{% trans "Open an authenticator app on your phone." %}</li>
+              <li>{% trans "Scan the code, or enter the key." %}</li>
+              <li>{% trans "Type the 6-digit code the app shows now." %}</li>
+            </ol>
+            {% for field in mfa_form %}
+              <div class="account-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+            <div class="account-actions">
+              <button type="submit" class="button-primary">{% trans "Turn on" %}</button>
+            </div>
           </form>
-        </li>
-      </ol>
-    {% endif %}
-  </section>
+        </div>
+      {% endif %}
+    </section>
+
+  </div>
 {% endblock %}
