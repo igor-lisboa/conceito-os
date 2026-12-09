@@ -2,8 +2,8 @@
 id: cal
 status: draft
 phase: MVP (calendar) / P2 (seasonal and assisted generation)
-version: 1.5
-updated: 2026-11-16
+version: 1.7
+updated: 2026-12-09
 ---
 
 # Editorial calendar and seasonality
@@ -18,6 +18,7 @@ updated: 2026-11-16
 - **CAL-003** Drag to change date MUST validate rules (e.g. can't move an approved piece without re-approval if the date is part of what was approved — PROPOSAL); the change updates the related task. Built for planned dates: drag opens a form that needs a reason, and pieces at or after client review and scheduled pieces cannot be dragged ([PRO-015](production-approval.md), [PRO-016](production-approval.md)). Tasks follow the piece (built): an open task of the piece that was due on the old planned day moves to the new day; other tasks keep their date. PROPOSAL, pending product owner confirmation.
 - **CAL-004** Duplicate a piece and open the editor from the calendar.
 - **CAL-005** Each entry contains: goal, audience, pillar, format, hook, script/copy, CTA, date, media and status.
+- **CAL-012** The calendar also lists tasks with a due date in the month, next to the pieces. Every entry shows its status: a piece shows its stage; a task shows open, done or overdue (past its due date and not done). Client and owner filters apply to tasks; the channel, stage and campaign filters hide them. The calendar explains what it shows (pieces with a planned or scheduled date, tasks with a due date). *Decided 2026-12-09 (answer 2A, Igor Lisboa); pending Beatriz's confirmation. Built.*
 - **CAL-006** 30/60/90-day planning per client, platform, format, owner and campaign.
 - **CAL-011** Timezone per agency; publishing date/time per channel. Dates are stored in UTC and shown in the agency timezone.
 
@@ -52,3 +53,4 @@ updated: 2026-11-16
 - Filters by client, channel, owner and state on the calendar and board (CAL-001): `apps/production/tests/test_planning_filters.py`
 - Tasks follow the planned date (CAL-003): `apps/production/tests/test_task_follows_planned_date.py`
 - Calendar views, planned pieces and drag (CAL-001, CAL-003): `apps/production/tests/test_planned_date.py`, `apps/production/tests/test_comments_and_planning.py`
+- Tasks and statuses on the calendar (CAL-012): `apps/production/tests/test_calendar_tasks.py`

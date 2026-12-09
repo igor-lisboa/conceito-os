@@ -22,9 +22,16 @@
         {% for item in items %}
           <a class="card-link" href="{% url 'content_detail' item.pk %}"
              {% if item.can_drag %}draggable="true" data-content-id="{{ item.pk }}" data-state="{{ item.state }}" data-title="{{ item.title }}"{% endif %}>
-            <span class="card">
-              <strong>{{ item.title }}</strong><br>
-              <small>{{ item.client.name }}</small>
+            <span class="card board-card">
+              <span class="board-card-top">
+                <span class="board-channel">{{ item.get_channel_display }}</span>
+                {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% endif %}
+              </span>
+              <strong class="board-card-title">{{ item.title }}</strong>
+              <span class="board-card-foot">
+                <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
+                {% if item.owner %}<span class="owner-chip" title="{{ item.owner.email }}" aria-label="{% trans 'Responsible' %}: {{ item.owner.email }}">{{ item.owner.email|first|upper }}</span>{% endif %}
+              </span>
             </span>
           </a>
         {% empty %}

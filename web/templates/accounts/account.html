@@ -4,10 +4,46 @@
 {% block title %}{% trans "Account" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Account" %}</h1>
-  <form method="post" class="card">
+  <div class="page-header"><div><h1>{% trans "Account" %}</h1></div></div>
+
+  <form method="post" class="card crud-form account-section" id="profile">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">{% trans "Save" %}</button>
+    <input type="hidden" name="section" value="profile">
+    <h2>{% trans "Your details" %}</h2>
+    {{ profile.as_p }}
+    <p class="form-help">{% trans "Emails from MídiaOS are sent in the website language you chose with the language selector:" %} <strong>{{ email_language }}</strong></p>
+    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
   </form>
+
+  <form method="post" class="card crud-form account-section" id="password">
+    {% csrf_token %}
+    <input type="hidden" name="section" value="password">
+    <h2>{% trans "Password" %}</h2>
+    {{ password.as_p }}
+    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Change password" %}</button></div>
+  </form>
+
+  <section class="card crud-form account-section" id="security">
+    <h2>{% trans "Two-step sign-in" %}</h2>
+    {% if mfa_device.confirmed %}
+      <p>{% trans "Two-step sign-in is on. You will be asked for a code from your app after your password." %}</p>
+    {% else %}
+      <ol class="mfa-steps">
+        <li>{% trans "Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar)." %}</li>
+        <li>{% trans "Scan this code with the app, or add an account with the key below, or open the link on the phone:" %}
+          {% if mfa_qr_svg %}<div class="mfa-qr" role="img" aria-label="{% trans 'QR code for your authenticator app' %}">{{ mfa_qr_svg|safe }}</div>{% endif %}
+          <p><code>{{ mfa_device.secret }}</code></p>
+          <p><a href="{{ mfa_uri }}">{% trans "Open in my authenticator app" %}</a></p>
+        </li>
+        <li>
+          {% trans "Type the 6-digit code the app shows now:" %}
+          <form method="post" action="{% url 'mfa_setup' %}" class="account-subform">
+            {% csrf_token %}
+            {{ mfa_form.as_p }}
+            <button type="submit" class="button-primary">{% trans "Turn on" %}</button>
+          </form>
+        </li>
+      </ol>
+    {% endif %}
+  </section>
 {% endblock %}

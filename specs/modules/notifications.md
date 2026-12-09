@@ -2,8 +2,8 @@
 id: ntf
 status: partially-implemented
 phase: MVP (basic) / P3 (digests and intelligence alerts)
-version: 1.3
-updated: 2026-11-16
+version: 1.5
+updated: 2026-12-09
 ---
 
 # Notifications
@@ -21,7 +21,7 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - **NTF-007** MVP events: task assigned, review requested, client approved/requested changes, due date approaching, publishing failed, integration expired.
 - **NTF-008** (P3) Critical intelligence alerts per event; daily/weekly digests for Updates and Trends.
 - **NTF-009** Notifications to end clients only go through the apps/portal/email and never include internal data.
-- **NTF-010** Each person chooses the language of the emails they receive on their own account page, in English or pt-BR, and the email is written in that language. When nothing was chosen, emails use pt-BR. Confirmed: the pt-BR default matches the welcome and invitation emails.
+- **NTF-010** The emails a person receives are written in the language they chose, English or pt-BR. Since 2026-12-09 that is the website language: the one language control in the header sets both, and there is no second control on the account page. When nothing was chosen, emails use pt-BR. Confirmed: the pt-BR default matches the welcome and invitation emails. *Changed 2026-12-09 from a separate choice on the account page, at the product team's request. Decided 2026-12-09 (answer 1A, Igor Lisboa); pending Beatriz's confirmation.*
 
 ## Data
 
@@ -37,6 +37,6 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - Recipients and idempotency: `apps/notifications/tests/test_adapters.py`
 - Inbox, open and mark-read: `apps/notifications/tests/test_views.py`
 - Which content events notify: `apps/production/tests/application/test_notifications_events.py`
-- Email language per person (NTF-010): `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_account_language.py`
+- Email language per person (NTF-010): `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_website_language.py`
 
 Not built yet: notification preferences (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).

@@ -5,13 +5,35 @@
 
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Audit log" %}</h1></div></div>
-  <details class="filters card"{% if request.GET.action %} open{% endif %}>
-    <summary>{% trans "Filters" %}</summary>
-    <form method="get" class="filter-form">
-      <p><label for="action-filter">{% trans "Action starts with" %}</label><input type="text" name="action" id="action-filter" value="{{ request.GET.action }}" placeholder="content."></p>
-      <div class="filter-actions"><a class="button button-secondary" href="{% url 'audit_log' %}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>
-    </form>
-  </details>
+
+  <form method="get" class="card filter-form filter-form-wide audit-filters" aria-label="{% trans 'Filters' %}">
+    <p>
+      <label for="{{ filters.who.id_for_label }}">{{ filters.who.label }}</label>
+      {{ filters.who }}
+    </p>
+    <p>
+      <label for="{{ filters.client.id_for_label }}">{{ filters.client.label }}</label>
+      {{ filters.client }}
+    </p>
+    <p>
+      <label for="{{ filters.action.id_for_label }}">{{ filters.action.label }}</label>
+      {{ filters.action }}
+      <small class="helptext">{{ filters.action.help_text }}</small>
+    </p>
+    <p>
+      <label for="{{ filters.date_from.id_for_label }}">{{ filters.date_from.label }}</label>
+      {{ filters.date_from }}
+    </p>
+    <p>
+      <label for="{{ filters.date_to.id_for_label }}">{{ filters.date_to.label }}</label>
+      {{ filters.date_to }}
+    </p>
+    <div class="filter-actions">
+      {% if filtering %}<a class="button button-secondary" href="{% url 'audit_log' %}">{% trans "Clear filters" %}</a>{% endif %}
+      <button class="button-primary">{% trans "Filter" %}</button>
+    </div>
+    {% if filters.errors %}<p class="message message-error">{% trans "Check the filters: choose people and clients from the lists, and a valid date range." %}{% for error in filters.non_field_errors %} {{ error }}{% endfor %}</p>{% endif %}
+  </form>
 
   {% if events %}
     <div class="table-shell"><table class="data-table">
@@ -27,7 +49,7 @@
         {% endfor %}
       </tbody>
     </table></div>
-    {% if page_obj.has_next %}<p class="pagination"><a class="button button-secondary" href="?page={{ page_obj.next_page_number }}{% if request.GET.action %}&action={{ request.GET.action }}{% endif %}">{% trans "Next page" %}</a></p>{% endif %}
+    {% if page_obj.has_next %}<p class="pagination"><a class="button button-secondary" href="?{% querystring page=page_obj.next_page_number %}">{% trans "Next page" %}</a></p>{% endif %}
   {% else %}
     <div class="card empty-state">{% include 'components/icon.html' with name='shield' %}<h2>{% trans "No events match this filter." %}</h2></div>
   {% endif %}

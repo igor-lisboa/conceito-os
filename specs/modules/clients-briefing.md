@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.1
-updated: 2026-11-01
+version: 1.2
+updated: 2026-12-09
 ---
 
 # Clients, brands and briefing
@@ -23,7 +23,8 @@ A structured record and history for each client (brand), isolated per organizati
 - **CLI-007** File library per brand with search and permissions; private upload and short-lived URLs.
 - **CLI-008** Change history of the client record (audit).
 - **CLI-009** List with search and filters; filters kept in the URL.
-- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21.
+- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. Implemented 2026-12-09.
+- **CLI-011** A client's name is unique within its organization. Name and approval changes are audited with before and after values (CLI-008). Implemented 2026-12-09.
 
 ## Data
 
@@ -53,3 +54,4 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - Client scope and visibility: `apps/clients/tests/test_scope.py
 - Services and audit: `apps/clients/tests/test_services.py
 - Screens: `apps/clients/tests/test_views.py`
+- Edit client name and approval setting (CLI-010, CLI-011), and the New client button only for people who can create clients: `apps/clients/tests/test_client_edit.py`

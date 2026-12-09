@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
-from .models import EMAIL_LANGUAGE_CHOICES, Organization, User
+from .models import Organization, User
 from .roles import Role
 
 # Time zones offered in the settings screen. Brazil spans several; UTC is for tests and exports.
@@ -48,17 +48,69 @@ class InviteMemberForm(forms.Form):
         self.fields["clients"].queryset = visible_clients(membership)
 
 
-class AccountLanguageForm(forms.ModelForm):
-    language = forms.ChoiceField(
-        label=_("Email language"),
-        choices=[("", _("Not chosen (Portuguese)")), *EMAIL_LANGUAGE_CHOICES],
+class TeamMemberForm(forms.Form):
+    """Edit one person's role, CRM access and clients (owner only). Initial values come from the membership."""
+
+    role = forms.ChoiceField(label=_("Role"), choices=translated_choices(Role))
+    clients = forms.ModelMultipleChoiceField(
+        label=_("Clients this person can see"),
+        queryset=None,
         required=False,
-        help_text=_("Emails from MídiaOS are sent in this language."),
+        help_text=_("Owners see every client, so this is only needed for other roles."),
+    )
+    crm_access = forms.BooleanField(
+        label=_("Can manage CRM (account managers)"),
+        required=False,
+        help_text=_("Leads and proposals. Owners always can."),
+    )
+
+    def __init__(self, *args, membership, target, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.target = target
+        self.fields["clients"].queryset = visible_clients(membership)
+        if not self.is_bound:
+            self.initial.update({
+                "role": target.role,
+                "crm_access": target.crm_access,
+                "clients": [
+                    access.client_id
+                    for access in target.client_accesses.select_related("client")
+                    if access.client.archived_at is None
+                ],
+            })
+
+class AccountProfileForm(forms.ModelForm):
+    """The person's own name and email. Changing the email (the sign-in address) needs the current password."""
+
+    current_password = forms.CharField(
+        label=_("Current password"),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        required=False,
+        help_text=_("Only needed to change your email."),
     )
 
     class Meta:
         model = User
-        fields = ["language"]
+        fields = ["first_name", "last_name", "email"]
+        labels = {"first_name": _("First name"), "last_name": _("Last name"), "email": _("Email")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial_email = self.instance.email
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("Another account already uses this email."))
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        email = cleaned.get("email")
+        if email and email != self.initial_email:
+            if not self.instance.check_password(cleaned.get("current_password", "")):
+                self.add_error("current_password", _("Enter your current password to change your email."))
+        return cleaned
 
 
 class OrganizationForm(forms.ModelForm):

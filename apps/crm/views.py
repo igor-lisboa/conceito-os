@@ -1,9 +1,9 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
 from django.views import View
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
@@ -44,6 +44,52 @@ class LeadCreateView(CapabilityRequiredMixin, CreateView):
         form.instance.organization = self.request.membership.organization
         messages.success(self.request, gettext("Lead saved."))
         return super().form_valid(form)
+
+
+class LeadDetailView(CapabilityRequiredMixin, DetailView):
+    """One lead's data, with its stage and (until anonymized) the actions to change it."""
+
+    required_capability = Capability.MANAGE_CRM
+    template_name = "crm/lead_detail.html"
+    context_object_name = "lead"
+
+    def get_queryset(self):
+        return Lead.objects.filter(organization=self.request.membership.organization)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
+        return context
+
+
+class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
+    """Edit a lead. An anonymized lead is read-only: its personal data is gone for good."""
+
+    required_capability = Capability.MANAGE_CRM
+    template_name = "crm/lead_form.html"
+    form_class = LeadForm
+
+    def get_queryset(self):
+        return Lead.objects.filter(organization=self.request.membership.organization)
+
+    def get(self, request, *args, **kwargs):
+        if self.get_object().is_anonymized:
+            messages.error(request, gettext("An anonymized lead cannot be changed."))
+            return redirect("lead_detail", pk=self.get_object().pk)
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if self.get_object().is_anonymized:
+            messages.error(request, gettext("An anonymized lead cannot be changed."))
+            return redirect("lead_detail", pk=self.get_object().pk)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        messages.success(self.request, gettext("Lead saved."))
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("lead_detail", args=[self.object.pk])
 
 
 class LeadAnonymizeView(CapabilityRequiredMixin, View):

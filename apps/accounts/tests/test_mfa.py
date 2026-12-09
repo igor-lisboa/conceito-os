@@ -70,7 +70,7 @@ class MFAFlowTests(TestCase):
 
     def enable(self):
         self.client.force_login(self.owner.user)
-        self.client.get(reverse("mfa_setup"))
+        self.client.get(reverse("account"))
         device = MFADevice.objects.get(user=self.owner.user)
         code = rfc6238_code(device.secret, time.time())
         self.client.post(reverse("mfa_setup"), {"code": code})
@@ -79,7 +79,7 @@ class MFAFlowTests(TestCase):
 
     def test_setup_shows_a_secret_and_turning_it_on_needs_a_correct_code(self):
         self.client.force_login(self.owner.user)
-        response = self.client.get(reverse("mfa_setup"))
+        response = self.client.get(reverse("account"))
         self.assertContains(response, "otpauth://totp/")
 
         self.client.post(reverse("mfa_setup"), {"code": "000000"})

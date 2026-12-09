@@ -4,22 +4,25 @@
 {% block content %}
   <div class="page-header">
     <div><h1>{% trans "Clients" %}</h1></div>
-    <div class="page-actions"><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}{% include 'components/icon.html' with name='arrow' %}</a></div>
+    {% if can_edit %}<div class="page-actions"><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}{% include 'components/icon.html' with name='arrow' %}</a></div>{% endif %}
   </div>
 
   {% if clients %}
     <div class="table-shell"><table class="data-table">
-      <thead><tr><th>{% trans "Brand" %}</th><th>{% trans "Client approval" %}</th></tr></thead>
+      <thead><tr><th>{% trans "Brand" %}</th><th>{% trans "Client approval" %}</th><th></th></tr></thead>
       <tbody>
         {% for client in clients %}
           <tr>
             <td data-label="{% trans 'Brand' %}"><a class="entity-cell" href="{% url 'client_detail' client.pk %}"><span class="entity-avatar">{{ client.name|first|upper }}</span><strong>{{ client.name }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></td>
-            <td data-label="{% trans 'Client approval' %}"><span class="state-badge">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span></td>
+            <td data-label="{% trans 'Client approval' %}">
+              <span class="approval-status {% if client.client_approval_required %}is-on{% else %}is-off{% endif %}">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span>
+            </td>
+            <td class="row-actions" data-label="{% trans 'Action' %}">{% if can_edit %}<a class="button button-secondary button-small" href="{% url 'client_edit' client.pk %}">{% trans "Edit" %}</a>{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>
     </table></div>
   {% else %}
-    <div class="card empty-state">{% include 'components/icon.html' with name='users' %}<h2>{% trans "No clients available for you yet." %}</h2><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}</a></div>
+    <div class="card empty-state">{% include 'components/icon.html' with name='users' %}<h2>{% trans "No clients available for you yet." %}</h2>{% if can_edit %}<a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}</a>{% endif %}</div>
   {% endif %}
 {% endblock %}

@@ -1,26 +1,40 @@
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import gettext
 from django.views import View
+from django.views.decorators.http import require_POST
 from django.views.generic import FormView, ListView, UpdateView
+from django.views.i18n import set_language
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.core.http import run_action
 
-from . import team, throttle
-from .forms import AccountLanguageForm, EmailAuthenticationForm, InviteMemberForm, OrganizationForm
-from .models import Membership
+from . import mfa_views, team, throttle
+from .forms import (
+    AccountProfileForm,
+    EmailAuthenticationForm,
+    InviteMemberForm,
+    OrganizationForm,
+    TeamMemberForm,
+)
+from .models import EMAIL_LANGUAGE_CHOICES, Membership, User
 
 
 class ThrottledLoginView(auth_views.LoginView):
-    """The sign-in page, with a limit on failed attempts (SEC-008)."""
+    """The sign-in page, with a limit on failed attempts (SEC-008).
+
+    Someone who is already signed in is sent on to the dashboard, not shown the form again.
+    """
 
     template_name = "accounts/login.html"
     authentication_form = EmailAuthenticationForm
+    redirect_authenticated_user = True
 
     def post(self, request, *args, **kwargs):
         identifier = request.POST.get("username", "").strip().lower()
@@ -99,6 +113,53 @@ class TeamInviteView(CapabilityRequiredMixin, FormView):
         return super().form_valid(form) if created else self.form_invalid(form)
 
 
+class TeamMemberEditView(CapabilityRequiredMixin, FormView):
+    """Owner action: change one person's role, CRM access and the clients they can see."""
+
+    required_capability = Capability.MANAGE_TEAM
+    template_name = "accounts/team_member_form.html"
+    form_class = TeamMemberForm
+    success_url = reverse_lazy("team_list")
+
+    def _load(self):
+        # After the capability check (in the mixin): people without MANAGE_TEAM get 403, not 404.
+        self.target = get_object_or_404(
+            Membership, pk=self.kwargs["pk"], organization=self.request.membership.organization
+        )
+
+    def get(self, request, *args, **kwargs):
+        self._load()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self._load()
+        return super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["membership"] = self.request.membership
+        kwargs["target"] = self.target
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(target=self.target, **kwargs)
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        saved = run_action(
+            self.request,
+            lambda: team.update_member(
+                self.request.membership,
+                self.target,
+                role=data["role"],
+                client_ids=[client.pk for client in data["clients"]],
+                crm_access=data["crm_access"],
+            ),
+            success_message="Person updated.",
+        )
+        return super().form_valid(form) if saved else self.form_invalid(form)
+
+
 class TeamRemoveView(CapabilityRequiredMixin, View):
     required_capability = Capability.MANAGE_TEAM
     http_method_names = ["post"]
@@ -148,19 +209,55 @@ class TeamAnonymizeView(CapabilityRequiredMixin, View):
         return redirect("team_list")
 
 
-class AccountView(LoginRequiredMixin, UpdateView):
-    """Each person's own settings. Any role can change its own email language (NTF-010)."""
+class AccountView(LoginRequiredMixin, View):
+    """Each person's own settings: name, email, password and two-step sign-in (AUTH-004).
+
+    One page, three sections. Each form posts with a `section` field so a bad form only
+    shows its own errors. The email language is not set here: it follows the website
+    language (NTF-010, see set_website_language).
+    """
 
     template_name = "accounts/account.html"
-    form_class = AccountLanguageForm
-    success_url = reverse_lazy("account")
 
-    def get_object(self, queryset=None):
-        return self.request.user
+    def get(self, request):
+        return self._render(request, profile=AccountProfileForm(instance=request.user))
 
-    def form_valid(self, form):
-        messages.success(self.request, gettext("Settings saved."))
-        return super().form_valid(form)
+    def post(self, request):
+        if request.POST.get("section") == "password":
+            return self._change_password(request)
+        return self._change_profile(request)
+
+    def _change_profile(self, request):
+        user = User.objects.get(pk=request.user.pk)  # a fresh copy: a failed form must not touch request.user
+        form = AccountProfileForm(request.POST, instance=user)
+        if not form.is_valid():
+            return self._render(request, profile=form, status=400)
+        previous_email = form.initial_email
+        user = form.save(commit=False)
+        if user.username == previous_email:
+            user.username = user.email  # accounts created by invitation use the email as username
+        user.save()
+        messages.success(request, gettext("Settings saved."))
+        return redirect("account")
+
+    def _change_password(self, request):
+        form = PasswordChangeForm(request.user, request.POST)
+        if not form.is_valid():
+            return self._render(request, profile=AccountProfileForm(instance=request.user), password=form, status=400)
+        user = form.save()
+        update_session_auth_hash(request, user)  # keep this browser signed in; other sessions end
+        messages.success(request, gettext("Password changed."))
+        return redirect("account")
+
+    def _render(self, request, status=200, **forms):
+        language = request.user.get_language_display() if request.user.language else gettext("Portuguese (default)")
+        context = {
+            "profile": forms.get("profile"),
+            "password": forms.get("password") or PasswordChangeForm(request.user),
+            "email_language": language,
+            **mfa_views.mfa_context(request.user),
+        }
+        return render(request, self.template_name, context, status=status)
 
 
 class OrganizationSettingsView(CapabilityRequiredMixin, UpdateView):
@@ -175,3 +272,14 @@ class OrganizationSettingsView(CapabilityRequiredMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, gettext("Settings saved."))
         return super().form_valid(form)
+
+
+@require_POST
+def set_website_language(request):
+    """The one language control. Choosing a language sets the website language and, for a
+    signed-in person, the language of their emails too (NTF-010): there is no second choice."""
+    code = request.POST.get("language", "")
+    response = set_language(request)
+    if request.user.is_authenticated and code in dict(EMAIL_LANGUAGE_CHOICES):
+        User.objects.filter(pk=request.user.pk).update(language=code)
+    return response

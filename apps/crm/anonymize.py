@@ -5,13 +5,15 @@ replaced by a marker; the stage, source and dates stay, so the pipeline history 
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError
 
+from .models import ANONYMIZED_NAME
+
 LEAD_ANONYMIZED = "lead.anonymized"
-ANONYMIZED_NAME = "Anonymized lead"
 
 
 @transaction.atomic
@@ -19,7 +21,7 @@ def anonymize_lead(membership, lead):
     require_capability(membership, Capability.MANAGE_CRM)
     if lead.organization_id != membership.organization_id:
         raise DomainError("This lead belongs to another organization.")
-    if lead.name == ANONYMIZED_NAME:
+    if lead.is_anonymized:
         return lead  # already anonymized
 
     lead.name = ANONYMIZED_NAME
@@ -27,7 +29,12 @@ def anonymize_lead(membership, lead):
     lead.notes = ""
     lead.next_action = ""
     lead.next_action_date = None
-    lead.save(update_fields=["name", "contact", "notes", "next_action", "next_action_date", "updated_at"])
+    lead.anonymized_at = timezone.now()
+    lead.save(
+        update_fields=[
+            "name", "contact", "notes", "next_action", "next_action_date", "anonymized_at", "updated_at",
+        ]
+    )
     record_event(
         organization=membership.organization,
         actor=membership.user,

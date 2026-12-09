@@ -2,10 +2,17 @@
 {% load i18n %}
 
 {% block content %}
-  <div class="page-header form-page-header"><div><h1>{% trans "New client" %}</h1></div></div>
-  <form method="post" class="card crud-form">
+  {% if client %}
+    <div class="page-header form-page-header"><div><h1>{% trans "Edit client" %}</h1><p>{{ client.name }}</p></div></div>
+  {% else %}
+    <div class="page-header form-page-header"><div><h1>{% trans "New client" %}</h1></div></div>
+  {% endif %}
+  <form method="post" class="card crud-form client-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'client_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Create client" %}</button></div>
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% if client %}{% url 'client_detail' client.pk %}{% else %}{% url 'client_list' %}{% endif %}">{% trans "Cancel" %}</a>
+      <button type="submit" class="button-primary">{% if client %}{% trans "Save client" %}{% else %}{% trans "Create client" %}{% endif %}</button>
+    </div>
   </form>
 {% endblock %}

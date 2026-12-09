@@ -2,7 +2,7 @@ from urllib.parse import quote, urlencode
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import F
+from django.db.models import F, Q
 from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -13,13 +13,15 @@ from django.views.generic import FormView, ListView, TemplateView
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Role
 from apps.accounts.permissions import Capability
+from apps.clients.models import ClientBriefing
 from apps.clients.queries import visible_clients
 from apps.production.domain.states import ContentState
+from apps.production.models import ContentItem
 from apps.production.queries import visible_content
 from apps.tasks.queries import visible_tasks
 
 from .actors import actor_for
-from .forms import ContactForm
+from .forms import AuditFilterForm, ContactForm
 from .models import AuditEvent
 
 
@@ -96,6 +98,17 @@ class HomeView(LoginRequiredMixin, View):
         })
 
 
+def _client_events_q(organization, client):
+    """Events about one client: the client itself, its briefing, and its pieces (which record only the piece id)."""
+    pieces = ContentItem._base_manager.filter(organization=organization, client=client).values("pk")
+    briefings = ClientBriefing.objects.filter(organization=organization, client=client).values("pk")
+    return (
+        Q(entity_type="Client", entity_id=client.pk)
+        | Q(entity_type="ClientBriefing", entity_id__in=briefings)
+        | Q(entity_type="ContentItem", entity_id__in=pieces)
+    )
+
+
 class AuditLogView(CapabilityRequiredMixin, ListView):
     """What happened in the organization, newest first. Owners only (AUTH-020)."""
 
@@ -105,10 +118,29 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        queryset = AuditEvent.objects.filter(organization=self.request.membership.organization).select_related(
-            "actor"
-        )
-        action = self.request.GET.get("action", "").strip()
+        organization = self.request.membership.organization
+        queryset = AuditEvent.objects.filter(organization=organization).select_related("actor")
+        self.filters = AuditFilterForm(self.request.GET or None, organization=organization)
+        if not self.filters.is_valid():
+            # An unknown "who" matches nothing, rather than silently showing everything.
+            return queryset.none() if self.filters.errors else queryset
+        data = self.filters.cleaned_data
+        action = data.get("action", "").strip()
+        if data.get("who"):
+            queryset = queryset.filter(actor=data["who"])
+        if data.get("client"):
+            queryset = queryset.filter(_client_events_q(organization, data["client"]))
         if action:
             queryset = queryset.filter(action__startswith=action)
+        if data.get("date_from"):
+            queryset = queryset.filter(created_at__date__gte=data["date_from"])
+        if data.get("date_to"):
+            queryset = queryset.filter(created_at__date__lte=data["date_to"])
         return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filters"] = self.filters
+        names = ("who", "client", "action", "date_from", "date_to")
+        context["filtering"] = any(self.request.GET.get(name) for name in names)
+        return context

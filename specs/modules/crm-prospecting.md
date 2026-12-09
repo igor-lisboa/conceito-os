@@ -2,8 +2,8 @@
 id: crm
 status: draft
 phase: MVP basic / P2 (see D-01)
-version: 1.1
-updated: 2026-11-01
+version: 1.2
+updated: 2026-12-09
 ---
 
 # CRM and prospecting
@@ -29,6 +29,8 @@ Owner/admin (yes); account manager (if permitted); others not by default. See [r
 - **CRM-009** No researched content without source and date.
 - **CRM-010** Lost leads record a reason. PROPOSAL.
 - **CRM-011** Duplicate detection by handle/email/domain when creating a lead. PROPOSAL.
+- **CRM-012** A lead has a detail page (`/crm/leads/:id/`) with its data and stage, and an edit form (`/crm/leads/:id/edit/`). Implemented 2026-12-09.
+- **CRM-013** Anonymizing a lead's personal data (DAT-011) is offered once. After it, the lead is read-only and the anonymize action is hidden. The state is stored as a time (`anonymized_at`), not as a name. Implemented 2026-12-09.
 
 ## Main flow
 
@@ -68,3 +70,4 @@ Automatic message sending; scraping that violates platform terms.
 ## Evidence
 
 —
+- Lead detail, edit and anonymized state (CRM-012, CRM-013): `apps/crm/tests/test_lead_detail_edit.py`

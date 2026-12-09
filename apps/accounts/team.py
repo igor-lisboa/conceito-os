@@ -38,6 +38,7 @@ MEMBER_INVITED = "member.invited"
 MEMBER_REMOVED = "member.removed"
 MEMBER_ANONYMIZED = "person.anonymized"
 MEMBER_CRM_ACCESS_CHANGED = "member.crm_access_changed"
+MEMBER_UPDATED = "member.updated"
 INVITATION_LANGUAGE = "pt-br"
 # Anonymized accounts get an address in a reserved domain, so they can never receive mail.
 ANONYMOUS_DOMAIN = "anonymized.invalid"
@@ -135,6 +136,63 @@ def set_crm_access(membership, target, *, allowed):
         action=MEMBER_CRM_ACCESS_CHANGED,
         entity=target,
         metadata={"crm_access": allowed},
+    )
+    return target
+
+
+@transaction.atomic
+def update_member(membership, target, *, role, client_ids=(), crm_access=False):
+    """Owner edits one person: role, CRM access and which clients they can see (AUTH-024, CLI-004).
+
+    Owners see every client, so their client list is left alone. Clients that are archived
+    are not changed here (they are hidden, not removed). Every change is audited.
+    """
+    require_capability(membership, Capability.MANAGE_TEAM)
+    organization = membership.organization
+    if target.organization_id != organization.pk:
+        raise DomainError("This membership belongs to another organization.")
+    if target.deleted_at is not None:
+        raise DomainError("This person has no access to the organization.")
+    if target.user_id == membership.user_id and role != target.role:
+        raise DomainError("You cannot change your own role.")
+    if target.role == Role.OWNER.value and role != Role.OWNER.value and _owner_count(organization) <= 1:
+        raise DomainError("The last owner of the organization cannot be changed.")
+
+    previous = {"role": target.role, "crm_access": target.crm_access}
+    target.role = role
+    target.crm_access = bool(crm_access)
+    target.save(update_fields=["role", "crm_access"])
+
+    added, removed = [], []
+    if role != Role.OWNER.value:
+        wanted = set(
+            Client.objects.filter(
+                organization=organization, archived_at__isnull=True, pk__in=client_ids
+            ).values_list("pk", flat=True)
+        )
+        active = Client.objects.filter(organization=organization, archived_at__isnull=True)
+        for client in active:
+            has_access = ClientAccess.objects.filter(client=client, membership=target).exists()
+            if client.pk in wanted and not has_access:
+                _restore_or_create_access(organization, client, target)
+                added.append(str(client.pk))
+            elif client.pk not in wanted and has_access:
+                ClientAccess.objects.filter(client=client, membership=target).delete()
+                removed.append(str(client.pk))
+
+    record_event(
+        organization=organization,
+        actor=membership.user,
+        action=MEMBER_UPDATED,
+        entity=target,
+        metadata={
+            "role_from": previous["role"],
+            "role_to": target.role,
+            "crm_access_from": previous["crm_access"],
+            "crm_access_to": target.crm_access,
+            "clients_added": sorted(added),
+            "clients_removed": sorted(removed),
+        },
     )
     return target
 

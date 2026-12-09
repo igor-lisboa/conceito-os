@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 1.5
-updated: 2026-12-02
+version: 1.6
+updated: 2026-12-09
 ---
 
 # Screen inventory and behavior
@@ -19,6 +19,9 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/` | Public introduction, clearly illustrative product preview, feature list and separate existing-user / prospective-client entry paths (NAV-015) | MVP |
 | `/contact/` | Required inquiry fields, validation errors preserving answers, prepared mailto draft, direct email and answer fallback (NAV-016) | MVP |
 | `/login`, `/accounts/password/reset` | Sign in, password reset, session protection, accept invitation; failure never reveals whether an account exists | MVP |
+| `/accounts/account/` | Name, email, password and two-step sign-in on one page (AUTH-025). Emails follow the website language (NTF-010) | MVP |
+| `/accounts/team/:id/edit/` | Owner edits role, CRM access and clients of one person (AUTH-027) | MVP |
+| `/clients/:id/edit/` | Client name and client-approval setting; can be turned off (CLI-010, CLI-011) | MVP |
 | `/dashboard/` | Authenticated dashboard (`home` route name); clients redirect to the portal; KPIs, pending items and shortcuts | MVP |
 | `/clients` | List, filters, search, add, archive with confirmation | MVP |
 | `/clients/:id/summary` | Brand, owners, plan, status, links, invite authorized users | MVP |
@@ -32,6 +35,7 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/approvals` | Review queue, decisions, versions, history | MVP |
 | `/crm` | Kanban funnel, source, next actions, filters | MVP basic / P2 (D-01) |
 | `/crm/leads/:id` | Commercial diagnosis, history, approach, proposal | MVP basic / P2 (D-01) |
+| `/crm/leads/:id/` and `/crm/leads/:id/edit/` | Lead data and stage; edit form (not after anonymizing); anonymize action, shown once (CRM-012, CRM-013) | MVP basic |
 | `/proposals` | Templates, packages, PDF, versions, acceptance | MVP basic / P2 (D-01) |
 | `/contracts` | Templates, filling, history, link to client | P2 |
 | `/onboarding` | Checklist templates, pending items, triggers | P2 |

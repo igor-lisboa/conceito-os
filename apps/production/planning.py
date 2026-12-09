@@ -24,6 +24,7 @@ from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
+from apps.tasks.queries import visible_tasks
 
 from .composition import build_content_service
 from .domain.content import PLANNED_DATE_OPEN_STATES, Channel, VersionData
@@ -101,6 +102,39 @@ class PlanningFilterForm(forms.Form):
         return queryset
 
 
+def _calendar_tasks(membership, filters, month):
+    """Tasks due in the month, shown on the calendar with their status (open, done or overdue).
+
+    Tasks have no channel, stage or campaign, so those filters leave them out. Client and owner
+    filters apply to them.
+    """
+    values = filters.cleaned_data if filters.is_valid() else {}
+    if any(values.get(name) for name in ("channel", "state", "campaign")):
+        return []
+    queryset = visible_tasks(membership).filter(
+        due_date__gte=month, due_date__lt=_shift_month(month, 1)
+    ).select_related("client", "owner")
+    if values.get("client"):
+        queryset = queryset.filter(client=values["client"])
+    if values.get("owner"):
+        queryset = queryset.filter(owner=values["owner"])
+
+    today = timezone.localdate()
+    tasks = list(queryset)
+    for task in tasks:
+        task.kind = "task"
+        task.sort_time = dt.time.min
+        task.is_planned = False
+        task.can_move = False
+        if task.done_at is not None:
+            task.status_label, task.status_key = gettext("Done"), "done"
+        elif task.due_date < today:
+            task.status_label, task.status_key = gettext("Overdue"), "overdue"
+        else:
+            task.status_label, task.status_key = gettext("Open"), "open"
+    return tasks
+
+
 class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
     """Scheduled pieces by day. A grid for wide screens and an agenda list for phones."""
 
@@ -127,17 +161,25 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
 
         by_day = defaultdict(list)
         for item in scheduled.select_related("client"):
+            item.kind = "content"
             item.display_at = item.scheduled_for
+            item.sort_time = timezone.localtime(item.display_at).time()
             item.is_planned = False
             item.can_move = False
+            item.status_label = item.get_state_display()
             by_day[timezone.localdate(item.display_at)].append(item)
         for item in planned.select_related("client"):
+            item.kind = "content"
             item.display_at = item.planned_for
+            item.sort_time = timezone.localtime(item.display_at).time()
             item.is_planned = True
             item.can_move = item.state in PLANNED_DATE_OPEN_STATES
+            item.status_label = item.get_state_display()
             by_day[timezone.localdate(item.display_at)].append(item)
+        for task in _calendar_tasks(membership, filters, month):
+            by_day[task.due_date].append(task)
         for day_items in by_day.values():
-            day_items.sort(key=lambda item: item.display_at)
+            day_items.sort(key=lambda item: item.sort_time)
 
         weeks = [
             [{"date": day, "items": by_day.get(day, []), "in_month": day.month == month.month} for day in week]
@@ -171,7 +213,7 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
         filters = PlanningFilterForm(self.request.GET or None, membership=membership)
-        items = filters.apply(visible_content(actor_for(membership)).select_related("client"))
+        items = filters.apply(visible_content(actor_for(membership)).select_related("client", "owner"))
         items = list(items)
         # Dragging a card moves it only along the manual moves (D-28). The page sends the same
         # action the piece page uses, so the server applies the same rule.

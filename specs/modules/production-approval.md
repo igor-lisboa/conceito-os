@@ -2,8 +2,8 @@
 id: pro
 status: partially-implemented
 phase: MVP
-version: 1.8
-updated: 2026-11-16
+version: 1.9
+updated: 2026-12-09
 ---
 
 # Production, content and approval
@@ -27,6 +27,8 @@ updated: 2026-11-16
 - **PRO-015** A piece that is not scheduled yet MAY have a planned date. Each change MUST record a reason, the old and the new date, in the audit log. Changing the date does not change the state. Confirmed (D-27): the planned date is an internal planning date.
 - **PRO-016** The planned date MUST NOT change once the piece reaches client review, nor while it is scheduled or published ([PD-46](../planning/risks-open-decisions.md)). Confirmed (D-26, D-27): the lock applies after client review.
 - **PRO-017** On the production board a card MAY be moved by drag only along the manual moves of PD-41 (draft → planned, planned → in production, changes requested → in production, in production → internal review). The drop sends the same action as the piece page, so the server applies the same rule. Approvals, rejections, scheduling and publishing stay on the piece page, because they need a comment, a date or a link. A card the person cannot edit is not draggable. Confirmed (D-28).
+- **PRO-018** The media link is optional when a piece is created or a version is saved, and the form says so. Implemented 2026-12-09.
+- **PRO-019** On the piece page the planned date is a closed panel: it shows the date, and the change form opens only when the person asks for it. The production board cards show the channel, planned date, client and responsible person. UI rules only; no state or permission changes. Implemented 2026-12-09.
 
 ## Data
 
@@ -58,3 +60,4 @@ updated: 2026-11-16
 - Screens: `apps/production/tests/test_views.py`, read side: `apps/production/tests/test_queries.py`
 - Planned date, reason and lock (PRO-015, PRO-016): `apps/production/tests/test_planned_date.py`
 - Board drag along the manual moves (PRO-017): `apps/production/tests/test_board_drag.py`
+- Optional media link and closed planned-date panel, board card content (PRO-018, PRO-019): `apps/production/tests/test_content_form_layout.py`

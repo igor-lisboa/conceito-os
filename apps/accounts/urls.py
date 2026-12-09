@@ -8,6 +8,7 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("team/", views.TeamListView.as_view(), name="team_list"),
     path("team/invite/", views.TeamInviteView.as_view(), name="team_invite"),
+    path("team/<uuid:pk>/edit/", views.TeamMemberEditView.as_view(), name="team_edit"),
     path("team/<uuid:pk>/remove/", views.TeamRemoveView.as_view(), name="team_remove"),
     path("team/<uuid:pk>/anonymize/", views.TeamAnonymizeView.as_view(), name="team_anonymize"),
     path("team/<uuid:pk>/crm-access/", views.TeamCrmAccessView.as_view(), name="team_crm_access"),

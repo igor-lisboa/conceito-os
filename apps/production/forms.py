@@ -19,7 +19,8 @@ class ContentVersionForm(forms.Form):
     caption = forms.CharField(label=_("Caption"), widget=forms.Textarea(attrs={"rows": 4}), required=False)
     cta = forms.CharField(label=_("Call to action (CTA)"), max_length=200, required=False)
     script = forms.CharField(label=_("Script"), widget=forms.Textarea(attrs={"rows": 4}), required=False)
-    media_url = forms.URLField(label=_("Media link"), max_length=500, required=False)
+    # Optional on purpose: a piece can be created before its media link exists.
+    media_url = forms.URLField(label=_("Media link (optional)"), max_length=500, required=False)
 
 
 def _visible_campaigns(membership):

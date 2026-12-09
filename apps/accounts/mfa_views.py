@@ -22,39 +22,44 @@ def _address(request):
     return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
 
 
-class MFASetupView(LoginRequiredMixin, View):
-    """Link an authenticator app. The secret is shown once; the app then produces the codes."""
+def mfa_context(user):
+    """What the account page needs to show two-step sign-in: the pending secret, or the state.
 
-    template_name = "accounts/mfa_setup.html"
+    A person who has not confirmed yet keeps the same pending secret until they confirm it
+    (an unconfirmed secret is never enforced, so reusing it is safe). Once confirmed, the
+    secret is not shown again.
+    """
+    device = MFADevice.objects.filter(user=user).first()
+    if device is None:
+        device = MFADevice.objects.create(user=user, secret=mfa.new_secret(), confirmed=False)
+    uri = mfa.provisioning_uri(device.secret, user.email) if not device.confirmed else None
+    return {
+        "mfa_device": device,
+        "mfa_form": CodeForm(),
+        "mfa_uri": uri,
+        "mfa_qr_svg": mfa.provisioning_svg(uri) if uri else None,
+    }
+
+
+class MFASetupView(LoginRequiredMixin, View):
+    """Turn on two-step sign-in. The setup itself lives on the account page (AUTH-004)."""
 
     def get(self, request):
-        device = MFADevice.objects.filter(user=request.user).first()
-        if device is None or not device.confirmed:
-            device, _created = MFADevice.objects.update_or_create(
-                user=request.user, defaults={"secret": mfa.new_secret(), "confirmed": False}
-            )
-        context = {
-            "device": device,
-            "form": CodeForm(),
-            "uri": mfa.provisioning_uri(device.secret, request.user.email) if not device.confirmed else None,
-        }
-        if context["uri"]:
-            context["qr_svg"] = mfa.provisioning_svg(context["uri"])
-        return render(request, self.template_name, context)
+        return redirect("account")
 
     def post(self, request):
         device = MFADevice.objects.filter(user=request.user).first()
         if device is None:
-            return redirect("mfa_setup")
+            return redirect("account")
         form = CodeForm(request.POST)
         if not form.is_valid() or not mfa.verify(device.secret, form.cleaned_data["code"]):
             messages.error(request, gettext("That code is not right. Check the time on your phone and try again."))
-            return redirect("mfa_setup")
+            return redirect("account")
         device.confirmed = True
         device.save(update_fields=["confirmed"])
         request.session[MFA_SESSION_KEY] = True
         messages.success(request, gettext("Two-step sign-in is on for your account."))
-        return redirect("mfa_setup")
+        return redirect("account")
 
 
 class MFAVerifyView(LoginRequiredMixin, View):

@@ -20,7 +20,7 @@ class MFAQRCodeTests(TestCase):
         self.client.force_login(self.owner.user)
 
     def test_pending_setup_shows_an_svg_qr_code_and_the_typed_key(self):
-        response = self.client.get(reverse("mfa_setup"))
+        response = self.client.get(reverse("account"))
 
         device = MFADevice.objects.get(user=self.owner.user)
         self.assertContains(response, 'class="mfa-qr"')
@@ -40,11 +40,11 @@ class MFAQRCodeTests(TestCase):
         self.assertNotEqual(first, second)
 
     def test_a_confirmed_device_shows_no_qr_code(self):
-        self.client.get(reverse("mfa_setup"))
+        self.client.get(reverse("account"))
         device = MFADevice.objects.get(user=self.owner.user)
         self.client.post(reverse("mfa_setup"), {"code": rfc6238_code(device.secret, time.time())})
 
-        response = self.client.get(reverse("mfa_setup"))
+        response = self.client.get(reverse("account"))
 
         self.assertNotContains(response, 'class="mfa-qr"')
         self.assertNotContains(response, device.secret)

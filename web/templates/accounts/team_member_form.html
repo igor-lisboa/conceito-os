@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Edit person" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% trans "Edit person" %}</h1><p>{{ target.user.email }}</p></div></div>
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'team_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
+  </form>
+{% endblock %}

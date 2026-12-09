@@ -66,8 +66,10 @@ action names come from the code: constants and the events the content lifecycle 
 | Action | Written when |
 | --- | --- |
 | `member.invited` | A team member is invited (`apps/accounts/team.py`) |
+| `member.updated` | An owner changes a team member's role, CRM access or clients (`apps/accounts/team.py`) |
 | `member.removed` | A member's access is removed |
 | `client.created` | A client is created (`apps/clients/services.py`) |
+| `client.updated` | A client's name or approval setting is changed (`apps/clients/services.py`) |
 | `client.archived` | A client is archived |
 | `briefing.updated` | A client's brand briefing is saved |
 | `content.created` | A piece is created |

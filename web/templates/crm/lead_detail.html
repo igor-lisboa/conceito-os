@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</h1>
+      <p><span class="state-badge">{{ lead.get_stage_display }}</span></p>
+    </div>
+    <div class="page-actions">
+      <a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Back to leads" %}</a>
+      {% if not lead.is_anonymized %}<a class="button button-primary" href="{% url 'lead_edit' lead.pk %}">{% trans "Edit lead" %}</a>{% endif %}
+    </div>
+  </div>
+
+  {% if lead.is_anonymized %}
+    <p class="message card">{% trans "The personal data of this lead was anonymized on" %} {{ lead.anonymized_at|date:"Y-m-d H:i" }}. {% trans "Its stage and dates are kept." %}</p>
+  {% endif %}
+
+  <section class="card lead-facts" aria-label="{% trans 'Lead details' %}">
+    <dl>
+      <dt>{% trans "Source" %}</dt><dd>{{ lead.get_source_display }}</dd>
+      <dt>{% trans "Contact" %}</dt><dd>{{ lead.contact|default:"—" }}</dd>
+      <dt>{% trans "Next action" %}</dt><dd>{{ lead.next_action|default:"—" }}{% if lead.next_action_date %} · {{ lead.next_action_date|date:"Y-m-d" }}{% endif %}</dd>
+      <dt>{% trans "Notes" %}</dt><dd>{{ lead.notes|linebreaksbr|default:"—" }}</dd>
+      <dt>{% trans "Created" %}</dt><dd>{{ lead.created_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+  </section>
+
+  {% if not lead.is_anonymized %}
+    <section class="card">
+      <h2>{% trans "Stage" %}</h2>
+      <form method="post" action="{% url 'lead_stage' lead.pk %}" class="inline-editor">
+        {% csrf_token %}
+        <label class="visually-hidden" for="detail-stage">{% trans "Stage" %}</label>
+        <select name="stage" id="detail-stage">
+          {% for value, label in stage_choices %}
+            <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="button-secondary">{% trans "Move" %}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>{% trans "Anonymize personal data" %}</h2>
+      <p>{% trans "Replaces the name, contact, notes and next action with a marker. The stage and dates are kept. This cannot be undone." %}</p>
+      <form method="post" action="{% url 'lead_anonymize' lead.pk %}">
+        {% csrf_token %}
+        <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

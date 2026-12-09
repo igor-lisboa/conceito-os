@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 1.5
-updated: 2026-11-16
+version: 1.8
+updated: 2026-12-09
 ---
 
 # Authentication, organization and team administration
@@ -25,7 +25,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-001** Sign in with email + password or an authorized identity provider; sign out. Sign-in uses the email address only; a username does not sign in (decided 2026-11-16, TD-S5).
 - **AUTH-002** Password recovery. Failed sign-in or recovery MUST NOT reveal whether an account exists. *Implemented 2026-11-01: email link valid for 24 hours, one use; same answer for unknown emails.*
 - **AUTH-003** Session protection (expiry, revocation on password change or access removal). *Partly implemented 2026-11-02: a password change ends the other sessions (Django's session check), and removing access ends the person's sessions. Expiry rules and a per-device session list are open (TD-S8).*
-- **AUTH-004** MFA available, required according to risk (which roles: D-17). *Implemented 2026-11-02 as an optional authenticator app per account; the secret is encrypted at rest with `MFA_ENCRYPTION_KEY` (TD-S11), and production refuses to start without the key. Required-by-role remains open (D-17).*
+- **AUTH-004** MFA available, required according to risk (which roles: D-17). *Implemented 2026-11-02 as an optional authenticator app per account; the secret is encrypted at rest with `MFA_ENCRYPTION_KEY` (TD-S11), and production refuses to start without the key. Required-by-role remains open (D-17). Set up and turned on from the account page (AUTH-025) since 2026-12-09; the code asked after the password at sign-in stays its own page, because it runs during sign-in.*
 - **AUTH-005** Accept an invitation and land on `/home` or the authorized portal, depending on role.
 
 ### Organization and team
@@ -38,11 +38,14 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 ### Administration
 
-- **AUTH-020** Audit log view filterable by actor, action, client and period (owner only).
+- **AUTH-020** Audit log view filterable by actor, action, client and period (owner only). *Implemented 2026-12-09: filters by actor ("who", listed from the people who appear in the log), client (the client record, its briefing and its pieces) and period (day, organization time zone), plus action (prefix).*
 - **AUTH-021** Integrations page: connected accounts, token status, reconnect, revoke ([INT](social-integrations.md)).
 - **AUTH-022** Webhook and policy configuration (P2+).
 - **AUTH-023** Every admin action returns to the originating area with confirmation.
 - **AUTH-024** Removing a member is a soft delete: the row and its client links are kept, and the person is hidden everywhere. Inviting the same person again restores the same membership (decided 2026-11-16, DAT-007). An owner may anonymize a removed person's personal data (name, email, authenticator switched off; the account can no longer sign in). Records are kept and point at the anonymized account (decided 2026-11-16, DAT-011, D-17). Anonymization is audited and cannot be done to an active person.
+- **AUTH-025** Each person changes their own name, email and password on the account page (`/accounts/account/`). Changing the email needs the current password (*decided 2026-12-09, answer 4A, Igor Lisboa; a security practice not in the source spec*). Changing the password needs the old one and keeps the current browser signed in. Emails are stored in lowercase and must be unique. Implemented 2026-12-09.
+- **AUTH-026** A signed-in person who opens the sign-in page is sent to the dashboard instead (*decided 2026-12-09, answer 3A, Igor Lisboa*). Implemented 2026-12-09.
+- **AUTH-027** The owner changes a person's role, CRM access and the clients they can see (`/accounts/team/:id/edit/`). The owner cannot change their own role, and the last owner cannot be demoted. Archived clients are not granted or removed by this form. Every change is audited with before and after values (PRM-010). Implemented 2026-12-09.
 
 ## Data
 
@@ -76,3 +79,7 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Session revocation on removal and password change (AUTH-003, AUTH-012): `apps/accounts/tests/test_session_revocation.py`
 - MFA (AUTH-004), optional per account: `apps/accounts/tests/test_mfa.py`; setup QR code (TD-S12): `apps/accounts/tests/test_mfa_qr.py`
 - MFA secret encrypted at rest (TD-S11): `apps/accounts/tests/test_mfa_encryption.py`, production key check `apps/accounts/tests/test_mfa_key_check.py`
+- Account page: name, email, password, two-step sign-in (AUTH-025): `apps/accounts/tests/test_account_profile.py`
+- Sign-in page sent to the dashboard when signed in (AUTH-026): `apps/accounts/tests/test_website_language.py`
+- Owner edits a person's role, CRM access and clients (AUTH-027): `apps/accounts/tests/test_account_profile.py`
+- Audit log filters by who, client, period and action (AUTH-020): `apps/core/tests/test_audit_filters.py`

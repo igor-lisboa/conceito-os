@@ -1,11 +1,10 @@
-from django.db import IntegrityError
 from django.test import TestCase
 
 from apps.accounts.roles import Role
 from apps.clients import services
 from apps.clients.models import Client, ClientAccess
 from apps.clients.queries import visible_clients
-from apps.core.exceptions import Forbidden, NotFound
+from apps.core.exceptions import DomainError, Forbidden, NotFound
 from apps.core.models import AuditEvent
 from apps.core.testing import make_membership, make_organization, make_owner
 
@@ -45,7 +44,7 @@ class CreateClientTests(TestCase):
 
     def test_duplicate_name_in_same_organization_is_rejected(self):
         services.create_client(self.owner, name="Padaria")
-        with self.assertRaises(IntegrityError):
+        with self.assertRaises(DomainError):
             services.create_client(self.owner, name="Padaria")
 
     def test_same_name_in_another_organization_is_allowed(self):

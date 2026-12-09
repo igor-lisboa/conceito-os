@@ -1886,3 +1886,152 @@ msgstr "Mia Insights"
 
 msgid "Mia is not available yet."
 msgstr "A Mia ainda não está disponível."
+
+msgid "An anonymized lead cannot be changed."
+msgstr "Um lead anonimizado não pode ser alterado."
+
+msgid "Another account already uses this email."
+msgstr "Outra conta já usa este email."
+
+msgid "Back to leads"
+msgstr "Voltar aos leads"
+
+msgid "Change password"
+msgstr "Alterar senha"
+
+msgid "Choose a person from the list."
+msgstr "Escolha uma pessoa da lista."
+
+msgid "Created"
+msgstr "Criado em"
+
+msgid "Current password"
+msgstr "Senha atual"
+
+msgid "Done"
+msgstr "Concluída"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit client"
+msgstr "Editar cliente"
+
+msgid "Edit lead"
+msgstr "Editar lead"
+
+msgid "Edit person"
+msgstr "Editar pessoa"
+
+msgid ""
+"Emails from MídiaOS are sent in the website language you chose with the "
+"language selector:"
+msgstr ""
+"Os emails do MídiaOS são enviados no idioma do site escolhido no seletor de "
+"idioma:"
+
+msgid "Enter your current password to change your email."
+msgstr "Digite sua senha atual para alterar seu email."
+
+msgid "Everyone"
+msgstr "Todas as pessoas"
+
+msgid "First name"
+msgstr "Nome"
+
+msgid "For example: content. or client."
+msgstr "Por exemplo: content. ou client."
+
+msgid "Its stage and dates are kept."
+msgstr "A etapa e as datas são mantidas."
+
+msgid "Last name"
+msgstr "Sobrenome"
+
+msgid "Lead details"
+msgstr "Dados do lead"
+
+msgid "Media link (optional)"
+msgstr "Link da mídia (opcional)"
+
+msgid "Only needed to change your email."
+msgstr "Só é necessário para alterar seu email."
+
+msgid "Open"
+msgstr "Aberta"
+
+msgid "Overdue"
+msgstr "Atrasada"
+
+msgid "Password"
+msgstr "Senha"
+
+msgid "Password changed."
+msgstr "Senha alterada."
+
+msgid "Portuguese (default)"
+msgstr "Português (padrão)"
+
+msgid ""
+"Replaces the name, contact, notes and next action with a marker. The stage "
+"and dates are kept. This cannot be undone."
+msgstr ""
+"Substitui o nome, o contato, as notas e a próxima ação por uma marca. A "
+"etapa e as datas são mantidas. Não pode ser desfeito."
+
+msgid "Save client"
+msgstr "Salvar cliente"
+
+msgid ""
+"Scan this code with the app, or add an account with the key below, or open "
+"the link on the phone:"
+msgstr ""
+"Escaneie este código com o app, ou adicione uma conta com a chave abaixo, ou"
+" abra o link no celular:"
+
+msgid "Task:"
+msgstr "Tarefa:"
+
+msgid ""
+"The calendar shows pieces with a planned or scheduled date, and tasks with a"
+" due date. Each entry shows its status."
+msgstr ""
+"O calendário mostra peças com data planejada ou agendada, e tarefas com "
+"prazo. Cada item mostra o seu status."
+
+msgid "The personal data of this lead was anonymized on"
+msgstr "Os dados pessoais deste lead foram anonimizados em"
+
+msgid "Your details"
+msgstr "Seus dados"
+
+msgid "Client saved."
+msgstr "Cliente salvo."
+
+msgid "Person updated."
+msgstr "Pessoa atualizada."
+
+msgid "A client with this name already exists."
+msgstr "Já existe um cliente com este nome."
+
+msgid "You cannot change your own role."
+msgstr "Você não pode alterar o seu próprio papel."
+
+msgid "The last owner of the organization cannot be changed."
+msgstr "O último responsável da organização não pode ser alterado."
+
+msgid ""
+"Check the filters: choose people and clients from the lists, and a valid "
+"date range."
+msgstr ""
+"Confira os filtros: escolha pessoas e clientes nas listas e um período "
+"válido."
+
+msgid "From"
+msgstr "De"
+
+msgid "To"
+msgstr "Até"
+
+msgid "Marked as published by hand"
+msgstr "Marcado como publicado manualmente"

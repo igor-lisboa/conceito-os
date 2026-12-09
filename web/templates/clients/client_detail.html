@@ -3,12 +3,13 @@
 
 {% block content %}
   <h1>{{ client.name }}</h1>
-  <p>
-    {% trans "Client approval:" %}
-    {% if client.client_approval_required %}{% trans "required" %}{% else %}{% trans "not required" %}{% endif %}
+  <p class="client-approval-line">
+    <span class="approval-label">{% trans "Client approval" %}</span>
+    <span class="approval-status {% if client.client_approval_required %}is-on{% else %}is-off{% endif %}">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span>
   </p>
 
   <div class="actions">
+    {% if can_edit %}<a class="button button-secondary" href="{% url 'client_edit' client.pk %}">{% trans "Edit client" %}</a>{% endif %}
     <a class="button button-secondary" href="{% url 'client_briefing' client.pk %}">{% trans "Edit briefing" %}</a>
     <a class="button" href="{% url 'content_create' %}">{% trans "New content" %}</a>
   </div>

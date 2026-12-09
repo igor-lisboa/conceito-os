@@ -5,7 +5,7 @@ from django.utils.translation import gettext
 from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
-from apps.accounts.permissions import Capability
+from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
 from apps.core.http import run_action
 from apps.production.queries import visible_content
@@ -22,6 +22,11 @@ class ClientListView(CapabilityRequiredMixin, ListView):
 
     def get_queryset(self):
         return visible_clients(self.request.membership)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        return context
 
 
 class ClientCreateView(CapabilityRequiredMixin, FormView):
@@ -53,6 +58,7 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["content_items"] = visible_content(actor_for(self.request.membership)).filter(client=self.object)
+        context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         return context
 
 
@@ -102,3 +108,48 @@ class AssetCreateView(CapabilityRequiredMixin, CreateView):
 
     def get_success_url(self):
         return reverse("client_detail", args=[self.client_record.pk])
+
+
+class ClientUpdateView(CapabilityRequiredMixin, FormView):
+    """Edit a client's name and its client-approval setting (CLI-010)."""
+
+    required_capability = Capability.CREATE_CLIENT
+    template_name = "clients/client_form.html"
+    form_class = ClientForm
+
+    def _load(self):
+        # Runs after the capability check (in the mixin), so a person without the right role gets 403.
+        # Out-of-scope clients get 404 before any form work.
+        self.client_record = get_object_or_404(visible_clients(self.request.membership), pk=self.kwargs["pk"])
+
+    def get(self, request, *args, **kwargs):
+        self._load()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self._load()
+        return super().post(request, *args, **kwargs)
+
+    def get_initial(self):
+        return {
+            "name": self.client_record.name,
+            "client_approval_required": self.client_record.client_approval_required,
+        }
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(client=self.client_record, **kwargs)
+
+    def form_valid(self, form):
+        saved = run_action(
+            self.request,
+            lambda: services.update_client(
+                self.request.membership,
+                self.client_record,
+                name=form.cleaned_data["name"],
+                client_approval_required=form.cleaned_data["client_approval_required"],
+            ),
+            success_message="Client saved.",
+        )
+        if not saved:
+            return self.form_invalid(form)
+        return redirect("client_detail", pk=self.client_record.pk)

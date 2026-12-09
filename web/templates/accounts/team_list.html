@@ -33,6 +33,7 @@
             {% elif member.role == 'owner' %}{% trans "Always" %}{% endif %}
           </td>
           <td class="row-actions" data-label="{% trans 'Action' %}">
+            <a class="button button-secondary button-small" href="{% url 'team_edit' member.pk %}">{% trans "Edit" %}</a>
             {% if member.pk != request.membership.pk %}
               <form method="post" action="{% url 'team_remove' member.pk %}">
                 {% csrf_token %}

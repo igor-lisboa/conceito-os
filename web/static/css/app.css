@@ -745,3 +745,47 @@ dialog form { padding: 28px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Client approval status (CLI-010): a dot and a word, so the state reads without guessing. */
+.approval-status { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap; background: var(--color-soft); color: var(--color-text); }
+.approval-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-muted); }
+.approval-status.is-on::before { background: var(--color-link); }
+.approval-status.is-off::before { background: var(--color-muted); opacity: .45; }
+.client-approval-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.approval-label { color: var(--color-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; font-weight: 650; }
+.client-form .helptext { margin-top: 8px; }
+
+/* Production board cards: channel, planned date, client and the responsible person at a glance. */
+.board-card { display: flex; flex-direction: column; gap: 9px; }
+.board-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.board-channel { padding: 3px 9px; border-radius: 999px; background: var(--color-soft); color: var(--color-link); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.board-date { color: var(--color-muted); font-size: 11px; white-space: nowrap; }
+.board-card-title { color: var(--color-text); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.board-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+.board-client { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--color-muted); font-size: 12px; overflow-wrap: anywhere; }
+.board-avatar { width: 22px; height: 22px; font-size: 10px; }
+.owner-chip { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-strong); color: var(--color-surface); font-size: 11px; font-weight: 700; }
+
+/* Calendar entries: the status comes first so it reads before the title. */
+.event-status { display: inline-block; margin-right: 3px; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+.event.task { border: 1px solid var(--color-link); border-radius: 7px; background: var(--color-background); }
+.event.task-done { opacity: .7; }
+.event.task-overdue { color: var(--color-danger); }
+.agenda-item.task-overdue { border-color: var(--color-danger); }
+.agenda-item .state-badge { font-size: 10px; }
+
+/* Planned date panel: closed until the person opens it (PRO-015). */
+.planned-date-panel > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 40px; cursor: pointer; list-style: none; font-weight: 650; }
+.planned-date-panel > summary::-webkit-details-marker { display: none; }
+.planned-date-panel > summary::after { content: "+"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-soft); color: var(--color-link); font-size: 16px; line-height: 1; }
+.planned-date-panel[open] > summary::after { content: "\2212"; }
+.planned-date-value { color: var(--color-muted); font-size: 13px; font-weight: 500; }
+.planned-date-body { margin-top: 16px; }
+
+/* Lead details and account page. */
+.lead-facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 28px; margin: 0; }
+.lead-facts dt { color: var(--color-muted); font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
+.lead-facts dd { margin: 0; overflow-wrap: anywhere; }
+.mfa-steps { padding-left: 20px; }
+.mfa-steps > li { margin-bottom: 18px; }
+.account-subform { margin-top: 10px; }

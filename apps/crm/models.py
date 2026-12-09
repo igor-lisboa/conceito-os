@@ -6,6 +6,9 @@ from apps.core.choices import translated_choices
 from apps.core.enums import LabeledEnum
 from apps.core.models import UUIDModel
 
+# Stored in place of a lead's name once its personal data is anonymized. Shown translated in the UI.
+ANONYMIZED_NAME = "Anonymized lead"
+
 
 class LeadStage(LabeledEnum):
     NEW = ("new", "New")
@@ -38,6 +41,8 @@ class Lead(UUIDModel):
     next_action = models.CharField(max_length=160, blank=True)
     next_action_date = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
+    # Set when the personal data was anonymized (DAT-011, D-17). Anonymized leads are read-only.
+    anonymized_at = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -46,6 +51,10 @@ class Lead(UUIDModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_anonymized(self):
+        return self.anonymized_at is not None
 
 
 class Proposal(UUIDModel):
