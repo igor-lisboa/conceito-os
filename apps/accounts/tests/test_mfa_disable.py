@@ -96,3 +96,24 @@ class MFADisableTests(TestCase):
 
         self.assertRedirects(response, reverse("account"))
         self.assertFalse(AuditEvent.objects.filter(action="mfa.disabled").exists())
+
+
+class TurnOffFormIsClosedTests(TestCase):
+    """The turn-off form is closed until the person asks for it (same pattern as the password form)."""
+
+    def setUp(self):
+        cache.clear()
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        self.owner.user.set_password(PASSWORD)
+        self.owner.user.save()
+        self.client.force_login(self.owner.user)
+        self.client.get(reverse("account"))
+        device = MFADevice.objects.get(user=self.owner.user)
+        self.client.post(reverse("mfa_setup"), {"code": rfc6238_code(device.secret, time.time())})
+
+    def test_the_turn_off_form_is_closed_by_default(self):
+        response = self.client.get(reverse("account"))
+
+        self.assertContains(response, '<details class="account-disclosure" id="turn-off-two-step">')
+        self.assertNotContains(response, 'id="turn-off-two-step" open')

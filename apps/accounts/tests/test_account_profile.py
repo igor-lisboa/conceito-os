@@ -202,3 +202,10 @@ class AccountFormGatesTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, 'id="password" open', status_code=400)
+
+    def test_the_password_change_asks_for_the_current_password(self):
+        response = self.client.get(reverse("account"))
+
+        self.assertContains(response, 'name="old_password"')
+        self.assertContains(response, "Current password")
+        self.assertNotContains(response, "Old password")

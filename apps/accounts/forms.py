@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.utils.translation import gettext_lazy as _
 
 from apps.clients.queries import visible_clients
@@ -78,6 +78,14 @@ class TeamMemberForm(forms.Form):
                     if access.client.archived_at is None
                 ],
             })
+
+class AccountPasswordForm(PasswordChangeForm):
+    """Django's change-password form, with the first field named for what it is: the current password."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = _("Current password")
+
 
 class AccountProfileForm(forms.ModelForm):
     """The person's own name and email. Changing the email (the sign-in address) needs the current password."""

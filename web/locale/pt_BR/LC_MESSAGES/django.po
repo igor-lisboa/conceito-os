@@ -2086,3 +2086,12 @@ msgstr "Escaneie o código ou digite a chave."
 
 msgid "Type the 6-digit code the app shows now."
 msgstr "Digite o código de 6 dígitos que o aplicativo mostra agora."
+
+msgid "Needs your current password."
+msgstr "Exige sua senha atual."
+
+msgid "Turn off"
+msgstr "Desligar"
+
+msgid "Confirm and turn off"
+msgstr "Confirmar e desligar"

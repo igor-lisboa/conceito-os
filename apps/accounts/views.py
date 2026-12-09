@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -17,6 +16,7 @@ from apps.core.http import run_action
 
 from . import mfa_views, team, throttle
 from .forms import (
+    AccountPasswordForm,
     AccountProfileForm,
     EmailAuthenticationForm,
     InviteMemberForm,
@@ -241,7 +241,7 @@ class AccountView(LoginRequiredMixin, View):
         return redirect("account")
 
     def _change_password(self, request):
-        form = PasswordChangeForm(request.user, request.POST)
+        form = AccountPasswordForm(request.user, request.POST)
         if not form.is_valid():
             return self._render(request, profile=AccountProfileForm(instance=request.user), password=form, status=400)
         user = form.save()
@@ -253,7 +253,7 @@ class AccountView(LoginRequiredMixin, View):
         language = request.user.get_language_display() if request.user.language else gettext("Portuguese (default)")
         context = {
             "profile": forms.get("profile"),
-            "password": forms.get("password") or PasswordChangeForm(request.user),
+            "password": forms.get("password") or AccountPasswordForm(request.user),
             "email_language": language,
             **mfa_views.mfa_context(request.user),
         }

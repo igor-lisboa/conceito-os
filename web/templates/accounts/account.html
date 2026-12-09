@@ -83,21 +83,29 @@
       </div>
 
       {% if mfa_device.confirmed %}
-        <form method="post" action="{% url 'mfa_disable' %}" class="account-body">
-          {% csrf_token %}
-          <h3 class="account-subtitle">{% trans "Turn off two-step sign-in" %}</h3>
-          <p class="form-help">{% trans "To turn it off, enter your current password." %}</p>
-          {% for field in mfa_disable_form %}
-            <div class="account-field">
-              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-              {{ field }}
-              {{ field.errors }}
+        {# Closed by default, like the password form: the password is asked only after the person asks to turn it off. #}
+        <details class="account-disclosure" id="turn-off-two-step">
+          <summary>
+            <span class="account-intro-text">
+              <span class="account-title">{% trans "Turn off two-step sign-in" %}</span>
+              <span class="account-hint">{% trans "Needs your current password." %}</span>
+            </span>
+            <span class="account-summary-action">{% trans "Turn off" %}{% include "components/icon.html" with name="chevron" %}</span>
+          </summary>
+          <form method="post" action="{% url 'mfa_disable' %}" class="account-body account-body-plain">
+            {% csrf_token %}
+            {% for field in mfa_disable_form %}
+              <div class="account-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+            <div class="account-actions">
+              <button type="submit" class="button-secondary">{% trans "Confirm and turn off" %}</button>
             </div>
-          {% endfor %}
-          <div class="account-actions">
-            <button type="submit" class="button-secondary">{% trans "Turn off two-step sign-in" %}</button>
-          </div>
-        </form>
+          </form>
+        </details>
       {% else %}
         <div class="account-body mfa-setup">
           <div class="mfa-scan">
