@@ -4,29 +4,32 @@
 {% block title %}{{ object.title }} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{{ object.title }}</h1>
-  <p>
-    {{ object.client.name }}{% if object.campaign %} · {{ object.campaign.name }}{% endif %} · {{ object.get_channel_display }} · {{ object.get_content_format_display }}
-    · <span class="state-badge">{{ object.get_state_display }}</span>
-  </p>
-  {% if object.scheduled_for %}<p>{% trans "Scheduled for" %} {{ object.scheduled_for }}</p>{% endif %}
-  {% if object.published_url %}<p><a href="{{ object.published_url }}">{% trans "Published post" %}</a></p>{% endif %}
-  {% if object.publish_method == "manual" %}<p>{% trans "Marked as published by hand" %}</p>{% endif %}
+  <div class="page-header">
+    <div>
+      <h1>{{ object.title }}</h1>
+      <p class="piece-meta">
+        {{ object.client.name }}{% if object.campaign %} · {{ object.campaign.name }}{% endif %} · {{ object.get_channel_display }} · {{ object.get_content_format_display }}
+      </p>
+    </div>
+    <div class="page-actions"><span class="state-badge">{{ object.get_state_display }}</span></div>
+  </div>
+
   {% if object.state == 'failed' %}
     <p class="message message-error">{% trans "Failure:" %} {{ object.failure_reason }}</p>
   {% endif %}
+  {% if object.scheduled_for %}<p>{% trans "Scheduled for" %} {{ object.scheduled_for }}</p>{% endif %}
+  {% if object.published_url %}<p><a href="{{ object.published_url }}">{% trans "Published post" %}</a></p>{% endif %}
+  {% if object.publish_method == "manual" %}<p>{% trans "Marked as published by hand" %}</p>{% endif %}
 
-  <section class="card">
-    <h2>{% trans "Version" %} {{ latest.number }} ({% trans "current" %})</h2>
-    <p>{{ latest.caption|linebreaksbr }}</p>
-    {% if latest.cta %}<p><strong>{% trans "CTA:" %}</strong> {{ latest.cta }}</p>{% endif %}
-    {% if latest.script %}<p><strong>{% trans "Script:" %}</strong> {{ latest.script|linebreaksbr }}</p>{% endif %}
-    {% if latest.media_url %}<p><a href="{{ latest.media_url }}">{% trans "View media" %}</a></p>{% endif %}
-    {% if versions|length > 1 %}<p><a href="{% url 'content_compare' object.pk %}">{% trans "Compare versions" %}</a></p>{% endif %}
-  </section>
+  {# The step the piece is at: one place for the buttons that move it on. #}
+  <section class="card piece-section" aria-labelledby="next-step-title">
+    <h2 id="next-step-title">{% trans "Next step" %}</h2>
+    {% if approval_progress and object.state == 'client_review' %}
+      <p class="approval-progress">
+        {% blocktrans with approved=approval_progress.approved needed=approval_progress.needed %}Client approvals: {{ approved }} of {{ needed }} so far for this version.{% endblocktrans %}
+      </p>
+    {% endif %}
 
-  <section class="card">
-    <h2>{% trans "Next actions" %}</h2>
     <div class="actions">
       {% if actions.plan %}
         <form method="post" action="{% url 'content_action' object.pk 'plan' %}">{% csrf_token %}<button>{% trans "Plan" %}</button></form>
@@ -40,9 +43,9 @@
     </div>
 
     {% if actions.approve_internal or actions.reject_internal %}
-      <form method="post" class="card">
+      <form method="post" class="piece-subform">
         {% csrf_token %}
-        {{ action_form.as_p }}
+        {% include "components/field.html" with field=action_form.comment %}
         <div class="actions">
           <button formaction="{% url 'content_action' object.pk 'approve_internal' %}">{% trans "Approve internally" %}</button>
           <button class="button-secondary" formaction="{% url 'content_action' object.pk 'reject_internal' %}">{% trans "Request changes" %}</button>
@@ -51,36 +54,63 @@
     {% endif %}
 
     {% if actions.schedule %}
-      <form method="post" action="{% url 'content_action' object.pk 'schedule' %}" class="card">
+      <form method="post" action="{% url 'content_action' object.pk 'schedule' %}" class="piece-subform">
         {% csrf_token %}
-        {{ action_form.scheduled_for.label_tag }} {{ action_form.scheduled_for }}
+        {% include "components/field.html" with field=action_form.scheduled_for %}
         <button>{% trans "Schedule" %}</button>
       </form>
     {% endif %}
 
-    <div class="actions">
-      {% if actions.unschedule %}
-        <form method="post" action="{% url 'content_action' object.pk 'unschedule' %}">{% csrf_token %}<button class="button-secondary">{% trans "Remove schedule" %}</button></form>
-      {% endif %}
-      {% if actions.mark_published %}
-        <form method="post" action="{% url 'content_action' object.pk 'mark_published' %}" class="card">
-          {% csrf_token %}
-          {{ action_form.link.label_tag }} {{ action_form.link }}
-          <button>{% trans "Mark as published" %}</button>
-        </form>
-      {% endif %}
-      {% if actions.mark_failed %}
-        <form method="post" action="{% url 'content_action' object.pk 'mark_failed' %}" class="card">
-          {% csrf_token %}
+    {% if actions.unschedule %}
+      <form method="post" action="{% url 'content_action' object.pk 'unschedule' %}" class="actions">
+        {% csrf_token %}<button class="button-secondary">{% trans "Remove schedule" %}</button>
+      </form>
+    {% endif %}
+    {% if actions.mark_published %}
+      <form method="post" action="{% url 'content_action' object.pk 'mark_published' %}" class="piece-subform">
+        {% csrf_token %}
+        {% include "components/field.html" with field=action_form.link %}
+        <button>{% trans "Mark as published" %}</button>
+      </form>
+    {% endif %}
+    {% if actions.mark_failed %}
+      <form method="post" action="{% url 'content_action' object.pk 'mark_failed' %}" class="piece-subform">
+        {% csrf_token %}
+        <div class="form-field">
           <label for="id_comment">{% trans "Reason for the failure" %}</label>
           <textarea name="comment" id="id_comment" rows="2" required></textarea>
-          <button class="button-secondary">{% trans "Record failure" %}</button>
-        </form>
-      {% endif %}
-    </div>
+        </div>
+        <button class="button-secondary">{% trans "Record failure" %}</button>
+      </form>
+    {% endif %}
   </section>
 
-  {# Closed by default: the date is shown, and the form opens only when the person asks for it. #}
+  <section class="card piece-section" aria-labelledby="text-title">
+    <h2 id="text-title">{% trans "Text" %} <small class="muted-text">{% trans "Version" %} {{ latest.number }}</small></h2>
+    {% if latest.caption %}<p>{{ latest.caption|linebreaksbr }}</p>{% else %}<p class="muted-text">{% trans "No caption yet." %}</p>{% endif %}
+    {% if latest.cta %}<p><strong>{% trans "CTA:" %}</strong> {{ latest.cta }}</p>{% endif %}
+    {% if latest.script %}<p><strong>{% trans "Script:" %}</strong> {{ latest.script|linebreaksbr }}</p>{% endif %}
+    {% if latest.media_url %}<p><a href="{{ latest.media_url }}">{% trans "View media" %}</a></p>{% endif %}
+    <p class="piece-links">
+      {% if versions|length > 1 %}<a href="{% url 'content_compare' object.pk %}">{% trans "Compare versions" %}</a>{% endif %}
+    </p>
+
+    <details class="content-disclosure">
+      <summary>{% trans "Edit text (saves a new version)" %}</summary>
+      <form method="post" action="{% url 'content_version' object.pk %}" class="piece-subform">
+        {% csrf_token %}
+        <div class="form-grid">
+          {% include "components/field.html" with field=version_form.caption %}
+          {% include "components/field.html" with field=version_form.cta %}
+          {% include "components/field.html" with field=version_form.script %}
+          {% include "components/field.html" with field=version_form.media_url %}
+        </div>
+        <button>{% trans "Save new version" %}</button>
+      </form>
+    </details>
+  </section>
+
+  {# Closed by default: the date is shown, and the form opens only when the person asks for it (PRO-019). #}
   <details class="card planned-date-panel"{% if planned_form.errors %} open{% endif %}>
     <summary>
       <span class="planned-date-title">{% trans "Planned date" %}</span>
@@ -99,61 +129,61 @@
     </div>
   </details>
 
-  <section class="card">
-    <h2>{% trans "New version" %}</h2>
-    <form method="post" action="{% url 'content_version' object.pk %}">
-      {% csrf_token %}
-      {{ version_form.as_p }}
-      <button>{% trans "Save version" %}</button>
-    </form>
-  </section>
+  <details class="card piece-section piece-activity">
+    <summary><span>{% trans "Comments" %}</span> <small class="muted-text">{{ comments|length }}</small></summary>
+    <div class="piece-activity-body">
+      {% for comment in comments %}
+        <div class="comment">
+          <p><strong>{{ comment.author.email|default:"—" }}</strong> <small>{{ comment.created_at }}</small>{% if comment.edited_at %} <small>· {% trans "edited" %}</small>{% endif %}</p>
+          <p>{{ comment.body|linebreaksbr }}</p>
+          {% if comment.mine %}
+            <p class="comment-actions">
+              <a href="{% url 'content_comment_edit' object.pk comment.pk %}">{% trans "Edit comment" %}</a>
+              <form method="post" action="{% url 'content_comment_delete' object.pk comment.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button class="link-button">{% trans "Delete comment" %}</button>
+              </form>
+            </p>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="muted-text">{% trans "No comments yet." %}</p>
+      {% endfor %}
+      <form method="post" action="{% url 'content_comment' object.pk %}" class="piece-subform">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="comment-body">{% trans "Write a comment (mention someone with @email)" %}</label>
+          <textarea name="body" id="comment-body" rows="3" maxlength="2000" required></textarea>
+        </div>
+        <button>{% trans "Add comment" %}</button>
+      </form>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>{% trans "Comments" %}</h2>
-    {% for comment in comments %}
-      <div class="card">
-        <p><strong>{{ comment.author.email|default:"—" }}</strong> <small>{{ comment.created_at }}</small>{% if comment.edited_at %} <small>· {% trans "edited" %}</small>{% endif %}</p>
-        <p>{{ comment.body|linebreaksbr }}</p>
-        {% if comment.mine %}
-          <p>
-            <a href="{% url 'content_comment_edit' object.pk comment.pk %}">{% trans "Edit comment" %}</a>
-          </p>
-          <form method="post" action="{% url 'content_comment_delete' object.pk comment.pk %}">
-            {% csrf_token %}
-            <button>{% trans "Delete comment" %}</button>
-          </form>
-        {% endif %}
-      </div>
-    {% empty %}
-      <p>{% trans "No comments yet." %}</p>
-    {% endfor %}
-    <form method="post" action="{% url 'content_comment' object.pk %}">
-      {% csrf_token %}
-      <label for="comment-body">{% trans "Write a comment (mention someone with @email)" %}</label>
-      <textarea name="body" id="comment-body" rows="3" maxlength="2000" required></textarea>
-      <button>{% trans "Add comment" %}</button>
-    </form>
-  </section>
+  <details class="card piece-section piece-activity">
+    <summary><span>{% trans "Approval history" %}</span> <small class="muted-text">{{ approvals|length }}</small></summary>
+    <div class="piece-activity-body">
+      {% for approval in approvals %}
+        <div class="comment">
+          {% trans "Version" %} {{ approval.version.number }} · {{ approval.get_stage_display }} ·
+          {{ approval.get_decision_display }}
+          {% if approval.comment %}<br>“{{ approval.comment }}”{% endif %}
+          {% if approval.actor %}<br><small>{{ approval.actor.get_username }} · {{ approval.created_at }}</small>{% endif %}
+        </div>
+      {% empty %}
+        <p class="muted-text">{% trans "No decisions recorded yet." %}</p>
+      {% endfor %}
+    </div>
+  </details>
 
-  <section class="card">
-    <h2>{% trans "Copy" %}</h2>
-    <form method="post" action="{% url 'content_duplicate' object.pk %}">
-      {% csrf_token %}
-      <button class="button-secondary">{% trans "Duplicate as a new draft" %}</button>
-    </form>
-  </section>
-
-  <section>
-    <h2>{% trans "Approval history" %}</h2>
-    {% for approval in approvals %}
-      <p class="card">
-        {% trans "Version" %} {{ approval.version.number }} · {{ approval.get_stage_display }} ·
-        {{ approval.get_decision_display }}
-        {% if approval.comment %}<br>“{{ approval.comment }}”{% endif %}
-        {% if approval.actor %}<br><small>{{ approval.actor.get_username }} · {{ approval.created_at }}</small>{% endif %}
-      </p>
-    {% empty %}
-      <p class="card">{% trans "No decisions recorded yet." %}</p>
-    {% endfor %}
-  </section>
+  <details class="card piece-section piece-activity">
+    <summary><span>{% trans "More actions" %}</span></summary>
+    <div class="piece-activity-body">
+      <form method="post" action="{% url 'content_duplicate' object.pk %}">
+        {% csrf_token %}
+        <p class="form-help">{% trans "Creates a new draft with the latest text of this piece. This piece stays as it is." %}</p>
+        <button class="button-secondary">{% trans "Duplicate as a new draft" %}</button>
+      </form>
+    </div>
+  </details>
 {% endblock %}

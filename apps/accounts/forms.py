@@ -127,6 +127,22 @@ class AccountProfileForm(forms.ModelForm):
         return cleaned
 
 
+class OrganizationCreateForm(forms.Form):
+    """A platform administrator creates a company and names its first owner (D-47, option A)."""
+
+    name = forms.CharField(max_length=120, label=_("Company name"))
+    timezone = forms.ChoiceField(label=_("Time zone"), choices=TIMEZONE_CHOICES, initial="America/Sao_Paulo")
+    owner_name = forms.CharField(max_length=150, label=_("Owner's name"))
+    owner_email = forms.EmailField(
+        max_length=254,
+        label=_("Owner's email"),
+        help_text=_(
+            "The owner gets an invitation to set a password. "
+            "If this email already has an account, it is added to the company."
+        ),
+    )
+
+
 class OrganizationForm(forms.ModelForm):
     timezone = forms.ChoiceField(label=_("Time zone"), choices=TIMEZONE_CHOICES)
 

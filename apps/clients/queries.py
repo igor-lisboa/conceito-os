@@ -1,6 +1,21 @@
+from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
+from apps.accounts.roles import Role
 
 from .models import Client
+
+
+def approvers(client):
+    """The people who can approve this client's content: active end-client members with access (CLI-012).
+
+    Removed people and removed access do not count.
+    """
+    return Membership.objects.filter(
+        organization_id=client.organization_id,
+        role=Role.CLIENT.value,
+        client_accesses__client=client,
+        client_accesses__deleted_at__isnull=True,
+    ).distinct()
 
 
 def visible_clients(membership, *, include_archived=False):

@@ -7,7 +7,7 @@
   <div class="page-header calendar-header"><div><h1>{% trans "Calendar" %}</h1></div><nav class="month-nav" aria-label="{% trans 'Months' %}"><a class="button button-secondary" href="?month={{ previous_month }}" aria-label="{% trans 'Previous' %}">&larr;</a><strong>{{ month|date:"F Y" }}</strong><a class="button button-secondary" href="?month={{ next_month }}" aria-label="{% trans 'Next' %}">&rarr;</a></nav></div>
 
   <details class="filters card"{% if filters.active %} open{% endif %}>
-    <summary>{% trans "Filters" %}</summary>
+    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
     <form method="get" class="filter-form filter-form-wide">
       <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
       {{ filters.as_p }}
@@ -16,7 +16,11 @@
   </details>
 
   <p class="page-note"><small>{% trans "The calendar shows pieces with a planned or scheduled date, and tasks with a due date. Each entry shows its status." %}</small></p>
-  <p class="page-note"><small>{% trans "Drag a planned piece to another day to change its planned date. You can also open the piece and change the date there with the keyboard." %}</small></p>
+  <ul class="calendar-legend" aria-label="{% trans 'Legend' %}">
+    {% for entry in legend_content %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
+    {% for entry in legend_tasks %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
+  </ul>
+  <p class="page-note"><small>{% trans "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date." %}</small></p>
 
   <div class="calendar-shell"><table class="calendar-grid" aria-label="{% trans 'Scheduled and planned content, month view' %}">
     <thead>
@@ -30,14 +34,15 @@
               <div class="day-number">{{ cell.date|date:"j" }}</div>
               {% for item in cell.items %}
                 {% if item.kind == "task" %}
-                  <a class="event task task-{{ item.status_key }}" href="{% url 'task_list' %}">
-                    <span class="event-status">{{ item.status_label }}</span> {% trans "Task:" %} {{ item.title }}
+                  <a class="event task task-{{ item.status_key }} status-{{ item.status_key }}" href="{% url 'task_list' %}" title="{{ item.status_label }}">
+                    <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}:</span> {% trans "Task:" %} {{ item.title }}
                   </a>
                 {% else %}
-                  <a class="event{% if item.is_planned %} planned{% endif %}" href="{% url 'content_detail' item.pk %}"
+                  <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{% url 'content_detail' item.pk %}"
+                     title="{{ item.status_label }}{% if not item.can_move %} · {% trans 'Date locked' %}{% endif %}"
                      {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
                     {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
-                    <span class="event-status">{{ item.status_label }}</span> {{ item.display_at|time:"H:i" }} {{ item.title }}
+                    <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.display_at|time:"H:i" }} {{ item.title }}
                   </a>
                 {% endif %}
               {% endfor %}

@@ -2,8 +2,8 @@
 id: rsk
 status: draft
 phase: all
-version: 1.7
-updated: 2026-12-02
+version: 1.11
+updated: 2026-12-09
 ---
 
 # Risks and open decisions
@@ -29,6 +29,7 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 
 | # | Decision | Where | Initial recommendation |
 | --- | --- | --- | --- |
+| D-48 | Client approval rule: who must approve | 2026-12-09 | Raised by Igor Lisboa: each client has a contact email and several people who approve. Answers by Igor Lisboa: (2B) a piece cannot be sent to client review until at least one person can approve it; (3B) the client people who have not approved get one message per new count; (4A) default 'any one person'; (5) 'minimum' takes 0 (approval not required) up to the number of people with access right now, negatives refused. Second round, answers by Igor Lisboa: rule accepted as built (A), and the portal shows counts only (POR-011). Built per PRO-022, NTF-011, POR-011, CLI-010, CLI-012. Pending Beatriz's confirmation. |
 | D-37 | Dashboard formulas and attention criteria | 2026-12-01 | Answer 6A: define them now. Needed from Beatriz: growth formula (reach vs previous period?), productivity formula (what percentage?), criteria for "Ação necessária" and "Atenção", and whether Mia Insights is generated daily. Until then: `N/D` and demo labels. |
 | D-36a | Mia mapping for the four remaining engines | 2026-12-01 | Answer 9B by Igor Lisboa: keep Conceito DNA, Pulse, Trends and Updates as modules under Mia, with their current names. Pending Beatriz's confirmation. |
 | D-39 | Paid boosts ("Impulsionamentos") and feed simulator | 2026-12-01 | Answer 10B by Igor Lisboa: leave both out of the roadmap. Pending Beatriz's confirmation. |
@@ -39,6 +40,7 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 | D-45 | Legal bases before real personal data | 2026-12-01 | Answer 16 by Igor Lisboa: B, no lawyer gate. **Flag:** this conflicts with D-17 (lawyer confirms bases before real personal data). Kept open until Beatriz confirms the change; D-17 stays binding. |
 | D-37 | Dashboard formulas and attention criteria | 2026-12-01 | Answers by Igor Lisboa: 8a growth card removed from the plan and moved to next phase; 8b productivity = share of planned content published on the planned date; 8c "Ação necessária" / "Atenção" by rules with thresholds (N days, X% drop), **thresholds still to be supplied by Beatriz**; 8d Mia Insights generated when the dashboard loads, cached for the day. Pending Beatriz's confirmation. |
 | D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-01 | Answers by Igor Lisboa: 12a D-09 grace period 3 days, **configurable by environment variable**; 12b D-11 **one invoices table with a type field** (flag: conflicts with the rule that the two financial contexts stay separate; needs Beatriz's confirmation); 12c D-19 fixed technical states, labels renameable (for now); 12d D-23 dark palette derived from the MídiaOS candidate; 12e D-25 assume and build, swappable; 12f PRO-003 **step editor on phones now** (flag: changes MVP scope and reverses the earlier single-page decision; roadmap and production-approval spec must be updated); 12g D-32 to D-38 confirmed. Pending Beatriz's confirmation. |
+| D-47 | Who creates organizations (companies) and their first owner | 2026-12-09 | Answered by Igor Lisboa: option A (platform admins only), built (AUTH-029). Pending Beatriz's confirmation. Raised by Igor Lisboa: the platform admin should create companies and users and switch between them. Options: (A) platform administrators only create an organization and name its first owner by email; owners then manage their own team (recommended: keeps the client wall simple and the platform in control); (B) any owner can create another organization, which needs billing (P4) first. Answered by Igor Lisboa on 2026-12-09: option A. Built as a platform-admin screen (AUTH-029, `/organizations/new/`); the admin is not made a member. Pending Beatriz's confirmation. SEC-010 applies: the platform admin must not read a company's private data without an explicit, audited reason. |
 
 ## Decided
 

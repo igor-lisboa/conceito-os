@@ -11,7 +11,7 @@ from apps.clients.models import Client
 from apps.core.actors import actor_for
 from apps.core.exceptions import DomainError
 from apps.core.models import AuditEvent
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
 from apps.production.domain.content import Channel, ContentFormat, VersionData
 from apps.production.domain.states import ContentState
@@ -28,6 +28,7 @@ class PlannedDateTests(TestCase):
         self.client_record = Client.objects.create(
             organization=self.agency, name="Padaria", client_approval_required=True
         )
+        add_client_contact(self.agency, self.client_record)
         self.service = build_content_service()
         self.piece_id = self.service.create(
             actor_for(self.owner),
@@ -117,6 +118,7 @@ class PlannedDateScreenTests(TestCase):
         self.client_record = Client.objects.create(
             organization=self.agency, name="Padaria", client_approval_required=True
         )
+        add_client_contact(self.agency, self.client_record)
         self.service = build_content_service()
         self.piece_id = self.service.create(
             actor_for(self.owner),

@@ -12,7 +12,18 @@ from apps.production.queries import visible_content
 
 from . import services
 from .forms import BrandAssetForm, ClientBriefingForm, ClientForm
-from .queries import visible_clients
+from .queries import approvers, visible_clients
+
+
+def _client_fields(data):
+    """The form values the service takes, in one place for create and edit."""
+    return {
+        "name": data["name"],
+        "email": data.get("email") or "",
+        "client_approval_required": data["client_approval_required"],
+        "approval_mode": data["approval_mode"],
+        "approval_minimum": 1 if data.get("approval_minimum") is None else data["approval_minimum"],
+    }
 
 
 class ClientListView(CapabilityRequiredMixin, ListView):
@@ -40,8 +51,7 @@ class ClientCreateView(CapabilityRequiredMixin, FormView):
             self.request,
             lambda: services.create_client(
                 self.request.membership,
-                name=form.cleaned_data["name"],
-                client_approval_required=form.cleaned_data["client_approval_required"],
+                **_client_fields(form.cleaned_data),
             ),
             success_message="Client created.",
         )
@@ -58,7 +68,10 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["content_items"] = visible_content(actor_for(self.request.membership)).filter(client=self.object)
+        # The people who can approve this brand's content: end-client members with access to it.
+        context["contacts"] = approvers(self.object).select_related("user")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        context["can_manage_team"] = has_capability(self.request.membership, Capability.MANAGE_TEAM)
         return context
 
 
@@ -133,7 +146,10 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
     def get_initial(self):
         return {
             "name": self.client_record.name,
+            "email": self.client_record.email,
             "client_approval_required": self.client_record.client_approval_required,
+            "approval_mode": self.client_record.approval_mode,
+            "approval_minimum": self.client_record.approval_minimum,
         }
 
     def get_context_data(self, **kwargs):
@@ -145,8 +161,7 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
             lambda: services.update_client(
                 self.request.membership,
                 self.client_record,
-                name=form.cleaned_data["name"],
-                client_approval_required=form.cleaned_data["client_approval_required"],
+                **_client_fields(form.cleaned_data),
             ),
             success_message="Client saved.",
         )

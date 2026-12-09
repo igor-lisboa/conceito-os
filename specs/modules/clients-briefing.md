@@ -2,7 +2,7 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.2
+version: 1.4
 updated: 2026-12-09
 ---
 
@@ -23,8 +23,9 @@ A structured record and history for each client (brand), isolated per organizati
 - **CLI-007** File library per brand with search and permissions; private upload and short-lived URLs.
 - **CLI-008** Change history of the client record (audit).
 - **CLI-009** List with search and filters; filters kept in the URL.
-- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. Implemented 2026-12-09.
-- **CLI-011** A client's name is unique within its organization. Name and approval changes are audited with before and after values (CLI-008). Implemented 2026-12-09.
+- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. The approval rule (PRO-022, D-48) is also set there: any one person (default), every person with access, or a set number. In the set-number mode the number runs from 0 (approval not required, which also switches the checkbox off) up to the number of people with access to the client right now; a negative number or one above that is refused. Implemented 2026-12-09; pending Beatriz's confirmation of the rule.
+- **CLI-011** A client's name is unique within its organization. Name, contact email and approval changes are audited with before and after values (CLI-008). Implemented 2026-12-09.
+- **CLI-012** Each client has a contact email (optional, stored in lower case: the brand's own address). The people who approve its content are the end-client people with access to it (members with the client role and a client access row; removed people do not count). They are listed on the client page, and added through the team invitation. Implemented 2026-12-09; pending Beatriz's confirmation (D-48).
 
 ## Data
 
@@ -55,3 +56,4 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - Services and audit: `apps/clients/tests/test_services.py
 - Screens: `apps/clients/tests/test_views.py`
 - Edit client name and approval setting (CLI-010, CLI-011), and the New client button only for people who can create clients: `apps/clients/tests/test_client_edit.py`
+- Contact email, approval rule choices, the 0-to-count limit, audit of rule changes, people who approve listed (CLI-010, CLI-012): `apps/clients/tests/test_client_contact_and_approval_rule.py`; the count of people who approve, removed people excluded: `apps/production/tests/adapters/test_django_repository.py`

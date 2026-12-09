@@ -1,11 +1,51 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{% trans "New content" %} · MídiaOS{% endblock %}
+
 {% block content %}
-  <div class="page-header form-page-header"><div><h1>{% trans "New content" %}</h1></div></div>
-  <form method="post" class="card crud-form crud-form-wide">
+  <div class="page-header form-page-header">
+    <div>
+      <h1>{% trans "New content" %}</h1>
+      <p>{% trans "Name the piece and choose its client. The text and media can be added now or later, on the piece page." %}</p>
+    </div>
+  </div>
+
+  <form method="post" class="card crud-form content-form">
     {% csrf_token %}
-    {{ form.as_p }}
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Create content" %}</button></div>
+    {{ form.non_field_errors }}
+
+    <section class="content-group" aria-labelledby="piece-title">
+      <h2 id="piece-title">{% trans "The piece" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.client %}
+        {% include "components/field.html" with field=form.title %}
+        {% include "components/field.html" with field=form.channel %}
+        {% include "components/field.html" with field=form.content_format %}
+      </div>
+    </section>
+
+    <details class="content-disclosure">
+      <summary>{% trans "Campaign and responsible person (optional)" %}</summary>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.campaign %}
+        {% include "components/field.html" with field=form.owner %}
+      </div>
+    </details>
+
+    <section class="content-group" aria-labelledby="text-title">
+      <h2 id="text-title">{% trans "Text and media" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.caption %}
+        {% include "components/field.html" with field=form.cta %}
+        {% include "components/field.html" with field=form.script %}
+        {% include "components/field.html" with field=form.media_url %}
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Cancel" %}</a>
+      <button type="submit" class="button-primary">{% trans "Create content" %}</button>
+    </div>
   </form>
 {% endblock %}

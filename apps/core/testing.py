@@ -26,5 +26,14 @@ def make_membership(organization, role, username=None):
     return Membership.objects.create(user=user, organization=organization, role=role)
 
 
+def add_client_contact(organization, client):
+    """A person of the client's side who can approve its content (CLI-012)."""
+    from apps.clients.models import ClientAccess
+
+    contact = make_membership(organization, Role.CLIENT)
+    ClientAccess.objects.create(organization=organization, client=client, membership=contact)
+    return contact
+
+
 def make_owner(organization):
     return make_membership(organization, Role.OWNER)

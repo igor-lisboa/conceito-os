@@ -2,7 +2,7 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 1.9
+version: 2.1
 updated: 2026-12-09
 ---
 
@@ -30,10 +30,10 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 ### Organization and team
 
-- **AUTH-010** Create an organization with name, timezone and owner (UC-01). The first tenant's owner is Beatriz.
+- **AUTH-010** Create an organization with name, timezone and owner (UC-01). The first tenant's owner is Beatriz. Companies are created by a platform administrator only (AUTH-029, D-47).
 - **AUTH-011** Invite members by email with a role, client scope and permission flags. Invitations expire.
 - **AUTH-012** Revoke a member's access immediately, including active sessions. *Implemented 2026-11-02: removal ends every open session of that person (`apps/accounts/sessions.py`); the account and its history stay.*
-- **AUTH-013** One user MAY belong to more than one organization (memberships); the top bar lets them switch organization. PROPOSAL, implied by the "organization selector" in the source spec.
+- **AUTH-013** One user MAY belong to more than one organization (memberships); the top bar lets them switch organization. PROPOSAL, implied by the "organization selector" in the source spec. *Switcher implemented 2026-12-09: it lists only the person's own organizations, appears only when there are two or more, and any other membership answers not found (SEC-017). Creating organizations is AUTH-029 (platform administrators only, [D-47](../planning/risks-open-decisions.md)). The same email may belong to several organizations, as one account with one membership each; the same person may work in several at the same time.*
 - **AUTH-014** Organization settings: timezone, brand identity of the agency, notification defaults.
 
 ### Administration
@@ -47,6 +47,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-026** A signed-in person who opens the sign-in page is sent to the dashboard instead (*decided 2026-12-09, answer 3A, Igor Lisboa*). Implemented 2026-12-09.
 - **AUTH-027** The owner changes a person's role, CRM access and the clients they can see (`/accounts/team/:id/edit/`). The owner cannot change their own role, and the last owner cannot be demoted. Archived clients are not granted or removed by this form. Every change is audited with before and after values (PRM-010). Implemented 2026-12-09.
 - **AUTH-028** Two-step sign-in can be turned off on the account page, by confirming the current password. The turn-off request sits behind the code step (it is not exempt from the middleware), so a password alone cannot switch the second factor off. The authenticator secret is replaced, and the change is audited (`mfa.disabled`). Implemented 2026-12-09.
+- **AUTH-029** A platform administrator (superuser) creates a company from `/organizations/new/` with its name, time zone, and the first owner's name and email. The owner gets an invitation by email (the same as AUTH-005); an existing account with that email joins the company as owner. The administrator does not become a member, so the company's data stays out of their reach (SEC-017). Anyone else gets forbidden. Every creation is audited (`organization.created`) with the administrator as actor. Built 2026-12-09, answering D-47 option A; pending Beatriz's confirmation.
 
 ## Data
 
@@ -78,6 +79,7 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Active organization selection: `apps/accounts/tests/test_middleware.py`
 - Actor construction: `apps/core/tests/test_actors.py`
 - Session revocation on removal and password change (AUTH-003, AUTH-012): `apps/accounts/tests/test_session_revocation.py`
+- Company creation by platform administrators only, owner invited, administrator not a member (AUTH-029): `apps/accounts/tests/test_organization_create.py`
 - Turning two-step sign-in off, password confirmed, code step first (AUTH-028): `apps/accounts/tests/test_mfa_disable.py`
 - MFA (AUTH-004), optional per account: `apps/accounts/tests/test_mfa.py`; setup QR code (TD-S12): `apps/accounts/tests/test_mfa_qr.py`
 - MFA secret encrypted at rest (TD-S11): `apps/accounts/tests/test_mfa_encryption.py`, production key check `apps/accounts/tests/test_mfa_key_check.py`
@@ -85,3 +87,4 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Sign-in page sent to the dashboard when signed in (AUTH-026): `apps/accounts/tests/test_website_language.py`
 - Owner edits a person's role, CRM access and clients (AUTH-027): `apps/accounts/tests/test_account_profile.py`
 - Audit log filters by who, client, period and action (AUTH-020): `apps/core/tests/test_audit_filters.py`
+- Switching organization, only own memberships, not-found for others (AUTH-013): `apps/accounts/tests/test_organization_switch.py`; stored id compared as text: `apps/accounts/tests/test_middleware.py`

@@ -2,7 +2,7 @@
 id: ntf
 status: partially-implemented
 phase: MVP (basic) / P3 (digests and intelligence alerts)
-version: 1.5
+version: 1.6
 updated: 2026-12-09
 ---
 
@@ -21,6 +21,7 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - **NTF-007** MVP events: task assigned, review requested, client approved/requested changes, due date approaching, publishing failed, integration expired.
 - **NTF-008** (P3) Critical intelligence alerts per event; daily/weekly digests for Updates and Trends.
 - **NTF-009** Notifications to end clients only go through the apps/portal/email and never include internal data.
+- **NTF-011** While a version needs more client approvals (PRO-022), each client person who has not approved yet is told the count so far. One message per new count, never the same count twice; the people who approved are not told. Built 2026-12-09; pending Beatriz's confirmation (D-48).
 - **NTF-010** The emails a person receives are written in the language they chose, English or pt-BR. Since 2026-12-09 that is the website language: the one language control in the header sets both, and there is no second control on the account page. When nothing was chosen, emails use pt-BR. Confirmed: the pt-BR default matches the welcome and invitation emails. *Changed 2026-12-09 from a separate choice on the account page, at the product team's request. Decided 2026-12-09 (answer 1A, Igor Lisboa); pending Beatriz's confirmation.*
 
 ## Data

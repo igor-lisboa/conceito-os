@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from apps.accounts.roles import Role
 from apps.core.actor import Actor
 from apps.production.application.content_service import ContentService
-from apps.production.domain.content import Channel, ContentFormat
+from apps.production.domain.content import Channel, ClientApprovalPolicy, ContentFormat
 
 NOW = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
 
@@ -32,6 +32,11 @@ class InMemoryContentRepository:
 
     def client_approval_rule(self, organization_id, client_id):
         return self.client_rules.get((organization_id, client_id))
+
+    def client_approval_policy(self, organization_id, client_id):
+        if (organization_id, client_id) not in self.client_rules:
+            return None
+        return getattr(self, "policies", {}).get((organization_id, client_id), ClientApprovalPolicy(contacts=1))
 
     def campaign_belongs_to_client(self, organization_id, client_id, campaign_id):
         return getattr(self, "campaigns", {}).get(campaign_id) == (organization_id, client_id)

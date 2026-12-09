@@ -7,7 +7,7 @@ Django.
 
 from typing import Protocol
 
-from apps.production.domain.content import Content
+from apps.production.domain.content import ClientApprovalPolicy, Content
 
 
 class ContentRepository(Protocol):
@@ -19,6 +19,10 @@ class ContentRepository(Protocol):
 
     def client_approval_rule(self, organization_id: int, client_id: int) -> bool | None:
         """Whether the client needs approval. None if the client is not in this organization."""
+
+    def client_approval_policy(self, organization_id: int, client_id: int) -> ClientApprovalPolicy | None:
+        """The client's approval rule and how many end-client people can approve now (PRO-007).
+        None if the client is not in this organization or is archived."""
 
     def campaign_belongs_to_client(self, organization_id: int, client_id: int, campaign_id: int) -> bool:
         """True if this campaign exists, is not deleted, and belongs to this client of this organization."""
@@ -48,9 +52,10 @@ class Notifier(Protocol):
         actor_user_id: int | None,
         event_key: str,
         extra: dict | None = None,
+        exclude_user_ids=(),
     ) -> list:
         """Tell the people who must know about a content event. Repeated calls with the
-        same event_key create nothing new."""
+        same event_key create nothing new. People in exclude_user_ids are never told."""
 
 
 class AuditLog(Protocol):

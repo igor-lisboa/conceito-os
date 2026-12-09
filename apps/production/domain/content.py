@@ -69,6 +69,34 @@ class Approval:
     actor_user_id: int | None
 
 
+# How many client approvals a version needs (PRO-007, CLI-010). "any": one person of the client
+# approves. "all": every person with access to the brand approves. "minimum": at least N people.
+CLIENT_APPROVAL_ANY = "any"
+CLIENT_APPROVAL_ALL = "all"
+CLIENT_APPROVAL_MINIMUM = "minimum"
+CLIENT_APPROVAL_MODES = (CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_ALL, CLIENT_APPROVAL_MINIMUM)
+
+
+@dataclass(frozen=True)
+class ClientApprovalPolicy:
+    """The client's approval rule, and how many people can approve it right now.
+
+    `contacts` is the number of end-client people with access to the brand at decision time.
+    The count needed never exceeds it, so a rule cannot ask for more people than exist.
+    """
+
+    mode: str = CLIENT_APPROVAL_ANY
+    minimum: int = 1
+    contacts: int = 1
+
+    def approvals_needed(self):
+        if self.mode == CLIENT_APPROVAL_ALL:
+            return max(1, self.contacts)
+        if self.mode == CLIENT_APPROVAL_MINIMUM:
+            return max(1, min(self.minimum, self.contacts))
+        return 1
+
+
 @dataclass(frozen=True)
 class DomainEvent:
     name: str
@@ -155,12 +183,17 @@ class Content:
 
     # --- approvals ---------------------------------------------------------
 
-    def decide_internal(self, *, approve, comment, actor_user_id):
+    def decide_internal(self, *, approve, comment, actor_user_id, policy=None):
         if self.state != ContentState.INTERNAL_REVIEW:
             raise DomainError("This content is not in internal review.")
 
         if approve:
             target = ContentState.CLIENT_REVIEW if self.client_approval_required else ContentState.APPROVED
+            # Nobody on the client's side could approve, so the piece would wait forever (PRO-022).
+            if target == ContentState.CLIENT_REVIEW and policy is not None and policy.contacts < 1:
+                raise DomainError(
+                    "Add at least one person who can approve this client's content before sending it for approval."
+                )
         else:
             _require_text(comment, "Explain what needs to change.")
             target = ContentState.IN_PRODUCTION
@@ -168,15 +201,46 @@ class Content:
         self._record_approval(ApprovalStage.INTERNAL, approve, comment, actor_user_id)
         self._change_state(target, comment=comment)
 
-    def decide_client(self, *, approve, comment, actor_user_id):
+    def client_approvers(self):
+        """The people who approved the current version on the client's side."""
+        number = self.latest_version.number
+        return {
+            approval.actor_user_id
+            for approval in self.approvals
+            if approval.stage == ApprovalStage.CLIENT
+            and approval.decision == ApprovalDecision.APPROVED
+            and approval.version_number == number
+            and approval.actor_user_id is not None
+        }
+
+    def decide_client(self, *, approve, comment, actor_user_id, policy=None):
+        """One person of the client approves or asks for changes.
+
+        A request for changes from anyone sends the piece back to production at once. An approval
+        counts once per person; the piece is approved when enough people have approved the current
+        version (the policy), and waits for the others until then.
+        """
         if self.state != ContentState.CLIENT_REVIEW:
             raise DomainError("This content is not waiting for your approval.")
         if not approve:
             _require_text(comment, "Explain the changes you need.")
+            self._record_approval(ApprovalStage.CLIENT, approve, comment, actor_user_id)
+            self._change_state(ContentState.CHANGES_REQUESTED, comment=comment)
+            return
 
+        if actor_user_id is not None and actor_user_id in self.client_approvers():
+            raise DomainError("You already approved this version.")
         self._record_approval(ApprovalStage.CLIENT, approve, comment, actor_user_id)
-        target = ContentState.APPROVED if approve else ContentState.CHANGES_REQUESTED
-        self._change_state(target, comment=comment)
+        policy = policy or ClientApprovalPolicy()
+        approvers = len(self.client_approvers())
+        needed = policy.approvals_needed()
+        if approvers >= needed:
+            self._change_state(ContentState.APPROVED, comment=comment)
+        else:
+            self._emit(
+                "content.client_approval_recorded",
+                {"version": self.latest_version.number, "approvals": approvers, "needed": needed},
+            )
 
     # --- scheduling and publishing ----------------------------------------
 

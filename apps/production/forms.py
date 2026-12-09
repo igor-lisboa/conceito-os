@@ -1,5 +1,10 @@
+import datetime as dt
+
 from django import forms
 from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef, Subquery
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Membership
@@ -7,8 +12,9 @@ from apps.accounts.roles import Role
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
-from .domain.content import Channel, ContentFormat
+from .domain.content import ApprovalDecision, ApprovalStage, Channel, ContentFormat
 from .domain.states import ContentState
+from .models import Approval, ContentVersion
 
 User = get_user_model()
 
@@ -82,9 +88,83 @@ class PlannedDateForm(forms.Form):
     reason = forms.CharField(label=_("Reason for the change"), widget=forms.Textarea(attrs={"rows": 2}))
 
 
-class ContentStateFilterForm(forms.Form):
+class ContentListFilterForm(forms.Form):
+    """Filters for the content list. The URL keeps them; an empty field is no filter.
+
+    The date is the scheduled date, or the planned date when nothing is scheduled yet.
+    "Client approval" is about the current version only: a new version needs a new approval.
+    """
+
     state = forms.ChoiceField(
         label=_("Stage"),
         required=False,
         choices=[("", _("All stages")), *translated_choices(ContentState)],
     )
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
+    date_from = forms.DateField(
+        label=_("Date from"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    date_to = forms.DateField(label=_("Date to"), required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    client_approval = forms.ChoiceField(
+        label=_("Client approval"),
+        required=False,
+        choices=[
+            ("", _("All")),
+            ("waiting", _("Waiting for client")),
+            ("approved", _("Approved by client")),
+            ("not_required", _("Not required")),
+        ],
+    )
+
+    def __init__(self, *args, membership, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["client"].queryset = visible_clients(membership)
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("date_from"), cleaned.get("date_to")
+        if start and end and end < start:
+            raise forms.ValidationError(_("The end date comes before the start date."))
+        return cleaned
+
+    @property
+    def active(self):
+        return any(self.data.get(name) for name in self.fields)
+
+    def apply(self, queryset):
+        """Apply the valid filters. Returns the queryset unchanged when the form has errors."""
+        if not self.is_valid():
+            return queryset
+        values = self.cleaned_data
+        if values.get("state"):
+            queryset = queryset.filter(state=values["state"])
+        if values.get("client"):
+            queryset = queryset.filter(client=values["client"])
+        if values.get("date_from") or values.get("date_to"):
+            queryset = queryset.annotate(when=Coalesce("scheduled_for", "planned_for"))
+            if values.get("date_from"):
+                start = timezone.make_aware(dt.datetime.combine(values["date_from"], dt.time.min))
+                queryset = queryset.filter(when__gte=start)
+            if values.get("date_to"):
+                end = timezone.make_aware(dt.datetime.combine(values["date_to"] + dt.timedelta(days=1), dt.time.min))
+                queryset = queryset.filter(when__lt=end)
+        approval = values.get("client_approval")
+        if approval == "waiting":
+            queryset = queryset.filter(state=ContentState.CLIENT_REVIEW.value)
+        elif approval == "approved":
+            queryset = queryset.filter(client_approved=True)
+        elif approval == "not_required":
+            queryset = queryset.filter(client_approval_required=False)
+        return queryset
+
+
+def with_client_approval(queryset):
+    """Annotate `client_approved`: the client approved the piece's latest version (PRO-007)."""
+    latest_version = ContentVersion.objects.filter(content=OuterRef("content")).order_by("-number").values("pk")[:1]
+    approved = Approval.objects.filter(
+        content=OuterRef("pk"),
+        stage=ApprovalStage.CLIENT.value,
+        decision=ApprovalDecision.APPROVED.value,
+        version_id=Subquery(latest_version),
+    )
+    return queryset.annotate(client_approved=Exists(approved))

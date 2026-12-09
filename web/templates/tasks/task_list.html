@@ -21,7 +21,7 @@
       <form method="post" action="{% url 'task_toggle' task.pk %}" class="actions">
         {% csrf_token %}
         <button class="task-toggle" aria-label="{% if task.is_done %}{% trans 'Reopen' %}{% else %}{% trans 'Mark as done' %}{% endif %}: {{ task.title }}">
-          {% if task.is_done %}&#10003;{% else %}&#9633;{% endif %}
+          {% if task.is_done %}{% include 'components/icon.html' with name='check' %}{% else %}{% include 'components/icon.html' with name='box' %}{% endif %}
         </button>
         <span class="task-copy">
           <strong>{{ task.title }}</strong><br>

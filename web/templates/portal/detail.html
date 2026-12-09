@@ -16,6 +16,12 @@
   </section>
 
   {% if object.state == 'client_review' %}
+    {% if approval_progress %}
+      <p class="card approval-progress">
+        {% blocktrans with approved=approval_progress.approved needed=approval_progress.needed %}{{ approved }} of {{ needed }} approvals so far for this version.{% endblocktrans %}
+        {% if approval_progress.mine %}{% trans "You already approved this version." %}{% endif %}
+      </p>
+    {% endif %}
     <form method="post" class="card">
       {% csrf_token %}
       <fieldset>

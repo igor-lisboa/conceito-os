@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.accounts.roles import Role
 from apps.clients.models import BrandAsset, Client, ClientAccess
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.production.tests.test_comments_and_planning import ContentFixtureMixin
 from apps.reports.models import MetricEntry
 
@@ -21,6 +21,7 @@ class PortalSectionsTests(ContentFixtureMixin, TestCase):
         self.clinic = Client.objects.create(organization=self.agency, name="Clínica")
         self.portal_user = make_membership(self.agency, Role.CLIENT)
         ClientAccess.objects.create(organization=self.agency, client=self.bakery, membership=self.portal_user)
+        add_client_contact(self.agency, self.clinic)
         self.client.force_login(self.portal_user.user)
 
     def test_calendar_shows_only_the_clients_scheduled_pieces(self):

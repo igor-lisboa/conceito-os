@@ -1,9 +1,14 @@
+import uuid
+
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views import View
 from django.views.decorators.http import require_POST
@@ -20,9 +25,11 @@ from .forms import (
     AccountProfileForm,
     EmailAuthenticationForm,
     InviteMemberForm,
+    OrganizationCreateForm,
     OrganizationForm,
     TeamMemberForm,
 )
+from .middleware import ACTIVE_MEMBERSHIP_SESSION_KEY
 from .models import EMAIL_LANGUAGE_CHOICES, Membership, User
 
 
@@ -260,6 +267,34 @@ class AccountView(LoginRequiredMixin, View):
         return render(request, self.template_name, context, status=status)
 
 
+class OrganizationCreateView(LoginRequiredMixin, FormView):
+    """Platform administrators only: create a company and name its first owner (D-47, option A)."""
+
+    template_name = "accounts/organization_create.html"
+    form_class = OrganizationCreateForm
+    success_url = reverse_lazy("organization_create")
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_superuser:
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        created = run_action(
+            self.request,
+            lambda: team.create_organization(
+                self.request.user,
+                name=data["name"],
+                timezone_name=data["timezone"],
+                owner_name=data["owner_name"],
+                owner_email=data["owner_email"],
+            ),
+            success_message="Company created. Its owner has been invited by email.",
+        )
+        return super().form_valid(form) if created else self.form_invalid(form)
+
+
 class OrganizationSettingsView(CapabilityRequiredMixin, UpdateView):
     required_capability = Capability.MANAGE_TEAM
     template_name = "accounts/organization_settings.html"
@@ -283,3 +318,28 @@ def set_website_language(request):
     if request.user.is_authenticated and code in dict(EMAIL_LANGUAGE_CHOICES):
         User.objects.filter(pk=request.user.pk).update(language=code)
     return response
+
+
+class OrganizationSwitchView(LoginRequiredMixin, View):
+    """Work in another organization the person belongs to (AUTH-013).
+
+    Only the person's own memberships can be chosen. Any other id answers 404, so a
+    membership of another person or organization is never revealed (SEC-017).
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        try:
+            membership_id = uuid.UUID(request.POST.get("membership", ""))
+        except ValueError:
+            raise Http404 from None
+        membership = get_object_or_404(
+            Membership.objects.select_related("organization"), pk=membership_id, user=request.user
+        )
+        request.session[ACTIVE_MEMBERSHIP_SESSION_KEY] = str(membership.pk)
+        messages.success(request, gettext("Now working in %(name)s.") % {"name": membership.organization.name})
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
+        return redirect("home")

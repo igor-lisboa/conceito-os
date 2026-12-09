@@ -2,7 +2,7 @@
 id: cal
 status: draft
 phase: MVP (calendar) / P2 (seasonal and assisted generation)
-version: 1.7
+version: 1.8
 updated: 2026-12-09
 ---
 
@@ -19,6 +19,7 @@ updated: 2026-12-09
 - **CAL-004** Duplicate a piece and open the editor from the calendar.
 - **CAL-005** Each entry contains: goal, audience, pillar, format, hook, script/copy, CTA, date, media and status.
 - **CAL-012** The calendar also lists tasks with a due date in the month, next to the pieces. Every entry shows its status: a piece shows its stage; a task shows open, done or overdue (past its due date and not done). Client and owner filters apply to tasks; the channel, stage and campaign filters hide them. The calendar explains what it shows (pieces with a planned or scheduled date, tasks with a due date). *Decided 2026-12-09 (answer 2A, Igor Lisboa); pending Beatriz's confirmation. Built.*
+- **CAL-013** Each calendar entry shows its status as an emoji and a colour, not as printed words: the full label stays in the entry for screen readers, and a legend above the grid explains every icon and colour. Entries whose planned date is locked by PRO-016 are dimmed and say so in their tooltip. *Built 2026-12-09 (UX change requested by Igor Lisboa); pending Beatriz's confirmation.*
 - **CAL-006** 30/60/90-day planning per client, platform, format, owner and campaign.
 - **CAL-011** Timezone per agency; publishing date/time per channel. Dates are stored in UTC and shown in the agency timezone.
 
@@ -54,3 +55,4 @@ updated: 2026-12-09
 - Tasks follow the planned date (CAL-003): `apps/production/tests/test_task_follows_planned_date.py`
 - Calendar views, planned pieces and drag (CAL-001, CAL-003): `apps/production/tests/test_planned_date.py`, `apps/production/tests/test_comments_and_planning.py`
 - Tasks and statuses on the calendar (CAL-012): `apps/production/tests/test_calendar_tasks.py`
+- Status icons, colours, legend and full label for screen readers (CAL-013): `apps/production/tests/test_calendar_status_icons.py`

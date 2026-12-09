@@ -14,3 +14,34 @@ from .models import ContentItem
 
 def visible_content(actor):
     return Scope.of(actor).filter_queryset(ContentItem.objects.all())
+
+
+def client_approval_progress(content, user_id=None):
+    """How many people on the client's side approved the current version, and how many are needed.
+
+    Returns None when the client has no rule to show (archived or missing). `mine` is True when the
+    person asking already approved this version (PRO-007).
+    """
+    from .adapters.django_repository import DjangoContentRepository
+    from .domain.content import ApprovalDecision, ApprovalStage
+    from .models import Approval
+
+    policy = DjangoContentRepository().client_approval_policy(content.organization_id, content.client_id)
+    if policy is None:
+        return None
+    latest = content.versions.order_by("-number").first()
+    if latest is None:
+        return None
+    approver_ids = set(
+        Approval.objects.filter(
+            content=content,
+            version=latest,
+            stage=ApprovalStage.CLIENT.value,
+            decision=ApprovalDecision.APPROVED.value,
+        ).values_list("actor_id", flat=True)
+    ) - {None}
+    return {
+        "approved": len(approver_ids),
+        "needed": policy.approvals_needed(),
+        "mine": user_id is not None and user_id in approver_ids,
+    }

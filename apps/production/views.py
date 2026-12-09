@@ -26,11 +26,12 @@ from .domain.states import ContentState
 from .forms import (
     ContentActionForm,
     ContentForm,
-    ContentStateFilterForm,
+    ContentListFilterForm,
     ContentVersionForm,
     PlannedDateForm,
+    with_client_approval,
 )
-from .queries import visible_content
+from .queries import client_approval_progress, visible_content
 
 
 def _available_actions(actor, state):
@@ -58,11 +59,11 @@ class ContentListView(CapabilityRequiredMixin, ListView):
     context_object_name = "items"
 
     def get_queryset(self):
-        queryset = visible_content(actor_for(self.request.membership)).select_related("client")
-        self.filter_form = ContentStateFilterForm(self.request.GET or None)
-        if self.filter_form.is_valid() and self.filter_form.cleaned_data["state"]:
-            queryset = queryset.filter(state=self.filter_form.cleaned_data["state"])
-        return queryset
+        self.filter_form = ContentListFilterForm(self.request.GET or None, membership=self.request.membership)
+        queryset = with_client_approval(
+            visible_content(actor_for(self.request.membership)).select_related("client")
+        )
+        return self.filter_form.apply(queryset)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -128,6 +129,7 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
             }
         )
         context["action_form"] = ContentActionForm()
+        context["approval_progress"] = client_approval_progress(self.object)
         context["planned_form"] = PlannedDateForm(initial={"planned_for": self.object.planned_for})
         comments = list(self.object.comments.select_related("author"))
         for comment in comments:

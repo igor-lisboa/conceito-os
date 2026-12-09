@@ -1,8 +1,22 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import translated_choices
 from apps.core.enums import LabeledEnum
 from apps.core.models import SoftDeleteModel, UUIDModel
+from apps.production.domain.content import (
+    CLIENT_APPROVAL_ALL,
+    CLIENT_APPROVAL_ANY,
+    CLIENT_APPROVAL_MINIMUM,
+)
+
+# How many people of the client must approve (PRO-007, CLI-010). See ClientApprovalPolicy in the domain.
+APPROVAL_MODE_CHOICES = [
+    (CLIENT_APPROVAL_ANY, _("Any one person")),
+    (CLIENT_APPROVAL_ALL, _("Every person with access")),
+    (CLIENT_APPROVAL_MINIMUM, _("At least a set number")),
+]
+# 0 in minimum mode means client approval is not required; the most is the number of approvers (CLI-010).
 
 
 class Client(UUIDModel):
@@ -10,8 +24,13 @@ class Client(UUIDModel):
 
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="clients")
     name = models.CharField(max_length=120)
+    # The brand's own contact email (CLI-012). The people who approve are separate: they are
+    # end-client members with access to this brand.
+    email = models.EmailField(blank=True)
     # When True, content must be approved by the client before it can be scheduled.
     client_approval_required = models.BooleanField(default=True)
+    approval_mode = models.CharField(max_length=10, choices=APPROVAL_MODE_CHOICES, default=CLIENT_APPROVAL_ANY)
+    approval_minimum = models.PositiveSmallIntegerField(default=1)
     # Archived clients disappear from lists and accept no new content. Nothing is deleted.
     archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

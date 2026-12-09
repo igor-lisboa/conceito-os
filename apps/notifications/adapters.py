@@ -22,7 +22,7 @@ from .models import KIND_MESSAGES, Notification
 
 logger = logging.getLogger(__name__)
 
-CLIENT_KINDS = {"client_review"}
+CLIENT_KINDS = {"client_review", "client_approval_progress"}
 REJECTION_KINDS = {"internal_rejected"}
 # Used when a person has not chosen an email language. Confirmed (NTF-010): matches the welcome and
 # invitation emails (pt-BR).
@@ -63,6 +63,7 @@ class DjangoNotifier:
         actor_user_id,
         event_key,
         extra=None,
+        exclude_user_ids=(),
     ):
         client_name = Client.objects.filter(pk=client_id).values_list("name", flat=True).first() or ""
         params = {"title": title, "client": client_name, **(extra or {})}
@@ -80,6 +81,8 @@ class DjangoNotifier:
             owner_id=owner_id,
             actor_user_id=actor_user_id,
         ):
+            if membership.user_id in exclude_user_ids:
+                continue
             notification, was_created = Notification.objects.get_or_create(
                 recipient=membership.user,
                 event_key=event_key,

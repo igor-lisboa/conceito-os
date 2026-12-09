@@ -8,6 +8,9 @@ from apps.core.models import UUIDModel
 # it is translated when shown, so the same notification reads in the viewer's language.
 KIND_MESSAGES = {
     "client_review": "“{title}” for {client} is waiting for your approval.",
+    "client_approval_progress": (
+        "{approved} of {needed} approvals so far for “{title}” from {client}. Please approve it if you agree."
+    ),
     "internal_review": "“{title}” for {client} is ready for internal review.",
     "changes_requested": "{client} asked for changes on “{title}”.",
     "approved_by_client": "{client} approved “{title}”.",

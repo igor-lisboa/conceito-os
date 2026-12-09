@@ -209,6 +209,56 @@ NEW.update({
 })
 
 
+NEW.update({
+    # Client contact, approval rule and organization creation (CLI-010, CLI-012, PRO-022, AUTH-029)
+    "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date.": "A data prevista pode ser alterada enquanto a peça ainda está em preparação. Peças aguardando o cliente e peças agendadas mantêm a data.",
+    "Add a person": "Adicionar uma pessoa",
+    "Contact email": "E-mail de contato",
+    "Create a company": "Criar uma empresa",
+    "Create company": "Criar empresa",
+    "Creates the company and invites its first owner. The owner then manages the company's own team. You do not join the company, so you cannot see its data.": "Cria a empresa e convida a primeira proprietária. Depois, ela gerencia a própria equipe. Você não entra na empresa, então não vê os dados dela.",
+    "No contact email yet.": "Ainda sem e-mail de contato.",
+    "No one can approve this client's content yet.": "Ninguém pode aprovar o conteúdo deste cliente ainda.",
+    "People who approve": "Pessoas que aprovam",
+    "The people of this client who can approve or ask for changes to its content. They sign in to the client portal.": "As pessoas deste cliente que podem aprovar ou pedir alterações no conteúdo. Elas entram no portal do cliente.",
+    "Who must approve:": "Quem deve aprovar:",
+    "You already approved this version.": "Você já aprovou esta versão.",
+})
+
+
+NEW.update({
+    # Forms and rule labels (clients, company creation)
+    "Company name": "Nome da empresa",
+    "Owner's name": "Nome da proprietária",
+    "Owner's email": "E-mail da proprietária",
+    "The owner gets an invitation to set a password. If this email already has an account, it is added to the company.": "A proprietária recebe um convite para definir a senha. Se este e-mail já tiver conta, ela é adicionada à empresa.",
+    "Company created. Its owner has been invited by email.": "Empresa criada. A proprietária foi convidada por e-mail.",
+    "Applies when client approval is required.": "Vale quando a aprovação do cliente é exigida.",
+    "Enter how many people must approve.": "Informe quantas pessoas devem aprovar.",
+    "Choose how many people must approve.": "Escolha quantas pessoas devem aprovar.",
+    "The minimum number of approvals must be between 1 and 50.": "O número mínimo de aprovações deve estar entre 1 e 50.",
+    "How many people, at least": "Quantas pessoas, no mínimo",
+    "The brand's own address. The people who approve are added on the client page.": "O endereço próprio da marca. As pessoas que aprovam são adicionadas na página do cliente.",
+    "Who must approve": "Quem deve aprovar",
+    "Any one person": "Basta uma pessoa",
+    "Every person with access": "Todas as pessoas com acesso",
+    "At least a set number": "Um número mínimo definido",
+    "%(approved)s of %(needed)s approvals so far for this version.": "%(approved)s de %(needed)s aprovações até agora para esta versão.",
+    "Client approvals: %(approved)s of %(needed)s so far for this version.": "Aprovações do cliente: %(approved)s de %(needed)s até agora nesta versão.",
+})
+
+
+NEW.update({
+    # Approval rule limits and the client's contact check (PRO-022, CLI-010)
+    "Add at least one person who can approve this client's content before sending it for approval.": "Inclua pelo menos uma pessoa que possa aprovar o conteúdo deste cliente antes de enviá-lo para aprovação.",
+    "The number cannot be negative.": "O número não pode ser negativo.",
+    "The number cannot be more than the people with access to this client.": "O número não pode ser maior que o de pessoas com acesso a este cliente.",
+    "0 means client approval is not required. The most is the number of people with access to this client.": "0 significa que a aprovação do cliente não é necessária. O máximo é o número de pessoas com acesso a este cliente.",
+    "Not required": "Não necessária",
+    "{approved} of {needed} approvals so far for “{title}” from {client}. Please approve it if you agree.": "{approved} de {needed} aprovações até agora para “{title}” de {client}. Aprove se estiver de acordo.",
+})
+
+
 def existing_msgids(catalog):
     return {entry.msgid for entry in catalog}
 

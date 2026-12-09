@@ -9,13 +9,14 @@ the rows that are new. That keeps the adapter small and easy to reason about.
 
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
-from apps.clients.models import Campaign, Client
+from apps.clients.models import Campaign, Client, ClientAccess
 
 from ..domain.content import (
     Approval,
     ApprovalDecision,
     ApprovalStage,
     Channel,
+    ClientApprovalPolicy,
     Content,
     ContentFormat,
     Version,
@@ -68,6 +69,28 @@ class DjangoContentRepository:
             .values_list("client_approval_required", flat=True)
             .first()
         )
+
+    def client_approval_policy(self, organization_id, client_id):
+        client = (
+            Client.objects.filter(organization_id=organization_id, pk=client_id, archived_at__isnull=True)
+            .values("approval_mode", "approval_minimum")
+            .first()
+        )
+        if client is None:
+            return None
+        # People with the end-client role and access to this brand; soft-removed people do not count.
+        contacts = (
+            ClientAccess.objects.filter(
+                organization_id=organization_id,
+                client_id=client_id,
+                membership__role=Role.CLIENT.value,
+                membership__deleted_at__isnull=True,
+            )
+            .values("membership_id")
+            .distinct()
+            .count()
+        )
+        return ClientApprovalPolicy(mode=client["approval_mode"], minimum=client["approval_minimum"], contacts=contacts)
 
     def campaign_belongs_to_client(self, organization_id, client_id, campaign_id):
         return Campaign.objects.filter(

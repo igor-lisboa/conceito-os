@@ -21,7 +21,7 @@ from apps.production.composition import build_content_service
 from apps.production.domain.content import ApprovalStage
 from apps.production.domain.states import ContentState
 from apps.production.models import Approval
-from apps.production.queries import visible_content
+from apps.production.queries import client_approval_progress, visible_content
 
 from .forms import ClientDecisionForm
 
@@ -54,6 +54,7 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
             content=self.object, stage=ApprovalStage.CLIENT.value
         ).select_related("version")
         context["decision_form"] = ClientDecisionForm()
+        context["approval_progress"] = client_approval_progress(self.object, self.request.user.pk)
         # Only comments written by people with the client role: internal notes stay internal.
         context["client_comments"] = (
             self.object.comments.filter(

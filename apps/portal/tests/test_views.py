@@ -6,7 +6,7 @@ from django.urls import reverse
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
 from apps.production.domain.content import Channel, ContentFormat, VersionData
 from apps.production.domain.states import ContentState
@@ -21,6 +21,7 @@ class PortalTests(TestCase):
         self.clinic = Client.objects.create(organization=self.agency, name="Clínica")
         self.client_user = make_membership(self.agency, Role.CLIENT)
         ClientAccess.objects.create(organization=self.agency, client=self.bakery, membership=self.client_user)
+        add_client_contact(self.agency, self.clinic)
         self.service = build_content_service()
 
         self.bakery_piece = self.create_piece(self.bakery, "Pão de queijo")

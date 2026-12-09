@@ -45,6 +45,47 @@ def _shift_month(day, months):
     return dt.date(index // 12, index % 12 + 1, 1)
 
 
+# Calendar status (CAL-012): one emoji and one colour per stage, so the grid reads at a glance.
+# The full label is still in the entry for screen readers and in the legend. Colours are
+# set in web/static/css/app.css (.status-<key>).
+CONTENT_STATUS_ICONS = {
+    ContentState.DRAFT: ("📝", "draft"),
+    ContentState.PLANNED: ("🗓️", "planned"),
+    ContentState.IN_PRODUCTION: ("🛠️", "production"),
+    ContentState.INTERNAL_REVIEW: ("👀", "review"),
+    ContentState.CLIENT_REVIEW: ("⏳", "client"),
+    ContentState.CHANGES_REQUESTED: ("↩️", "changes"),
+    ContentState.APPROVED: ("✅", "approved"),
+    ContentState.SCHEDULED: ("🕒", "scheduled"),
+    ContentState.PUBLISHED: ("🚀", "published"),
+    ContentState.FAILED: ("⚠️", "failed"),
+}
+
+TASK_STATUS_ICONS = {"open": ("🔲", "open"), "done": ("✔️", "done"), "overdue": ("🔴", "overdue")}
+
+
+def _set_content_status(item):
+    state = ContentState(item.state)
+    item.status_icon, item.status_key = CONTENT_STATUS_ICONS[state]
+    item.status_label = gettext(state.label)
+    return item
+
+
+def calendar_legend():
+    """What each calendar icon and colour means, in the person's language."""
+    labels = dict(translated_choices(ContentState))
+    content = [
+        {"icon": icon, "key": key, "label": labels[state.value]}
+        for state, (icon, key) in CONTENT_STATUS_ICONS.items()
+    ]
+    tasks = [
+        {"icon": TASK_STATUS_ICONS["open"][0], "key": "open", "label": gettext("Open task")},
+        {"icon": TASK_STATUS_ICONS["done"][0], "key": "done", "label": gettext("Done")},
+        {"icon": TASK_STATUS_ICONS["overdue"][0], "key": "overdue", "label": gettext("Overdue")},
+    ]
+    return content, tasks
+
+
 # Board drag (D-28): each allowed card move and the action the piece page uses for it.
 # It is exactly the set of manual moves (PD-41); a test keeps the two in step.
 BOARD_DRAG_ACTIONS = {
@@ -132,6 +173,7 @@ def _calendar_tasks(membership, filters, month):
             task.status_label, task.status_key = gettext("Overdue"), "overdue"
         else:
             task.status_label, task.status_key = gettext("Open"), "open"
+        task.status_icon = TASK_STATUS_ICONS[task.status_key][0]
     return tasks
 
 
@@ -166,7 +208,7 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
             item.sort_time = timezone.localtime(item.display_at).time()
             item.is_planned = False
             item.can_move = False
-            item.status_label = item.get_state_display()
+            _set_content_status(item)
             by_day[timezone.localdate(item.display_at)].append(item)
         for item in planned.select_related("client"):
             item.kind = "content"
@@ -174,7 +216,7 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
             item.sort_time = timezone.localtime(item.display_at).time()
             item.is_planned = True
             item.can_move = item.state in PLANNED_DATE_OPEN_STATES
-            item.status_label = item.get_state_display()
+            _set_content_status(item)
             by_day[timezone.localdate(item.display_at)].append(item)
         for task in _calendar_tasks(membership, filters, month):
             by_day[task.due_date].append(task)
@@ -185,10 +227,13 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
             [{"date": day, "items": by_day.get(day, []), "in_month": day.month == month.month} for day in week]
             for week in calendar.Calendar(firstweekday=0).monthdatescalendar(month.year, month.month)
         ]
+        legend_content, legend_tasks = calendar_legend()
         context.update(
             {
                 "filters": filters,
                 "month": month,
+                "legend_content": legend_content,
+                "legend_tasks": legend_tasks,
                 "previous_month": _shift_month(month, -1).strftime("%Y-%m"),
                 "next_month": _shift_month(month, 1).strftime("%Y-%m"),
                 "weeks": weeks,

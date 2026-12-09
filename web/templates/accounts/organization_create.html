@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Create a company" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header">
+    <div>
+      <h1>{% trans "Create a company" %}</h1>
+      <p>{% trans "Creates the company and invites its first owner. The owner then manages the company's own team. You do not join the company, so you cannot see its data." %}</p>
+    </div>
+  </div>
+
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.timezone %}
+      {% include "components/field.html" with field=form.owner_name %}
+      {% include "components/field.html" with field=form.owner_email %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="button-primary">{% trans "Create company" %}</button>
+    </div>
+  </form>
+{% endblock %}

@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
 
@@ -19,6 +19,7 @@ class InternalFlowTests(TestCase):
         self.client_record = Client.objects.create(organization=self.agency, name="Padaria")
         ClientAccess.objects.create(organization=self.agency, client=self.client_record, membership=self.manager)
         ClientAccess.objects.create(organization=self.agency, client=self.client_record, membership=self.creative)
+        add_client_contact(self.agency, self.client_record)
 
     def create_piece(self, membership, title="Post", owner=None):
         self.client.force_login(membership.user)

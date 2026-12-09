@@ -14,6 +14,7 @@ import uuid
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
@@ -26,7 +27,7 @@ from apps.clients.models import Client, ClientAccess
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError
 
-from .models import Membership, MFADevice
+from .models import Membership, MFADevice, Organization
 from .permissions import Capability, require_capability
 from .roles import Role
 from .sessions import end_user_sessions
@@ -37,6 +38,7 @@ logger = logging.getLogger(__name__)
 MEMBER_INVITED = "member.invited"
 MEMBER_REMOVED = "member.removed"
 MEMBER_ANONYMIZED = "person.anonymized"
+ORGANIZATION_CREATED = "organization.created"
 MEMBER_CRM_ACCESS_CHANGED = "member.crm_access_changed"
 MEMBER_UPDATED = "member.updated"
 INVITATION_LANGUAGE = "pt-br"
@@ -264,3 +266,34 @@ def send_invitation_email(user, organization_name):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
     except Exception:
         logger.exception("Could not send the invitation to user %s", user.pk)
+
+
+@transaction.atomic
+def create_organization(platform_user, *, name, timezone_name, owner_name, owner_email):
+    """A platform administrator creates a company and names its first owner by email (D-47, option A).
+
+    The administrator is not made a member, so they cannot see the company's data afterwards
+    (SEC-010, SEC-017). The owner receives the invitation to set a password. Any existing account
+    with that email is added as the owner, the same as an invitation (AUTH-013).
+    """
+    if not platform_user.is_superuser:
+        raise PermissionDenied
+    email = owner_email.strip().lower()
+    organization = Organization.objects.create(name=name.strip(), timezone=timezone_name)
+
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        user = User(username=email, email=email, first_name=owner_name.strip())
+        user.set_unusable_password()  # the owner sets their own password from the invitation link
+        user.save()
+    Membership.objects.create(user=user, organization=organization, role=Role.OWNER.value)
+
+    record_event(
+        organization=organization,
+        actor=platform_user,
+        action=ORGANIZATION_CREATED,
+        entity=organization,
+        metadata={"timezone": timezone_name},
+    )
+    transaction.on_commit(lambda: send_invitation_email(user, organization.name))
+    return organization

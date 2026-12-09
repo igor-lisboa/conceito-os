@@ -68,8 +68,9 @@ action names come from the code: constants and the events the content lifecycle 
 | `member.invited` | A team member is invited (`apps/accounts/team.py`) |
 | `member.updated` | An owner changes a team member's role, CRM access or clients (`apps/accounts/team.py`) |
 | `member.removed` | A member's access is removed |
+| `organization.created` | A platform administrator creates a company and names its first owner (`apps/accounts/team.py`, D-47) |
 | `client.created` | A client is created (`apps/clients/services.py`) |
-| `client.updated` | A client's name or approval setting is changed (`apps/clients/services.py`) |
+| `client.updated` | A client's name, contact email or approval rule is changed; metadata lists each changed field as `from`/`to` (`apps/clients/services.py`) |
 | `client.archived` | A client is archived |
 | `briefing.updated` | A client's brand briefing is saved |
 | `content.created` | A piece is created |
@@ -77,6 +78,7 @@ action names come from the code: constants and the events the content lifecycle 
 | `content.state_changed` | A piece changes state (this also sends notifications) |
 | `content.planned_date_changed` | A planned date changes (with its reason) |
 | `content.approval_recorded` | An internal or client decision is recorded on a version |
+| `content.client_approval_recorded` | One client person approves a version, but the rule needs more people; metadata holds the version, approvals so far and approvals needed |
 
 Each audit row holds: organization, actor, action, entity type and ID, metadata, time.
 
@@ -93,6 +95,7 @@ Triggered by a state change (`NOTIFICATION_KINDS` in
 | --- | --- | --- |
 | `internal_review` | `in_production` → `internal_review` | Owners and account managers with access to the client, except the actor |
 | `client_review` | `internal_review` → `client_review` | Client members with access to the brand |
+| `client_approval_progress` | A client person approves, but more approvals are needed (PRO-022) | Client members with access to the brand who have not approved this version yet; one message per new count |
 | `changes_requested` | `client_review` → `changes_requested` | Owners and account managers with access to the client, except the actor |
 | `approved_by_client` | `client_review` → `approved` | Owners and account managers with access to the client, except the actor |
 | `internal_rejected` | `internal_review` → `in_production` | The piece's owner, if it has one; otherwise owners and account managers |

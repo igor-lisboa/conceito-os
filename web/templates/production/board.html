@@ -7,7 +7,7 @@
   <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div></div>
 
   <details class="filters card"{% if filters.active %} open{% endif %}>
-    <summary>{% trans "Filters" %}</summary>
+    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
     <form method="get" class="filter-form filter-form-wide">
       {{ filters.as_p }}
       <div class="filter-actions"><a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>

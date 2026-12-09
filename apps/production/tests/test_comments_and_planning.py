@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.notifications.models import Notification
 from apps.production.comments import mentioned_emails
 from apps.production.composition import build_content_service
@@ -153,6 +153,7 @@ class CalendarAndBoardTests(ContentFixtureMixin, TestCase):
 
     def test_calendar_respects_visibility(self):
         other = Client.objects.create(organization=self.agency, name="Clínica")
+        add_client_contact(self.agency, other)
         self.make_piece(other, self.owner, title="Clínica secreta", scheduled_in=self.future)
         self.client.force_login(self.manager.user)
         month = timezone.localdate(self.future).strftime("%Y-%m")

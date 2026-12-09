@@ -7,12 +7,43 @@
     <span class="approval-label">{% trans "Client approval" %}</span>
     <span class="approval-status {% if client.client_approval_required %}is-on{% else %}is-off{% endif %}">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span>
   </p>
+  {% if client.client_approval_required %}
+    <p class="client-approval-rule">
+      {% trans "Who must approve:" %}
+      <strong>{% if client.approval_mode == "minimum" and client.approval_minimum == 0 %}{% trans "Not required" %}{% elif client.approval_mode == "minimum" %}{% blocktrans with count=client.approval_minimum %}At least {{ count }} people{% endblocktrans %}{% else %}{{ client.get_approval_mode_display }}{% endif %}</strong>
+    </p>
+  {% endif %}
+  <p class="client-contact-line">
+    <span class="approval-label">{% trans "Contact email" %}</span>
+    {% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% else %}<span class="muted-text">{% trans "No contact email yet." %}</span>{% endif %}
+  </p>
 
   <div class="actions">
     {% if can_edit %}<a class="button button-secondary" href="{% url 'client_edit' client.pk %}">{% trans "Edit client" %}</a>{% endif %}
     <a class="button button-secondary" href="{% url 'client_briefing' client.pk %}">{% trans "Edit briefing" %}</a>
     <a class="button" href="{% url 'content_create' %}">{% trans "New content" %}</a>
   </div>
+
+  <h2>{% trans "People who approve" %}</h2>
+  <p class="form-help">{% trans "The people of this client who can approve or ask for changes to its content. They sign in to the client portal." %}</p>
+  {% if contacts %}
+    <div class="table-shell"><table class="data-table">
+      <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Email" %}</th></tr></thead>
+      <tbody>
+        {% for contact in contacts %}
+          <tr>
+            <td data-label="{% trans 'Name' %}">{{ contact.user.get_full_name|default:contact.user.get_username }}</td>
+            <td data-label="{% trans 'Email' %}">{{ contact.user.email }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}
+    <p class="card">{% trans "No one can approve this client's content yet." %}</p>
+  {% endif %}
+  {% if can_manage_team %}
+    <p><a class="button button-secondary" href="{% url 'team_invite' %}">{% trans "Add a person" %}</a></p>
+  {% endif %}
 
   <h2>{% trans "Library" %}</h2>
   <p><a class="button button-secondary" href="{% url 'client_asset_create' client.pk %}">{% trans "Add link" %}</a></p>

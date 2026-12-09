@@ -2,8 +2,8 @@
 id: por
 status: partially-implemented
 phase: MVP (approvals) / P2 (rest)
-version: 1.1
-updated: 2026-11-01
+version: 1.2
+updated: 2026-12-09
 ---
 
 # Client portal
@@ -22,6 +22,7 @@ An application inside the same product, in a separate and simple environment.
 - **POR-008** A client only sees their own pieces; changing an ID in the URL exposes nothing else.
 - **POR-009** A client's late payment MUST NOT block the portal without an explicit contract rule and an agency decision ([FIN-005](agency-finance.md)).
 - **POR-010** A portal user may approve on behalf of more than one brand only if invited to each. PROPOSAL.
+- **POR-011** While a version needs more approvals (PRO-022), the portal shows the count so far ('N of M approvals so far for this version') and, for the person who already approved, that they did. It never shows who else approved. Decided by Igor Lisboa on 2026-12-09 (answer 3A), pending Beatriz's confirmation. Built: `apps/portal/views.py`, `web/templates/portal/detail.html`.
 
 ## Screens
 

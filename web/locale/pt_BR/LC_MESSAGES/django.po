@@ -2095,3 +2095,231 @@ msgstr "Desligar"
 
 msgid "Confirm and turn off"
 msgstr "Confirmar e desligar"
+
+msgid "Legend"
+msgstr "Legenda"
+
+msgid "Date locked"
+msgstr "Data travada"
+
+msgid "Open task"
+msgstr "Tarefa aberta"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Date from"
+msgstr "Data inicial"
+
+msgid "Date to"
+msgstr "Data final"
+
+msgid "Approved by client"
+msgstr "Aprovado pelo cliente"
+
+msgid "Not approved yet"
+msgstr "Ainda não aprovado"
+
+msgid "No date"
+msgstr "Sem data"
+
+msgid "The end date comes before the start date."
+msgstr "A data final é anterior à data inicial."
+
+msgid ""
+"Name the piece and choose its client. The text and media can be added now or"
+" later, on the piece page."
+msgstr ""
+"Dê um nome à peça e escolha o cliente. O texto e a mídia podem ser "
+"adicionados agora ou depois, na página da peça."
+
+msgid "The piece"
+msgstr "A peça"
+
+msgid "Campaign and responsible person (optional)"
+msgstr "Campanha e responsável (opcional)"
+
+msgid "Text and media"
+msgstr "Texto e mídia"
+
+msgid "Next step"
+msgstr "Próximo passo"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Edit text (saves a new version)"
+msgstr "Editar texto (salva uma nova versão)"
+
+msgid "Save new version"
+msgstr "Salvar nova versão"
+
+msgid "No caption yet."
+msgstr "Ainda não há legenda."
+
+msgid "More actions"
+msgstr "Mais ações"
+
+msgid ""
+"Creates a new draft with the latest text of this piece. This piece stays as "
+"it is."
+msgstr ""
+"Cria um novo rascunho com o último texto desta peça. Esta peça não muda."
+
+msgid "Switch organization"
+msgstr "Trocar de organização"
+
+msgid "Organizations you belong to"
+msgstr "Organizações às quais você pertence"
+
+msgid "Current"
+msgstr "Atual"
+
+msgid "Now working in %(name)s."
+msgstr "Agora você está trabalhando em %(name)s."
+
+msgid "You were invited to join a team on Conceito OS."
+msgstr "Você foi convidado para fazer parte de uma equipe no Conceito OS."
+
+msgid "You were invited to %(org)s on Conceito OS"
+msgstr "Você foi convidado para %(org)s no Conceito OS"
+
+msgid "2. Add an account with this key, or open the link below on the phone:"
+msgstr ""
+"2. Adicione uma conta com esta chave, ou abra o link abaixo no celular:"
+
+msgid ""
+"A planned date can be changed while the piece is still being prepared. "
+"Pieces waiting for the client, and scheduled pieces, keep their date."
+msgstr ""
+"A data prevista pode ser alterada enquanto a peça ainda está em preparação. "
+"Peças aguardando o cliente e peças agendadas mantêm a data."
+
+msgid "Add a person"
+msgstr "Adicionar uma pessoa"
+
+msgid "Contact email"
+msgstr "E-mail de contato"
+
+msgid "Create a company"
+msgstr "Criar uma empresa"
+
+msgid "Create company"
+msgstr "Criar empresa"
+
+msgid ""
+"Creates the company and invites its first owner. The owner then manages the "
+"company's own team. You do not join the company, so you cannot see its data."
+msgstr ""
+"Cria a empresa e convida a primeira proprietária. Depois, ela gerencia a "
+"própria equipe. Você não entra na empresa, então não vê os dados dela."
+
+msgid "No contact email yet."
+msgstr "Ainda sem e-mail de contato."
+
+msgid "No one can approve this client's content yet."
+msgstr "Ninguém pode aprovar o conteúdo deste cliente ainda."
+
+msgid "People who approve"
+msgstr "Pessoas que aprovam"
+
+msgid ""
+"The people of this client who can approve or ask for changes to its content."
+" They sign in to the client portal."
+msgstr ""
+"As pessoas deste cliente que podem aprovar ou pedir alterações no conteúdo. "
+"Elas entram no portal do cliente."
+
+msgid "Who must approve:"
+msgstr "Quem deve aprovar:"
+
+msgid "You already approved this version."
+msgstr "Você já aprovou esta versão."
+
+msgid "Company name"
+msgstr "Nome da empresa"
+
+msgid "Owner's name"
+msgstr "Nome da proprietária"
+
+msgid "Owner's email"
+msgstr "E-mail da proprietária"
+
+msgid ""
+"The owner gets an invitation to set a password. If this email already has an"
+" account, it is added to the company."
+msgstr ""
+"A proprietária recebe um convite para definir a senha. Se este e-mail já "
+"tiver conta, ela é adicionada à empresa."
+
+msgid "Company created. Its owner has been invited by email."
+msgstr "Empresa criada. A proprietária foi convidada por e-mail."
+
+msgid "Applies when client approval is required."
+msgstr "Vale quando a aprovação do cliente é exigida."
+
+msgid "Enter how many people must approve."
+msgstr "Informe quantas pessoas devem aprovar."
+
+msgid "Choose how many people must approve."
+msgstr "Escolha quantas pessoas devem aprovar."
+
+msgid "The minimum number of approvals must be between 1 and 50."
+msgstr "O número mínimo de aprovações deve estar entre 1 e 50."
+
+msgid "How many people, at least"
+msgstr "Quantas pessoas, no mínimo"
+
+msgid ""
+"The brand's own address. The people who approve are added on the client "
+"page."
+msgstr ""
+"O endereço próprio da marca. As pessoas que aprovam são adicionadas na "
+"página do cliente."
+
+msgid "Any one person"
+msgstr "Basta uma pessoa"
+
+msgid "Every person with access"
+msgstr "Todas as pessoas com acesso"
+
+msgid "At least a set number"
+msgstr "Um número mínimo definido"
+
+msgid "%(approved)s of %(needed)s approvals so far for this version."
+msgstr "%(approved)s de %(needed)s aprovações até agora para esta versão."
+
+msgid "Client approvals: %(approved)s of %(needed)s so far for this version."
+msgstr ""
+"Aprovações do cliente: %(approved)s de %(needed)s até agora nesta versão."
+
+msgid "Who must approve"
+msgstr "Quem deve aprovar"
+
+msgid ""
+"Add at least one person who can approve this client's content before sending"
+" it for approval."
+msgstr ""
+"Inclua pelo menos uma pessoa que possa aprovar o conteúdo deste cliente "
+"antes de enviá-lo para aprovação."
+
+msgid "The number cannot be negative."
+msgstr "O número não pode ser negativo."
+
+msgid "The number cannot be more than the people with access to this client."
+msgstr ""
+"O número não pode ser maior que o de pessoas com acesso a este cliente."
+
+msgid ""
+"0 means client approval is not required. The most is the number of people "
+"with access to this client."
+msgstr ""
+"0 significa que a aprovação do cliente não é necessária. O máximo é o número"
+" de pessoas com acesso a este cliente."
+
+msgid ""
+"{approved} of {needed} approvals so far for “{title}” from {client}. Please "
+"approve it if you agree."
+msgstr ""
+"{approved} de {needed} aprovações até agora para “{title}” de {client}. "
+"Aprove se estiver de acordo."

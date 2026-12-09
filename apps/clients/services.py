@@ -4,13 +4,42 @@ from django.utils import timezone
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError, NotFound
+from apps.production.domain.content import (
+    CLIENT_APPROVAL_ANY,
+    CLIENT_APPROVAL_MINIMUM,
+    CLIENT_APPROVAL_MODES,
+)
 
 from .models import Client, ClientAccess, ClientBriefing
-from .queries import visible_clients
+from .queries import approvers, visible_clients
 
 CLIENT_CREATED = "client.created"
 CLIENT_UPDATED = "client.updated"
 BRIEFING_UPDATED = "briefing.updated"
+
+
+def _approval_settings(mode, minimum, approver_count):
+    """Check the approval rule (PRO-007, CLI-010). Returns the mode and the minimum to store.
+
+    In minimum mode the number runs from 0 (approval not required) to the number of people who
+    can approve right now. A negative number, or one above that count, is refused.
+    """
+    if mode not in CLIENT_APPROVAL_MODES:
+        raise DomainError("Choose how many people must approve.")
+    if mode != CLIENT_APPROVAL_MINIMUM:
+        return mode, 1
+    if not isinstance(minimum, int):
+        raise DomainError("Enter how many people must approve.")
+    if minimum < 0:
+        raise DomainError("The number cannot be negative.")
+    if minimum > approver_count:
+        raise DomainError("The number cannot be more than the people with access to this client.")
+    return mode, minimum
+
+
+def _approval_required(required, mode, minimum):
+    """Minimum mode with 0 switches client approval off; the other modes follow the checkbox."""
+    return required and not (mode == CLIENT_APPROVAL_MINIMUM and minimum == 0)
 
 
 def _ensure_unique_name(organization, name, *, exclude_pk=None):
@@ -22,8 +51,17 @@ def _ensure_unique_name(organization, name, *, exclude_pk=None):
 
 
 @transaction.atomic
-def update_client(membership, client, *, name, client_approval_required):
-    """Change a client's name or its approval setting (CLI-010). Changes are audited.
+def update_client(
+    membership,
+    client,
+    *,
+    name,
+    client_approval_required,
+    email="",
+    approval_mode=CLIENT_APPROVAL_ANY,
+    approval_minimum=1,
+):
+    """Change a client's name, contact email or approval rule (CLI-010, CLI-012). Changes are audited.
 
     Turning the approval off is allowed: content of that client then needs only the internal
     approval (PRO-014). Turning it on again puts it back under the client's approval.
@@ -32,21 +70,29 @@ def update_client(membership, client, *, name, client_approval_required):
     if not visible_clients(membership).filter(pk=client.pk).exists():
         raise NotFound("Client not found.")
     _ensure_unique_name(membership.organization, name, exclude_pk=client.pk)
+    email = (email or "").strip().lower()
+    approval_mode, approval_minimum = _approval_settings(
+        approval_mode, approval_minimum, approver_count=approvers(client).count()
+    )
 
-    changes = {}
-    if client.name != name:
-        changes["name"] = {"from": client.name, "to": name}
-    if client.client_approval_required != client_approval_required:
-        changes["client_approval_required"] = {
-            "from": client.client_approval_required,
-            "to": client_approval_required,
-        }
+    new_values = {
+        "name": name,
+        "email": email,
+        "client_approval_required": _approval_required(client_approval_required, approval_mode, approval_minimum),
+        "approval_mode": approval_mode,
+        "approval_minimum": approval_minimum,
+    }
+    changes = {
+        field: {"from": getattr(client, field), "to": value}
+        for field, value in new_values.items()
+        if getattr(client, field) != value
+    }
     if not changes:
         return client
 
-    client.name = name
-    client.client_approval_required = client_approval_required
-    client.save(update_fields=["name", "client_approval_required"])
+    for field, value in new_values.items():
+        setattr(client, field, value)
+    client.save(update_fields=list(new_values))
     record_event(
         organization=membership.organization,
         actor=membership.user,
@@ -58,15 +104,28 @@ def update_client(membership, client, *, name, client_approval_required):
 
 
 @transaction.atomic
-def create_client(membership, *, name, client_approval_required=True):
+def create_client(
+    membership,
+    *,
+    name,
+    client_approval_required=True,
+    email="",
+    approval_mode=CLIENT_APPROVAL_ANY,
+    approval_minimum=1,
+):
     """Create a client and give the creator access to it, so they can see what they made."""
     require_capability(membership, Capability.CREATE_CLIENT)
     _ensure_unique_name(membership.organization, name)
+    # A new client has no one who can approve yet, so only "not required" (0) is accepted in minimum mode.
+    approval_mode, approval_minimum = _approval_settings(approval_mode, approval_minimum, approver_count=0)
 
     client = Client.objects.create(
         organization=membership.organization,
         name=name,
-        client_approval_required=client_approval_required,
+        email=(email or "").strip().lower(),
+        client_approval_required=_approval_required(client_approval_required, approval_mode, approval_minimum),
+        approval_mode=approval_mode,
+        approval_minimum=approval_minimum,
     )
     ClientAccess.objects.create(organization=membership.organization, client=client, membership=membership)
     ClientBriefing.objects.create(organization=membership.organization, client=client)

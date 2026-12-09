@@ -12,7 +12,7 @@ with fakes and the Django adapters are plugged in by production/composition.py.
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.exceptions import DomainError, NotFound
-from apps.production.domain.content import Channel, Content, ContentFormat, VersionData
+from apps.production.domain.content import Channel, ClientApprovalPolicy, Content, ContentFormat, VersionData
 from apps.production.domain.policy import can_access, can_see_client
 from apps.production.domain.states import ContentState
 
@@ -110,18 +110,30 @@ class ContentService:
 
     def decide_internal(self, actor, content_id, *, approve, comment=""):
         require_capability(actor, Capability.APPROVE_INTERNAL)
+        content = self._load(actor, content_id)
+        policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
         return self._change(
             actor,
             content_id,
-            lambda c: c.decide_internal(approve=approve, comment=comment, actor_user_id=actor.user_id),
+            lambda c: c.decide_internal(
+                approve=approve, comment=comment, actor_user_id=actor.user_id, policy=policy
+            ),
         )
 
     def decide_client(self, actor, content_id, *, approve, comment=""):
         require_capability(actor, Capability.CLIENT_APPROVE)
+        content = self._load(actor, content_id)
+        # The rule and the number of people who can approve are read now, at the decision (PRO-007).
+        policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
         return self._change(
             actor,
             content_id,
-            lambda c: c.decide_client(approve=approve, comment=comment, actor_user_id=actor.user_id),
+            lambda c: c.decide_client(
+                approve=approve,
+                comment=comment,
+                actor_user_id=actor.user_id,
+                policy=policy or ClientApprovalPolicy(),
+            ),
         )
 
     # --- scheduling and publishing ----------------------------------------
@@ -170,6 +182,31 @@ class ContentService:
             )
             if event.name == "content.state_changed":
                 self._notify(actor, content, event.data)
+            if event.name == "content.client_approval_recorded":
+                self._notify_client_progress(actor, content, event.data)
+
+    def _notify_client_progress(self, actor, content, progress):
+        """Tell the client people who have not approved yet how many have (PRO-022).
+
+        One message per new count of approvals, so nobody gets the same count twice.
+        """
+        if self.notifier is None:
+            return
+        event_key = (
+            f"client_approval_progress:{content.id}:{progress['version']}:{progress['approvals']}"
+        )
+        self.notifier.notify(
+            kind="client_approval_progress",
+            organization_id=content.organization_id,
+            client_id=content.client_id,
+            content_id=content.id,
+            title=content.title,
+            owner_id=content.owner_id,
+            actor_user_id=actor.user_id,
+            event_key=event_key,
+            extra={"approved": progress["approvals"], "needed": progress["needed"]},
+            exclude_user_ids=sorted(content.client_approvers()),
+        )
 
     def _notify(self, actor, content, change):
         kind = NOTIFICATION_KINDS.get((change["from"], change["to"]))

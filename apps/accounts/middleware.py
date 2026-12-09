@@ -20,9 +20,10 @@ def get_active_membership(request):
     if not memberships:
         return None
 
-    chosen_id = request.session.get(ACTIVE_MEMBERSHIP_SESSION_KEY)
+    # The session stores the id as text (JSON), so compare as text.
+    chosen_id = str(request.session.get(ACTIVE_MEMBERSHIP_SESSION_KEY, ""))
     for membership in memberships:
-        if membership.id == chosen_id:
+        if str(membership.id) == chosen_id:
             return membership
     return memberships[0]
 

@@ -1,7 +1,9 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import BrandAsset, Campaign, ClientBriefing
+from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
+
+from .models import APPROVAL_MODE_CHOICES, BrandAsset, Campaign, ClientBriefing
 
 
 class ClientForm(forms.Form):
@@ -9,11 +11,42 @@ class ClientForm(forms.Form):
     business rules stay in one place."""
 
     name = forms.CharField(max_length=120, label=_("Brand name"))
+    email = forms.EmailField(
+        required=False,
+        max_length=254,
+        label=_("Contact email"),
+        help_text=_("The brand's own address. The people who approve are added on the client page."),
+    )
     client_approval_required = forms.BooleanField(
         required=False,
         initial=True,
         label=_("Require client approval before scheduling"),
     )
+    approval_mode = forms.ChoiceField(
+        label=_("Who must approve"),
+        choices=APPROVAL_MODE_CHOICES,
+        initial=CLIENT_APPROVAL_ANY,
+        required=False,  # empty means "any one person", the default rule
+        widget=forms.RadioSelect,
+        help_text=_("Applies when client approval is required."),
+    )
+    approval_minimum = forms.IntegerField(
+        label=_("How many people, at least"),
+        required=False,
+        initial=1,
+        min_value=0,
+        help_text=_(
+            "0 means client approval is not required. "
+            "The most is the number of people with access to this client."
+        ),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        cleaned["approval_mode"] = cleaned.get("approval_mode") or CLIENT_APPROVAL_ANY
+        if cleaned["approval_mode"] == CLIENT_APPROVAL_MINIMUM and cleaned.get("approval_minimum") is None:
+            self.add_error("approval_minimum", _("Enter how many people must approve."))
+        return cleaned
 
 
 class ClientBriefingForm(forms.ModelForm):
