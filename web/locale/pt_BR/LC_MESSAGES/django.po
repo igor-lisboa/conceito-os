@@ -2035,3 +2035,18 @@ msgstr "Até"
 
 msgid "Marked as published by hand"
 msgstr "Marcado como publicado manualmente"
+
+msgid "That password is not right."
+msgstr "Essa senha não está certa."
+
+msgid "To turn it off, enter your current password."
+msgstr "Para desligar, digite sua senha atual."
+
+msgid "Turn off two-step sign-in"
+msgstr "Desligar a confirmação em duas etapas"
+
+msgid "Two-step sign-in is not on."
+msgstr "A confirmação em duas etapas não está ativa."
+
+msgid "Two-step sign-in is off."
+msgstr "A confirmação em duas etapas foi desligada."

@@ -16,6 +16,8 @@ urlpatterns = [
     path("organization/", views.OrganizationSettingsView.as_view(), name="organization_settings"),
     path("mfa/setup/", mfa_views.MFASetupView.as_view(), name="mfa_setup"),
     path("mfa/verify/", mfa_views.MFAVerifyView.as_view(), name="mfa_verify"),
+    # Not under mfa/: the code step must come first (see MFADisableView).
+    path("account/two-step/disable/", mfa_views.MFADisableView.as_view(), name="mfa_disable"),
     # Password recovery: the user asks for a link by email, then sets a new password.
     path(
         "password/reset/",

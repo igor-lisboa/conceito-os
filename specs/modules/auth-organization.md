@@ -2,7 +2,7 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 1.8
+version: 1.9
 updated: 2026-12-09
 ---
 
@@ -46,6 +46,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-025** Each person changes their own name, email and password on the account page (`/accounts/account/`). Changing the email needs the current password (*decided 2026-12-09, answer 4A, Igor Lisboa; a security practice not in the source spec*). Changing the password needs the old one and keeps the current browser signed in. Emails are stored in lowercase and must be unique. Implemented 2026-12-09.
 - **AUTH-026** A signed-in person who opens the sign-in page is sent to the dashboard instead (*decided 2026-12-09, answer 3A, Igor Lisboa*). Implemented 2026-12-09.
 - **AUTH-027** The owner changes a person's role, CRM access and the clients they can see (`/accounts/team/:id/edit/`). The owner cannot change their own role, and the last owner cannot be demoted. Archived clients are not granted or removed by this form. Every change is audited with before and after values (PRM-010). Implemented 2026-12-09.
+- **AUTH-028** Two-step sign-in can be turned off on the account page, by confirming the current password. The turn-off request sits behind the code step (it is not exempt from the middleware), so a password alone cannot switch the second factor off. The authenticator secret is replaced, and the change is audited (`mfa.disabled`). Implemented 2026-12-09.
 
 ## Data
 
@@ -77,6 +78,7 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Active organization selection: `apps/accounts/tests/test_middleware.py`
 - Actor construction: `apps/core/tests/test_actors.py`
 - Session revocation on removal and password change (AUTH-003, AUTH-012): `apps/accounts/tests/test_session_revocation.py`
+- Turning two-step sign-in off, password confirmed, code step first (AUTH-028): `apps/accounts/tests/test_mfa_disable.py`
 - MFA (AUTH-004), optional per account: `apps/accounts/tests/test_mfa.py`; setup QR code (TD-S12): `apps/accounts/tests/test_mfa_qr.py`
 - MFA secret encrypted at rest (TD-S11): `apps/accounts/tests/test_mfa_encryption.py`, production key check `apps/accounts/tests/test_mfa_key_check.py`
 - Account page: name, email, password, two-step sign-in (AUTH-025): `apps/accounts/tests/test_account_profile.py`

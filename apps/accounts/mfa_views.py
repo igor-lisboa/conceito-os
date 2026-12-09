@@ -8,13 +8,23 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 
+from apps.core.audit import record_event
+
 from . import mfa, throttle
 from .middleware import MFA_SESSION_KEY
 from .models import MFADevice
 
+MFA_DISABLED = "mfa.disabled"
+
 
 class CodeForm(forms.Form):
     code = forms.CharField(label=_("Code from your app"), max_length=8, min_length=6)
+
+
+class DisableMFAForm(forms.Form):
+    password = forms.CharField(
+        label=_("Current password"), widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
+    )
 
 
 def _address(request):
@@ -36,6 +46,7 @@ def mfa_context(user):
     return {
         "mfa_device": device,
         "mfa_form": CodeForm(),
+        "mfa_disable_form": DisableMFAForm(),
         "mfa_uri": uri,
         "mfa_qr_svg": mfa.provisioning_svg(uri) if uri else None,
     }
@@ -96,3 +107,36 @@ class MFAVerifyView(LoginRequiredMixin, View):
         if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
             target = reverse("home")
         return redirect(target)
+
+
+class MFADisableView(LoginRequiredMixin, View):
+    """Turn two-step sign-in off (AUTH-028). Needs the current password.
+
+    The URL is not under MFA_EXEMPT_PREFIXES, so the middleware makes the person pass the
+    code step first: a stolen password alone cannot switch the second factor off.
+    The secret is replaced, so the old one can never be reused.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        device = MFADevice.objects.filter(user=request.user, confirmed=True).first()
+        if device is None:
+            messages.error(request, gettext("Two-step sign-in is not on."))
+            return redirect("account")
+        form = DisableMFAForm(request.POST)
+        if not form.is_valid() or not request.user.check_password(form.cleaned_data["password"]):
+            messages.error(request, gettext("That password is not right."))
+            return redirect("account")
+
+        device.confirmed = False
+        device.secret = mfa.new_secret()
+        device.save(update_fields=["confirmed", "secret"])
+        membership = request.membership
+        if membership is not None:
+            record_event(
+                organization=membership.organization, actor=request.user,
+                action=MFA_DISABLED, entity=device, metadata={},
+            )
+        messages.success(request, gettext("Two-step sign-in is off."))
+        return redirect("account")

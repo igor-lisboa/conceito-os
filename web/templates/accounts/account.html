@@ -27,6 +27,12 @@
     <h2>{% trans "Two-step sign-in" %}</h2>
     {% if mfa_device.confirmed %}
       <p>{% trans "Two-step sign-in is on. You will be asked for a code from your app after your password." %}</p>
+      <form method="post" action="{% url 'mfa_disable' %}" class="account-subform">
+        {% csrf_token %}
+        <p class="form-help">{% trans "To turn it off, enter your current password." %}</p>
+        {{ mfa_disable_form.as_p }}
+        <button type="submit" class="button-secondary">{% trans "Turn off two-step sign-in" %}</button>
+      </form>
     {% else %}
       <ol class="mfa-steps">
         <li>{% trans "Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar)." %}</li>
