@@ -4,48 +4,56 @@
 {% block title %}{% trans "Compare versions" %} · {{ content.title }} · MídiaOS{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'content_detail' content.pk %}">&larr; {{ content.title }}</a></p>
-  <h1>{% trans "Compare versions" %}</h1>
+  <div class="compare-page">
+    <p class="compare-back"><a href="{% url 'content_detail' content.pk %}">&larr; {{ content.title }}</a></p>
+    <h1>{% trans "Compare versions" %}</h1>
 
-  {% if versions|length < 2 %}
-    <p class="card">{% trans "A comparison needs at least two versions. This piece has one." %}</p>
-  {% else %}
-    <form method="get" class="card">
-      <label for="id_from">{% trans "Earlier version" %}</label>
-      <select name="from" id="id_from">
-        {% for version in versions %}
-          <option value="{{ version.number }}"{% if version.pk == left.pk %} selected{% endif %}>{% trans "Version" %} {{ version.number }}</option>
-        {% endfor %}
-      </select>
-      <label for="id_to">{% trans "Later version" %}</label>
-      <select name="to" id="id_to">
-        {% for version in versions %}
-          <option value="{{ version.number }}"{% if version.pk == right.pk %} selected{% endif %}>{% trans "Version" %} {{ version.number }}</option>
-        {% endfor %}
-      </select>
-      <button>{% trans "Compare" %}</button>
-    </form>
+    {% if versions|length < 2 %}
+      <p class="card">{% trans "A comparison needs at least two versions. This piece has one." %}</p>
+    {% else %}
+      <form method="get" class="card compare-form">
+        <div class="compare-field">
+          <label for="id_from">{% trans "Earlier version" %}</label>
+          <select name="from" id="id_from">
+            {% for version in versions %}
+              <option value="{{ version.number }}"{% if version.pk == left.pk %} selected{% endif %}>{% trans "Version" %} {{ version.number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="compare-field">
+          <label for="id_to">{% trans "Later version" %}</label>
+          <select name="to" id="id_to">
+            {% for version in versions %}
+              <option value="{{ version.number }}"{% if version.pk == right.pk %} selected{% endif %}>{% trans "Version" %} {{ version.number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="button-primary">{% trans "Compare" %}</button>
+      </form>
 
-    <table>
-      <caption>{% trans "Differences are marked in the Status column" %}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{% trans "Field" %}</th>
-          <th scope="col">{% trans "Version" %} {{ left.number }}</th>
-          <th scope="col">{% trans "Version" %} {{ right.number }}</th>
-          <th scope="col">{% trans "Status" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in rows %}
+      <p class="form-help compare-legend">{% trans "Differences are marked in the Status column." %}</p>
+
+      <div class="table-shell"><table class="data-table compare-table">
+        <caption class="visually-hidden">{% trans "Differences are marked in the Status column" %}</caption>
+        <thead>
           <tr>
-            <th scope="row">{{ row.label }}</th>
-            <td>{{ row.left|default:""|linebreaksbr }}</td>
-            <td>{{ row.right|default:""|linebreaksbr }}</td>
-            <td>{% if row.changed %}{% trans "Changed" %}{% else %}{% trans "Same" %}{% endif %}</td>
+            <th scope="col">{% trans "Field" %}</th>
+            <th scope="col">{% trans "Version" %} {{ left.number }}</th>
+            <th scope="col">{% trans "Version" %} {{ right.number }}</th>
+            <th scope="col">{% trans "Status" %}</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% endif %}
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="{% if row.changed %}is-changed{% endif %}">
+              <th scope="row" data-label="{% trans 'Field' %}">{{ row.label }}</th>
+              <td data-label="{% trans 'Version' %} {{ left.number }}">{{ row.left|default:""|linebreaksbr }}</td>
+              <td data-label="{% trans 'Version' %} {{ right.number }}">{{ row.right|default:""|linebreaksbr }}</td>
+              <td data-label="{% trans 'Status' %}"><span class="compare-status {% if row.changed %}is-changed{% else %}is-same{% endif %}">{% if row.changed %}{% trans "Changed" %}{% else %}{% trans "Same" %}{% endif %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% endif %}
+  </div>
 {% endblock %}

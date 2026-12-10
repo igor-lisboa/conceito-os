@@ -672,15 +672,15 @@ dialog form { padding: 28px; }
 .piece-activity[open] > summary { margin-bottom: 12px; }
 /* Expandable cards show their state: a hint and a +/− mark at the end of the header row. */
 .disclosure-hint { margin-left: auto; color: var(--color-link); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.disclosure-hint .hint-open, .piece-activity[open] .hint-closed, .content-disclosure[open] .hint-closed { display: none; }
-.piece-activity[open] .hint-open, .content-disclosure[open] .hint-open { display: inline; }
+.disclosure-hint .hint-open, .piece-activity[open] .hint-closed, .content-disclosure[open] .hint-closed, .planned-date-panel[open] .hint-closed { display: none; }
+.piece-activity[open] .hint-open, .content-disclosure[open] .hint-open, .planned-date-panel[open] .hint-open { display: inline; }
 .piece-activity > summary::after, .content-disclosure > summary::after { content: "+"; display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--color-soft); color: var(--color-link); font-size: 16px; line-height: 1; }
 .piece-activity[open] > summary::after, .content-disclosure[open] > summary::after { content: "\2212"; }
 .content-disclosure > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; list-style: none; cursor: pointer; }
 .content-disclosure > summary::-webkit-details-marker { display: none; }
 .content-disclosure > summary::after { margin-left: auto; }
 .content-disclosure > summary:hover { background: var(--color-soft); }
-.planned-date-panel > summary .disclosure-hint { margin-left: 0; }
+.planned-date-panel > summary .disclosure-hint { margin-left: auto; }
 .piece-activity-body .comment { padding: 12px 0; border-top: 1px solid var(--color-border); }
 .piece-activity-body .comment:first-child { border-top: 0; }
 .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 8px 0 0; font-size: 13px; }
@@ -902,11 +902,11 @@ dialog form { padding: 28px; }
 .agenda-item .state-badge { font-size: 10px; }
 
 /* Planned date panel: closed until the person opens it (PRO-015). */
-.planned-date-panel > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 40px; cursor: pointer; list-style: none; font-weight: 650; }
+.planned-date-panel > summary { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 16px; min-height: 40px; cursor: pointer; list-style: none; font-weight: 650; }
 .planned-date-panel > summary::-webkit-details-marker { display: none; }
 .planned-date-panel > summary::after { content: "+"; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-soft); color: var(--color-link); font-size: 16px; line-height: 1; }
 .planned-date-panel[open] > summary::after { content: "\2212"; }
-.planned-date-value { color: var(--color-muted); font-size: 13px; font-weight: 500; }
+.planned-date-value { flex: 1 1 160px; min-width: 0; color: var(--color-muted); font-size: 13px; font-weight: 500; }
 .planned-date-body { margin-top: 16px; }
 
 /* Lead details and account page. */
@@ -963,3 +963,17 @@ dialog form { padding: 28px; }
   .account-actions button { width: 100%; }
 }
 
+
+/* Compare versions page (TD-31): breathing room, and Changed stands out from Same. */
+.compare-page { max-width: 1040px; }
+.compare-back { margin: 0 0 6px; font-size: 13px; }
+.compare-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; margin: 0 0 16px; padding: 22px 24px; }
+.compare-field { display: grid; gap: 8px; min-width: 200px; }
+.compare-field label { font-size: 12px; font-weight: 650; letter-spacing: .01em; }
+.compare-field select { padding: 11px 13px; border-radius: var(--radius-small); }
+.compare-legend { margin: 0 0 12px; }
+.compare-table th, .compare-table td { padding: 16px 20px; vertical-align: top; }
+.compare-table tbody tr.is-changed { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.compare-status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.compare-status.is-same { background: var(--color-soft); color: var(--color-muted); border: 1px solid var(--color-border); }
+.compare-status.is-changed { background: var(--color-strong); color: var(--color-on-strong); }

@@ -76,3 +76,9 @@ class DisclosureSpacingTests(SimpleTestCase):
         css = (Path(__file__).resolve().parents[3] / "web" / "static" / "css" / "app.css").read_text(encoding="utf-8")
 
         self.assertIn(".content-disclosure > .piece-subform { padding: 16px; margin: 0; }", css)
+
+    def test_the_planned_date_hint_switches_to_hide_when_open(self):
+        css = (Path(__file__).resolve().parents[3] / "web" / "static" / "css" / "app.css").read_text(encoding="utf-8")
+
+        self.assertIn(".planned-date-panel[open] .hint-closed", css)
+        self.assertIn(".planned-date-panel[open] .hint-open", css)
