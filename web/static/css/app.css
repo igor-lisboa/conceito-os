@@ -962,3 +962,4 @@ dialog form { padding: 28px; }
   .mfa-setup { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .account-actions button { width: 100%; }
 }
+

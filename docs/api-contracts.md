@@ -101,4 +101,6 @@ Triggered by a state change (`NOTIFICATION_KINDS` in
 | `approved_by_client` | `client_review` → `approved` | Owners and account managers with access to the client, except the actor |
 | `internal_rejected` | `internal_review` → `in_production` | The piece's owner, if it has one; otherwise owners and account managers |
 | `publish_failed` | `scheduled` → `failed` | Owners and account managers with access to the client; carries the failure reason |
-| `mention` | A comment that mentions a person | Organization members whose email is mentioned, except the author. **Not checked against who can see the piece: open decision D-31.** |
+| `mention` | A comment that mentions a person | Internal members whose email is mentioned and who can open the piece, except the author (NTF-006, D-31). |
+| `task_assigned` | A new task is saved with a responsible person (NTF-007) | The responsible person only, if they can see the task (its client); not when they assign it to themselves |
+| `task_due_soon` | `python manage.py send_due_reminders` (run once a day): an open task with a responsible person is due within the company's reminder days (default 3) | The responsible person only, if they can see the task; once per task and due date |

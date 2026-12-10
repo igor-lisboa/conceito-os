@@ -2493,3 +2493,57 @@ msgstr "Anonimizar os dados pessoais desta pessoa? Nome e e-mail são substituí
 
 msgid "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone."
 msgstr "Anonimizar os dados deste lead? Nome, contato, observações e próxima ação são substituídos por uma marca. Etapa e datas continuam, e o lead passa a ser somente leitura. Não pode ser desfeito."
+
+msgid "You were assigned the task “{title}”."
+msgstr "Você recebeu a tarefa “{title}”."
+
+msgid "Piece ready for internal review"
+msgstr "Conteúdo pronto para revisão interna"
+
+msgid "Piece sent back to production"
+msgstr "Conteúdo devolvido para produção"
+
+msgid "Piece waiting for client approval"
+msgstr "Conteúdo aguardando aprovação do cliente"
+
+msgid "Client approval progress"
+msgstr "Andamento da aprovação do cliente"
+
+msgid "Client asked for changes"
+msgstr "Cliente pediu alterações"
+
+msgid "Client approved a piece"
+msgstr "Cliente aprovou um conteúdo"
+
+msgid "Someone mentioned me"
+msgstr "Alguém me mencionou"
+
+msgid "A task was assigned to me"
+msgstr "Uma tarefa foi atribuída a mim"
+
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+msgid "The task “{title}” is due on {due}."
+msgstr "A tarefa “{title}” vence em {due}."
+
+msgid "A task of mine is due soon"
+msgstr "Uma tarefa minha vence em breve"
+
+msgid "Notification settings"
+msgstr "Configurações de notificações"
+
+msgid "Choose, for each kind of notification, whether it shows in your inbox and whether it is also sent to your email."
+msgstr "Escolha, para cada tipo de notificação, se ela aparece na sua caixa de notificações e se também é enviada por e-mail."
+
+msgid "Notification"
+msgstr "Notificação"
+
+msgid "Inbox"
+msgstr "Caixa de notificações"
+
+msgid "No notifications apply to your account."
+msgstr "Nenhuma notificação se aplica à sua conta."
+
+msgid "Remind about tasks this many days before they are due"
+msgstr "Avisar sobre tarefas com este número de dias de antecedência do vencimento"

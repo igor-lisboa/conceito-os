@@ -19,6 +19,7 @@ from apps.accounts.roles import Role
 from apps.clients.models import Client
 
 from .models import KIND_MESSAGES, Notification
+from .preferences import email_is_off
 
 logger = logging.getLogger(__name__)
 
@@ -101,13 +102,14 @@ class DjangoNotifier:
         return created
 
     def notify_users(
-        self, *, users, kind, organization_id, content_id, title, actor_user_id, event_key, extra=None
+        self, *, users, kind, organization_id, title, actor_user_id, event_key, content_id=None, url=None, extra=None
     ):
-        """Notify a given list of people (used for mentions, where the recipients are named in the text)."""
+        """Notify a given list of people (mentions, task assignments: the recipients are named by the caller)."""
         if kind not in KIND_MESSAGES:
             raise ValueError(f"Unknown notification kind: {kind}")
         params = {"title": title, **(extra or {})}
-        url = reverse("content_detail", args=[content_id])
+        if url is None:
+            url = reverse("content_detail", args=[content_id])
 
         created = []
         for user in users:
@@ -133,6 +135,8 @@ def _send_email(notification):
     recipient = notification.recipient
     if not recipient.email:
         return
+    if email_is_off(recipient, notification.kind):
+        return  # the person turned this kind of email off (NTF-005)
     with translation.override(recipient.language or DEFAULT_EMAIL_LANGUAGE):
         message = notification.message
         body = f"{message}\n\n{settings.SITE_URL}{notification.url}\n\n-- MídiaOS"

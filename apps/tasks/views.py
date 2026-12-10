@@ -15,6 +15,7 @@ from apps.accounts.roles import Role
 from apps.clients.queries import visible_clients
 
 from .models import Task
+from .notify import notify_task_assigned
 from .queries import visible_tasks
 
 User = get_user_model()
@@ -73,7 +74,9 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
         form.instance.organization = self.request.membership.organization
         form.instance.created_by = self.request.user
         messages.success(self.request, gettext("Task added."))
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        notify_task_assigned(self.object, self.request.user)
+        return response
 
 
 class TaskToggleView(CapabilityRequiredMixin, View):

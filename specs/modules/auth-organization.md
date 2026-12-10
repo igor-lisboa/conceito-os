@@ -2,7 +2,7 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.3
+version: 2.4
 updated: 2026-12-10
 ---
 
@@ -34,7 +34,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-011** Invite members by email with a role, client scope and permission flags. Invitations expire.
 - **AUTH-012** Revoke a member's access immediately, including active sessions. *Implemented 2026-11-02: removal ends every open session of that person (`apps/accounts/sessions.py`); the account and its history stay.*
 - **AUTH-013** One user MAY belong to more than one organization (memberships); the top bar lets them switch organization. PROPOSAL, implied by the "organization selector" in the source spec. *Switcher implemented 2026-12-09: it lists only the person's own organizations, appears only when there are two or more, and any other membership answers not found (SEC-017). Creating organizations is AUTH-029 (platform administrators only, [D-47](../planning/risks-open-decisions.md)). The same email may belong to several organizations, as one account with one membership each; the same person may work in several at the same time.*
-- **AUTH-014** Organization settings: timezone, brand identity of the agency, notification defaults.
+- **AUTH-014** Organization settings: timezone, brand identity of the agency, notification defaults. Built 2026-12-10 (requested by Igor Lisboa): the number of days before a task's due date that its responsible person is reminded (`task_reminder_days`, default 3; PROPOSAL range 1 to 30; see [NTF-007](notifications.md)).
 
 ### Administration
 

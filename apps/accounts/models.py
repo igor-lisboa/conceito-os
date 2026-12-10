@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from apps.core.choices import translated_choices
@@ -40,6 +41,10 @@ class Organization(UUIDModel):
 
     name = models.CharField(max_length=120)
     timezone = models.CharField(max_length=60, default="America/Sao_Paulo")
+    # How many days before a task's due date its responsible person is reminded (NTF-007). PROPOSAL: 1 to 30 days.
+    task_reminder_days = models.PositiveSmallIntegerField(
+        default=3, validators=[MinValueValidator(1), MaxValueValidator(30)]
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

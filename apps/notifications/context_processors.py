@@ -1,4 +1,5 @@
 from .models import Notification
+from .preferences import hidden_inbox_kinds
 
 
 def unread_notifications(request):
@@ -7,7 +8,10 @@ def unread_notifications(request):
     if user is None or not user.is_authenticated:
         return {"unread_notification_count": 0}
     return {
-        "unread_notification_count": Notification.objects.filter(
-            recipient=user, read_at__isnull=True
-        ).count()
+        "unread_notification_count": visible_notifications(user).filter(read_at__isnull=True).count()
     }
+
+
+def visible_notifications(user):
+    """What the inbox shows: every notification except the kinds the person hid in the inbox (NTF-005)."""
+    return Notification.objects.filter(recipient=user).exclude(kind__in=hidden_inbox_kinds(user))

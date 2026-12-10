@@ -148,5 +148,8 @@ class OrganizationForm(forms.ModelForm):
 
     class Meta:
         model = Organization
-        fields = ["name", "timezone"]
-        labels = {"name": _("Organization name")}
+        fields = ["name", "timezone", "task_reminder_days"]
+        labels = {
+            "name": _("Organization name"),
+            "task_reminder_days": _("Remind about tasks this many days before they are due"),
+        }

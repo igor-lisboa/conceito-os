@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Notification settings" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header">
+    <div>
+      <h1>{% trans "Notification settings" %}</h1>
+      <p>{% trans "Choose, for each kind of notification, whether it shows in your inbox and whether it is also sent to your email." %}</p>
+    </div>
+  </div>
+
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    <div class="table-shell notification-settings-table"><table class="data-table">
+      <thead><tr><th>{% trans "Notification" %}</th><th>{% trans "Inbox" %}</th><th>{% trans "Email" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td data-label="{% trans 'Notification' %}">{{ row.label }}</td>
+            <td data-label="{% trans 'Inbox' %}"><input type="checkbox" name="inbox_{{ row.kind }}" id="inbox_{{ row.kind }}" aria-label="{% trans 'Inbox' %}: {{ row.label }}"{% if row.inbox %} checked{% endif %}></td>
+            <td data-label="{% trans 'Email' %}"><input type="checkbox" name="email_{{ row.kind }}" id="email_{{ row.kind }}" aria-label="{% trans 'Email' %}: {{ row.label }}"{% if row.email %} checked{% endif %}></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="muted-text">{% trans "No notifications apply to your account." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'notification_list' %}">{% trans "Back" %}</a>
+      <button type="submit" class="button-primary">{% trans "Save settings" %}</button>
+    </div>
+  </form>
+{% endblock %}

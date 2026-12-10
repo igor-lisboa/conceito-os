@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_lazy
 
 from apps.core.models import UUIDModel
 
@@ -17,6 +17,22 @@ KIND_MESSAGES = {
     "internal_rejected": "“{title}” needs changes before it goes to the client.",
     "publish_failed": "Publishing “{title}” failed: {reason}",
     "mention": "{author} mentioned you on “{title}”.",
+    "task_assigned": "You were assigned the task “{title}”.",
+    "task_due_soon": "The task “{title}” is due on {due}.",
+}
+
+# The name of each kind on the email settings page (NTF-005).
+KIND_LABELS = {
+    "internal_review": gettext_lazy("Piece ready for internal review"),
+    "internal_rejected": gettext_lazy("Piece sent back to production"),
+    "client_review": gettext_lazy("Piece waiting for client approval"),
+    "client_approval_progress": gettext_lazy("Client approval progress"),
+    "changes_requested": gettext_lazy("Client asked for changes"),
+    "approved_by_client": gettext_lazy("Client approved a piece"),
+    "publish_failed": gettext_lazy("Publishing failed"),
+    "mention": gettext_lazy("Someone mentioned me"),
+    "task_assigned": gettext_lazy("A task was assigned to me"),
+    "task_due_soon": gettext_lazy("A task of mine is due soon"),
 }
 
 
@@ -49,3 +65,21 @@ class Notification(UUIDModel):
     @property
     def is_unread(self):
         return self.read_at is None
+
+
+class NotificationPreference(UUIDModel):
+    """Whether a person gets one kind of notification in the inbox and/or by email (NTF-005, PROPOSAL).
+
+    Without a row both are on. A notification the inbox hides is still saved, so an event is never
+    written twice (NTF-003).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=40, choices=[(kind, kind) for kind in KIND_MESSAGES])
+    inbox_enabled = models.BooleanField(default=True)
+    email_enabled = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "kind"], name="unique_notification_preference_per_kind"),
+        ]
