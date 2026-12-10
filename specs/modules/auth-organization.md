@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.1
-updated: 2026-12-09
+version: 2.3
+updated: 2026-12-10
 ---
 
 # Authentication, organization and team administration
@@ -47,7 +47,9 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-026** A signed-in person who opens the sign-in page is sent to the dashboard instead (*decided 2026-12-09, answer 3A, Igor Lisboa*). Implemented 2026-12-09.
 - **AUTH-027** The owner changes a person's role, CRM access and the clients they can see (`/accounts/team/:id/edit/`). The owner cannot change their own role, and the last owner cannot be demoted. Archived clients are not granted or removed by this form. Every change is audited with before and after values (PRM-010). Implemented 2026-12-09.
 - **AUTH-028** Two-step sign-in can be turned off on the account page, by confirming the current password. The turn-off request sits behind the code step (it is not exempt from the middleware), so a password alone cannot switch the second factor off. The authenticator secret is replaced, and the change is audited (`mfa.disabled`). Implemented 2026-12-09.
-- **AUTH-029** A platform administrator (superuser) creates a company from `/organizations/new/` with its name, time zone, and the first owner's name and email. The owner gets an invitation by email (the same as AUTH-005); an existing account with that email joins the company as owner. The administrator does not become a member, so the company's data stays out of their reach (SEC-017). Anyone else gets forbidden. Every creation is audited (`organization.created`) with the administrator as actor. Built 2026-12-09, answering D-47 option A; pending Beatriz's confirmation.
+- **AUTH-029** A platform administrator (superuser) creates a company from `/organizations/new/` with its name, time zone, and the first owner's name and email. The owner gets an invitation by email (the same as AUTH-005); an existing account with that email joins the company as owner. The administrator does not become a member, so team lists, member counts and notifications of the company do not change. Anyone else, owners included, gets forbidden: owners cannot create companies. Every creation is audited (`organization.created`) with the administrator as actor. Built 2026-12-09, answering D-47 option A; the owner-cannot-create rule was confirmed by Igor Lisboa on 2026-12-10. Pending Beatriz's confirmation.
+- **AUTH-030** A platform administrator can open any company and sees and does everything in it at owner level (D-49, answered by Igor Lisboa on 2026-12-10). The company list is at `/organizations/`; only one company is open at a time, and it stays open for the session until the administrator leaves it. No membership is created: the company view uses a temporary, unsaved owner membership, so every permission check and query still runs on the backend (SEC-017). A banner on every page names the open company and offers to leave it. Opening and leaving are audited (`organization.admin_view_opened`, `organization.admin_view_closed`) with the administrator as actor (SEC-010). Owners and other roles never see the company list. A time limit for the company view is a PROPOSAL: the session's idle timeout applies until Beatriz sets one. *Built 2026-12-10; pending Beatriz's confirmation.*
+- **AUTH-031** The company list (`/organizations/`) also shows, for each company, how it is being used: number of people, active clients, content pieces and the date of its last recorded activity. Counts and dates only: no client names, content, captions or audit details are shown, so the overview does not open a company's private data (SEC-010). Platform administrators only. *Built 2026-12-10, requested by Igor Lisboa; pending Beatriz's confirmation.*
 
 ## Data
 
@@ -80,6 +82,8 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Actor construction: `apps/core/tests/test_actors.py`
 - Session revocation on removal and password change (AUTH-003, AUTH-012): `apps/accounts/tests/test_session_revocation.py`
 - Company creation by platform administrators only, owner invited, administrator not a member (AUTH-029): `apps/accounts/tests/test_organization_create.py`
+- Platform overview counts without names or content (AUTH-031): `apps/accounts/tests/test_admin_company_view.py`
+- Platform administrator company view: list, open one company at a time, owner-level access, walled from other companies, audited, no membership created; owners cannot create companies (AUTH-029, AUTH-030): `apps/accounts/tests/test_admin_company_view.py`
 - Turning two-step sign-in off, password confirmed, code step first (AUTH-028): `apps/accounts/tests/test_mfa_disable.py`
 - MFA (AUTH-004), optional per account: `apps/accounts/tests/test_mfa.py`; setup QR code (TD-S12): `apps/accounts/tests/test_mfa_qr.py`
 - MFA secret encrypted at rest (TD-S11): `apps/accounts/tests/test_mfa_encryption.py`, production key check `apps/accounts/tests/test_mfa_key_check.py`

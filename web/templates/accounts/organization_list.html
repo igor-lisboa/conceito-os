@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Companies" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Companies" %}</h1>
+      <p>{% trans "Open a company to see and do everything in it, as platform administrator. Only one company is open at a time, and each opening is recorded in the audit log." %}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}</a>
+    </div>
+  </div>
+
+  {% if open_organization_id %}
+    <form method="post" action="{% url 'organization_close' %}" class="card piece-subform">
+      {% csrf_token %}
+      <p>{% trans "A company is open now. Leave it to return to this list." %}</p>
+      <button class="button-secondary">{% trans "Leave company view" %}</button>
+    </form>
+  {% endif %}
+
+  {% if overview %}
+    <ul class="company-list" aria-label="{% trans 'Companies' %}">
+      {% for row in overview %}
+        {% with organization=row.organization usage=row.usage %}
+        <li class="card company-item">
+          <div>
+            <strong>{{ organization.name }}</strong>
+            <small class="muted-text">{{ organization.timezone }}</small>
+            <small class="company-usage">
+              {% blocktrans with members=usage.members clients=usage.clients pieces=usage.content_pieces %}{{ members }} people · {{ clients }} clients · {{ pieces }} content pieces{% endblocktrans %}
+            </small>
+            <small class="muted-text">{% trans "Last activity" %}: {% if usage.last_activity %}{{ usage.last_activity|date:"DATE_FORMAT" }}{% else %}{% trans "No activity yet." %}{% endif %}</small>
+          </div>
+          {% if open_organization_id == organization.pk|stringformat:"s" %}
+            <span class="state-badge">{% trans "Open now" %}</span>
+          {% else %}
+            <form method="post" action="{% url 'organization_open' organization.pk %}">
+              {% csrf_token %}
+              <button class="button-secondary">{% trans "Open company" %}</button>
+            </form>
+          {% endif %}
+        </li>
+        {% endwith %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="card empty-state">
+      <p>{% trans "No companies yet." %}</p>
+      <a class="button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -32,14 +32,16 @@ def client_approval_progress(content, user_id=None):
     latest = content.versions.order_by("-number").first()
     if latest is None:
         return None
-    approver_ids = set(
-        Approval.objects.filter(
-            content=content,
-            version=latest,
-            stage=ApprovalStage.CLIENT.value,
-            decision=ApprovalDecision.APPROVED.value,
-        ).values_list("actor_id", flat=True)
-    ) - {None}
+    # Approvals removed by the team stop counting (PRO-024); the history keeps them.
+    rows = Approval.objects.filter(
+        content=content, version=latest, stage=ApprovalStage.CLIENT.value,
+    ).exclude(actor_id=None).order_by("created_at").values_list("decision", "actor_id")
+    approver_ids = set()
+    for decision, actor_id in rows:
+        if decision == ApprovalDecision.APPROVAL_REMOVED.value:
+            approver_ids = set()
+        elif decision == ApprovalDecision.APPROVED.value:
+            approver_ids.add(actor_id)
     return {
         "approved": len(approver_ids),
         "needed": policy.approvals_needed(),

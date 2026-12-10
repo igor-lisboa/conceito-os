@@ -21,7 +21,7 @@ from apps.core.http import run_action
 
 from .comments import add_comment, can_change_comment, delete_comment, update_comment
 from .composition import build_content_service
-from .domain.content import PLANNED_DATE_OPEN_STATES, VersionData
+from .domain.content import VersionData
 from .domain.states import ContentState
 from .forms import (
     ContentActionForm,
@@ -31,6 +31,7 @@ from .forms import (
     PlannedDateForm,
     with_client_approval,
 )
+from .models import ContentItem
 from .queries import client_approval_progress, visible_content
 
 
@@ -49,7 +50,8 @@ def _available_actions(actor, state):
         "unschedule": can_schedule and state == ContentState.SCHEDULED,
         "mark_published": can_schedule and state == ContentState.SCHEDULED,
         "mark_failed": can_schedule and state == ContentState.SCHEDULED,
-        "reschedule": can_edit and state in PLANNED_DATE_OPEN_STATES,
+        "reschedule": can_edit and state not in (ContentState.SCHEDULED, ContentState.PUBLISHED),
+        "undo_publish": can_schedule and state == ContentState.PUBLISHED,
     }
 
 
@@ -136,6 +138,8 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
             comment.mine = comment.author_id == self.request.user.pk
         context["comments"] = comments
         context["actions"] = _available_actions(actor_for(self.request.membership), self.object.state)
+        # A change to the planned date or the text asks for confirmation while the client approval counts (PRO-024).
+        context["client_approved_now"] = bool(context["approval_progress"] and context["approval_progress"]["approved"])
         return context
 
 
@@ -202,13 +206,29 @@ class ContentVersionView(CapabilityRequiredMixin, View):
         if not form.is_valid():
             messages.error(request, gettext("Check the version fields."))
         else:
+            previous = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
             run_action(
                 request,
                 lambda: build_content_service().add_version(
-                    actor_for(request.membership), pk, VersionData(**form.cleaned_data)
+                    actor_for(request.membership),
+                    pk,
+                    VersionData(**form.cleaned_data),
+                    confirmed=request.POST.get("confirmed") == "1",
                 ),
                 success_message="New version saved.",
             )
+            # PRO-013: a change after client review or approval sends the piece back to internal review,
+            # and the client approval no longer applies to the new version. Say so, so nobody is surprised.
+            if previous in (ContentState.APPROVED.value, ContentState.CLIENT_REVIEW.value):
+                current = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
+                if current == ContentState.INTERNAL_REVIEW.value:
+                    messages.warning(
+                        request,
+                        gettext(
+                            "The client approval no longer applies to this version. "
+                            "The piece is back in internal review, and the client must approve the new version again."
+                        ),
+                    )
         return redirect("content_detail", pk=pk)
 
 
@@ -220,6 +240,7 @@ ACTION_HANDLERS = {
     "approve_internal": lambda s, a, i, d: s.decide_internal(a, i, approve=True, comment=d["comment"]),
     "reject_internal": lambda s, a, i, d: s.decide_internal(a, i, approve=False, comment=d["comment"]),
     "schedule": lambda s, a, i, d: s.schedule(a, i, when=d["scheduled_for"]),
+    "undo_publish": lambda s, a, i, d: s.undo_publish(a, i, reason=d["comment"]),
     "unschedule": lambda s, a, i, d: s.unschedule(a, i),
     "mark_published": lambda s, a, i, d: s.mark_published(a, i, url=d["link"]),
     "mark_failed": lambda s, a, i, d: s.mark_failed(a, i, reason=d["comment"]),
@@ -269,6 +290,7 @@ class ContentRescheduleView(CapabilityRequiredMixin, View):
                     pk,
                     when=form.cleaned_data["planned_for"],
                     reason=form.cleaned_data["reason"],
+                    confirmed=request.POST.get("confirmed") == "1",
                 ),
                 success_message="Planned date changed.",
             )

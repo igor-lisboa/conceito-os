@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounts.admin_view import is_saved_membership
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError, NotFound
@@ -127,7 +128,8 @@ def create_client(
         approval_mode=approval_mode,
         approval_minimum=approval_minimum,
     )
-    ClientAccess.objects.create(organization=membership.organization, client=client, membership=membership)
+    if is_saved_membership(membership):  # a platform-administrator view has no saved membership to link (D-49)
+        ClientAccess.objects.create(organization=membership.organization, client=client, membership=membership)
     ClientBriefing.objects.create(organization=membership.organization, client=client)
 
     record_event(

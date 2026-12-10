@@ -41,6 +41,9 @@ class ApprovalStage(LabeledEnum):
 class ApprovalDecision(LabeledEnum):
     APPROVED = ("approved", "Approved")
     CHANGES_REQUESTED = ("changes_requested", "Changes requested")
+    # Recorded when the team confirms a change after client approval: earlier client approvals of
+    # the same version stop counting from here on (PRO-024). The history keeps them.
+    APPROVAL_REMOVED = ("approval_removed", "Approval removed")
 
 
 @dataclass(frozen=True)
@@ -103,14 +106,15 @@ class DomainEvent:
     data: dict
 
 
-# A planned date can change only while the client has not seen the piece (PRO-016).
-# Once it reaches client review, the date is locked until decision D-26 says otherwise.
-PLANNED_DATE_OPEN_STATES = {
-    ContentState.DRAFT,
-    ContentState.PLANNED,
-    ContentState.IN_PRODUCTION,
-    ContentState.INTERNAL_REVIEW,
-}
+class ConfirmationRequired(DomainError):
+    """The change needs the person's confirmation first, because it removes a client approval (PRO-024).
+
+    The web edge shows the confirmation; the same call with confirmed=True then goes through.
+    """
+
+
+# Not allowed while the piece is scheduled or published (PRO-016, PRO-025).
+PLANNED_DATE_LOCKED_STATES = {ContentState.SCHEDULED, ContentState.PUBLISHED}
 
 
 def _iso(value):
@@ -166,8 +170,23 @@ class Content:
 
     # --- editing -----------------------------------------------------------
 
-    def add_version(self, data, *, created_by_user_id):
-        """Save a new version. Approved or client-reviewed pieces go back to internal review."""
+    def add_version(self, data, *, created_by_user_id, confirmed=False):
+        """Save a new version. Approved or client-reviewed pieces go back to internal review.
+
+        When the client already approved the current version, the change removes that approval, but
+        only after the person confirmed it (PRO-024).
+        """
+        state_after_edit(self.state)  # refuses scheduled and published pieces first
+        if self.client_approvers() and not confirmed:
+            raise ConfirmationRequired(
+                "The client already approved this version. Confirm the change: the approval is removed "
+                "and the piece goes back to internal review."
+            )
+        if self.client_approvers():
+            self.remove_client_approval(
+                reason="Text changed after the client approved it.", actor_user_id=created_by_user_id
+            )
+
         new_state = state_after_edit(self.state)
         number = len(self.versions) + 1
         self.versions.append(Version(number=number, data=data, created_by_user_id=created_by_user_id))
@@ -202,16 +221,37 @@ class Content:
         self._change_state(target, comment=comment)
 
     def client_approvers(self):
-        """The people who approved the current version on the client's side."""
+        """The people whose approval of the current version still counts on the client's side.
+
+        An approval removed by the team (PRO-024) stops counting; the history keeps it.
+        """
         number = self.latest_version.number
-        return {
-            approval.actor_user_id
-            for approval in self.approvals
-            if approval.stage == ApprovalStage.CLIENT
-            and approval.decision == ApprovalDecision.APPROVED
-            and approval.version_number == number
-            and approval.actor_user_id is not None
-        }
+        counting = set()
+        for approval in self.approvals:
+            if approval.stage != ApprovalStage.CLIENT or approval.version_number != number:
+                continue
+            if approval.decision == ApprovalDecision.APPROVAL_REMOVED:
+                counting = set()
+            elif approval.decision == ApprovalDecision.APPROVED and approval.actor_user_id is not None:
+                counting.add(approval.actor_user_id)
+        return counting
+
+    def remove_client_approval(self, *, reason, actor_user_id):
+        """Stop the client's approvals of the current version from counting, after the team confirmed it (PRO-024).
+
+        The piece goes back to internal review, the same as an edit after approval (PRO-013).
+        """
+        _require_text(reason, "Explain why the approval is removed.")
+        self.approvals.append(Approval(
+            version_number=self.latest_version.number,
+            stage=ApprovalStage.CLIENT,
+            decision=ApprovalDecision.APPROVAL_REMOVED,
+            comment=reason.strip(),
+            actor_user_id=actor_user_id,
+        ))
+        self._emit("content.client_approval_removed", {"version": self.latest_version.number})
+        if self.state in (ContentState.APPROVED, ContentState.CLIENT_REVIEW, ContentState.FAILED):
+            self._change_state(ContentState.INTERNAL_REVIEW, comment=reason.strip())
 
     def decide_client(self, *, approve, comment, actor_user_id, policy=None):
         """One person of the client approves or asks for changes.
@@ -256,18 +296,43 @@ class Content:
 
     # --- planning ----------------------------------------------------------
 
-    def reschedule(self, when, *, reason):
-        """Change the planned date. Needs a reason, which is recorded. Does not change the state."""
-        if self.state not in PLANNED_DATE_OPEN_STATES:
-            raise DomainError("The planned date is locked once the piece reaches the client.")
+    def reschedule(self, when, *, reason, confirmed=False, actor_user_id=None):
+        """Change the planned date. Needs a reason, which is recorded.
+
+        A change after client approval needs confirmation; the confirmed change removes the approval
+        and sends the piece back to internal review (PRO-024). The state is otherwise unchanged.
+        """
+        if self.state == ContentState.PUBLISHED:
+            raise DomainError("Published content cannot be changed. Undo the publication first.")
+        if self.state == ContentState.SCHEDULED:
+            raise DomainError("Remove the schedule before changing the planned date.")
         if when is None:
             raise DomainError("Enter the planned date.")
         _require_text(reason, "Explain why the date changes.")
+        if self.client_approvers():
+            if not confirmed:
+                raise ConfirmationRequired(
+                    "The client already approved this version. Confirm the change: the approval is removed "
+                    "and the piece goes back to internal review."
+                )
+            self.remove_client_approval(reason=reason, actor_user_id=actor_user_id)
         previous = self.planned_for
         self.planned_for = when
         self._emit(
             "content.planned_date_changed",
             {"from": _iso(previous), "to": _iso(when), "reason": reason.strip()},
+        )
+
+    def undo_publish(self, *, reason):
+        """Undo a publication recorded by mistake (PRO-025). The piece goes back to Approved.
+
+        The published link and time are cleared; the approval stays, so the piece can be scheduled again.
+        """
+        if self.state != ContentState.PUBLISHED:
+            raise DomainError("Only published content can have its publication undone.")
+        _require_text(reason, "Explain why the publication is undone.")
+        self._change_state(
+            ContentState.APPROVED, comment=reason.strip(), published_at=None, published_url="", publish_method=""
         )
 
     def mark_published(self, *, now, url="", method=PUBLISH_METHOD_MANUAL):

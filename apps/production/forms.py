@@ -2,7 +2,7 @@ import datetime as dt
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Subquery
+from django.db.models import Exists, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -159,12 +159,28 @@ class ContentListFilterForm(forms.Form):
 
 
 def with_client_approval(queryset):
-    """Annotate `client_approved`: the client approved the piece's latest version (PRO-007)."""
+    """Annotate `client_approved`: the client approved the piece's latest version and the approval still
+    counts (PRO-007, PRO-024). An approval removed by the team stops counting from that moment."""
     latest_version = ContentVersion.objects.filter(content=OuterRef("content")).order_by("-number").values("pk")[:1]
+    removed_at = (
+        Approval.objects.filter(
+            content=OuterRef("pk"),
+            stage=ApprovalStage.CLIENT.value,
+            decision=ApprovalDecision.APPROVAL_REMOVED.value,
+            version_id=Subquery(latest_version),
+        )
+        .order_by("-created_at")
+        .values("created_at")[:1]
+    )
+    queryset = queryset.annotate(client_approval_removed_at=Subquery(removed_at))
     approved = Approval.objects.filter(
         content=OuterRef("pk"),
         stage=ApprovalStage.CLIENT.value,
         decision=ApprovalDecision.APPROVED.value,
         version_id=Subquery(latest_version),
+    ).filter(
+        created_at__gt=Coalesce(
+            OuterRef("client_approval_removed_at"), Value(dt.datetime(1970, 1, 1, tzinfo=dt.UTC))
+        )
     )
     return queryset.annotate(client_approved=Exists(approved))

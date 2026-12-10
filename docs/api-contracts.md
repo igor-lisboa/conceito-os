@@ -40,14 +40,15 @@ Any change not in the table is rejected by the backend (EVT-001).
 | `scheduled` | `approved` |
 | `scheduled` | `published` |
 | `scheduled` | `failed` |
+| `published` | `approved` |
 | `failed` | `internal_review` |
 | `failed` | `scheduled` |
 
-`published` has no outgoing change. The states are: `draft`, `planned`, `in_production`,
+`published` can only go back to `approved`, when the publication was recorded by mistake (PRO-025). The states are: `draft`, `planned`, `in_production`,
 `internal_review`, `client_review`, `changes_requested`, `approved`, `scheduled`,
 `published`, `failed`.
 
-Approval decisions recorded on a version: `approved`, `changes_requested`. Approval
+Approval decisions recorded on a version: `approved`, `changes_requested`, `approval_removed` (the team confirmed a change after approval, PRO-024). Approval
 stages: `internal`, `client`.
 
 ## Lead and proposal states

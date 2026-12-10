@@ -16,6 +16,9 @@ urlpatterns = [
     path("organization/", views.OrganizationSettingsView.as_view(), name="organization_settings"),
     path("organization/switch/", views.OrganizationSwitchView.as_view(), name="organization_switch"),
     path("organizations/new/", views.OrganizationCreateView.as_view(), name="organization_create"),
+    path("organizations/", views.OrganizationListView.as_view(), name="organization_list"),
+    path("organizations/<uuid:pk>/open/", views.OrganizationOpenView.as_view(), name="organization_open"),
+    path("organizations/close/", views.OrganizationCloseView.as_view(), name="organization_close"),
     path("mfa/setup/", mfa_views.MFASetupView.as_view(), name="mfa_setup"),
     path("mfa/verify/", mfa_views.MFAVerifyView.as_view(), name="mfa_verify"),
     # Not under mfa/: the code step must come first (see MFADisableView).

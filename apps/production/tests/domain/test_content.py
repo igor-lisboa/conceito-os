@@ -180,7 +180,7 @@ class EditingTests(TestCase):
         content = new_content()
         approve_everything(content)
 
-        content.add_version(VersionData(caption="Legenda v2"), created_by_user_id=7)
+        content.add_version(VersionData(caption="Legenda v2"), created_by_user_id=7, confirmed=True)
 
         self.assertEqual(content.state, ContentState.INTERNAL_REVIEW)
         self.assertEqual(content.latest_version.number, 2)
@@ -189,10 +189,11 @@ class EditingTests(TestCase):
         # PRO-008: after an edit, the record must still show what was approved.
         content = new_content()
         approve_everything(content)
-        content.add_version(VersionData(caption="Legenda v2"), created_by_user_id=7)
+        content.add_version(VersionData(caption="Legenda v2"), created_by_user_id=7, confirmed=True)
 
         approved_versions = [a.version_number for a in content.approvals]
-        self.assertEqual(approved_versions, [1, 1])
+        self.assertEqual(approved_versions, [1, 1, 1])  # the approval, its approver, then the removal (PRO-024)
+        self.assertEqual(content.approvals[-1].decision, ApprovalDecision.APPROVAL_REMOVED)
 
     def test_editing_a_draft_keeps_its_state(self):
         content = new_content()

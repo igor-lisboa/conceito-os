@@ -67,13 +67,14 @@ class PlannedDateTests(TestCase):
         with self.assertRaisesMessage(DomainError, "Enter the planned date."):
             self.service.reschedule(actor_for(self.owner), self.piece_id, when=None, reason="Motivo")
 
-    def test_the_date_is_locked_once_the_piece_reaches_the_client(self):
+    def test_the_date_can_change_during_client_review_without_a_confirmation(self):
         self._move_to_internal_review()
         self.service.decide_internal(actor_for(self.owner), self.piece_id, approve=True)
         self.assertEqual(ContentItem.objects.get(pk=self.piece_id).state, ContentState.CLIENT_REVIEW.value)
 
-        with self.assertRaisesMessage(DomainError, "The planned date is locked once the piece reaches the client."):
-            self.service.reschedule(actor_for(self.owner), self.piece_id, when=MOVED, reason="Tarde demais")
+        self.service.reschedule(actor_for(self.owner), self.piece_id, when=MOVED, reason="Ainda não aprovado")
+
+        self.assertEqual(ContentItem.objects.get(pk=self.piece_id).planned_for, MOVED)
 
     def test_a_scheduled_piece_cannot_be_moved_by_its_planned_date(self):
         # The rule is copied into the piece when it is created (PD-43), so change the piece itself.
@@ -137,7 +138,7 @@ class PlannedDateScreenTests(TestCase):
         self.assertContains(response, "Change planned date")
         self.assertContains(response, reverse("content_reschedule", args=[self.piece_id]))
 
-    def test_the_detail_page_locks_the_planned_date_after_client_review(self):
+    def test_the_detail_page_keeps_the_planned_date_open_during_client_review(self):
         actor = actor_for(self.owner)
         self.service.move_to(actor, self.piece_id, ContentState.PLANNED)
         self.service.move_to(actor, self.piece_id, ContentState.IN_PRODUCTION)
@@ -146,8 +147,8 @@ class PlannedDateScreenTests(TestCase):
 
         response = self.client.get(reverse("content_detail", args=[self.piece_id]))
 
-        self.assertNotContains(response, "Change planned date")
-        self.assertContains(response, "is locked once the piece reaches the client")
+        self.assertContains(response, "Change planned date")
+        self.assertNotContains(response, "is locked")
 
     def test_the_calendar_shows_planned_pieces_on_their_day(self):
         response = self.client.get(reverse("content_calendar"), {"month": "2030-03"})

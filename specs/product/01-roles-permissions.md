@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.3
-updated: 2026-12-01
+version: 1.4
+updated: 2026-12-10
 ---
 
 # Roles and permissions
@@ -19,6 +19,7 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 | Creative / collaborator | Data and activities authorized by function and client |
 | Invited freelancer | Only explicitly assigned tasks and files |
 | End client | Restricted portal: own briefing, materials, approvals and reports |
+| Platform administrator (superuser, D-49) | Creates companies; opens any one company at a time and sees and does everything in it at owner level (AUTH-030). Every opening is audited. Owners cannot create companies. Pending Beatriz's confirmation |
 | SaaS administrator (future) | Technical and plan management, **without** blanket read access to tenants' private data |
 
 ## Matrix

@@ -5,7 +5,8 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Membership, MFADevice
+from .admin_view import admin_membership, open_company_id
+from .models import Membership, MFADevice, Organization
 
 ACTIVE_MEMBERSHIP_SESSION_KEY = "active_membership_id"
 
@@ -16,6 +17,13 @@ def get_active_membership(request):
     A user with several organizations picks one; we remember the choice in the
     session. Without a valid choice we use their first membership.
     """
+    # A platform administrator with a company open sees it at owner level (D-49, SEC-010).
+    open_id = open_company_id(request)
+    if open_id:
+        organization = Organization.objects.filter(pk=open_id).first()
+        if organization is not None:
+            return admin_membership(request.user, organization)
+
     memberships = list(Membership.objects.select_related("organization").filter(user=request.user))
     if not memberships:
         return None

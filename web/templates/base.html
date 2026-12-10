@@ -11,6 +11,8 @@
     try {
       var saved = localStorage.getItem("conceito-theme");
       if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      // Desktop menu closed by the person last time (set before paint, so it does not flash open).
+      if (localStorage.getItem("conceito-sidebar") === "collapsed") document.documentElement.classList.add("sidebar-collapsed");
     } catch (e) {}
   </script>
   <script src="{% static 'js/app.js' %}" defer></script>
@@ -25,7 +27,7 @@
         {% include 'components/brand.html' with destination='home' %}
         <button class="icon-button sidebar-close" type="button" data-menu-close aria-label="{% trans 'Close menu' %}">{% include 'components/icon.html' with name='close' %}</button>
       </div>
-      <div class="organization-label"><span class="organization-avatar">{{ request.membership.organization.name|first|upper }}</span><span>{{ request.membership.organization.name }}<small>{% if request.membership.role == 'client' %}{% trans "Client space" %}{% else %}{% trans "Your workspace" %}{% endif %}</small></span></div>
+      <div class="organization-label"><span class="organization-avatar">{{ request.membership.organization.name|first|upper }}</span><span>{{ request.membership.organization.name }}<small>{% if request.membership.platform_view %}{% trans "Platform administrator view" %}{% elif request.membership.role == 'client' %}{% trans "Client space" %}{% else %}{% trans "Your workspace" %}{% endif %}</small></span></div>
       <nav class="side-nav" aria-label="{% trans 'Main' %}">
         {% for group in navigation_groups %}<div class="nav-group"><p class="nav-group-label">{{ group.label }}</p>{% for item in group.items %}{% include 'components/nav_link.html' %}{% endfor %}</div>{% endfor %}
       </nav>
@@ -36,6 +38,7 @@
   <header class="topbar">
     {% if user.is_authenticated and request.membership and not public_page %}
       <button class="icon-button mobile-menu-toggle" type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false" aria-label="{% trans 'Open menu' %}">{% include 'components/icon.html' with name='menu' %}</button>
+      <button class="icon-button sidebar-toggle" type="button" data-sidebar-toggle aria-controls="workspace-menu" aria-expanded="true" aria-label="{% trans 'Hide menu' %}" title="{% trans 'Hide menu' %}" data-hide-label="{% trans 'Hide menu' %}" data-show-label="{% trans 'Show menu' %}">{% include 'components/icon.html' with name='menu' %}</button>
       <div class="workspace-context"><span>MídiaOS</span><span class="context-divider">/</span><strong>{{ current_section }}</strong></div>
     {% else %}
       {% include 'components/brand.html' with destination='landing' %}
@@ -68,7 +71,7 @@
           <summary aria-label="{% trans 'Account menu' %}"><span class="user-avatar">{{ user.get_full_name|default:user.username|first|upper }}</span><span class="account-name">{{ user.get_full_name|default:user.username }}</span>{% include 'components/icon.html' with name='chevron' %}</summary>
           <div class="dropdown-panel"><div class="account-identity"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.email }}</small></div>
             <a href="{% url 'account' %}">{% include 'components/icon.html' with name='user' %}{% trans "Account" %}</a>
-            {% if user.is_superuser %}<a href="{% url 'organization_create' %}">{% include 'components/icon.html' with name='layers' %}{% trans "Create a company" %}</a>{% endif %}
+            {% if user.is_superuser %}<a href="{% url 'organization_list' %}">{% include 'components/icon.html' with name='layers' %}{% trans "Companies" %}</a>{% endif %}
             {% include 'components/language_switch.html' %}
             <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">{% include 'components/icon.html' with name='logout' %}{% trans "Log out" %}</button></form>
           </div>
@@ -79,6 +82,12 @@
       {% endif %}
     </div>
   </header>
+  {% if user.is_authenticated and request.membership and request.membership.platform_view and not public_page %}
+    <div class="platform-view-banner" role="status">
+      <p>{% blocktrans with name=request.membership.organization.name %}You are viewing {{ name }} as platform administrator. Everything you do here is recorded.{% endblocktrans %}</p>
+      <form method="post" action="{% url 'organization_close' %}">{% csrf_token %}<button class="button-secondary">{% trans "Leave company view" %}</button></form>
+    </div>
+  {% endif %}
   <main id="conteudo" tabindex="-1" class="{% block main_class %}{% endblock %}">
     {% if messages %}<ul class="messages" role="status">{% for message in messages %}<li class="message message-{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}

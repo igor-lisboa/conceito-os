@@ -2,8 +2,8 @@
 id: rsk
 status: draft
 phase: all
-version: 1.11
-updated: 2026-12-09
+version: 1.15
+updated: 2026-12-10
 ---
 
 # Risks and open decisions
@@ -30,6 +30,9 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 | # | Decision | Where | Initial recommendation |
 | --- | --- | --- | --- |
 | D-48 | Client approval rule: who must approve | 2026-12-09 | Raised by Igor Lisboa: each client has a contact email and several people who approve. Answers by Igor Lisboa: (2B) a piece cannot be sent to client review until at least one person can approve it; (3B) the client people who have not approved get one message per new count; (4A) default 'any one person'; (5) 'minimum' takes 0 (approval not required) up to the number of people with access right now, negatives refused. Second round, answers by Igor Lisboa: rule accepted as built (A), and the portal shows counts only (POR-011). Built per PRO-022, NTF-011, POR-011, CLI-010, CLI-012. Pending Beatriz's confirmation. |
+| D-49 | Platform admin company view across companies | 2026-12-10 | Requested by Igor Lisboa. **Answered by Igor Lisboa on 2026-12-10:** a platform administrator can open any company and sees and does everything in it (owner level); owners cannot create companies; an owner may belong to several companies. **Answers to the follow-up questions (2026-12-10):** option A, keep the company view as built; option A, no time limit beyond the session timeout; option A, no notification to members (the audit log is the record); plus an all-companies overview of how each company uses the platform (AUTH-031, counts and dates only). **Built as AUTH-030 and AUTH-031.** This changes the wall for the platform administrator (SEC-017; AUTH-029 previously said the administrator could not see company data). Pending Beatriz's confirmation of the change to SEC-017 and AUTH-029. |
+| D-50 | Planned date lock: which states lock it | 2026-12-10 | Found while documenting PRO-023; the code locked the date earlier than PRO-016. Igor Lisboa first answered option B (lock after client review), then **superseded the answer on 2026-12-10 by D-51** (open item 2): the date can change until the piece is published, with a confirmation when the client already approved. The option-B lock is no longer built. Pending Beatriz's confirmation of D-51. |
+| D-51 | Changes after client approval, planned date, text and undo publication | 2026-12-10 | Requested by Igor Lisboa. **Answers by Igor Lisboa on 2026-12-10:** (2) the planned date and the text can change while the piece is not published; if the client already approved, the change asks the person to confirm and the confirmation removes the approval (PRO-024, PRO-016); (3A) after publication, undo the publication with a reason, and no change while published (PRO-025). Built: `apps/production/domain/content.py`, `apps/production/views.py`, the piece page and calendar; tests in `apps/production/tests/test_planned_date_lock_and_edits.py`. **For Beatriz to confirm:** (a) whether text edits also ask for confirmation (assumed yes, open item 6); (b) whether a scheduled piece must be unscheduled before its date changes (open item 7, assumed yes); (c) whether the undo-publication action needs a reason and the schedule permission (open items 8 and 9, assumed yes); (d) the edge case from D-50: a client decision recorded during an earlier review is still removed only by a later edit. Pending Beatriz. |
 | D-37 | Dashboard formulas and attention criteria | 2026-12-01 | Answer 6A: define them now. Needed from Beatriz: growth formula (reach vs previous period?), productivity formula (what percentage?), criteria for "Ação necessária" and "Atenção", and whether Mia Insights is generated daily. Until then: `N/D` and demo labels. |
 | D-36a | Mia mapping for the four remaining engines | 2026-12-01 | Answer 9B by Igor Lisboa: keep Conceito DNA, Pulse, Trends and Updates as modules under Mia, with their current names. Pending Beatriz's confirmation. |
 | D-39 | Paid boosts ("Impulsionamentos") and feed simulator | 2026-12-01 | Answer 10B by Igor Lisboa: leave both out of the roadmap. Pending Beatriz's confirmation. |
@@ -91,7 +94,7 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 | CRM-001 | Lead pipeline stages | 2026-11-16 | Keep the five stages: new, contacted, meeting, won, lost (13A). Spec wording to be fixed. |
 | PRO-003 | Mobile piece editor | 2026-11-16 | Answer 2A: single page on phones for the MVP (confirmed D-29). The step-by-step editor is Phase 2. |
 | CAL-001 | Campaign filter on the calendar | 2026-11-16 | Add a campaign entity now (10A). Built 2026-11-16. |
-| PD-46 | Dragging scheduled pieces | 2026-11-16 | Answer 1A: keep the lock (confirmed D-27). Nothing to build. |
+| PD-46 | Dragging scheduled pieces | 2026-11-16 | Answer 1A: keep the lock (confirmed D-27). Nothing to build. Note 2026-12-10: the planned-date lock after client review is superseded by D-51 (PRO-016); scheduled pieces stay locked. |
 | D-22 | Numeric non-functional targets | 2026-11-16 | Approved as proposed (2026-11-16). Expected users: 10 (answer 4); the load test runs at twice that. Confirm the meaning of "10". |
 | D-17 | Legal basis per data type | 2026-11-16 | Answer 3A: the suggested bases in docs/data-types.md are adopted. The lawyer confirms them before real personal data is used. |
 | TD-S6 | Manual publication | 2026-11-16 | Answer 7A: a manual publication always keeps the link as proof. Built. |

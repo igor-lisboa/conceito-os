@@ -12,7 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views import View
 from django.views.decorators.http import require_POST
-from django.views.generic import FormView, ListView, UpdateView
+from django.views.generic import FormView, ListView, TemplateView, UpdateView
 from django.views.i18n import set_language
 
 from apps.accounts.mixins import CapabilityRequiredMixin
@@ -20,6 +20,13 @@ from apps.accounts.permissions import Capability
 from apps.core.http import run_action
 
 from . import mfa_views, team, throttle
+from .admin_view import (
+    ADMIN_ORGANIZATION_SESSION_KEY,
+    close_company,
+    is_platform_admin,
+    open_company,
+    open_company_id,
+)
 from .forms import (
     AccountPasswordForm,
     AccountProfileForm,
@@ -30,7 +37,7 @@ from .forms import (
     TeamMemberForm,
 )
 from .middleware import ACTIVE_MEMBERSHIP_SESSION_KEY
-from .models import EMAIL_LANGUAGE_CHOICES, Membership, User
+from .models import EMAIL_LANGUAGE_CHOICES, Membership, Organization, User
 
 
 class ThrottledLoginView(auth_views.LoginView):
@@ -293,6 +300,61 @@ class OrganizationCreateView(LoginRequiredMixin, FormView):
             success_message="Company created. Its owner has been invited by email.",
         )
         return super().form_valid(form) if created else self.form_invalid(form)
+
+
+class OrganizationListView(LoginRequiredMixin, TemplateView):
+    """Platform administrators only: every company, with the one open now (D-49)."""
+
+    template_name = "accounts/organization_list.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not is_platform_admin(request.user):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        open_id = open_company_id(self.request)
+        # Counts and dates only, never the company's content (AUTH-031, SEC-010).
+        from apps.core.platform_overview import company_usage
+
+        context["overview"] = [
+            {"organization": organization, "usage": company_usage(organization)}
+            for organization in Organization.objects.order_by("name")
+        ]
+        context["open_organization_id"] = str(open_id) if open_id else ""
+        return context
+
+
+class OrganizationOpenView(LoginRequiredMixin, View):
+    """Open a company for the platform administrator (D-49). Audited (SEC-010)."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        organization = open_company(request.user, pk)  # raises Forbidden for anyone else
+        if organization is None:
+            raise Http404
+        request.session[ADMIN_ORGANIZATION_SESSION_KEY] = str(organization.pk)
+        messages.success(
+            request, gettext("Now viewing %(name)s as platform administrator.") % {"name": organization.name}
+        )
+        return redirect("home")
+
+
+class OrganizationCloseView(LoginRequiredMixin, View):
+    """Leave the company view and go back to the company list (D-49). Audited (SEC-010)."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        organization_id = open_company_id(request)
+        if organization_id:
+            organization = Organization.objects.filter(pk=organization_id).first()
+            if organization is not None:
+                close_company(request.user, organization)
+            request.session.pop(ADMIN_ORGANIZATION_SESSION_KEY, None)
+        return redirect("organization_list")
 
 
 class OrganizationSettingsView(CapabilityRequiredMixin, UpdateView):

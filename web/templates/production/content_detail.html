@@ -73,6 +73,16 @@
         <button>{% trans "Mark as published" %}</button>
       </form>
     {% endif %}
+    {% if actions.undo_publish %}
+      <form method="post" action="{% url 'content_action' object.pk 'undo_publish' %}" class="piece-subform" data-confirm="{% trans 'Undo the publication? The piece goes back to Approved and the published link is cleared.' %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="undo-reason">{% trans "Why is the publication undone?" %}</label>
+          <textarea name="comment" id="undo-reason" rows="2" required></textarea>
+        </div>
+        <button class="button-secondary">{% trans "Undo publication" %}</button>
+      </form>
+    {% endif %}
     {% if actions.mark_failed %}
       <form method="post" action="{% url 'content_action' object.pk 'mark_failed' %}" class="piece-subform">
         {% csrf_token %}
@@ -96,9 +106,10 @@
     </p>
 
     <details class="content-disclosure">
-      <summary>{% trans "Edit text (saves a new version)" %}</summary>
-      <form method="post" action="{% url 'content_version' object.pk %}" class="piece-subform">
+      <summary>{% trans "Edit text (saves a new version)" %}{% include "components/disclosure_hint.html" %}</summary>
+      <form method="post" action="{% url 'content_version' object.pk %}" class="piece-subform"{% if client_approved_now %} data-confirm-approval="{% trans 'The client already approved this version. Confirm the change: the approval is removed and the piece goes back to internal review.' %}"{% endif %}>
         {% csrf_token %}
+        <input type="hidden" name="confirmed" value="0">
         <div class="form-grid">
           {% include "components/field.html" with field=version_form.caption %}
           {% include "components/field.html" with field=version_form.cta %}
@@ -115,22 +126,24 @@
     <summary>
       <span class="planned-date-title">{% trans "Planned date" %}</span>
       <span class="planned-date-value">{% if object.planned_for %}{{ object.planned_for|date:"DATETIME_FORMAT" }}{% else %}{% trans "No planned date yet." %}{% endif %}</span>
+      {% include "components/disclosure_hint.html" %}
     </summary>
     <div class="planned-date-body">
       {% if actions.reschedule %}
-        <form method="post" action="{% url 'content_reschedule' object.pk %}">
+        <form method="post" action="{% url 'content_reschedule' object.pk %}"{% if client_approved_now %} data-confirm-approval="{% trans 'The client already approved this version. Confirm the change: the approval is removed and the piece goes back to internal review.' %}"{% endif %}>
           {% csrf_token %}
+          <input type="hidden" name="confirmed" value="0">
           {{ planned_form.as_p }}
           <button class="button-secondary">{% trans "Change planned date" %}</button>
         </form>
       {% else %}
-        <p><small>{% trans "The planned date is locked once the piece reaches the client, or after it is scheduled." %}</small></p>
+        <p><small>{% trans "The planned date is locked while the piece is scheduled or published." %}</small></p>
       {% endif %}
     </div>
   </details>
 
   <details class="card piece-section piece-activity">
-    <summary><span>{% trans "Comments" %}</span> <small class="muted-text">{{ comments|length }}</small></summary>
+    <summary><span>{% trans "Comments" %}</span> <small class="muted-text">{{ comments|length }}</small>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
       {% for comment in comments %}
         <div class="comment">
@@ -161,7 +174,7 @@
   </details>
 
   <details class="card piece-section piece-activity">
-    <summary><span>{% trans "Approval history" %}</span> <small class="muted-text">{{ approvals|length }}</small></summary>
+    <summary><span>{% trans "Approval history" %}</span> <small class="muted-text">{{ approvals|length }}</small>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
       {% for approval in approvals %}
         <div class="comment">
@@ -177,7 +190,7 @@
   </details>
 
   <details class="card piece-section piece-activity">
-    <summary><span>{% trans "More actions" %}</span></summary>
+    <summary><span>{% trans "More actions" %}</span>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
       <form method="post" action="{% url 'content_duplicate' object.pk %}">
         {% csrf_token %}

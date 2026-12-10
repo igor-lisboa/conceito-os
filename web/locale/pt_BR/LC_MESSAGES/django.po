@@ -1170,11 +1170,6 @@ msgstr "Os e-mails do MídiaOS são enviados neste idioma."
 msgid "English"
 msgstr "Inglês"
 
-# --- Planned dates (PRO-015, PRO-016)
-# ----------------------------------------
-msgid "The planned date is locked once the piece reaches the client."
-msgstr "A data planejada fica travada quando o conteúdo chega ao cliente."
-
 msgid "Enter the planned date."
 msgstr "Informe a data planejada."
 
@@ -1204,13 +1199,6 @@ msgstr "Data planejada"
 
 msgid "No planned date yet."
 msgstr "Ainda sem data planejada."
-
-msgid ""
-"The planned date is locked once the piece reaches the client, or after it is"
-" scheduled."
-msgstr ""
-"A data planejada fica travada quando o conteúdo chega ao cliente ou depois "
-"de agendado."
 
 msgid ""
 "Drag a planned piece to another day to change its planned date. You can also"
@@ -2207,13 +2195,6 @@ msgstr "Criar uma empresa"
 msgid "Create company"
 msgstr "Criar empresa"
 
-msgid ""
-"Creates the company and invites its first owner. The owner then manages the "
-"company's own team. You do not join the company, so you cannot see its data."
-msgstr ""
-"Cria a empresa e convida a primeira proprietária. Depois, ela gerencia a "
-"própria equipe. Você não entra na empresa, então não vê os dados dela."
-
 msgid "No contact email yet."
 msgstr "Ainda sem e-mail de contato."
 
@@ -2323,3 +2304,184 @@ msgid ""
 msgstr ""
 "{approved} de {needed} aprovações até agora para “{title}” de {client}. "
 "Aprove se estiver de acordo."
+
+# --- Desktop menu, expandable cards, content guide (NAV-008, PRO-023) ---
+msgid "Hide menu"
+msgstr "Ocultar menu"
+
+msgid "Show menu"
+msgstr "Mostrar menu"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "How content works"
+msgstr "Como funciona o conteúdo"
+
+msgid "Required to save"
+msgstr "Obrigatório para salvar"
+
+msgid ""
+"Client, title, channel and format. The client list only shows the clients "
+"you can see."
+msgstr ""
+"Cliente, título, canal e formato. A lista de clientes mostra só os clientes "
+"que você pode ver."
+
+msgid "Optional, now or later"
+msgstr "Opcional, agora ou depois"
+
+msgid ""
+"Campaign, responsible person, caption, CTA, script and media link. A piece "
+"can be saved without a media link; add the rest on the piece page."
+msgstr ""
+"Campanha, responsável, legenda, CTA, roteiro e link de mídia. Um conteúdo "
+"pode ser salvo sem link de mídia; complete o resto na página do conteúdo."
+
+msgid ""
+"Not asked here. Set it on the piece page or by dragging the card on the "
+"calendar. It is an internal planning date and is optional. Each change needs"
+" a reason, which is kept in the history. It can be changed until the piece "
+"is published. If the client already approved, a change asks you to confirm, "
+"and it removes that approval."
+msgstr ""
+"Não é pedida aqui. Defina na página do conteúdo ou arrastando o cartão no "
+"calendário. É uma data interna de planejamento e é opcional. Cada alteração "
+"precisa de um motivo, que fica no histórico. Pode ser alterada até o "
+"conteúdo ser publicado. Se o cliente já aprovou, uma alteração pede "
+"confirmação e remove essa aprovação."
+
+msgid "Editing the text"
+msgstr "Edição do texto"
+
+msgid ""
+"There is no time limit: each save creates a new version and keeps the "
+"previous ones. If the client already approved, saving a change asks you to "
+"confirm; it removes that approval and sends the piece back to internal "
+"review. A scheduled piece must be unscheduled before you edit it. A "
+"published piece cannot be edited until its publication is undone."
+msgstr ""
+"Não há prazo: cada salvamento cria uma nova versão e mantém as anteriores. "
+"Se o cliente já aprovou, salvar uma alteração pede confirmação; ela remove "
+"essa aprovação e devolve o conteúdo para a revisão interna. Um conteúdo "
+"agendado precisa ser desagendado antes de ser editado. Um conteúdo publicado"
+" só pode ser editado depois que a publicação for desfeita."
+
+msgid "Publishing date"
+msgstr "Data de publicação"
+
+msgid ""
+"Set on the piece page after the piece is approved. It must be a future date."
+" Nothing is published without the approval recorded."
+msgstr ""
+"Definida na página do conteúdo depois da aprovação. Deve ser uma data "
+"futura. Nada é publicado sem a aprovação registrada."
+
+msgid "Platform administrator view"
+msgstr "Visão de administrador da plataforma"
+
+msgid ""
+"You are viewing %(name)s as platform administrator. Everything you do here "
+"is recorded."
+msgstr ""
+"Você está vendo %(name)s como administrador da plataforma. Tudo o que você "
+"fizer aqui é registrado."
+
+msgid "Leave company view"
+msgstr "Sair da visão da empresa"
+
+msgid "Companies"
+msgstr "Empresas"
+
+msgid ""
+"Open a company to see and do everything in it, as platform administrator. "
+"Only one company is open at a time, and each opening is recorded in the "
+"audit log."
+msgstr ""
+"Abra uma empresa para ver e fazer tudo nela, como administrador da "
+"plataforma. Só uma empresa fica aberta por vez, e cada abertura é registrada"
+" no log de auditoria."
+
+msgid "A company is open now. Leave it to return to this list."
+msgstr "Uma empresa está aberta agora. Saia dela para voltar a esta lista."
+
+msgid "Open company"
+msgstr "Abrir empresa"
+
+msgid "Open now"
+msgstr "Aberta agora"
+
+msgid "No companies yet."
+msgstr "Nenhuma empresa ainda."
+
+msgid "Now viewing %(name)s as platform administrator."
+msgstr "Agora vendo %(name)s como administrador da plataforma."
+
+msgid ""
+"Creates the company and invites its first owner. The owner then manages the "
+"company's own team. Only platform administrators create companies; owners "
+"cannot. You can open the company from the company list."
+msgstr ""
+"Cria a empresa e convida o primeiro proprietário. Depois, o proprietário "
+"gerencia a equipe da própria empresa. Só administradores da plataforma criam"
+" empresas; proprietários não podem. Você pode abrir a empresa pela lista de "
+"empresas."
+
+msgid ""
+"The client approval no longer applies to this version. The piece is back in "
+"internal review, and the client must approve the new version again."
+msgstr ""
+"A aprovação do cliente não vale mais para esta versão. O conteúdo voltou "
+"para a revisão interna, e o cliente precisa aprovar a nova versão novamente."
+
+msgid "%(members)s people · %(clients)s clients · %(pieces)s content pieces"
+msgstr "%(members)s pessoas · %(clients)s clientes · %(pieces)s conteúdos"
+
+msgid "Last activity"
+msgstr "Última atividade"
+
+msgid "No activity yet."
+msgstr "Nenhuma atividade ainda."
+
+msgid "Approval removed"
+msgstr "Aprovação removida"
+
+msgid ""
+"The client already approved this version. Confirm the change: the approval "
+"is removed and the piece goes back to internal review."
+msgstr ""
+"O cliente já aprovou esta versão. Confirme a alteração: a aprovação é "
+"removida e o conteúdo volta para a revisão interna."
+
+msgid "Explain why the approval is removed."
+msgstr "Explique por que a aprovação é removida."
+
+msgid "Published content cannot be changed. Undo the publication first."
+msgstr "Conteúdo publicado não pode ser alterado. Desfaça a publicação antes."
+
+msgid "Remove the schedule before changing the planned date."
+msgstr "Remova o agendamento antes de alterar a data planejada."
+
+msgid "Only published content can have its publication undone."
+msgstr "Só é possível desfazer a publicação de um conteúdo publicado."
+
+msgid "Explain why the publication is undone."
+msgstr "Explique por que a publicação é desfeita."
+
+msgid "Undo publication"
+msgstr "Desfazer publicação"
+
+msgid "Why is the publication undone?"
+msgstr "Por que a publicação está sendo desfeita?"
+
+msgid ""
+"Undo the publication? The piece goes back to Approved and the published link"
+" is cleared."
+msgstr ""
+"Desfazer a publicação? O conteúdo volta para Aprovado e o link publicado é "
+"limpo."
+
+msgid "The planned date is locked while the piece is scheduled or published."
+msgstr ""
+"A data planejada fica bloqueada enquanto o conteúdo está agendado ou "
+"publicado."

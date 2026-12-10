@@ -27,8 +27,9 @@ from apps.core.http import run_action
 from apps.tasks.queries import visible_tasks
 
 from .composition import build_content_service
-from .domain.content import PLANNED_DATE_OPEN_STATES, Channel, VersionData
+from .domain.content import Channel, VersionData
 from .domain.states import ContentState
+from .forms import with_client_approval
 from .queries import visible_content
 
 
@@ -199,7 +200,7 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
             planned_for__gte=start, planned_for__lt=end, scheduled_for__isnull=True
         )
         scheduled = filters.apply(scheduled)
-        planned = filters.apply(planned)
+        planned = with_client_approval(filters.apply(planned))
 
         by_day = defaultdict(list)
         for item in scheduled.select_related("client"):
@@ -215,7 +216,10 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
             item.display_at = item.planned_for
             item.sort_time = timezone.localtime(item.display_at).time()
             item.is_planned = True
-            item.can_move = item.state in PLANNED_DATE_OPEN_STATES
+            # A move that would remove a client approval goes through the piece page, where it is confirmed.
+            item.can_move = (
+                item.state not in (ContentState.SCHEDULED, ContentState.PUBLISHED) and not item.client_approved
+            )
             _set_content_status(item)
             by_day[timezone.localdate(item.display_at)].append(item)
         for task in _calendar_tasks(membership, filters, month):

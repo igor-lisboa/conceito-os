@@ -87,19 +87,27 @@ class ContentService:
 
     # --- editing and manual moves -----------------------------------------
 
-    def add_version(self, actor, content_id, version):
+    def add_version(self, actor, content_id, version, *, confirmed=False):
         require_capability(actor, Capability.EDIT_CONTENT)
-        return self._change(actor, content_id, lambda c: c.add_version(version, created_by_user_id=actor.user_id))
+        return self._change(
+            actor,
+            content_id,
+            lambda c: c.add_version(version, created_by_user_id=actor.user_id, confirmed=confirmed),
+        )
 
     def move_to(self, actor, content_id, target):
         require_capability(actor, Capability.EDIT_CONTENT)
         return self._change(actor, content_id, lambda c: c.move_to(ContentState(target)))
 
-    def reschedule(self, actor, content_id, *, when, reason):
-        """Change the planned date and record the reason (PRO-015, PRO-016)."""
+    def reschedule(self, actor, content_id, *, when, reason, confirmed=False):
+        """Change the planned date and record the reason (PRO-015, PRO-016, PRO-024)."""
         require_capability(actor, Capability.EDIT_CONTENT)
         previous = self._load(actor, content_id).planned_for
-        content = self._change(actor, content_id, lambda c: c.reschedule(when, reason=reason))
+        content = self._change(
+            actor,
+            content_id,
+            lambda c: c.reschedule(when, reason=reason, confirmed=confirmed, actor_user_id=actor.user_id),
+        )
         if self.tasks is not None and previous is not None:
             self.tasks.follow_planned_date(
                 content.organization_id, content.id, previous=previous, current=content.planned_for
@@ -149,6 +157,11 @@ class ContentService:
     def mark_published(self, actor, content_id, *, url=""):
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.mark_published(now=self.clock(), url=url))
+
+    def undo_publish(self, actor, content_id, *, reason):
+        """Undo a publication recorded by mistake (PRO-025)."""
+        require_capability(actor, Capability.SCHEDULE_CONTENT)
+        return self._change(actor, content_id, lambda c: c.undo_publish(reason=reason))
 
     def mark_failed(self, actor, content_id, *, reason):
         require_capability(actor, Capability.SCHEDULE_CONTENT)

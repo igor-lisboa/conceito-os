@@ -55,7 +55,7 @@ ALLOWED_TRANSITIONS = {
         ContentState.SCHEDULED,  # retry
         ContentState.INTERNAL_REVIEW,  # edited after the failure
     },
-    ContentState.PUBLISHED: set(),  # final
+    ContentState.PUBLISHED: {ContentState.APPROVED},  # undo a publication recorded by mistake (PRO-025)
 }
 
 # The moves a person can trigger by hand. Everything else goes through a named

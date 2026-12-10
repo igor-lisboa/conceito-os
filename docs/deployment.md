@@ -93,6 +93,19 @@ python manage.py migrate   # migrations run on the primary only
 
 Check the migration list with `python manage.py showmigrations`.
 
+To see which migrations are pending and apply them in one step, use the command
+`run_pending_migrations`. It prints the database name and host (check them before
+you continue), lists the pending migrations, and then runs them. With `--dry-run` it
+only lists them and changes nothing:
+
+```bash
+python manage.py run_pending_migrations --dry-run   # list only, no change
+python manage.py run_pending_migrations             # list, then migrate
+```
+
+Run it with the production variables set, as above, and only after a dry run shows
+the expected list.
+
 The sign-in attempt counters are stored in a table that `migrate` creates, so no extra
 step is needed.
 

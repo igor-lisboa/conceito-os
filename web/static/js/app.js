@@ -74,6 +74,36 @@
   window.matchMedia("(min-width: 1024px)").addEventListener("change", function (event) {
     if (event.matches && document.body.classList.contains("menu-open")) setMenu(false);
   });
+  // Desktop: the sidebar can be hidden to give the work area the full width. The choice is remembered.
+  const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
+  function setSidebarCollapsed(collapsed) {
+    root.classList.toggle("sidebar-collapsed", collapsed);
+    try { localStorage.setItem("conceito-sidebar", collapsed ? "collapsed" : "open"); } catch (e) {}
+    if (!sidebarToggle) return;
+    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+    sidebarToggle.setAttribute("aria-label", collapsed ? sidebarToggle.dataset.showLabel : sidebarToggle.dataset.hideLabel);
+    sidebarToggle.title = sidebarToggle.getAttribute("aria-label");
+  }
+  if (sidebarToggle) {
+    setSidebarCollapsed(root.classList.contains("sidebar-collapsed"));
+    sidebarToggle.addEventListener("click", function () {
+      setSidebarCollapsed(!root.classList.contains("sidebar-collapsed"));
+    });
+  }
+  // Changes that remove a client approval, or undo a publication, ask first (PRO-024, PRO-025).
+  // The server still refuses them without the confirmation; this only asks the person before sending.
+  document.querySelectorAll("form[data-confirm-approval]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      if (!window.confirm(form.dataset.confirmApproval)) { event.preventDefault(); return; }
+      const flag = form.querySelector("input[name=confirmed]");
+      if (flag) flag.value = "1";
+    });
+  });
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  });
   // Account page: ask for the current password only once the email is being changed.
   // The server still checks it (AUTH-025); without this script the field is shown after a failed save.
   document.querySelectorAll("form[data-email-gate]").forEach(function (form) {

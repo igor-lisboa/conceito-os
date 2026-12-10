@@ -137,7 +137,7 @@ class EditingAndSchedulingTests(TestCase):
         )
 
     def test_editing_an_approved_piece_is_audited_as_a_state_change(self):
-        self.h.service.add_version(self.creative, self.content_id, VersionData(caption="Nova legenda"))
+        self.h.service.add_version(self.creative, self.content_id, VersionData(caption="Nova legenda"), confirmed=True)
 
         self.assertEqual(self.h.repository.rows[self.content_id].state, ContentState.INTERNAL_REVIEW)
         states = [e["metadata"]["to"] for e in self.h.audit.events if e["action"] == "content.state_changed"]

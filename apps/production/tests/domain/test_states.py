@@ -22,8 +22,9 @@ class TransitionTableTests(TestCase):
         for targets in ALLOWED_TRANSITIONS.values():
             self.assertTrue(targets <= set(ContentState))
 
-    def test_published_is_final(self):
-        self.assertEqual(ALLOWED_TRANSITIONS[ContentState.PUBLISHED], set())
+    def test_published_only_goes_back_to_approved(self):
+        # PRO-025: a publication recorded by mistake can be undone; nothing else leaves "published".
+        self.assertEqual(ALLOWED_TRANSITIONS[ContentState.PUBLISHED], {ContentState.APPROVED})
 
     def test_manual_moves_are_a_subset_of_allowed_transitions(self):
         # A manual move that the table forbids would be a bug in the rules.

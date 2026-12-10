@@ -61,6 +61,9 @@ class HomeView(LoginRequiredMixin, View):
     def get(self, request):
         membership = request.membership
         if membership is None:
+            # A platform administrator starts from the company list (D-49); anyone else has no access yet.
+            if request.user.is_superuser:
+                return redirect("organization_list")
             return render(request, "core/no_organization.html", status=403)
         if membership.role == Role.CLIENT:
             return redirect("portal_list")

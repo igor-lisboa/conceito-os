@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 1.6
-updated: 2026-12-04
+version: 1.7
+updated: 2026-12-10
 ---
 
 # Navigation and responsiveness
@@ -26,6 +26,7 @@ updated: 2026-12-04
 - Clicking a number on the dashboard opens the module list already filtered.
 - Never lose content when switching sections.
 - **NAV-007** Unauthorized modules are hidden, and the server blocks them as well.
+- **NAV-008** On desktop the sidebar can be hidden from the top bar, so the work area takes the full width. The choice is kept on the device (browser storage) and applied before the page is painted. It is a layout choice only: no content, route or permission changes, and on mobile the menu stays a drawer. *Built 2026-12-10, requested by Igor Lisboa; pending Beatriz's confirmation.*
 
 ## Mobile (360–430 px)
 
