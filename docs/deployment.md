@@ -19,7 +19,9 @@ but a database-level limit protects the data if a string is ever used by mistake
 ## 1. Things to know before you start
 
 - **Migrations run in the production build.** `vercel.json` runs `vercel_build.py`
-  after the dependencies are installed. It migrates only production builds; a failed
+  after the dependencies are installed. It runs `manage.py run_pending_migrations`,
+  which prints the database and the pending migrations in the build log before it
+  applies them. It migrates only production builds; a failed
   migration fails the build, so the previous version keeps serving. Set
   `RUN_MIGRATIONS=0` in Vercel to skip it. Keep migrations backward compatible: the
   old version may still be running while the new build migrates the database.

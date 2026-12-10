@@ -3,8 +3,8 @@
     python manage.py run_pending_migrations --dry-run   list what is pending, change nothing
     python manage.py run_pending_migrations             list, then apply them
 
-The production build already runs `migrate` (vercel_build.py). Use this command when a migration
-must run by hand: it prints the database it works on and the migrations before it applies them,
+The production build runs this command (vercel_build.py). Use it by hand when a migration
+must run outside a deploy: it prints the database it works on and the migrations before it applies them,
 and it exits non-zero when a migration fails, so the failure is visible.
 """
 

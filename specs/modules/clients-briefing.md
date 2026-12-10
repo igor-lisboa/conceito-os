@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.4
-updated: 2026-12-09
+version: 1.5
+updated: 2026-12-10
 ---
 
 # Clients, brands and briefing
@@ -23,7 +23,7 @@ A structured record and history for each client (brand), isolated per organizati
 - **CLI-007** File library per brand with search and permissions; private upload and short-lived URLs.
 - **CLI-008** Change history of the client record (audit).
 - **CLI-009** List with search and filters; filters kept in the URL.
-- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. The approval rule (PRO-022, D-48) is also set there: any one person (default), every person with access, or a set number. In the set-number mode the number runs from 0 (approval not required, which also switches the checkbox off) up to the number of people with access to the client right now; a negative number or one above that is refused. Implemented 2026-12-09; pending Beatriz's confirmation of the rule.
+- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. The approval rule (PRO-022, D-48) is also set there: any one person (default), every person with access, or a set number. The rule fields show only while the checkbox is on, and the number field shows only in the set-number mode. In the set-number mode the number runs from 1 up to the number of people with access to the client right now; 0, a negative number or one above that is refused, and a new client with nobody yet must add people first. The number is no longer a way to switch approval off: the checkbox does that. Changed 2026-12-10 (Igor Lisboa; this replaces the 0 rule, which was D-48 item 5). Implemented 2026-12-09, changed 2026-12-10; pending Beatriz's confirmation of the rule.
 - **CLI-011** A client's name is unique within its organization. Name, contact email and approval changes are audited with before and after values (CLI-008). Implemented 2026-12-09.
 - **CLI-012** Each client has a contact email (optional, stored in lower case: the brand's own address). The people who approve its content are the end-client people with access to it (members with the client role and a client access row; removed people do not count). They are listed on the client page, and added through the team invitation. Implemented 2026-12-09; pending Beatriz's confirmation (D-48).
 

@@ -2284,19 +2284,21 @@ msgstr ""
 "Inclua pelo menos uma pessoa que possa aprovar o conteúdo deste cliente "
 "antes de enviá-lo para aprovação."
 
-msgid "The number cannot be negative."
-msgstr "O número não pode ser negativo."
+msgid "The number must be at least 1."
+msgstr "O número deve ser pelo menos 1."
 
 msgid "The number cannot be more than the people with access to this client."
 msgstr ""
 "O número não pode ser maior que o de pessoas com acesso a este cliente."
 
-msgid ""
-"0 means client approval is not required. The most is the number of people "
-"with access to this client."
+msgid "Add the people who can approve this client first, then choose a number."
 msgstr ""
-"0 significa que a aprovação do cliente não é necessária. O máximo é o número"
-" de pessoas com acesso a este cliente."
+"Adicione primeiro as pessoas que podem aprovar este cliente e depois escolha um número."
+
+msgid ""
+"At least 1, and no more than the number of people with access to this client."
+msgstr ""
+"Pelo menos 1, e no máximo o número de pessoas com acesso a este cliente."
 
 msgid ""
 "{approved} of {needed} approvals so far for “{title}” from {client}. Please "

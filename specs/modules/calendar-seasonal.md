@@ -2,8 +2,8 @@
 id: cal
 status: draft
 phase: MVP (calendar) / P2 (seasonal and assisted generation)
-version: 1.8
-updated: 2026-12-09
+version: 1.9
+updated: 2026-12-10
 ---
 
 # Editorial calendar and seasonality
@@ -47,7 +47,7 @@ updated: 2026-12-09
 
 ## Open decisions
 
-- D-26 Whether a date change after client approval requires re-approval.
+- D-26 Whether a date change after client approval requires re-approval. Superseded 2026-12-10 by D-51 (a change asks for confirmation and removes the approval; PRO-024).
 
 ## Evidence
 

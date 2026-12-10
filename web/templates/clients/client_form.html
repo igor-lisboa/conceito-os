@@ -7,9 +7,19 @@
   {% else %}
     <div class="page-header form-page-header"><div><h1>{% trans "New client" %}</h1></div></div>
   {% endif %}
-  <form method="post" class="card crud-form client-form">
+  <form method="post" class="card crud-form client-form" data-approval-rule>
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.name == "approval_mode" %}<div class="approval-rule" data-approval-rule-fields>{% endif %}
+      {% if field.name == "approval_mode" or field.name == "approval_minimum" %}
+        {# The rule can be a group of radio buttons, which cannot sit inside a <p>. #}
+        <div class="form-field">{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
+      {% else %}
+        <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+      {% endif %}
+      {% if field.name == "approval_minimum" %}</div>{% endif %}
+    {% endfor %}
     <div class="form-actions">
       <a class="button button-secondary" href="{% if client %}{% url 'client_detail' client.pk %}{% else %}{% url 'client_list' %}{% endif %}">{% trans "Cancel" %}</a>
       <button type="submit" class="button-primary">{% if client %}{% trans "Save client" %}{% else %}{% trans "Create client" %}{% endif %}</button>

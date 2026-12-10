@@ -2,8 +2,8 @@
 id: evt
 status: draft
 phase: all
-version: 1.1
-updated: 2026-11-04
+version: 1.2
+updated: 2026-12-10
 ---
 
 # States and events
@@ -32,7 +32,8 @@ Every transition records actor, timestamp, version, rationale and external ID wh
 
 - `changes_requested` returns to `in_production` with a new version.
 - If the client's "client approval required" setting is off ([CLI-010](../modules/clients-briefing.md)), `internal_review → approved` is allowed directly, and the record says so.
-- `approved` is bound to a specific content version; editing it afterwards returns it to `internal_review` ([PRO-013](../modules/production-approval.md)).
+- `approved` is bound to a specific content version; editing it afterwards returns it to `internal_review` ([PRO-013](../modules/production-approval.md)). When the client had already approved, the edit or planned-date change needs the person's confirmation, which records an `approval_removed` decision in the approval history ([PRO-024](../modules/production-approval.md)).
+- `published → approved` is allowed only as an undo publication with a required reason (`undo_publish`, [PRO-025](../modules/production-approval.md)). While `published`, the text and the planned date cannot change.
 - `scheduled` requires `approved`, a valid connection and permission.
 - `failed` NEVER masquerades as `published`; controlled retry from `failed → scheduled`.
 - Manual publishing (until integrations exist): a person schedules the piece, then marks it `scheduled → published` after posting it by hand. Each publication records `publish_method` (`manual` for now; existing published pieces are backfilled as `manual`) ([INT-010](../modules/social-integrations.md), PROPOSAL).

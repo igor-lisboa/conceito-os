@@ -30,23 +30,37 @@ class ClientForm(forms.Form):
         widget=forms.RadioSelect,
         help_text=_("Applies when client approval is required."),
     )
-    approval_minimum = forms.IntegerField(
-        label=_("How many people, at least"),
-        required=False,
-        initial=1,
-        min_value=0,
-        help_text=_(
-            "0 means client approval is not required. "
-            "The most is the number of people with access to this client."
-        ),
-    )
+    def __init__(self, *args, approver_count=0, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The number runs from 1 to the people with access to the client (CLI-010). Nobody yet: no maximum here,
+        # and the service refuses the setting with a message that says to add people first.
+        self.fields["approval_minimum"] = _minimum_field(approver_count)
 
     def clean(self):
         cleaned = super().clean()
         cleaned["approval_mode"] = cleaned.get("approval_mode") or CLIENT_APPROVAL_ANY
-        if cleaned["approval_mode"] == CLIENT_APPROVAL_MINIMUM and cleaned.get("approval_minimum") is None:
+        if not cleaned.get("client_approval_required"):
+            # Approval is off: the rule fields are hidden, so their values are not checked.
+            for field in ("approval_mode", "approval_minimum"):
+                self._errors.pop(field, None)
+            return cleaned
+        if cleaned["approval_mode"] != CLIENT_APPROVAL_MINIMUM:
+            # The number is hidden unless "a set number" is chosen, so it must not block the save.
+            self._errors.pop("approval_minimum", None)
+        elif cleaned.get("approval_minimum") is None and "approval_minimum" not in self._errors:
             self.add_error("approval_minimum", _("Enter how many people must approve."))
         return cleaned
+
+
+def _minimum_field(approver_count):
+    return forms.IntegerField(
+        label=_("How many people, at least"),
+        required=False,
+        initial=1,
+        min_value=1,
+        max_value=approver_count or None,
+        help_text=_("At least 1, and no more than the number of people with access to this client."),
+    )
 
 
 class ClientBriefingForm(forms.ModelForm):

@@ -833,8 +833,18 @@ dialog form { padding: 28px; }
 .approval-status.is-on::before { background: var(--color-link); }
 .approval-status.is-off::before { background: var(--color-muted); opacity: .45; }
 .client-approval-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+/* Client page: space between the summary, the buttons and each section (the global h2 rule has no top margin). */
+.client-detail > p { margin: 10px 0; }
+.client-detail .actions { margin: 20px 0 8px; }
+.client-detail > h2 { margin: 38px 0 10px; }
+.client-detail .form-help { margin: 0 0 14px; }
+.client-detail .table-shell, .client-detail > p.card { margin-bottom: 14px; }
+.client-detail > p:has(> .button) { margin: 14px 0 0; }
 .approval-label { color: var(--color-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; font-weight: 650; }
 .client-form .helptext { margin-top: 8px; }
+.crud-form [hidden] { display: none !important; }
+.crud-form .form-field { position: relative; margin: 0 0 22px; }
+.crud-form .approval-rule > .form-field:last-child { margin-bottom: 0; }
 
 /* Production board cards: channel, planned date, client and the responsible person at a glance. */
 .board-card { display: flex; flex-direction: column; gap: 9px; }

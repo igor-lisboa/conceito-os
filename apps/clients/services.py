@@ -19,28 +19,30 @@ CLIENT_UPDATED = "client.updated"
 BRIEFING_UPDATED = "briefing.updated"
 
 
-def _approval_settings(mode, minimum, approver_count):
+def _approval_settings(required, mode, minimum, approver_count):
     """Check the approval rule (PRO-007, CLI-010). Returns the mode and the minimum to store.
 
-    In minimum mode the number runs from 0 (approval not required) to the number of people who
-    can approve right now. A negative number, or one above that count, is refused.
+    When client approval is off, the rule is only kept (it is hidden on the form), so it is not
+    checked against the people with access. When it is on, in minimum mode the number runs from
+    1 to the number of people with access to the client right now (CLI-010).
     """
+    if not required:
+        kept_mode = mode if mode in CLIENT_APPROVAL_MODES else CLIENT_APPROVAL_ANY
+        kept_minimum = minimum if isinstance(minimum, int) and minimum >= 1 else 1
+        return kept_mode, kept_minimum
     if mode not in CLIENT_APPROVAL_MODES:
         raise DomainError("Choose how many people must approve.")
     if mode != CLIENT_APPROVAL_MINIMUM:
         return mode, 1
     if not isinstance(minimum, int):
         raise DomainError("Enter how many people must approve.")
-    if minimum < 0:
-        raise DomainError("The number cannot be negative.")
+    if minimum < 1:
+        raise DomainError("The number must be at least 1.")
+    if approver_count == 0:
+        raise DomainError("Add the people who can approve this client first, then choose a number.")
     if minimum > approver_count:
         raise DomainError("The number cannot be more than the people with access to this client.")
     return mode, minimum
-
-
-def _approval_required(required, mode, minimum):
-    """Minimum mode with 0 switches client approval off; the other modes follow the checkbox."""
-    return required and not (mode == CLIENT_APPROVAL_MINIMUM and minimum == 0)
 
 
 def _ensure_unique_name(organization, name, *, exclude_pk=None):
@@ -73,13 +75,13 @@ def update_client(
     _ensure_unique_name(membership.organization, name, exclude_pk=client.pk)
     email = (email or "").strip().lower()
     approval_mode, approval_minimum = _approval_settings(
-        approval_mode, approval_minimum, approver_count=approvers(client).count()
+        client_approval_required, approval_mode, approval_minimum, approver_count=approvers(client).count()
     )
 
     new_values = {
         "name": name,
         "email": email,
-        "client_approval_required": _approval_required(client_approval_required, approval_mode, approval_minimum),
+        "client_approval_required": client_approval_required,
         "approval_mode": approval_mode,
         "approval_minimum": approval_minimum,
     }
@@ -117,14 +119,16 @@ def create_client(
     """Create a client and give the creator access to it, so they can see what they made."""
     require_capability(membership, Capability.CREATE_CLIENT)
     _ensure_unique_name(membership.organization, name)
-    # A new client has no one who can approve yet, so only "not required" (0) is accepted in minimum mode.
-    approval_mode, approval_minimum = _approval_settings(approval_mode, approval_minimum, approver_count=0)
+    # A new client has no one who can approve yet, so minimum mode is refused until people are added.
+    approval_mode, approval_minimum = _approval_settings(
+        client_approval_required, approval_mode, approval_minimum, approver_count=0
+    )
 
     client = Client.objects.create(
         organization=membership.organization,
         name=name,
         email=(email or "").strip().lower(),
-        client_approval_required=_approval_required(client_approval_required, approval_mode, approval_minimum),
+        client_approval_required=client_approval_required,
         approval_mode=approval_mode,
         approval_minimum=approval_minimum,
     )

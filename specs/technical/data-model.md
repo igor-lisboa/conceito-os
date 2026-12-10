@@ -2,8 +2,8 @@
 id: dat
 status: draft
 phase: all
-version: 1.7
-updated: 2026-12-09
+version: 1.8
+updated: 2026-12-10
 ---
 
 # Data model — initial entities
@@ -51,7 +51,7 @@ updated: 2026-12-09
 - **DAT-007** Soft delete always: no business record is ever removed from the database (decided 2026-11-16, D-17). Deleted rows are hidden from every screen and kept for audit.
 - **DAT-012** A campaign belongs to one client. A piece may reference one campaign of its own client; the service rejects any other (decided 2026-11-16, CAL-001). Campaigns are soft deleted like every other record.
 - **DAT-011** Personal data is anonymized, not deleted (decided 2026-11-16, D-17): on a person's request or when a contract ends, names, emails and contact fields are replaced by an anonymous marker; the record and its links stay. Anonymization is audited. Applies to team members and client-role contacts ([AUTH-024](../modules/auth-organization.md)) and to leads (name, contact, notes, next action), by a CRM user.
-- **DAT-012** `clients` holds the contact email (`email`, optional, lower case, PII: anonymized with the client's contact fields per DAT-011), the approval rule (`approval_mode`: `any`, `all` or `minimum`, default `any`) and the number (`approval_minimum`, 0 to the number of people with access, default 1; used only in `minimum` mode, where 0 means not required; checked by the service, not the database). Migrations `clients.0004` and `clients.0005`. The people who approve are not a column: they are the client-role memberships with access (`client_accesses`). *Built 2026-12-09; pending Beatriz's confirmation (D-48).*
+- **DAT-012** `clients` holds the contact email (`email`, optional, lower case, PII: anonymized with the client's contact fields per DAT-011), the approval rule (`approval_mode`: `any`, `all` or `minimum`, default `any`) and the number (`approval_minimum`, 1 to the number of people with access, default 1; used only in `minimum` mode; checked by the service, not the database; changed 2026-12-10, the 0 value no longer means not required, the checkbox does that). Migrations `clients.0004` and `clients.0005`. The people who approve are not a column: they are the client-role memberships with access (`client_accesses`). *Built 2026-12-09; pending Beatriz's confirmation (D-48).*
   Leads store the time of anonymization in `leads.anonymized_at` (migration crm 0002), not a marker name; see [CRM-013](../modules/crm-prospecting.md). Implemented 2026-12-09.
 - **DAT-010** Every record has a GUID (UUID) as its primary key, including people (users). Numbers are never used as record identifiers, so URLs and events cannot reveal how many records exist. Documentation codes (requirement IDs such as `CRM-001`, decision IDs `PD-NN`, debt IDs `TD-NN`) are names for people to read, not record keys. Evidence: `apps/core/tests/test_identifiers.py`.
 - **DAT-008** Timestamps stored in UTC; display in the organization's timezone. PROPOSAL.

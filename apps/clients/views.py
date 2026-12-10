@@ -152,6 +152,10 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
             "approval_minimum": self.client_record.approval_minimum,
         }
 
+    def get_form_kwargs(self):
+        # The most people in "a set number" is the number with access to this client (CLI-010).
+        return {**super().get_form_kwargs(), "approver_count": approvers(self.client_record).count()}
+
     def get_context_data(self, **kwargs):
         return super().get_context_data(client=self.client_record, **kwargs)
 

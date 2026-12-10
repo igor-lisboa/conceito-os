@@ -117,3 +117,24 @@
     });
   });
 })();
+
+/* Client form (CLI-010): the "who must approve" rows show only when approval is required,
+   and the number only when "a set number" is chosen. The server ignores hidden values anyway. */
+(function () {
+  document.querySelectorAll("form[data-approval-rule]").forEach(function (form) {
+    const required = form.querySelector('[name="client_approval_required"]');
+    const modeInputs = form.querySelectorAll('[name="approval_mode"]');
+    const minimum = form.querySelector('[name="approval_minimum"]');
+    if (!required || !modeInputs.length || !minimum) return;
+    const modeRow = form.querySelector("[data-approval-rule-fields]");
+    const minimumRow = minimum.closest(".form-field");
+    if (!modeRow || !minimumRow) return;
+    function sync() {
+      const chosen = form.querySelector('[name="approval_mode"]:checked');
+      modeRow.hidden = !required.checked;
+      minimumRow.hidden = !required.checked || !chosen || chosen.value !== "minimum";
+    }
+    form.addEventListener("change", sync);
+    sync();
+  });
+})();

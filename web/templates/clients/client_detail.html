@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block content %}
+  <div class="client-detail">
   <h1>{{ client.name }}</h1>
   <p class="client-approval-line">
     <span class="approval-label">{% trans "Client approval" %}</span>
@@ -10,7 +11,7 @@
   {% if client.client_approval_required %}
     <p class="client-approval-rule">
       {% trans "Who must approve:" %}
-      <strong>{% if client.approval_mode == "minimum" and client.approval_minimum == 0 %}{% trans "Not required" %}{% elif client.approval_mode == "minimum" %}{% blocktrans with count=client.approval_minimum %}At least {{ count }} people{% endblocktrans %}{% else %}{{ client.get_approval_mode_display }}{% endif %}</strong>
+      <strong>{% if client.approval_mode == "minimum" %}{% blocktrans with count=client.approval_minimum %}At least {{ count }} people{% endblocktrans %}{% else %}{{ client.get_approval_mode_display }}{% endif %}</strong>
     </p>
   {% endif %}
   <p class="client-contact-line">
@@ -56,18 +57,19 @@
 
   <h2>{% trans "Content" %}</h2>
   {% if content_items %}
-    <table>
+    <div class="table-shell"><table class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Stage" %}</th></tr></thead>
       <tbody>
         {% for item in content_items %}
           <tr>
-            <td><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
-            <td><span class="state-badge">{{ item.get_state_display }}</span></td>
+            <td data-label="{% trans 'Title' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
+            <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
     <p class="card">{% trans "No content for this client yet." %}</p>
   {% endif %}
+  </div>
 {% endblock %}

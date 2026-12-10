@@ -31,7 +31,7 @@ def main(environ=os.environ):
         print("vercel_build: migrations skipped (not a production build, or RUN_MIGRATIONS=0).")
         return 0
     print("vercel_build: running migrations on the production database...")
-    result = subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], cwd=ROOT)
+    result = subprocess.run([sys.executable, "manage.py", "run_pending_migrations"], cwd=ROOT)
     if result.returncode != 0:
         print("vercel_build: migrations FAILED. The deployment is stopped; the previous version keeps running.")
     else:

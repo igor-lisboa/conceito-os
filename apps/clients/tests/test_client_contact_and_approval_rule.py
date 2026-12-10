@@ -1,7 +1,7 @@
 """The client's contact email and approval rule (CLI-010, CLI-012, PRO-022).
 
 Any one person, every person with access, or a set minimum. In minimum mode the number runs from
-0 (approval not required) up to the number of people with access right now.
+1 up to the number of people with access right now. Turning approval off hides the rule.
 """
 
 from django.test import TestCase
@@ -50,11 +50,25 @@ class ClientContactAndRuleTests(TestCase):
         self.assertEqual((self.client_record.approval_mode, self.client_record.approval_minimum), ("minimum", 2))
         self.assertTrue(self.client_record.client_approval_required)
 
-    def test_zero_in_minimum_mode_means_approval_is_not_required(self):
-        self.save(approval_mode="minimum", approval_minimum="0")
+    def test_zero_in_minimum_mode_is_refused(self):
+        response = self.save(approval_mode="minimum", approval_minimum="0")
+        self.assertEqual(response.status_code, 200)
         self.client_record.refresh_from_db()
-        self.assertEqual(self.client_record.approval_minimum, 0)
+        self.assertTrue(self.client_record.client_approval_required)
+        self.assertEqual(self.client_record.approval_minimum, 1)
+
+    def test_a_hidden_number_does_not_block_saving_with_any_one_person(self):
+        response = self.save(approval_mode="any", approval_minimum="0")
+        self.assertEqual(response.status_code, 302)
+        self.client_record.refresh_from_db()
+        self.assertEqual(self.client_record.approval_mode, "any")
+
+    def test_turning_approval_off_ignores_the_hidden_rule(self):
+        response = self.save(client_approval_required="", approval_mode="minimum", approval_minimum="0")
+        self.assertEqual(response.status_code, 302)
+        self.client_record.refresh_from_db()
         self.assertFalse(self.client_record.client_approval_required)
+        self.assertEqual(self.client_record.approval_minimum, 1)
 
     def test_minimum_mode_without_a_number_is_refused(self):
         response = self.save(approval_mode="minimum", approval_minimum="")
@@ -62,15 +76,15 @@ class ClientContactAndRuleTests(TestCase):
         self.client_record.refresh_from_db()
         self.assertEqual(self.client_record.approval_mode, "any")
 
-    def test_a_negative_number_is_refused(self):
-        with self.assertRaisesMessage(DomainError, "The number cannot be negative."):
+    def test_a_number_below_one_is_refused(self):
+        with self.assertRaisesMessage(DomainError, "The number must be at least 1."):
             services.update_client(
                 self.owner,
                 self.client_record,
                 name="Padaria",
                 client_approval_required=True,
                 approval_mode="minimum",
-                approval_minimum=-1,
+                approval_minimum=0,
             )
 
     def test_a_number_above_the_people_with_access_is_refused(self):
@@ -84,8 +98,8 @@ class ClientContactAndRuleTests(TestCase):
                 approval_minimum=3,
             )
 
-    def test_a_new_client_with_nobody_yet_can_only_be_not_required(self):
-        with self.assertRaisesMessage(DomainError, "more than the people with access"):
+    def test_a_new_client_with_nobody_yet_cannot_use_a_set_number(self):
+        with self.assertRaisesMessage(DomainError, "Add the people who can approve this client first"):
             services.create_client(
                 self.owner,
                 name="Clínica",
@@ -93,6 +107,13 @@ class ClientContactAndRuleTests(TestCase):
                 approval_mode="minimum",
                 approval_minimum=1,
             )
+
+    def test_the_number_field_runs_from_one_to_the_people_with_access(self):
+        response = self.client.get(reverse("client_edit", args=[self.client_record.pk]))
+        self.assertContains(response, 'name="approval_minimum"')
+        self.assertContains(response, 'min="1"')
+        self.assertContains(response, 'max="2"')
+        self.assertContains(response, "data-approval-rule")
 
     def test_unknown_mode_is_refused(self):
         with self.assertRaisesMessage(DomainError, "Choose how many people must approve."):
