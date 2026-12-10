@@ -63,3 +63,28 @@ class LeadAnonymizeTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.lead.refresh_from_db()
         self.assertEqual(self.lead.name, "Ana Souza")
+
+
+
+class LeadAnonymizeConfirmTests(TestCase):
+    """The anonymize buttons ask for a confirmation that says what will happen (DAT-011)."""
+
+    def setUp(self):
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        self.lead = Lead.objects.create(
+            organization=self.agency, name="Ana Souza", contact="ana@example.com", stage="meeting"
+        )
+        self.client.force_login(self.owner.user)
+
+    def test_the_board_button_explains_what_anonymizing_does_before_it_runs(self):
+        response = self.client.get(reverse("lead_board"))
+
+        self.assertContains(response, 'data-confirm="Anonymize this lead')
+        self.assertContains(response, "cannot be undone")
+
+    def test_the_detail_button_explains_what_anonymizing_does_before_it_runs(self):
+        response = self.client.get(reverse("lead_detail", args=[self.lead.pk]))
+
+        self.assertContains(response, 'data-confirm="Anonymize this lead')
+        self.assertContains(response, "Its stage and dates stay")

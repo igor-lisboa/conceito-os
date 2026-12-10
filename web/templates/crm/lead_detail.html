@@ -47,7 +47,7 @@
     <section class="card">
       <h2>{% trans "Anonymize personal data" %}</h2>
       <p>{% trans "Replaces the name, contact, notes and next action with a marker. The stage and dates are kept. This cannot be undone." %}</p>
-      <form method="post" action="{% url 'lead_anonymize' lead.pk %}">
+      <form method="post" action="{% url 'lead_anonymize' lead.pk %}" data-confirm="{% trans "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone." %}">
         {% csrf_token %}
         <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
       </form>

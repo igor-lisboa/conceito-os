@@ -10,7 +10,7 @@
       <p>{% trans "Open a company to see and do everything in it, as platform administrator. Only one company is open at a time, and each opening is recorded in the audit log." %}</p>
     </div>
     <div class="page-actions">
-      <a class="button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}</a>
+      <a class="button button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}{% include 'components/icon.html' with name='arrow' %}</a>
     </div>
   </div>
 
@@ -50,7 +50,7 @@
   {% else %}
     <div class="card empty-state">
       <p>{% trans "No companies yet." %}</p>
-      <a class="button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}</a>
+      <a class="button button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}</a>
     </div>
   {% endif %}
 {% endblock %}

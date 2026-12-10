@@ -60,7 +60,7 @@
               <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
               <td data-label="{% trans 'Action' %}">
                 {% if not anonymized %}
-                  <form method="post" action="{% url 'team_anonymize' member.pk %}">
+                  <form method="post" action="{% url 'team_anonymize' member.pk %}" data-confirm="{% trans "Anonymize this person's data? Their name and email are replaced, and their sign-in and two-step sign-in are switched off, so they cannot sign in again. Their comments, approvals and history stay, without their name or email. This cannot be undone." %}">
                     {% csrf_token %}
                     <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
                   </form>

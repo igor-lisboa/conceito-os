@@ -24,7 +24,7 @@
             <button class="button-secondary button-small">{% trans "Move" %}</button>
           </form>
           {% if not lead.is_anonymized %}
-            <form method="post" action="{% url 'lead_anonymize' lead.pk %}" class="lead-danger-action">
+            <form method="post" action="{% url 'lead_anonymize' lead.pk %}" class="lead-danger-action" data-confirm="{% trans "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone." %}">
               {% csrf_token %}
               <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
             </form>
