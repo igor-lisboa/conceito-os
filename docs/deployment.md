@@ -147,6 +147,7 @@ variables in Vercel, the same way as step 4:
 | `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | the SMTP credentials (mark the password as sensitive) |
 | `DEFAULT_FROM_EMAIL` | `Conceito OS <no-reply@conceito.com.br>` (the domain must be verified with the provider) |
 | `SITE_URL` | `https://your-project.vercel.app` (or your custom domain) |
+| `SITE_INDEXABLE` | `0` (default) hides the site from search engines; set `1` only when the site opens to the public |
 
 Test it after deploying: request a password reset for the admin address and check
 the inbox. Emails that fail to send are written to the Vercel function logs; they do

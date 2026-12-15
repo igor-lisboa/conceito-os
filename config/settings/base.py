@@ -123,6 +123,7 @@ TEMPLATES = [
                 "apps.accounts.context_processors.organization_switcher",
                 "apps.accounts.context_processors.birthday_celebration",
                 "apps.accounts.context_processors.support_whatsapp",
+                "apps.core.seo.site_meta",
                 "apps.core.navigation.navigation",
             ],
         },
@@ -213,6 +214,8 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "MídiaOS <no-reply@co
 
 # Public address of the site, used to build links inside emails.
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8080").rstrip("/")
+# Search engines may index the public pages only when this is "1" (off until the site opens).
+SITE_INDEXABLE = os.environ.get("SITE_INDEXABLE", "0").strip() == "1"
 
 # WhatsApp support button for team users (D-66, AUTH-042). Digits with country code; empty hides the button.
 SUPPORT_WHATSAPP_NUMBER = os.environ.get("SUPPORT_WHATSAPP_NUMBER", "")
