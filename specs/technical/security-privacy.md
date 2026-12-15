@@ -2,8 +2,8 @@
 id: sec
 status: draft
 phase: all
-version: 1.4
-updated: 2026-12-10
+version: 1.6
+updated: 2026-12-15
 ---
 
 # Security, multi-tenancy and privacy (LGPD)
@@ -25,17 +25,34 @@ LGPD = Lei Geral de Proteção de Dados, Brazil's data protection law.
 - **SEC-011** End-client and lead data have a recorded purpose and legal basis; opt-out is respected ([CRM-007](../modules/crm-prospecting.md)).
 - **SEC-012** Periodic backup restore tests.
 - **SEC-013** Data sent to AI providers follows per-client isolation and minimization; provider terms must not allow training on it. PROPOSAL for the last part.
-- **SEC-014** Never collect or store social network passwords.
+- **SEC-014** Never collect or store social network passwords. *Changed 2026-12-15 by D-80: no password of a social network or of any other tool (ads, analytics, design, site or store tools) is asked for or stored anywhere, and there is no "Logins e Senhas" page. Client people use their own login.*
 - **SEC-015** Uploaded files are validated (type, size) and served from an isolated domain or with safe content headers. PROPOSAL.
 - **SEC-016** Audit events are append-only; no user, including the owner, can edit or delete them. PROPOSAL.
-- **SEC-017** The client wall: a person sees only the clients they have access to, on every screen, list, count, search, notification, export and link. Owners see all clients of their organization. Another client's data is answered as not found, never as forbidden, and every screen is covered by a test (decided 2026-11-16, "chinese wall"). *Exception (D-49, 2026-12-10): a platform administrator may open one company at a time and see all of it (AUTH-030). Every other person keeps the wall, and the opening is audited (SEC-010). Pending Beatriz's confirmation.*
+- **SEC-017** The client wall: a person sees only the clients they have access to, on every screen, list, count, search, notification, export and link. Owners see all clients of their organization. Another client's data is answered as not found, never as forbidden, and every screen is covered by a test (decided 2026-11-16, "chinese wall"). *Exception (D-49, 2026-12-10): a platform administrator may open one company at a time and see all of it (AUTH-030). Every other person keeps the wall, and the opening is audited (SEC-010). Pending Beatriz's confirmation.* *Note 2026-12-15 (D-62, D-63): the wall also covers the chats (messages, counts and their notifications) and the approval links (the link panel, link history and access log list only clients the person can see; a link opens only its own client).*
+
+### Approval links without login (D-61, D-62)
+
+- **SEC-018** An approval link token MUST be random from a secure source (at least 128 bits, PROPOSAL) and MUST be looked up by its hash. So the team can copy the active link again (G-09), the token MUST also be kept encrypted at rest, with the same key handling as the authenticator secret (SEC-005, TD-S11); the plain token MUST NOT be stored or logged. (D-62; G-09, G-29 Claude's calls; pending Beatriz's confirmation.)
+- **SEC-019** Every request with a link token MUST be checked on the backend: the link exists, is not revoked and has not expired ([POR-020](../modules/client-portal.md)). Revoking takes effect at once. An unknown, expired or revoked token gets the same "no longer valid" page, so nothing can be learned by guessing ([POR-021](../modules/client-portal.md)).
+- **SEC-020** A no-login link grants access to one client's review page only ([POR-018](../modules/client-portal.md)). It is not a sign-in and opens nothing else. Every post or message ID used through the link MUST be checked against the link's client (no IDOR, SEC-008). When the client needs a login, the link adds no rights: the signed-in person's own access decides (SEC-017). (G-10 Claude's call.)
+- **SEC-021** The evidence of a link decision (typed name, date and time, IP address, device and browser, link and version; [POR-017](../modules/client-portal.md)) and every link access (date and time, IP address, device and browser, typed name when given) MUST be recorded append-only, like audit events (SEC-016). Only the owner and the client's account managers may see them. They are personal data (SEC-024). (D-61, D-62.)
+- **SEC-022** Link pages and link actions SHOULD be rate limited per IP address and per link, and SHOULD be served with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, so the token does not leak and the page is not indexed. PROPOSAL.
+
+### Accounts and personal data (D-80, D-76)
+
+- **SEC-023** Nobody sets a password for another person. Every new account (team member, client person, company owner, first platform administrator) gets an activation email with a single-use link to set its own password, like "forgot password". Link validity and screens: [AUTH](../modules/auth-organization.md) (7 days, PROPOSAL; G-26). (D-80, Igor Lisboa's own rule, 2026-12-15; pending Beatriz's confirmation.)
+- **SEC-024** The personal data added on 2026-12-15 (phone, birthday as day and month only, job title and notes on team and client people profiles; typed name, IP address and device on link decisions and link accesses) MUST be listed in [docs/data-types.md](../../docs/data-types.md) with a suggested legal basis, and MUST NOT hold real personal data before the lawyer confirms the bases (D-45 lawyer gate, D-17). Client people never see team phones or birthdays (G-24). (D-76; G-28 Claude's call.)
 
 ## Acceptance criteria
 
 - [ ] Test suite for isolation between tenants and between clients of the same tenant.
 - [ ] A direct API call without permission is denied.
 - [ ] A backup restore has been performed and documented.
+- [ ] A link token is looked up by hash and kept only encrypted (never plain); an unknown, expired or revoked token gets the same page (SEC-018, SEC-019).
+- [ ] A no-login link cannot open another client's post or message by changing an ID (SEC-020).
 
 ## Open decisions
 
+- SocialMind simplification decided 2026-12-15: D-61, D-62, D-63, D-76, D-80 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- Approval link Copy after creation (SEC-018): decided 2026-12-15 by Claude's call G-29: encrypted plus hash, same key handling as the authenticator secret. Steerable.
 - D-17 Legal bases per data type, retention policy, MFA per role.

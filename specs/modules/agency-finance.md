@@ -1,40 +1,113 @@
 ---
 id: fin
 status: draft
-phase: P2
-version: 1.1
-updated: 2026-10-30
+phase: MVP (entries, cash flow, annual view) / P2 (contracts, hours, margin) / P3 (Pulse)
+version: 1.3
+updated: 2026-12-15
 ---
 
 # Agency finance
 
-Context A. Not to be confused with [SaaS billing](saas-billing.md).
+Context A: the agency's own money. Not to be confused with [SaaS billing](saas-billing.md) (context B). A social media client's late payment is not a SaaS subscriber's delinquency.
+
+## Goal
+
+Give the agency owner one simple page, in SocialMind's style, to record income and expenses, see the month's cash flow and follow the year (D-68 to D-71, answers 17A to 20A by Igor Lisboa, 2026-12-15; pending Beatriz's confirmation). Hours, margin and Pulse come later.
+
+## Actors and permissions
+
+Owner only (D-38; [PRM-015](../product/01-roles-permissions.md)). A platform administrator who opened the company acts at owner level ([AUTH-030](auth-organization.md)). Every other role, client people and approval-link visitors get the forbidden state. See the [roles matrix](../product/01-roles-permissions.md).
 
 ## Requirements
 
-- **FIN-001** Service contracts, installments, receipts, costs, freelancers and hours per client.
-- **FIN-002** Estimated margin per client; alerts for low profitability and for extra revisions beyond scope.
-- **FIN-003** Record receipt/cost, reconcile, filter overdue items; financial record per client.
-- **FIN-004** Taxes and contract rules are parameterized and validated by qualified professionals.
-- **FIN-005** A **social media client's** late payment raises an alert/contract control; it MUST NOT automatically block the portal without an explicit contract rule and an agency decision.
-- **FIN-006** A contract nearing expiry creates a renewal task; external messages only after approval.
-- **FIN-007** Internal financial data (margins, costs, prices) NEVER visible to end clients or freelancers.
-- **FIN-008** Pulse links hours/costs to commercial results only when the data supports it.
+### MVP: entries, cash flow and annual view (D-68 to D-71)
+
+- **FIN-010** Finance is one page with three tabs: **Entries**, **Cash flow** and **Annual view** (D-68). The page MUST be reachable only by the owner (FIN-007).
+- **FIN-011** An entry has: description, type (income or expense), category (of that type, FIN-018), amount, due date, status (pending or paid), client (optional, any client of the organization) and notes (optional). PROPOSAL: description, type, category, amount and due date are required; amount is above zero.
+- **FIN-012** Status is set by hand to pending or paid, in the form or directly in the table row. Marking an entry paid records the paid date (PROPOSAL: today by default, editable). Setting it back to pending clears the paid date.
+- **FIN-013** "Overdue" ("Atrasado") is computed, never set by hand: a pending entry whose due date is before today in the agency's timezone (G-17 Claude's call). It shows as a status badge and as a status filter.
+- **FIN-014** The entry form has "Repeats?". When ticked, it asks for the day of the month and the frequency, then creates the entries of the next 12 months, linked to one recurring series (D-68). PROPOSAL: frequency options monthly, quarterly and yearly; a day after the month's last day falls on the last day.
+- **FIN-015** Every entry of a series can be edited or deleted on its own; the others do not change. PROPOSAL: "Stop repeating" deletes the series' future pending entries; paid entries are never deleted.
+- **FIN-016** A client's monthly fee, start date and due day (fields owned by [clients-briefing](clients-briefing.md), CLI-019) MUST create a monthly income entry in the category "Receita recorrente", linked to the client, and keep the entries 12 months ahead (D-67; G-16 Claude's call).
+- **FIN-017** When the fee changes, the owner chooses the month from which the future pending entries take the new amount. Paid entries never change. PROPOSAL: a pending entry already edited by hand is left as it is, and the owner is told how many were left (G-16).
+- **FIN-018** When a client is set inactive, the owner is asked whether to remove the client's future pending fee entries. Paid entries are never deleted (G-16). Non-payment never deletes data.
+- **FIN-019** Categories are split by type and the owner can add, rename and archive them (D-70). A category in use MUST be archived, never deleted; an archived category is not offered for new entries but stays on old ones and in totals. Default list (G-18 Claude's call, PROPOSAL):
+  - Income: Receita recorrente, Caixa, Outras receitas.
+  - Expense: Despesas operacionais, Despesas variáveis, Despesas administrativas, Impostos, Investimentos, Despesas outros.
+- **FIN-020** Each month has an opening balance, shown on the Entries and Cash flow tabs and labelled "not counted as income". It is carried over from the previous month's **realized** closing balance (paid entries only). The owner types it by hand only for the first month or to correct a month; a typed value overrides that month, and later months chain from it (D-71; G-19 Claude's call).
+- **FIN-021** Every typed opening balance or change to one MUST be audited: who, when, old and new amount (G-19).
+- **FIN-022** A month with no typed opening balance and no earlier month to carry from shows the opening and closing balances as **N/D**, with a prompt to type the opening balance. The system MUST NOT assume zero.
+- **FIN-023** Totals are shown side by side as **Realized** (paid entries only) and **Forecast** (paid plus pending, overdue included) wherever totals appear (D-69). PROPOSAL: an entry counts in the month of its due date.
+- **FIN-024** The Entries tab shows the chosen month (default: the current month) as a table: description, type, category, amount, due date, status (changeable in the row), client and actions (edit, delete). It shows the month's opening balance and the Realized and Forecast totals.
+- **FIN-025** The Cash flow tab shows, for the chosen month, Realized and Forecast: opening balance, total income, total expenses, profit (income − expenses) and closing balance (opening + profit), plus income and expenses by category.
+- **FIN-026** The Annual view tab shows, for the chosen year, a bar chart of income and expenses per month, the yearly totals, and a 12-month table (month, income, expenses, profit, closing balance), Realized and Forecast. The table is the chart's text equivalent for screen readers.
+- **FIN-027** Amounts are typed and shown in reais in pt-BR format with a decimal comma (R$ 1.234,56). The form accepts "1234,56" and "1.234,56". Storage follows FIN-009.
+- **FIN-028** Creating, editing, deleting an entry and changing its status MUST be audited. Deleting asks for confirmation. PROPOSAL.
+- **FIN-029** Every finance screen has empty ("No entries this month", with "New entry"), loading, success, recoverable-error (a failed save keeps what was typed) and forbidden states.
+
+### Rules kept from the source spec
+
+- **FIN-003** Record income and expenses, filter overdue items, and see the entries of one client. *Changed 2026-12-15 by D-68: the Entries tab filters by type, category, status (overdue included) and client. Reconciliation with a bank statement moved to P2 by D-68.*
+- **FIN-005** A **social media client's** late payment raises an alert/contract control; it MUST NOT automatically block the portal without an explicit contract rule and an agency decision. *Changed 2026-12-15 by D-68: in the MVP the alert is the client's entry shown as overdue (FIN-013); contract control stays P2. The rule that nothing is blocked stays.*
+- **FIN-007** Internal financial data (margins, costs, prices) NEVER visible to end clients or freelancers. *Changed 2026-12-15 by D-68 and D-38: finance pages, entries, totals and exports MUST be visible only to the owner; the backend answers every other role as forbidden ([PRM-015](../product/01-roles-permissions.md)). Finance amounts MUST NOT appear on the dashboard, in notifications or in the client portal.*
 - **FIN-009** Currency BRL; amounts stored as integer cents (or exact decimal), never floating point. PROPOSAL.
+
+### Later phases
+
+- **FIN-001** Service contracts, installments, receipts, costs, freelancers and hours per client. *Moved to P2 by D-68.*
+- **FIN-002** Estimated margin per client; alerts for low profitability and for extra revisions beyond scope. *Moved to P2 by D-68.*
+- **FIN-004** Taxes and contract rules are parameterized and validated by qualified professionals. *Stays P2 (D-68): the MVP computes no taxes; "Impostos" is only a category.*
+- **FIN-006** A contract nearing expiry creates a renewal task; external messages only after approval. *Stays P2 (D-68): the MVP has no contract entity.*
+- **FIN-008** Pulse links hours/costs to commercial results only when the data supports it. *Moved to P3 by D-68 (Pulse is P3 in the [roadmap](../planning/roadmap.md)).*
+
+## Main flow
+
+1. The owner opens Finance; the Entries tab shows the current month.
+2. The first time, the owner types the opening balance of the first month (FIN-020).
+3. The owner adds entries by hand; a repeating entry creates the next 12 months (FIN-014). Client fees appear on their own from the client record (FIN-016).
+4. The owner marks entries paid as money comes in or goes out; overdue ones stand out (FIN-013).
+5. Cash flow shows the month; Annual view shows the year, both Realized and Forecast.
+
+## States and events
+
+An entry is pending or paid; overdue is computed (FIN-013), not a state. Owned here; see [states-events](../technical/states-events.md).
 
 ## Data
 
-`contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
+MVP: `FinanceCategory`, `FinanceEntry`, `RecurringSeries` (source manual or client fee), `MonthOpeningBalance`, all with `organization_id`. See [data model](../technical/data-model.md).
+
+P2: `contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
 
 ## Screens
 
-`/finance`.
+`/finance/` with the three tabs (PROPOSAL routes: `/finance/`, `/finance/cash-flow/`, `/finance/annual/`), the entry form, and category management (PROPOSAL `/finance/categories/`). See [screens](../ux/screens.md).
+
+## Exceptions and errors
+
+- A save fails: the form keeps what was typed and shows the error.
+- A month has no opening balance to carry: N/D and a prompt (FIN-022).
+- Fee change or client set inactive: the owner confirms first; paid entries never change (FIN-017, FIN-018).
 
 ## Acceptance criteria
 
-- [ ] Margin is computed from recorded revenue, hours and costs.
-- [ ] A role without permission cannot read amounts via the API.
+- [ ] An account manager, creative, freelancer or client person gets the forbidden state on every finance route and form (FIN-007).
+- [ ] A pending entry past its due date shows as overdue; a paid one never does (FIN-013).
+- [ ] "Repeats?" creates the next 12 months, each editable on its own (FIN-014, FIN-015).
+- [ ] Saving a client's fee creates 12 months of "Receita recorrente"; a fee change never touches paid entries (FIN-016, FIN-017).
+- [ ] The opening balance carries over the previous realized closing balance; a typed value overrides it and is audited; no value means N/D (FIN-020 to FIN-022).
+- [ ] Realized and Forecast totals match the paid and paid-plus-pending entries (FIN-023).
+- [ ] A category in use cannot be deleted, only archived (FIN-019).
+- [ ] Amounts show as R$ 1.234,56 (FIN-027).
+
+## Out of scope
+
+- MVP: contracts, hours, margin, taxes, bank reconciliation, Pulse (later phases above).
+- Sending invoices or charging clients; any message to a client.
+
+## Open decisions
+
+- SocialMind simplification decided 2026-12-15: D-68 to D-71, with Claude's calls G-16 to G-19 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 
 ## Evidence
 
-—
+— (nothing built yet)

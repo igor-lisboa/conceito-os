@@ -2,27 +2,35 @@
 id: rdm
 status: draft
 phase: all
-version: 1.1
-updated: 2026-10-30
+version: 1.3
+updated: 2026-12-15
 ---
 
 # Roadmap
 
 ## Phase 1 — Foundation and operational MVP
 
-- Authentication, organizations, users, roles and clients ([AUTH](../modules/auth-organization.md), [CLI](../modules/clients-briefing.md)).
-- Brand briefing/identity, library and storage.
-- Tasks, Kanban, calendar and content creation ([PRO](../modules/production-approval.md), [CAL](../modules/calendar-seasonal.md)).
-- Portal with client approval, history and basic notifications ([POR](../modules/client-portal.md), [NTF](../modules/notifications.md)).
-- Basic CRM, proposal and report with manual entry or clearly labeled demo data.
+Scope widened on 2026-12-15 by the SocialMind simplification ([plan](simplification-socialmind.md), D-52 answer 1C): everything below ships before go-live, in SocialMind's simple style, with our design unchanged.
 
-> The source screen inventory marks CRM, proposals and reports as P2 while this phase includes their "basic" versions. Each affected module states a PROPOSAL for the MVP cut; D-01 confirms it.
+- Authentication, organizations, users, roles and clients ([AUTH](../modules/auth-organization.md), [CLI](../modules/clients-briefing.md)). Account activation by email only (D-80), people profiles (D-76), role legend (D-77).
+- Client record in three tabs and the brand X-ray that replaces the briefing (D-67, D-78).
+- Production board with configurable columns, free drag with a move log, the four-tab post form ([PRO](../modules/production-approval.md); D-54 to D-60).
+- Client approval by login or by link, with evidence, and chats per post and per client ([POR](../modules/client-portal.md); D-61 to D-64), plus notifications ([NTF](../modules/notifications.md)).
+- Content calendar (month, week, five-day) and the team agenda ([CAL](../modules/calendar-seasonal.md); D-72, D-73).
+- Today-first dashboard and the WhatsApp support button (D-65, D-66).
+- CRM board with six columns ([CRM](../modules/crm-prospecting.md); D-74); basic proposal and manual report (D-01).
+- Agency finance: entries, recurring entries, cash flow, annual view ([FIN](../modules/agency-finance.md); D-68 to D-71).
+- Onboarding and offboarding checklists ([ONB](../modules/proposals-contracts-onboarding.md); D-75).
+- Paid boosts ledger ([BST](../modules/paid-boosts.md); D-79).
+
+> The source screen inventory marks CRM, proposals and reports as P2 while this phase includes their "basic" versions (D-01).
 
 ## Phase 2 — Operations and intelligent strategy
 
 - Per-client strategy, Conceito DNA and assisted calendar generation.
 - Proposal, contract, campaign, seasonality and report templates.
-- Time, cost and profitability tracking.
+- Time, cost and profitability tracking (FIN-001, FIN-002, moved here by D-68).
+- Full strategy (STR) and identity (BRD) modules, built on the MVP brand X-ray (D-78).
 - First social network integrations and collection of authorized metrics.
 
 ## Phase 3 — Differentiating intelligence
@@ -42,12 +50,10 @@ updated: 2026-10-30
 
 A phase is "done" only when its acceptance criteria are verified and its specs are `implemented` with evidence.
 
-## Suggested MVP build order (PROPOSAL)
+## Build order
 
-Dependencies point to this order; engineering confirms it in the backlog:
+The ordered, item-by-item list for every phase is the [delivery plan](delivery-plan.md). It replaces the earlier suggested build order.
 
-1. Tenancy, auth, roles, audit, isolation tests (everything depends on it).
-2. Clients + briefing + private file storage.
-3. Content items + versions + production Kanban + calendar.
-4. Approvals (internal + portal) + notifications.
-5. MVP cuts of CRM, proposals and manual metrics/report (per D-01).
+## Open decisions
+
+- SocialMind simplification decided 2026-12-15: D-52 MVP scope ([plan](simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.

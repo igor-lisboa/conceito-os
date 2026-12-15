@@ -2,8 +2,8 @@
 id: dat
 status: draft
 phase: all
-version: 1.8
-updated: 2026-12-10
+version: 1.10
+updated: 2026-12-15
 ---
 
 # Data model — initial entities
@@ -40,6 +40,45 @@ updated: 2026-12-10
 | `subscriptions`, `platform_invoices`, `payment_events` | SaaS billing kept separate from agency finance | BIL-*, D-11 |
 | `agency_invoices` | Rename of `invoices` for context A if D-11 splits them | FIN-*, D-11 |
 
+## Added by the SocialMind simplification (2026-12-15)
+
+Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.** Field lists are the shared names; types, indexes and migrations are set when built. Every new table has `organization_id` (DAT-001), a UUID key (DAT-010) and soft delete (DAT-007). The module specs own the rules.
+
+### New entities
+
+| Entity (table) | Fields | Notes | Source |
+| --- | --- | --- | --- |
+| `BoardColumn` (`board_columns`) | organization, name, kind (`work`, `client_approval`, `adjustment`, `approved`, `scheduled`, `published`), position, is_standard, archived_at | Per organization. "Unset" is not a row (DAT-014). | [PRO](../modules/production-approval.md), D-54, G-02 |
+| `ContentMove` (`content_moves`) | content_item, from_column, to_column, actor, at, note, reason | The move log; append only. `reason` is required for a manual move into Ajuste or Aprovado. | D-55, G-03 |
+| `ApprovalView` (`approval_views`) | content_item, version, viewer (user) or approval_link_access, first_seen_at, last_seen_at | "Who saw" a version. | D-55, D-61 |
+| `ApprovalLink` (`approval_links`) | client, token_hash (lookup), token_encrypted (for Copy, G-29), created_by, created_at, expires_at (null = no expiry), revoked_at, revoked_by | One active link per client (DAT-016). | [POR](../modules/client-portal.md), D-62, G-09 |
+| `ApprovalLinkAccess` (`approval_link_accesses`) | approval_link, at, ip_address, user_agent, typed_name | One row per opening. Personal data (G-28). | D-62, G-08 |
+| `ChatMessage` (`chat_messages`) | organization, client, content_item (null = the client's general chat), author (user, nullable), link_name, via_link, body, edited_at, deleted_at | Text and links only (G-11). Internal notes stay in `comments` (team only). | D-63, G-11 |
+| `ClientNetworkHandle` (`client_network_handles`) | client, network, handle | No password field, ever (SEC-014, D-80). | D-67, G-15 |
+| `FinanceCategory` (`finance_categories`) | organization, type (`income`, `expense`), name, archived_at | A category in use is archived, never deleted (G-18). | [FIN](../modules/agency-finance.md), D-70 |
+| `FinanceEntry` (`finance_entries`) | organization, description, type, category, amount, due_date, paid_at, status (`pending`, `paid`), client (nullable), series (nullable), notes | "Overdue" is computed, not stored (G-17). Money per DAT-009. Agency finance (context A), never SaaS billing (D-11). | D-68, D-69 |
+| `RecurringSeries` (`recurring_series`) | organization, client (nullable), source (`manual`, `client_fee`), day_of_month, frequency, starts_on | `client_fee` series come from the client's monthly fee (D-67, G-16). | D-67, G-16 |
+| `MonthOpeningBalance` (`month_opening_balances`) | organization, month, amount, typed_by | Only for a typed override; other months carry over (G-19). Every override is audited. | D-71, G-19 |
+| `Checklist` (`checklists`) | client, kind (`onboarding`, `offboarding`), started_at, started_by | Replaces the PROPOSAL `onboarding_checklists` above. | [ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23 |
+| `ChecklistStep` (`checklist_steps`) | checklist, area (`administrative`, `financial`, `client_service`, `operational`), title, is_default, position, done_at, done_by, note, hidden_at, hidden_by | Progress % = done steps ÷ steps not hidden. Only default steps are hidden; custom steps are deleted (ONB-014). | D-75, D-82 |
+| `BrandXray` (`brand_xrays`) | client, diagnosis, persona, competition, objective, tone_of_voice | One per client; replaces the briefing (D-78). Edits audited (G-27). | [CLI](../modules/clients-briefing.md), D-78, G-27 |
+| `XrayActionItem` (`xray_action_items`) | xray, text, status (`todo`, `in_progress`, `done`), position | | D-78 |
+| `Boost` (`boosts`) | organization, client, date, theme, content_link, audience, metric (`followers`, `messages`, `clicks`), budget, duration_days, before, after, spent, status (`analysis`, `active`, `finished`), phase (`validation`, `analysis`, `movement`, or empty), result (`scale`, `post_swap`, or empty) | `new_results` and `cost_per_result` are computed, not stored (DAT-019). | [BST](../modules/paid-boosts.md), D-79, D-83 |
+
+### Changed entities
+
+| Entity | Change | Source |
+| --- | --- | --- |
+| `ContentItem` (`content_items`) | Adds `networks` (a set of `instagram`, `facebook`, `tiktok`, `youtube`, `linkedin`, at least one; replaces the single `channel`), `format` (`static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; replaces today's formats, mapping in G-06), `card_text`, `art_reference`, `assignees` (one or more users; replaces the single `owner`), `column` (`BoardColumn` or null = Unset). The planned date becomes required. | D-56 to D-59, G-06 |
+| `Approval` (`approvals`) | Adds `method` (`portal`, `link`, `manual`), `recorded_by` (the team member, for `manual`), `reason` (for `manual`), `typed_name`, `ip_address`, `user_agent`, `approval_link`. | D-55, D-61, G-03, G-08 |
+| `Client` (`clients`) | General: logo (link), contact person, company name, legal name, CNPJ, niche, phone, email, address, CEP. Administrative: plan, monthly fee, start date, contract period (months), due day, contract (link or text), notes, active. Approval settings: `approval_required` (today `client_approval_required`), `approval_without_login`, `approval_rule` (today `approval_mode`), `approval_minimum`, `link_expires`, `link_valid_days` (default 30, 1 to 365). | D-61, D-62, D-67, G-09, G-15 |
+| `Task` (`tasks`) | Adds `tag` (`planning`, `art`, `capture`, `editing`, `approval`, `scheduling`; empty for tasks moved from before) and `notes`. This is the team agenda ("Pauta"). | [CAL](../modules/calendar-seasonal.md), D-72, G-20 |
+| `Lead` (`leads`) | Stage values become `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (mapping from today's values in G-22). Every move goes to a lead move log (`lead_moves`: lead, from_stage, to_stage, actor, at; append only, like DAT-015). Table name PROPOSAL; the brief named no entity for it. | [CRM](../modules/crm-prospecting.md), D-74, G-22 |
+| `Membership` (`memberships`) | Profile fields: `job_title`, `birthday_day`, `birthday_month` (no year), `phone`, `responsibilities` (team only), `notes`. Client people with a login get the same fields except `responsibilities`. | [AUTH](../modules/auth-organization.md), D-76, G-24 |
+| `User` (`users`) | `timezone` (optional IANA name; empty = use the organization's). On the person's account, not per company, because one person may belong to several companies. | [AUTH-045](../modules/auth-organization.md), D-89, G-40 |
+
+Settings by environment variable, not tables: `SUPPORT_WHATSAPP_NUMBER` (D-66, G-14) and `REALTIME_POLL_SECONDS` (default 5; 0 = try a websocket; D-64, G-12).
+
 ## Mandatory rules
 
 - **DAT-001** Every business table has `organization_id`; every query filters on it.
@@ -54,23 +93,41 @@ updated: 2026-12-10
 - **DAT-012** `clients` holds the contact email (`email`, optional, lower case, PII: anonymized with the client's contact fields per DAT-011), the approval rule (`approval_mode`: `any`, `all` or `minimum`, default `any`) and the number (`approval_minimum`, 1 to the number of people with access, default 1; used only in `minimum` mode; checked by the service, not the database; changed 2026-12-10, the 0 value no longer means not required, the checkbox does that). Migrations `clients.0004` and `clients.0005`. The people who approve are not a column: they are the client-role memberships with access (`client_accesses`). *Built 2026-12-09; pending Beatriz's confirmation (D-48).*
   Leads store the time of anonymization in `leads.anonymized_at` (migration crm 0002), not a marker name; see [CRM-013](../modules/crm-prospecting.md). Implemented 2026-12-09.
 - **DAT-010** Every record has a GUID (UUID) as its primary key, including people (users). Numbers are never used as record identifiers, so URLs and events cannot reveal how many records exist. Documentation codes (requirement IDs such as `CRM-001`, decision IDs `PD-NN`, debt IDs `TD-NN`) are names for people to read, not record keys. Evidence: `apps/core/tests/test_identifiers.py`.
-- **DAT-008** Timestamps stored in UTC; display in the organization's timezone. PROPOSAL.
+- **DAT-008** Timestamps stored in UTC; display in the organization's timezone. PROPOSAL. *Changed 2026-12-15 by D-89: date and time values are shown in the viewer's time zone (the user's own when set, otherwise the organization's); date-only business rules use the organization's zone ([AUTH-045 to AUTH-047](../modules/auth-organization.md), G-40).*
 - **DAT-009** Money stored as integer cents (or exact decimal) with currency. PROPOSAL.
+- **DAT-013** Every table added on 2026-12-15 MUST carry `organization_id`, child rows included (moves, views, link accesses, chat messages, checklist steps, X-ray items). The service MUST check that it matches the parent's organization (DAT-001; D-52).
+- **DAT-014** Removing a board column MUST archive it (`archived_at`), never delete it. Its cards get `column = null` and show in the "Unset" column; the move log keeps the old column (D-54, G-02).
+- **DAT-015** `content_moves`, `approvals`, `approval_views` and `approval_link_accesses` MUST be append only: rows are never edited or removed (D-55, D-61, D-62).
+- **DAT-016** A client MUST have at most one active approval link (not revoked and not expired). Regenerating MUST set `revoked_at` and `revoked_by` on the old link in the same transaction (G-09).
+- **DAT-017** The approval link token MUST be stored only as a hash; the plain token never goes to logs or audit events (D-62, SEC). How the team copies the link later is an open point (see Open decisions).
+- **DAT-018** The personal data added on 2026-12-15 (`ip_address`, `user_agent`, `typed_name`, `link_name`, `phone`, birthday day and month) MUST follow DAT-011 anonymization and be listed in `docs/data-types.md` (G-28, D-45).
+- **DAT-019** Derived values MUST be computed, not stored: overdue finance entries (G-17), carried-over opening balances (G-19), checklist progress (D-75), boost `new_results` = after − before and `cost_per_result` = spent ÷ new_results, which is `N/D` when new_results ≤ 0 (G-25).
 
 ## Main relationships
 
 ```text
 Organization
-  ├── Memberships → Users / Roles
+  ├── Memberships → Users / Roles (profile fields, 2026-12-15)
+  ├── BoardColumns
   ├── Clients
   │     ├── SocialAccounts → MetricSnapshots
+  │     ├── ClientNetworkHandles
+  │     ├── BrandXray → XrayActionItems
   │     ├── BrandDNA → Strategies → Versions
   │     ├── Competitors / ResearchSources
-  │     ├── Campaigns → CalendarEntries → ContentItems
+  │     ├── ApprovalLinks → ApprovalLinkAccesses
+  │     ├── ChatMessages (general chat: content_item null)
+  │     ├── Checklists → ChecklistSteps
+  │     ├── Boosts
+  │     ├── Campaigns → CalendarEntries → ContentItems → BoardColumn (or Unset)
   │     │                                  ├── Assets / Versions
-  │     │                                  ├── Approvals
-  │     │                                  └── Tasks / Comments
+  │     │                                  ├── Approvals / ApprovalViews
+  │     │                                  ├── ContentMoves
+  │     │                                  ├── ChatMessages (post chat)
+  │     │                                  └── Tasks / Comments (internal notes)
   │     └── Contracts / Costs / TimeEntries
+  ├── FinanceCategories / FinanceEntries ← RecurringSeries / MonthOpeningBalances
+  ├── Tasks (team agenda, with or without a client)
   ├── Leads → Interactions → Deals → Proposals
   └── Automations → Executions → Notifications
 ```
@@ -79,3 +136,6 @@ Organization
 
 - D-11 Single `invoices` table or split by context (recommendation: split).
 - Detailed fields and indexes: to be defined in the ER model and migrations ([deliverables](../planning/engineering-deliverables.md)).
+- SocialMind simplification decided 2026-12-15: D-54 to D-63, D-67 to D-80; G-02, G-03, G-06, G-08, G-09, G-11, G-12, G-14 to G-20, G-22 to G-28 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- Link token storage decided 2026-12-15 by Claude's call G-29: a hash for lookup plus the token encrypted at rest, so the team can copy the active link again ([SEC-018](security-privacy.md)).
+- Housekeeping: DAT-012 is used twice above (campaign rule and client approval fields). IDs are not renumbered; the second one is read as "DAT-012 (clients)".

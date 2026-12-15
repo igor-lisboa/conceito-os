@@ -2,8 +2,8 @@
 id: arc
 status: partially-implemented
 phase: all
-version: 1.4
-updated: 2026-11-16
+version: 1.5
+updated: 2026-12-15
 ---
 
 # Technical architecture
@@ -20,6 +20,7 @@ The product owner chose this stack. It supersedes the suggestion from the source
 | Frontend | Server-rendered Django templates, responsive CSS | A separate SPA is deferred until an API or native app needs it. Next.js from the source spec is not used now. |
 | Static files | WhiteNoise | Served from the app folders; no separate storage. |
 | Hosting | Vercel, Python serverless runtime, `api/index.py` entry point | Migrations run from the developer machine, not in Vercel. No file storage on the platform. |
+| Real time | Polling by default; an optional websocket mode needs another host | See ARC-017 to ARC-019 (D-64). Vercel does not keep websocket connections open. |
 | Tests | Django test runner. SQLite in memory by default; PostgreSQL in Docker with TEST_DATABASE=postgres. | The suite passes on SQLite and PostgreSQL. |
 
 ## Layering (ARC-010..ARC-016)
@@ -31,6 +32,17 @@ The product owner chose this stack. It supersedes the suggestion from the source
 - **ARC-014** The composition root (`apps/production/composition.py`) is the only place that wires real adapters into use cases.
 - **ARC-015** Read-side lists may query the ORM directly. A test MUST check that the read filter agrees with the domain policy.
 - **ARC-016** A context may stay in the simple style (Django models and service functions) while its rules are few. Moving it to the hexagonal style is required when it gains a state machine or approvals.
+
+## Real time and settings (ARC-017..ARC-020)
+
+Decided 2026-12-15 (D-64, answer 13A by Igor Lisboa; G-12 and G-14 Claude's calls; pending Beatriz's confirmation).
+
+- **ARC-017** The chats and the approval progress MUST refresh by polling every `REALTIME_POLL_SECONDS` seconds (default 5, PROPOSAL). A poll MUST pass the same backend authorization as the page it serves (SEC-017, SEC-020). The board refreshes on load only.
+- **ARC-018** When `REALTIME_POLL_SECONDS` is 0, the browser MUST try a websocket connection first. This needs an ASGI, websocket-capable host other than Vercel, or a separate small service; choosing it is a hosting task in the [delivery plan](../planning/delivery-plan.md). Until such a host exists, 0 always falls back (ARC-019).
+- **ARC-019** If the websocket cannot be opened, or drops, the browser MUST fall back to polling every 5 seconds, and the fallback MUST be logged on the server (one structured log line per page load, PROPOSAL; ARC-006).
+- **ARC-020** These settings come from environment variables only (ARC-004); the phone number is never written in the code:
+  - `REALTIME_POLL_SECONDS`: a whole number, 0 or more; default 5. An invalid value uses the default and raises a system check warning (PROPOSAL).
+  - `SUPPORT_WHATSAPP_NUMBER`: digits with the country code. The team's WhatsApp support button opens `https://wa.me/<number>` in a new tab and is hidden when the variable is empty (D-66, G-14). The initial value is set in the hosting settings.
 
 ## Requirements (from the source spec)
 
@@ -51,6 +63,8 @@ The product owner chose this stack. It supersedes the suggestion from the source
 
 ## Open decisions
 
+- SocialMind simplification decided 2026-12-15: D-64, D-66 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- Websocket host for `REALTIME_POLL_SECONDS=0` (ARC-018): not chosen.
 - D-05 Queue (own vs n8n) for jobs; D-06 AI provider; hosting of media (storage service) and video processing.
 
 ## Original suggestion (reference only)

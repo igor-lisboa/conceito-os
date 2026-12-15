@@ -7,6 +7,10 @@ Decided 2026-11-16 (product owner):
 - When a person asks, or a contract ends, personal data is **anonymized**: names, emails and contact fields are replaced by an anonymous marker, and the record stays (DAT-011).
 - MFA stays optional for everyone (answer 5B).
 
+Added 2026-12-15 (SocialMind simplification, D-61, D-62, D-63, D-76; G-28): rows 17 to 22. Their suggested bases are a **PROPOSAL** until the lawyer confirms them (D-45 lawyer gate, D-17); no real data of these types is entered before that ([SEC-024](../specs/technical/security-privacy.md)).
+
+Chosen 2026-12-15 by Igor Lisboa (D-86, answers 15A to 18A), still for the lawyer to confirm: row 17 on contract performance, kept as long as the approval record and anonymized at contract end or on request; rows 20 and 21 on contract performance, with phone and birthday optional. Row 23 added for the personal time zone (D-89).
+
 Still open: the **legal basis** for each type below. The options are listed for the lawyer to choose. The platform does not decide them.
 
 Legal bases in Brazilian law (LGPD, art. 7): consent; legal or regulatory obligation; contract performance; legitimate interest; protection of credit; study by research bodies; exercise of rights; health; protection of life; public policy; the controller's own use. Options below use the bases that usually fit this kind of work.
@@ -31,12 +35,21 @@ Legal bases in Brazilian law (LGPD, art. 7): consent; legal or regulatory obliga
 | 14 | Tasks: title, owner, due date | tasks | Team members | Contract performance | Kept; owner name anonymized with the person |
 | 15 | Contracts, invoices, costs (Phase 2) | finance (planned) | Client and agency | Legal obligation (tax, accounting); contract performance | Kept as the law requires; personal fields anonymized |
 | 16 | Social network connection tokens (Phase 2, encrypted) | integrations (planned) | Team members, through their accounts | Consent; contract performance | Revoked on disconnect; the token is removed from use, not from the audit trail |
+| 17 | Approval link decision evidence: typed name, date and time, IP address, device and browser, link used, approved version | production, portal (planned) | Client staff, or anyone using the client's link | Contract performance; legal evidence of approval (chosen D-86; lawyer confirms) | Kept with the approval, append-only (SEC-021); typed name and IP anonymized with the client at contract end or on request (PROPOSAL) |
+| 18 | Approval link access log: date and time, IP address, device and browser, typed name when given | portal (planned) | Anyone who opens the client's link | Legitimate interest (security, proof of approval) (PROPOSAL, G-28) | Append-only; anonymized like row 17 (PROPOSAL) |
+| 19 | Approval link history: created, expired or revoked, and by whom | portal (planned) | Team members | Contract performance (PROPOSAL) | Kept; the person is anonymized with their account |
+| 20 | Team member profile: job title, phone, birthday (day and month, no year), responsibilities, notes | accounts (planned) | Team members | Contract performance, phone and birthday optional (chosen D-86; lawyer confirms) | Edited by the person and the owner; anonymized when access is removed and the person asks |
+| 21 | Client people profile: job title, phone, birthday (day and month, no year), notes | accounts, clients (planned) | Client staff with a login | Contract performance, phone and birthday optional (chosen D-86; lawyer confirms) | Anonymize at contract end, on request |
+| 22 | Chat messages (post chat and client general chat): text, author or typed name "via link", time | production, portal (planned) | Client and team staff, and link users | Contract performance (PROPOSAL) | Kept; author names anonymized with the person, like row 8 |
+| 23 | Personal time zone (optional) | accounts (planned) | Team members and client people with a login | Contract performance (PROPOSAL, D-89) | Kept with the account; cleared when the account is anonymized |
 
 ## What the lawyer must decide, per row
 
 - The basis in the table, or another one.
 - Whether consent is needed, and how it is recorded (rows 6, 7, 11, 16).
 - Any legal period that must be respected before anonymizing (rows 4, 9, 15).
+- Whether IP address and device may be kept as proof of approval, and for how long before anonymizing (rows 17, 18).
+- Whether birthday and phone need consent (rows 20, 21).
 - Whether anonymizing a name in a published or sent message is enough, or the message must also be recalled (row 10).
 
 ## Rules the platform already follows

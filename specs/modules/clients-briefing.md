@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.5
-updated: 2026-12-10
+version: 1.7
+updated: 2026-12-15
 ---
 
 # Clients, brands and briefing
@@ -12,32 +12,50 @@ updated: 2026-12-10
 
 A structured record and history for each client (brand), isolated per organization and per client.
 
+Since 2026-12-15 (SocialMind simplification, [plan](../planning/simplification-socialmind.md)) the client list and record follow SocialMind's simple approach (D-67), and the briefing becomes the **Brand X-ray** page (D-78). The X-ray rules live here (CLI-020 to CLI-024) because the X-ray replaces the briefing; the full strategy ([STR](diagnosis-strategy.md)) and identity ([BRD](brand-identity.md)) modules build on it in a later phase. All of this is pending Beatriz's confirmation.
+
 ## Requirements
 
-- **CLI-001** Create a client with brand, plan, channels, status and owners.
-- **CLI-002** Client page with tabs: Summary, Briefing, Identity, Strategy, Content, Metrics, Files (plus Approvals on mobile).
-- **CLI-003** Briefing organized in sections, with save draft, attachments, versions, missing-data indicators and correction requests.
+- **CLI-001** Create a client with brand, plan, channels, status and owners. Changed 2026-12-15 by D-67: the fields are those of the three tabs (CLI-014 to CLI-018); channels are the social networks tab (CLI-016) and the plan sits on the Administrative tab (CLI-017).
+- **CLI-002** Client page with tabs: Summary, Briefing, Identity, Strategy, Content, Metrics, Files (plus Approvals on mobile). Superseded 2026-12-15 by D-67 and D-78: the client record has three tabs (CLI-014), and the briefing becomes the Brand X-ray page (CLI-020). Identity and Strategy stay in their later phases ([BRD](brand-identity.md), [STR](diagnosis-strategy.md)).
+- **CLI-003** Briefing organized in sections, with save draft, attachments, versions, missing-data indicators and correction requests. Superseded 2026-12-15 by D-78: the briefing becomes the Brand X-ray (CLI-020 to CLI-024). The simple briefing form (objective, audience, tone, competitors, notes) is built; to change per D-78.
 - **CLI-004** Invite authorized users (team, freelancer, end client) with scope and expiry ([AUTH-011](auth-organization.md)).
 - **CLI-005** Archive a client with explicit confirmation; never delete silently.
-- **CLI-006** Creating a client creates an isolated space and an initial checklist (UC-01).
+- **CLI-006** Creating a client creates an isolated space and an initial checklist (UC-01). Changed 2026-12-15 by D-75 (G-23 Claude's call): the initial checklist is the client's onboarding checklist, started automatically; its rules are in [ONB](proposals-contracts-onboarding.md).
 - **CLI-007** File library per brand with search and permissions; private upload and short-lived URLs.
 - **CLI-008** Change history of the client record (audit).
-- **CLI-009** List with search and filters; filters kept in the URL.
-- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. The approval rule (PRO-022, D-48) is also set there: any one person (default), every person with access, or a set number. The rule fields show only while the checkbox is on, and the number field shows only in the set-number mode. In the set-number mode the number runs from 1 up to the number of people with access to the client right now; 0, a negative number or one above that is refused, and a new client with nobody yet must add people first. The number is no longer a way to switch approval off: the checkbox does that. Changed 2026-12-10 (Igor Lisboa; this replaces the 0 rule, which was D-48 item 5). Implemented 2026-12-09, changed 2026-12-10; pending Beatriz's confirmation of the rule.
+- **CLI-009** List with one search box and status filter chips; search and filter are kept in the URL. The search matches the client name, the contact person and the niche. The chips are All, Active and Inactive. Changed 2026-12-15 by D-67 (answer 16A, Igor Lisboa).
+- **CLI-010** Per-client setting **"client approval required"** (default: on), used by the content state machine ([EVT](../technical/states-events.md)). PROPOSAL, D-21. Since 2026-12-09 it is edited on the client's edit page (`/clients/:id/edit/`) and can be turned off as well as on, by the people who can create clients. The approval rule (PRO-022, D-48) is also set there: any one person (default), every person with access, or a set number. The rule fields show only while the checkbox is on, and the number field shows only in the set-number mode. In the set-number mode the number runs from 1 up to the number of people with access to the client right now; 0, a negative number or one above that is refused, and a new client with nobody yet must add people first. The number is no longer a way to switch approval off: the checkbox does that. Changed 2026-12-10 (Igor Lisboa; this replaces the 0 rule, which was D-48 item 5). Implemented 2026-12-09, changed 2026-12-10; pending Beatriz's confirmation of the rule. Changed 2026-12-15 by D-67 (G-15 Claude's call): the setting and rule move to the Administrative tab, which only the owner may see and edit (CLI-017); built; to change per D-67.
 - **CLI-011** A client's name is unique within its organization. Name, contact email and approval changes are audited with before and after values (CLI-008). Implemented 2026-12-09.
 - **CLI-012** Each client has a contact email (optional, stored in lower case: the brand's own address). The people who approve its content are the end-client people with access to it (members with the client role and a client access row; removed people do not count). They are listed on the client page, and added through the team invitation. Implemented 2026-12-09; pending Beatriz's confirmation (D-48).
+- **CLI-013** The client list shows three counters (total, active, inactive) and one card per client. A card shows the logo, the contact person, the status, the niche and the icons of the client's networks. Counters and cards only count clients the person can see (SEC-017). (D-67, answer 16A, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.)
+- **CLI-014** The client record has three tabs: General, Social networks and Administrative. Each tab is saved on its own; a failed save keeps what was typed. (D-67.)
+- **CLI-015** The General tab holds the client name (CLI-011), logo (a link), contact person, company name, legal name, CNPJ, niche, phone, email (CLI-012), address and CEP. Only the name is required (PROPOSAL). (D-67; G-15 Claude's call.)
+- **CLI-016** The Social networks tab has one checkbox card per network: Instagram, Facebook, TikTok, YouTube and LinkedIn. A checked card asks for the @handle. The tab MUST NOT ask for or store any password ([SEC-014](../technical/security-privacy.md), D-80). (D-67; G-15.)
+- **CLI-017** The Administrative tab holds plan, monthly fee, start date, contract period (months), due day, contract (a link or free text), notes, and the active/inactive switch. Inactive means archived ([CLI-005](#requirements); G-31 Claude's call): switching a client to inactive archives it, switching it back restores it, and the "Inactive" chip of the list shows archived clients. Only the owner sees and edits this tab; the backend refuses everyone else (D-38). (D-67; G-15.)
+- **CLI-018** The approval settings (CLI-010) sit in their own "Approval" section of the client record, not in the owner-only Administrative tab; the owner and the client's account managers edit them, as today (G-30 Claude's call). They also hold "Allow approval without login" and "Approval link expires" with a number of days (default 30, from 1 to 365). While "without login" is ticked, the approval rule is fixed at one approval. The link and how a no-login approval works are owned by the [client portal](client-portal.md). (D-61, D-62; G-09.)
+- **CLI-019** Saving a monthly fee, start date and due day creates the client's recurring monthly income in Finance, and each generated entry stays editable on its own. How entries are generated, changed and removed is owned by [agency finance](agency-finance.md). (D-67; G-16 Claude's call.)
+- **CLI-020** Each client has one Brand X-ray page with five free-text cards: Diagnosis, Persona, Competition analysis, Objective and Tone of voice. The page opens from the sidebar item "Brand X-ray" with a client selector, and shows an empty state until a client is chosen. The selector lists only clients the person can see. (D-78, answer 27A, Igor Lisboa, 2026-12-15; G-01; pending Beatriz's confirmation.)
+- **CLI-021** The X-ray has an action plan: a list of items, each with a text and a status. One click moves an item To do → In progress → Done → To do. Done items are shown struck through. Items are added and deleted inline. (D-78.)
+- **CLI-022** The existing briefing is carried into the X-ray: objective → Objective, audience → Persona, competitors → Competition analysis, tone of voice → Tone of voice, notes → Diagnosis. No text is lost. (G-27 Claude's call.)
+- **CLI-023** Team members who can see the client see the X-ray; editing it needs the same permission as editing the briefing today. Client people do not see it, and the no-login approval link does not show it. (G-27; G-10.)
+- **CLI-024** Every change to the X-ray and its action plan is audited (CLI-008). (G-27.)
 
 ## Data
 
 `clients`, `social_accounts`, `assets`, `brand_dna`, `memberships`.
 
+Added 2026-12-15 (D-67, D-78; entities owned by the [data model](../technical/data-model.md)): the new client fields of G-15 and its approval settings (`approval_without_login`, `link_expires`, `link_valid_days`); `ClientNetworkHandle(client, network, handle)`; `BrandXray(client, diagnosis, persona, competition, objective, tone_of_voice)`; `XrayActionItem(xray, text, status[todo|in_progress|done], position)`. The fee feeds `RecurringSeries` with source `client_fee` ([FIN](agency-finance.md)).
+
 ## Screens
 
 `/clients`, `/clients/:id/summary`, `/clients/:id/briefing`, `/library`.
 
+Since 2026-12-15: `/clients` (counters, search, chips, cards; CLI-009, CLI-013), the client record with three tabs (CLI-014), and the Brand X-ray page (CLI-020), which replaces `/clients/:id/briefing`. Routes and states (empty, loading, success, recoverable error, forbidden) are listed in [screens](../ux/screens.md).
+
 ## Exceptions
 
-Duplicate client name; briefing with missing required sections (show gaps, allow draft); upload failure (keep the rest of the form).
+Duplicate client name; briefing with missing required sections (show gaps, allow draft); upload failure (keep the rest of the form). Since 2026-12-15: a non-owner opening the Administrative tab gets forbidden; a failed tab save keeps the typed values; the X-ray with no client chosen shows its empty state; a failed fee-to-finance step is shown, never hidden, and the client record stays saved.
 
 ## Acceptance criteria
 
@@ -45,15 +63,21 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - [ ] A user only lists clients they are assigned to.
 - [ ] A private file cannot be opened without a valid signed URL.
 - [ ] Archiving asks for confirmation and keeps all data.
+- [ ] The client list counters and cards only include clients the person can see (CLI-013).
+- [ ] Only the owner can open or save the Administrative tab, checked on the backend (CLI-017).
+- [ ] No field on the client record asks for a password (CLI-016).
+- [ ] The existing briefing text appears in the matching X-ray cards (CLI-022).
+- [ ] An action plan item cycles To do → In progress → Done → To do with one click (CLI-021).
 
 ## Open decisions
 
+- SocialMind simplification decided 2026-12-15: D-67 client record, D-78 brand X-ray and briefing; G-15, G-16, G-27 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 - D-21 Client approval required: per client, per content type, or both.
 
 ## Evidence
 
 - Client scope and visibility: `apps/clients/tests/test_scope.py
 - Services and audit: `apps/clients/tests/test_services.py
-- Screens: `apps/clients/tests/test_views.py`
+- Screens: `apps/clients/tests/test_views.py` (covers the old client page and briefing form, before D-67 and D-78)
 - Edit client name and approval setting (CLI-010, CLI-011), and the New client button only for people who can create clients: `apps/clients/tests/test_client_edit.py`
 - Contact email, approval rule choices, the 0-to-count limit, audit of rule changes, people who approve listed (CLI-010, CLI-012): `apps/clients/tests/test_client_contact_and_approval_rule.py`; the count of people who approve, removed people excluded: `apps/production/tests/adapters/test_django_repository.py`

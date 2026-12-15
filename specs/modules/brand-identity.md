@@ -2,8 +2,8 @@
 id: brd
 status: draft
 phase: P2
-version: 1.1
-updated: 2026-10-30
+version: 1.3
+updated: 2026-12-15
 ---
 
 # Profile diagnosis and visual identity redesign
@@ -11,6 +11,8 @@ updated: 2026-10-30
 ## Goal
 
 Analyze the client's digital presence and current identity and, when needed and contracted, propose a redesign aligned at once with the client's requests, the diagnosis and the brand strategy.
+
+This module stays in its later phase. The MVP has the simple **Brand X-ray** page ([CLI-020 to CLI-024](clients-briefing.md)): four free-text cards, tone of voice and an action plan. This module builds on it later (D-78, answer 27A, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation).
 
 ## Inputs
 
@@ -45,6 +47,7 @@ PROPOSAL: `brand_identity_versions` (or versions within `brand_dna`) — to be s
 
 ## Open decisions
 
+- SocialMind simplification decided 2026-12-15: D-78 brand X-ray ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 - D-14 Design tool/pipeline for vectors and editable files.
 
 ## Evidence

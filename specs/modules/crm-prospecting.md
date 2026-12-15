@@ -1,62 +1,76 @@
 ---
 id: crm
 status: draft
-phase: MVP basic / P2 (see D-01)
-version: 1.2
-updated: 2026-12-09
+phase: MVP board (D-52, D-74) / P2 research and AI drafts
+version: 1.4
+updated: 2026-12-15
 ---
 
 # CRM and prospecting
 
 ## Goal
 
-Manage leads from the first signal to won/lost, with traceable research and outreach that is always reviewed by a human.
+Follow leads on a simple six-column board, from first contact to a signed contract or a decline, in SocialMind's style (D-74). Research and outreach drafts, when they come later, are always reviewed by a human.
 
 ## Actors and permissions
 
-Owner/admin (yes); account manager (if permitted); others not by default. See [roles](../product/01-roles-permissions.md).
+Owner (yes); account manager only if an owner grants the CRM flag (D-16); others not by default. Moving a lead follows the same rule. See [roles](../product/01-roles-permissions.md).
 
 ## Requirements
 
-- **CRM-001** Pipeline: researched → qualified → approach approved → contacted → meeting → proposal → negotiation → won/lost. Mapped to technical states in [states-events](../technical/states-events.md#lead).
-- **CRM-002** Search potential clients by niche, region and digital-presence signals, **only through allowed sources and methods** (D-13).
+- **CRM-001** The CRM board MUST have six columns, in this order: Entrar em contato (`to_contact`), Frio (`cold`), Morno (`warm`), Quente (`hot`), Contrato fechado (`closed`), Declinou (`declined`). English UI labels (PROPOSAL): To contact, Cold, Warm, Hot, Contract signed, Declined. Existing leads map new → Entrar em contato, contacted → Frio, meeting → Morno, won → Contrato fechado, lost → Declinou; Quente starts empty (G-22 Claude's call). Technical values in [states-events](../technical/states-events.md#lead). *Changed 2026-12-15 by D-74 (answer 23A by Igor Lisboa): supersedes answer 13A of 2026-11-16 (five stages: new, contacted, meeting, won, lost) and the older nine-stage text (researched → qualified → approach approved → contacted → meeting → proposal → negotiation → won/lost). Built with the five stages of 13A; to change per D-74.*
+- **CRM-002** Search potential clients by niche, region and digital-presence signals, **only through allowed sources and methods** (D-13). P2.
 - **CRM-003** Each lead records the information source, lookup date, fit assessment, rationale and owner.
-- **CRM-004** The system MAY generate personalized DM/email drafts from evidence; it MUST require human review before anything is sent.
+- **CRM-004** The system MAY generate personalized DM/email drafts from evidence; it MUST require human review before anything is sent. *Changed 2026-12-15 by D-74: this approved-approach rule applies only to these AI drafts, in a later phase (P2). Moving a lead on the board needs no approved approach.*
 - **CRM-005** The system MUST NOT send bulk campaigns/spam.
 - **CRM-006** Interaction history, reminders and next steps per lead.
-- **CRM-007** Opt-out/objection MUST be recorded and respected.
-- **CRM-008** A lead with an accepted proposal MUST be convertible into a client that starts onboarding ([ONB](proposals-contracts-onboarding.md)).
+- **CRM-007** Opt-out/objection MUST be recorded and respected. *Changed 2026-12-15 by D-74: opt-out still blocks contact. An opted-out lead shows an "Opted out" badge on its card, and the system MUST NOT offer or record new outreach for it (drafts, contact interactions). PROPOSAL (Claude's reading): the card can still be moved between columns.*
+- **CRM-008** A lead with an accepted proposal MUST be convertible into a client that starts onboarding ([ONB](proposals-contracts-onboarding.md)). *Changed 2026-12-15 by D-74: when a lead is moved to Contrato fechado, the board MUST offer "Create client and start onboarding". The person may decline; the lead stays in the column and the offer stays on the lead page. Accepting creates the client from the lead's data and links them; onboarding then starts as [ONB](proposals-contracts-onboarding.md) and [CLI-006](clients-briefing.md) describe. Only people who can create clients see the offer (PROPOSAL).*
 - **CRM-009** No researched content without source and date.
-- **CRM-010** Lost leads record a reason. PROPOSAL.
+- **CRM-010** Lost leads record a reason. PROPOSAL. *Wording changed 2026-12-15 by D-74: "lost" is now Declinou.*
 - **CRM-011** Duplicate detection by handle/email/domain when creating a lead. PROPOSAL.
 - **CRM-012** A lead has a detail page (`/crm/leads/:id/`) with its data and stage, and an edit form (`/crm/leads/:id/edit/`). Implemented 2026-12-09.
 - **CRM-013** Anonymizing a lead's personal data (DAT-011) is offered once. After it, the lead is read-only and the anonymize action is hidden. The state is stored as a time (`anonymized_at`), not as a name. Implemented 2026-12-09.
+- **CRM-014** Each column MUST show how many leads it holds. An empty column MUST say "No prospects" ("Nenhum prospect") (D-74).
+- **CRM-015** A lead card MUST be dragged freely between any two columns, backwards included, by a person allowed to move leads; the backend MUST check that permission on every move (D-74, D-16). A keyboard alternative (a stage menu on the card) MUST exist. PROPOSAL for the keyboard alternative.
+- **CRM-016** Every move MUST be logged: who, when, from which column, to which column (D-74). The log is shown, newest first, on the lead page and is never edited. An anonymized lead (CRM-013) cannot be moved.
+- **CRM-017** The board has empty, loading, success, recoverable-error (a failed move puts the card back and says so) and forbidden states.
 
 ## Main flow
 
-New lead → research/qualification → approach (draft → approval) → contact → meeting → proposal → negotiation → won (creates client) or lost (with reason).
+The older flow (research → qualification → approved approach → contact → meeting → proposal → negotiation → won/lost) is replaced by D-74:
 
-## MVP vs P2 (pending D-01)
+New lead (Entrar em contato) → dragged through Frio, Morno and Quente as the conversation warms up → Contrato fechado (offers "Create client and start onboarding") or Declinou (with reason). Every move is logged.
 
-The source roadmap puts a "basic CRM" in Phase 1 while the screen inventory marks `/crm` as P2. Until D-01 is decided, the PROPOSAL is: MVP = manual lead list + stages + interactions (CRM-001, 003, 006, 007, 008); P2 = research assistance and AI drafts (CRM-002, 004).
+## MVP vs P2
+
+The CRM board is in the MVP (D-52, D-74; [roadmap](../planning/roadmap.md)). MVP = board with six columns, lead page, interactions, opt-out, move log and conversion (CRM-001, 003, 005 to 008, 010 to 017). P2 = research assistance and AI drafts (CRM-002, 004); CRM-009 applies whenever researched content exists.
+
+## States and events
+
+The lead stage values are `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined`, owned by [states-events](../technical/states-events.md#lead). Free drag: any stage to any stage (D-74).
 
 ## Data
 
-`leads`, `interactions`, `deals`, `proposals`, `research_sources`. See [data model](../technical/data-model.md).
+`leads` (stage), the lead move log (lead, from stage, to stage, actor, at), `interactions`, `deals`, `proposals`, `research_sources`. See [data model](../technical/data-model.md).
 
 ## Screens
 
-`/crm` (Kanban funnel), `/crm/leads/:id`. See [screens](../ux/screens.md).
+`/crm/leads/` (the six-column board), `/crm/leads/:id/`. See [screens](../ux/screens.md).
 
 ## Exceptions
 
-Source unavailable; duplicate lead; contact who opted out; draft generation failure (keep data).
+Source unavailable; duplicate lead; contact who opted out; draft generation failure (keep data); a move refused by the server (the card returns to its column with a message).
 
 ## Acceptance criteria
 
-- [ ] A lead cannot move to "contacted" without a recorded approved approach.
-- [ ] Every researched fact shows source and date.
-- [ ] A recorded opt-out blocks new contact.
+- [ ] The board shows the six columns in order, each with its count, and "No prospects" when empty (CRM-001, CRM-014).
+- [ ] A lead can be dragged from any column to any other, and the move log records who, when, from and to (CRM-015, CRM-016).
+- [ ] A person without the CRM permission cannot move a lead, even by calling the server directly (CRM-015).
+- [ ] Moving to Contrato fechado offers "Create client and start onboarding"; accepting creates the client and starts onboarding (CRM-008).
+- [ ] A recorded opt-out blocks new outreach (CRM-007).
+- [ ] Every researched fact shows source and date (CRM-009).
+- [ ] An AI draft cannot be sent without a recorded human approval (CRM-004, P2).
 
 ## Out of scope
 
@@ -64,10 +78,10 @@ Automatic message sending; scraping that violates platform terms.
 
 ## Open decisions
 
-- D-01 MVP scope.
+- SocialMind simplification decided 2026-12-15: D-74, with Claude's call G-22 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- D-01 MVP scope (the CRM board itself is settled in the MVP by D-52 and D-74).
 - D-13 Which prospecting sources are actually allowed (platform terms, LGPD).
 
 ## Evidence
 
-—
 - Lead detail, edit and anonymized state (CRM-012, CRM-013): `apps/crm/tests/test_lead_detail_edit.py`

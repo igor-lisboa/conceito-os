@@ -4,6 +4,8 @@ This document lists what the full specification (in `specs/`) requires and the c
 does **not** yet do, plus shortcuts taken to reach a functional MVP. Each item says
 which spec requirement it pays off, how urgent it is, and what it depends on.
 
+The order in which this debt and the new MVP scope (SocialMind simplification, 2026-12-15) are delivered is the [delivery plan](../specs/planning/delivery-plan.md); each DLV item names the TD items it closes.
+
 Use it to plan work. When an item is done, move it to the **Paid** section at the
 bottom with the commit or PR and the test that proves it. Update the module spec
 status and Evidence at the same time (see [specs/PROCESS.md](../specs/PROCESS.md)).

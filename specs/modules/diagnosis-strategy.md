@@ -2,8 +2,8 @@
 id: str
 status: draft
 phase: P2
-version: 1.1
-updated: 2026-10-30
+version: 1.3
+updated: 2026-12-15
 ---
 
 # Diagnosis and strategy
@@ -11,6 +11,8 @@ updated: 2026-10-30
 ## Goal
 
 Produce versioned diagnoses and strategies with traceable evidence that feed the DNA and editorial generation.
+
+This module stays in its later phase. The MVP has the simple **Brand X-ray** page ([CLI-020 to CLI-024](clients-briefing.md)): four free-text cards, tone of voice and an action plan. This module builds on it later (D-78, answer 27A, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation).
 
 ## Requirements
 
@@ -40,6 +42,10 @@ Briefing → diagnosis (checklist + sources) → strategy (draft) → internal a
 - [ ] A new version never overwrites the previous one.
 - [ ] A claim without source/date cannot be marked as fact.
 - [ ] The client only sees published versions.
+
+## Open decisions
+
+- SocialMind simplification decided 2026-12-15: D-78 brand X-ray ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 
 ## Evidence
 

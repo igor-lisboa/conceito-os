@@ -2,8 +2,8 @@
 id: ntf
 status: partially-implemented
 phase: MVP (basic) / P3 (digests and intelligence alerts)
-version: 1.8
-updated: 2026-12-10
+version: 1.9
+updated: 2026-12-15
 ---
 
 # Notifications
@@ -18,20 +18,31 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - **NTF-004** Notifications respect permissions: a user is never notified about a client they can't access.
 - **NTF-005** Per-user preferences by type and channel; organization defaults ([AUTH-014](auth-organization.md)). PROPOSAL, built 2026-12-10 (requested by Igor Lisboa): each person chooses, per kind, whether it shows in the inbox and whether it is also emailed (page `/notifications/settings/`, both on by default). A kind hidden from the inbox is still saved, so an event is never written twice (NTF-003). Not built: organization defaults. Pending Beatriz's confirmation.
 - **NTF-006** Mentions in comments notify the mentioned person only if they are an internal member who can open the piece (decided 2026-11-16, D-31). Client-role members are never notified of internal comments. A person mentioned for the first time by an edit is notified (D-30).
-- **NTF-007** MVP events: task assigned, review requested, client approved/requested changes, due date approaching, publishing failed, integration expired. Built 2026-12-10: task assigned (to the responsible person only, if they can see the task's client, NTF-004); due date approaching (`task_due_soon`, PROPOSAL: the company sets the days before the due date, default 3, between 1 and 30, see [AUTH-014](auth-organization.md); sent by the command `send_due_reminders`, once per task and due date); and the review, approval, publishing and mention events. Not built: the daily run of that command (the scheduling choice is open) and integration expired (no integrations exist yet; publishing is manual, see [TD-20](../../docs/technical-debt.md)).
+- **NTF-007** MVP events: task assigned, review requested, client approved/requested changes, due date approaching, publishing failed, integration expired. Built 2026-12-10: task assigned (to the responsible person only, if they can see the task's client, NTF-004); due date approaching (`task_due_soon`, PROPOSAL: the company sets the days before the due date, default 3, between 1 and 30, see [AUTH-014](auth-organization.md); sent by the command `send_due_reminders`, once per task and due date); and the review, approval, publishing and mention events. Not built: the daily run of that command (the scheduling choice is open) and integration expired (no integrations exist yet; publishing is manual, see [TD-20](../../docs/technical-debt.md)). *Changed 2026-12-15 by D-57: events that went to the piece's responsible person now go to every assignee (NTF-013). Task reminders stay for the team agenda tasks (G-20).*
 - **NTF-008** (P3) Critical intelligence alerts per event; daily/weekly digests for Updates and Trends.
-- **NTF-009** Notifications to end clients only go through the apps/portal/email and never include internal data.
-- **NTF-011** While a version needs more client approvals (PRO-022), each client person who has not approved yet is told the count so far. One message per new count, never the same count twice; the people who approved are not told. Built 2026-12-09; pending Beatriz's confirmation (D-48).
+- **NTF-009** Notifications to end clients only go through the apps/portal/email and never include internal data. *Note 2026-12-15 (D-60, D-63): chat notifications to client people never include internal notes, card text, art reference, moves or assignees.*
+- **NTF-011** While a version needs more client approvals (PRO-022), each client person who has not approved yet is told the count so far. One message per new count, never the same count twice; the people who approved are not told. Built 2026-12-09; pending Beatriz's confirmation (D-48). *Note 2026-12-15 (D-61, G-03): manual approvals count toward the new count. With approval without login the rule is one approval, so no progress message is sent.*
+- **NTF-012** A person added as an assignee of a post MUST be notified, once per post (D-57).
+- **NTF-013** Every event sent today to a piece's responsible person, and every client decision on a piece (approved, changes requested, from the portal, the link or recorded by hand), MUST notify all of the piece's assignees, as well as today's recipients. The person who caused the event is not notified, and an assignee who cannot see the client is not notified (NTF-004). (D-57: "all of them are notified"; Claude's reading, pending Beatriz's confirmation.)
+- **NTF-014** A new chat message MUST create an in-app notification for the other side (G-11): a message from a client person (signed in or through the link) notifies the post's assignees and the client's account managers (the general chat has no post: account managers only); a message from a team member notifies the client people with a login and access to that client. The author is never notified. People writing through the link have no account and get no notification; they see replies on the link page. A new kind `chat_message` appears on the settings page (NTF-005).
+- **NTF-015** Chat email MUST go out at most once per chat (one post chat, or the client's general chat) per person per hour, whatever the number of messages; the in-app notification is created for each message. Email follows the person's choice (NTF-005). (G-11.)
+- **NTF-016** A decision recorded by hand or through the link uses the same notification kinds as a portal decision; the message names how it was given ("recorded by Ana, manual" or "Maria, via link"). A view of a post (POR-027) notifies nobody (PROPOSAL). The platform never sends the approval link to the client; the team copies it (G-09). (D-55, D-61, G-03.)
 - **NTF-010** The emails a person receives are written in the language they chose, English or pt-BR. Since 2026-12-09 that is the website language: the one language control in the header sets both, and there is no second control on the account page. When nothing was chosen, emails use pt-BR. Confirmed: the pt-BR default matches the welcome and invitation emails. *Changed 2026-12-09 from a separate choice on the account page, at the product team's request. Decided 2026-12-09 (answer 1A, Igor Lisboa); pending Beatriz's confirmation.*
 
 ## Data
 
-`notifications`, notification preferences (PROPOSAL: `notification_preferences`).
+`notifications`, notification preferences (PROPOSAL: `notification_preferences`). Chat email throttling (NTF-015) needs the time of the last chat email per person and chat (to be set when built).
 
 ## Acceptance criteria
 
 - [ ] Notifications work and don't duplicate events (retry of the same event = no new notification).
 - [ ] A user without access to client X receives no notification about client X.
+- [ ] Every assignee of a post gets the post's notifications (NTF-012, NTF-013).
+- [ ] Ten client messages in one post chat within an hour send one email per recipient and ten in-app notifications (NTF-014, NTF-015).
+
+## Open decisions
+
+- SocialMind simplification decided 2026-12-15: D-55, D-57, D-61, D-63 (G-03, G-09, G-11, G-20) ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 
 ## Evidence
 
@@ -41,4 +52,4 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - Which content events notify: `apps/production/tests/application/test_notifications_events.py`
 - Email language per person (NTF-010): `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_website_language.py`
 
-Not built yet: the daily run of the due-date reminders and integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).
+Not built yet: NTF-012 to NTF-016 (decided 2026-12-15); the daily run of the due-date reminders and integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).

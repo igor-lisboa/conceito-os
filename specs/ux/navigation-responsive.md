@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 1.7
-updated: 2026-12-10
+version: 1.9
+updated: 2026-12-15
 ---
 
 # Navigation and responsiveness
@@ -20,7 +20,7 @@ updated: 2026-12-10
 ## Desktop (≥ 1024 px)
 
 - Three-zone layout: persistent sidebar 220–260 px; top bar with global search, organization and client selector, notifications, help and account menu; fluid work area with content up to 1440 px.
-- Sidebar (PROPOSAL unifying the two lists in the source, D-02): Home, CRM, Clients, Planning (strategy), Content, Production, Calendar, Metrics, Intelligence, Finance, Library, Administration (settings).
+- Sidebar (PROPOSAL unifying the two lists in the source, D-02): Home, CRM, Clients, Planning (strategy), Content, Production, Calendar, Metrics, Intelligence, Finance, Library, Administration (settings). *Superseded 2026-12-15 by D-53 and G-01: see [Sidebar and shell after the SocialMind simplification](#sidebar-and-shell-after-the-socialmind-simplification-2026-12-15) (NAV-021).*
 - Breadcrumbs on deep pages; tabs on the client page.
 - Side panels for short edits; full screen for strategy creation and content editing.
 - Clicking a number on the dashboard opens the module list already filtered.
@@ -31,8 +31,8 @@ updated: 2026-12-10
 ## Mobile (360–430 px)
 
 - Compact top bar with organization/client context; notifications in the header.
-- Bottom bar (PROPOSAL per source §18.1, D-03): Home · Clients · Calendar · Tasks · More ("Início · Clientes · Calendário · Tarefas · Mais"); other modules under More. The source §15.1 had "Alerts" as a tab instead; the proposal keeps alerts in the header.
-- Client page as tabs/segments: Summary, Strategy, Content, Metrics, Files, Approvals.
+- Bottom bar (PROPOSAL per source §18.1, D-03): Home · Clients · Calendar · Tasks · More ("Início · Clientes · Calendário · Tarefas · Mais"); other modules under More. The source §15.1 had "Alerts" as a tab instead; the proposal keeps alerts in the header. *Changed 2026-12-15 by G-01: Tasks is renamed Agenda (NAV-023).*
+- Client page as tabs/segments: Summary, Strategy, Content, Metrics, Files, Approvals. *Changed 2026-12-15 by D-67 and D-78: the MVP client record has three tabs (General, Social networks, Administrative) plus the Brand X-ray page ([SCR](screens.md)).*
 - Kanban → list by selectable status; tables → cards; filters in a drawer; calendar as daily/weekly agenda.
 - Post editor in steps: `Text → Media → Date/network → Review → Send for approval`.
 - Large, accessible approval buttons; summarized charts with details on tap.
@@ -66,16 +66,22 @@ with separate paths for existing users and prospective clients.
   The top bar contains section context, notifications, a single sun/moon theme
   button and an account menu containing account, security, language and POST logout.
   The theme button has an accessible action label and remembers the choice.
+  *Built; to change per D-53 and G-01: the groups become one flat list in the G-01 order
+  (NAV-021), and settings, audit log and companies move to the person menu (NAV-022).
+  The look stays the same.*
 - **NAV-018** Below 1024 px, a fixed bottom bar uses icons, text labels and an active
   state: Home, Clients, Calendar, Tasks, More. The client variant uses Approvals,
   Calendar, Files, Contact, More. More opens the full navigation drawer; Escape,
   close and backdrop dismiss it, focus stays inside while open and returns to the
   opener when dismissed. The bottom bar is hidden on desktop and public pages.
+  *Built; to change per G-01: Tasks becomes Agenda (NAV-023).*
 
 This implements the currently available module subset; it does not introduce the
 future sidebar destinations proposed above or resolve their full scope (D-02).
 
 ## Candidate sidebar from Beatriz's mockups (received 2026-12-01)
+
+*Superseded 2026-12-15 by D-53 and G-01 (sidebar), D-79 (Impulsionamentos becomes the Boosts item) and D-52 (MVP scope): D-35 no longer applies. Kept below as history; the binding list is NAV-021.*
 
 The mockups show twelve sidebar items in this order. **Status: decided 2026-12-01
 (D-35, answer 4A: 12 items; CRM and Biblioteca under Clientes; Automações out until P3),
@@ -113,7 +119,35 @@ English labels and routes below are PROPOSAL and follow the English-route rule.
 ### Candidate rules
 
 - **NAV-019** The sidebar MUST show only the items the user can open; the server MUST still block the routes (NAV-007, PRM-009).
-- **NAV-020** Nothing in the candidate list is built until D-35 is decided; the current shell stays as implemented under NAV-017.
+- **NAV-020** Nothing in the candidate list is built until D-35 is decided; the current shell stays as implemented under NAV-017. *Superseded 2026-12-15 by D-53: the sidebar to build is NAV-021.*
+
+## Sidebar and shell after the SocialMind simplification (2026-12-15)
+
+Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-14 Claude's calls; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.**
+
+- **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Dashboard, Clients, CRM, Finance, Onboarding, Team, Agenda, Brand X-ray, Board, Approvals, Calendar, Boosts, Reports. It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.)
+- **NAV-022** Settings, the audit log, companies (platform administrator only) and the account page MUST sit in the person menu at the bottom of the sidebar, not in the list. (G-01.)
+- **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Calendar, Agenda, More. More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
+- **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.)
+- **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
+
+| # | Item | Route (target, English) | Today | Who sees it ([PRM](../product/01-roles-permissions.md)) |
+| --- | --- | --- | --- | --- |
+| 1 | Dashboard | `/dashboard/` | Built (to change per D-65, [SCR-040](screens.md)) | All team roles |
+| 2 | Clients | `/clients` | Built | All team roles (assigned clients) |
+| 3 | CRM | `/crm/leads/` | Built; columns change per D-74 (route kept, G-35) | Owner; account manager with CRM access |
+| 4 | Finance | `/finance` | Not built | Owner only (D-38) |
+| 5 | Onboarding | `/onboarding` | Not built | Owner, account managers |
+| 6 | Team | `/accounts/team/` | Built (route kept, G-35) | Owner manages; team roles see profiles (G-24) |
+| 7 | Agenda | `/tasks/` | Tasks built; becomes the Agenda per D-72 (route kept, G-35) | All team roles |
+| 8 | Brand X-ray | `/clients/:id/xray` (the item opens it for the selected client, or a client picker; PROPOSAL) | Not built (briefing built) | Team roles with access to the client (G-27) |
+| 9 | Board | `/content/board/` | Built; columns change per D-54 (route kept, G-35) | All team roles |
+| 10 | Approvals | `/approvals` | Not built as a team screen | All team roles (assigned clients); the link panel only for the owner and account managers (POR-019) |
+| 11 | Calendar | `/content/calendar/` | Built; views change per D-73 (route kept, G-35) | All team roles |
+| 12 | Boosts | `/boosts` | Not built | Owner, account managers (G-25) |
+| 13 | Reports | `/reports` | Built | Per role matrix |
+
+Moving the built routes to the target paths is PROPOSAL (English-route rule); old paths redirect. Route names for the client side: [POR](../modules/client-portal.md) (`/portal`, `/review/<token>/`).
 
 ## Evidence
 
@@ -155,6 +189,25 @@ CLIENT PORTAL (restricted access)
            → Calendar → Results → Files
 ```
 
+MVP flow after the SocialMind simplification (2026-12-15, D-52; replaces the internal part above for the MVP):
+
+```text
+LOGIN (accounts activated by email, D-80)
+  └── DASHBOARD (today first)
+        ├── CLIENTS → Client record (General / Social networks / Administrative) → Brand X-ray
+        ├── CRM board → Contrato fechado → make a client → ONBOARDING checklist
+        ├── BOARD → Post (Information / Media links / Status + notes / Feedbacks)
+        │          → Aprovação → client review (portal or link) → Aprovado → Programado → Publicado
+        ├── APPROVALS → links panel, filters, grid or list
+        ├── CALENDAR (month / week / five days) → post quick preview
+        ├── AGENDA (people × days / month)
+        ├── FINANCE (owner) → entries, cash flow, annual view
+        ├── BOOSTS ledger
+        └── Person menu → Account / Settings / Audit / Companies
+
+APPROVAL LINK (/review/<token>/) → Waiting / Approved → Approve or request adjustment → chats
+```
+
 ## Acceptance criteria
 
 - [ ] Login and dashboard work on desktop and mobile without unnecessary horizontal scrolling.
@@ -163,8 +216,13 @@ CLIENT PORTAL (restricted access)
 - [ ] Calendar: month/week on desktop; daily agenda and compact filters on mobile.
 - [ ] Client context is kept while navigating and going back.
 - [ ] Forms, uploads, alerts and confirmations work by touch and keyboard.
+- [ ] The sidebar is one flat list in the NAV-021 order, showing only built items the person may open; a creative never sees Finance or Boosts (NAV-021).
+- [ ] Settings, audit log, companies and account are in the person menu (NAV-022).
+- [ ] The phone bottom bar shows Home, Clients, Calendar, Agenda, More (NAV-023).
+- [ ] The WhatsApp button shows bottom right for team users only, opens `wa.me` in a new tab, and is absent when `SUPPORT_WHATSAPP_NUMBER` is empty, in the portal and on the link page (NAV-025).
 
 ## Open decisions
 
-- D-02 Desktop sidebar items (see candidate list above; now D-35). D-03 Mobile bottom bar.
-- D-35 Candidate sidebar: CRM, Automações, Biblioteca, Impulsionamentos, simulador de feed. D-38 Financeiro visibility.
+- SocialMind simplification decided 2026-12-15: D-53 sidebar, D-66 WhatsApp support button; G-01, G-14 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- D-02 Desktop sidebar items and D-03 Mobile bottom bar: settled for the MVP by D-53 and G-01 (NAV-021, NAV-023).
+- D-35 Candidate sidebar: superseded 2026-12-15 by D-53 and G-01. D-38 Financeiro visibility: owner only (decided 2026-12-01).

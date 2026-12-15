@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.6
-updated: 2026-12-04
+version: 1.8
+updated: 2026-12-15
 ---
 
 # Conceito OS visual identity and design system
@@ -112,6 +112,41 @@ Consequence: lilac, nude pink and gray are **fill colors**. They MUST NOT be use
 - **DSG-009** Semantic status colors (success, warning, error, info) with accessible contrast, never conveying meaning by color alone. PROPOSAL.
 - **DSG-015** Internal CRUD screens use a shared visual language: a page header with grouped actions, readable-width forms with a distinct action footer, compact collapsible filter panels with an explicit reset action, bordered data-table containers that become labeled cards on phones, and dedicated workflow cards for board views. Existing permissions, filter URLs and server-side behavior remain authoritative.
 
+## Stage and tag colours (SocialMind simplification, 2026-12-15)
+
+Decided 2026-12-15: one colour per stage, the same on the board, calendar, badges and legend, always with the text label (plan section 2, accepted with D-52; D-54, D-72; [plan](../planning/simplification-socialmind.md)). **Our colours, not SocialMind's.** Pending Beatriz's confirmation. Not built.
+
+Changed 2026-12-15 by D-84 (answers 11A, 12A, 14A, Igor Lisboa): **one shared colour for all work columns, one colour per rule column**, Publicado moved to a dark blue so it no longer looks like Aprovado, and dark-theme values derived by Claude for the designer to approve or change (DLV-004). A failed publication is shown in Ajuste with Ajuste's colour (D-85), so there is no separate "Failed" colour on the board.
+
+The tokens are the existing `--status-*` in `web/static/css/app.css` (today used by the calendar, CAL-013); only `--status-published` changes value. No brand colour is added. The brand pink, teal-light, lilac, nude pink and gray stay fills only (DSG-014, contrast tables above).
+
+| Board column (kind) | Token | Light | On `#ffffff` | Dark (PROPOSAL) | On `#103f49` |
+| --- | --- | --- | --- | --- | --- |
+| Every work column: Cronograma, Revisão de copy, Copy aprovada, Gravação, Edição, Design, Revisão, and columns the agency adds | `--status-production` | `#3f7f8f` | 4.5:1 | `#5fb8c8` | 5.0:1 |
+| Aprovação (client approval) | `--status-client` | `#d9557f` | 3.8:1 | `#f59ad8` | 5.7:1 |
+| Ajuste (adjustment), including "Publishing failed" (D-85) | `--status-changes` (and `--status-failed`, same value) | `#8a1c3a` | 9.1:1 | `#ff8a8a` | 5.1:1 |
+| Aprovado (approved) | `--status-approved` | `#2f7d5b` | 5.0:1 | `#6fd19f` | 6.2:1 |
+| Programado (scheduled) | `--status-scheduled` | `#a86b10` | 4.4:1 | `#f0b45a` | 6.2:1 |
+| Publicado (published) | `--status-published` | `#2b5bb5` (was `#1f6b4f`) | 6.4:1 | `#9db8f5` | 5.8:1 |
+| Unset | `--status-draft` | `#7d9296` | 3.3:1 | `#a9bcc0` | 5.8:1 |
+
+| Agenda tag | Token | Light | Dark (PROPOSAL) | On `#103f49` |
+| --- | --- | --- | --- | --- |
+| Planejamento (`planning`) | `--status-planned` | `#103f49` | `#d6eef2` | 9.5:1 |
+| Arte (`art`) | `--status-review` | `#6b5aa8` | `#b9a8f0` | 5.4:1 |
+| Captação (`capture`) | `--status-production` | `#3f7f8f` | `#5fb8c8` | 5.0:1 |
+| Edição (`editing`) | `--status-draft` | `#7d9296` | `#a9bcc0` | 5.8:1 |
+| Aprovação (`approval`) | `--status-client` | `#d9557f` | `#f59ad8` | 5.7:1 |
+| Programação (`scheduling`) | `--status-scheduled` | `#a86b10` | `#f0b45a` | 6.2:1 |
+
+Ratios computed 2026-12-15 with the WCAG 2.x formula against the card surface of each theme (`#ffffff` light, `#103f49` dark). All pass 3:1 for non-text UI. Done, open and overdue tasks use the same values as approved, planned and changes. In the dark theme, Aprovação (magenta) and Ajuste (coral red) are kept apart by hue; Aprovado (green) and Publicado (blue) likewise. The text label is always shown, so colour is never the only cue (DSG-014).
+
+For the designer (DLV-004): approve or change the light Publicado blue and every dark value above.
+
+- **DSG-016** Each board column MUST have one colour token, used the same on the board, calendar chips ([CAL-015](../modules/calendar-seasonal.md)), dashboard counters, badges and legend, and MUST always show its text label next to the colour (DSG-014). The colour follows the column's kind, so a renamed column keeps its colour, and all work columns share one colour (D-84). Mapping: the table above; the designer approves the dark values and the Publicado blue.
+- **DSG-017** Each of the six agenda tags MUST have one colour token, shown with the tag's name ([CAL-023](../modules/calendar-seasonal.md)). Mapping: the table above; the designer approves the dark values.
+- **DSG-018** Stage and tag colours MUST be tokens with light and dark values, and each MUST reach 3:1 against the card surface in both themes before release (DSG-003). Brand pink, teal-light, lilac, nude pink and gray MUST NOT be used as a stage or tag colour.
+
 ## Visual reference
 
 Evidence for DSG-010: the shared templates in `web/templates/components/` and
@@ -138,3 +173,4 @@ the table card labels and form/filter layout are CSS-responsive at 760 px.
 - D-32 Product name (Conceito OS or MídiaOS).
 - D-33 Which visual identity is binding (approved lilac direction, MídiaOS candidate, or a separate agency brand).
 - D-34 Font pair (Playfair Display + Montserrat, or Plus Jakarta Sans + Inter).
+- SocialMind simplification decided 2026-12-15: D-52 layout patterns (stage colours), D-54 board columns, D-72 agenda tags ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. Colours decided by D-84 (2026-12-15); the designer approves the dark values and the Publicado blue (DLV-004).

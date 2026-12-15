@@ -31,14 +31,15 @@ Source of truth for **Conceito OS** (Conceito Co). Derived from the product spec
 | [modules/client-portal.md](modules/client-portal.md) | POR | MVP / P2 |
 | [modules/notifications.md](modules/notifications.md) | NTF | MVP / P3 |
 | [modules/crm-prospecting.md](modules/crm-prospecting.md) | CRM | MVP basic / P2 (D-01) |
-| [modules/proposals-contracts-onboarding.md](modules/proposals-contracts-onboarding.md) | ONB | MVP basic / P2 (D-01) |
+| [modules/proposals-contracts-onboarding.md](modules/proposals-contracts-onboarding.md) | ONB | MVP basic + onboarding checklists / P2 (D-01, D-75) |
 | [modules/metrics-reports.md](modules/metrics-reports.md) | MET | MVP manual / P2 (D-01) |
 | [modules/diagnosis-strategy.md](modules/diagnosis-strategy.md) | STR | P2 |
 | [modules/brand-identity.md](modules/brand-identity.md) | BRD | P2 |
-| [modules/agency-finance.md](modules/agency-finance.md) | FIN | P2 |
+| [modules/agency-finance.md](modules/agency-finance.md) | FIN | MVP / P2 (D-68) |
 | [modules/social-integrations.md](modules/social-integrations.md) | INT | P2 |
 | [modules/ai-intelligence.md](modules/ai-intelligence.md) | AI | P2 / P3 |
 | [modules/automations.md](modules/automations.md) | AUT | P3 |
+| [modules/paid-boosts.md](modules/paid-boosts.md) | BST | MVP (D-79) |
 | [modules/saas-billing.md](modules/saas-billing.md) | BIL | P4 |
 
 ### UX
@@ -63,10 +64,12 @@ Source of truth for **Conceito OS** (Conceito Co). Derived from the product spec
 
 | File | Content |
 | --- | --- |
-| [planning/roadmap.md](planning/roadmap.md) | Phases 1–4 and suggested MVP build order |
+| [planning/roadmap.md](planning/roadmap.md) | Phases 1–4 |
+| [planning/delivery-plan.md](planning/delivery-plan.md) | Ordered, item-by-item delivery checklist for every phase |
 | [planning/mvp-acceptance.md](planning/mvp-acceptance.md) | MVP acceptance checklist |
 | [planning/risks-open-decisions.md](planning/risks-open-decisions.md) | Risks and pending decisions (D-NN) |
 | [planning/engineering-deliverables.md](planning/engineering-deliverables.md) | Next engineering artifacts |
+| [planning/simplification-socialmind.md](planning/simplification-socialmind.md) | SocialMind review: comparison, decisions D-52..D-80, Claude's gap calls G-01..G-28 |
 
 ### Meta
 

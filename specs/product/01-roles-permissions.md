@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.4
-updated: 2026-12-10
+version: 1.6
+updated: 2026-12-15
 ---
 
 # Roles and permissions
@@ -42,6 +42,47 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 
 "If permitted", "not by default" and "limited, configurable" are per-member permission flags set by the owner. Their exact granularity is D-16.
 
+## Matrix additions: SocialMind simplification (2026-12-15)
+
+Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN) in the [simplification plan](../planning/simplification-socialmind.md) sections 3 and 4. Pending Beatriz's confirmation. Not built. The module specs own the behaviour; this table owns only who may do it.
+
+"Assigned" always means the clients the person has access to (client wall, [SEC-017](../technical/security-privacy.md)). Owners see every client of their organization. The last column is a person who opens a client's approval link without signing in ([POR](../modules/client-portal.md), D-61, G-10); it is not a role.
+
+| Resource / action | Owner/admin | Account manager | Creative/collab. | Freelancer | End client | Approval-link visitor |
+| --- | --- | --- | --- | --- | --- | --- |
+| Board columns: add, rename, reorder, remove, "Restore standard columns" ([PRO](../modules/production-approval.md), D-54) | Yes | No | No | No | No | No |
+| Drag a card between work columns, Unset included (D-55, G-04) | Yes | Assigned | Assigned | Assigned posts only | No | No |
+| Drag a card into or out of a non-work column, e.g. into Aprovação to send it to the client (G-04, PRO-035) | Yes | Assigned | No | No | No | No |
+| Move a card by hand into Ajuste or Aprovado, with a written reason; a manual approval names the client approver(s) (D-55, G-03) | Yes | Assigned | No | No | No | No |
+| Drag into Programado or Publicado (G-05) | Yes | Assigned, with the schedule permission | No | No | No | No |
+| Approval link: copy, revoke, regenerate; see link history and access log (G-09, POR-019, POR-022) | Yes | Assigned | No | No | No | No |
+| Client approval settings: approval required, without login, rule, link expiry (D-61, D-62, G-30) | Yes | Assigned | No | No | No | No |
+| Approve or request an adjustment through the link (D-61, G-08) | — | — | — | — | Signs in instead when the client needs a login | Own link's client only, when "Allow approval without login" is ticked |
+| Post chat and client general chat: read and write (D-63, G-11) | Yes | Assigned | Assigned | Assigned posts only | Own client | Own link's client only |
+| Edit or delete a chat message (G-11) | Own messages | Own messages | Own messages | Own messages | Own messages | No |
+| Internal notes on a post (D-60, D-63) | Yes | Assigned | Assigned | Assigned posts only | No | No |
+| Client record, General and Social networks tabs (D-67, G-15) | Edit | Edit, assigned | View, assigned | No | No | No |
+| Client record, Administrative tab: plan, fee, contract, due day (G-15, D-38) | Yes | No | No | No | No | No |
+| Finance: entries, recurring entries, categories, opening balance, cash flow, annual view ([FIN](../modules/agency-finance.md), D-38, D-68 to D-71) | Yes | No | No | No | No | No |
+| Paid boosts ledger: view and edit ([BST](../modules/paid-boosts.md), D-79, G-25) | Yes | Assigned | No | No | No | No |
+| Onboarding and offboarding: tick a step, add a note or a custom step ([ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23) | Yes | Assigned | No | No | No | No |
+| Start offboarding (G-23) | Yes | No | No | No | No | No |
+| Brand X-ray and its action plan: view and edit ([CLI](../modules/clients-briefing.md), D-78, G-27) | Yes | Assigned | Assigned | View, relevant materials only | No | No |
+| Team agenda tasks: create, edit, tick done ([CAL](../modules/calendar-seasonal.md), D-72, G-20) | Yes | Assigned clients and tasks without a client | Assigned clients and tasks without a client | Own tasks only | No | No |
+| People profile: edit ([AUTH](../modules/auth-organization.md), D-76, G-24) | Own and anyone's | Own | Own | Own | Own | No |
+| People profile: view team members' phone and birthday (G-24) | Yes | Yes | Yes | Yes | No | No |
+| People profile: view client people's profiles (G-24) | Yes | Assigned | Assigned | Assigned | Own | No |
+| Resend an activation email (D-80, G-26) | Yes | No | No | No | No | No |
+| WhatsApp support button (D-66, G-14) | Sees it | Sees it | Sees it | Sees it | No | No |
+| Move a lead on the CRM board (D-74) | Yes | Only with CRM access (D-16) | No | No | No | No |
+
+Notes:
+
+- **Board column configuration is owner only.** G-02 does not say who configures columns; Claude's call on 2026-12-15 (owner only, like "Configure agency, team and plans"). PROPOSAL, steerable.
+- **Agenda tasks keep today's task rule** (team roles; a freelancer sees only their own tasks). G-20 only moves tasks; it does not change who may use them. PROPOSAL reading by Claude.
+- **Onboarding custom steps** follow the same people as ticking (G-23 names only ticking). PROPOSAL.
+- **Account manager on the client record:** today an account manager edits clients they can see (AUTH capability `CREATE_CLIENT`); only the Administrative tab becomes owner only (G-15).
+
 ## Job functions → roles (PROPOSAL, D-20)
 
 Use cases name job functions that are not roles. Until D-20 is settled:
@@ -65,6 +106,16 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - **PRM-008** Least privilege: "not by default" permissions change only through explicit owner configuration.
 - **PRM-009** The UI hides unauthorized modules, and the server blocks them too.
 - **PRM-010** Every permission change MUST be audited (who, what, when, before/after).
+- **PRM-011** The access screen (team page) MUST show a short role legend, one line per role (D-77, answer 26A, 2026-12-15; pending Beatriz's confirmation). Wording PROPOSAL, translated in the UI:
+  - Owner / admin: everything in the company, including finance, team and settings.
+  - Account manager: the clients they are given; sends posts to the client and approves internally.
+  - Creative / collaborator: creates and edits posts for the clients they are given.
+  - Invited freelancer: only the posts and tasks assigned to them.
+  - End client: their own brand's posts, approvals, chats and reports.
+- **PRM-012** Every row added on 2026-12-15 MUST keep the client wall ([SEC-017](../technical/security-privacy.md)): counts, lists, chats, profiles, birthdays and notifications include only clients the person can see, and another client's data is answered as not found (G-13, G-24).
+- **PRM-013** An approval-link visitor MUST reach only the link's own client, and only what G-10 lists (posts waiting for approval and approved ones, the post chat and the general chat). The rule is owned by [POR](../modules/client-portal.md); the server enforces it on every request (D-61, D-62, G-10).
+- **PRM-014** Only the owner and the client's account managers MAY move a card into or out of a non-work column (Aprovação, Ajuste, Aprovado, Programado, Publicado); creatives and freelancers MAY move cards only between work columns, and from Ajuste back into a work column to do the adjustment (G-04, G-33; detail in [PRO-035](../modules/production-approval.md)). The server MUST reject any other move.
+- **PRM-015** Finance and the client record's Administrative tab MUST be owner only (D-38, G-15). The client approval settings are edited by the owner and the client's account managers (G-30 Claude's call, [CLI-018](../modules/clients-briefing.md)). An account manager's request for them is answered as forbidden.
 
 ## Acceptance criteria
 
@@ -73,9 +124,14 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - [ ] An automated test proves a user cannot read a client in the same tenant they aren't assigned to.
 - [ ] A freelancer only sees assigned tasks/files.
 - [ ] An end client never sees margins, internal prices or other clients' data.
+- [ ] A test proves a creative or freelancer cannot move a card into Aprovação, Ajuste or Aprovado, even by a direct request (PRM-014).
+- [ ] A test proves an account manager gets forbidden on finance and the Administrative tab, and can edit the approval settings of an assigned client only (PRM-015).
+- [ ] A test proves an approval-link visitor cannot reach another client, the X-ray, reports or finance (PRM-013).
+- [ ] The team page shows the role legend in English and pt-BR (PRM-011).
 
 ## Open decisions
 
+- SocialMind simplification decided 2026-12-15: D-54, D-55, D-61 to D-63, D-66, D-67, D-68, D-72, D-74 to D-80; G-02 to G-04, G-09, G-10, G-13 to G-15, G-20, G-23 to G-27 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. Board column configuration being owner only is Claude's call (not in G-02).
 - D-16 Permission flag granularity.
 - D-20 Job function → role mapping.
 - D-38 Financeiro visibility: decided 2026-12-01 (answer 7A) — owner/admin only. Pending Beatriz's confirmation. Code not yet changed.
