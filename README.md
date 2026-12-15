@@ -260,8 +260,8 @@ creates the account as a superuser (for `/admin/`) and makes the user the owner 
 the default organization, so the same login works in the app. Sign in with the
 email address on the login page.
 
-To change the administrator's password, set the new `INITIAL_ADMIN_PASSWORD` and run
-`python manage.py create_initial_admin --reset-password`.
+No password is set by the command. The administrator gets an activation email and sets
+their own password from the link (valid 7 days, single use).
 
 ### Email (SMTP) and password recovery
 
@@ -325,7 +325,6 @@ All configuration comes from environment variables. See `config/settings/base.py
 | `DEFAULT_FROM_EMAIL` | No | `Conceito OS <no-reply@conceito.com.br>` | Sender address. |
 | `SITE_URL` | No | `http://127.0.0.1:8080` | Public address of the site, used in email links. |
 | `INITIAL_ADMIN_EMAIL` | For the admin command | empty | Email of the first administrator. |
-| `INITIAL_ADMIN_PASSWORD` | For the admin command | empty | Its password. Never commit it. |
 | `INITIAL_ADMIN_NAME` | No | `Administrador` | Display name. |
 | `INITIAL_ADMIN_ORGANIZATION` | No | `Conceito Co` | Organization the admin owns. |
 

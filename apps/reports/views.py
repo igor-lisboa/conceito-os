@@ -13,6 +13,7 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.timezones import company_today
 
 from .models import EXPECTED_METRICS, Metric, MetricEntry, Platform
 
@@ -59,7 +60,7 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
         except ValueError:
             chosen = None
         client = (clients.filter(pk=chosen).first() if chosen else None) or clients.first()
-        month = _parse_month(self.request.GET.get("month", "")) or dt.date.today().replace(day=1)
+        month = _parse_month(self.request.GET.get("month", "")) or company_today(membership.organization).replace(day=1)
 
         rows = []
         if client is not None:

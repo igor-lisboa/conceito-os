@@ -1,17 +1,28 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n birthdays %}
 
 {% block title %}{% trans "Team" %} · MídiaOS{% endblock %}
 
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Team" %}</h1></div><div class="page-actions"><a class="button button-primary" href="{% url 'team_invite' %}">{% trans "Invite person" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
+  <section class="role-legend" aria-labelledby="role-legend-title">
+    <h2 id="role-legend-title" class="visually-hidden">{% trans "Roles" %}</h2>
+    <ul>
+      <li><strong>{% trans "Owner / admin" %}</strong>: {% trans "everything in the company, including finance, team and settings." %}</li>
+      <li><strong>{% trans "Account manager" %}</strong>: {% trans "the clients they are given; sends posts to the client and approves internally." %}</li>
+      <li><strong>{% trans "Creative / collaborator" %}</strong>: {% trans "creates and edits posts for the clients they are given." %}</li>
+      <li><strong>{% trans "Invited freelancer" %}</strong>: {% trans "only the posts and tasks assigned to them." %}</li>
+      <li><strong>{% trans "End client" %}</strong>: {% trans "their own brand's posts, approvals, chats and reports." %}</li>
+    </ul>
+  </section>
+
   <div class="table-shell"><table class="data-table">
     <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th></th></tr></thead>
     <tbody>
       {% for member in members %}
         <tr>
-          <td data-label="{% trans 'Email' %}"><div class="entity-cell"><span class="entity-avatar">{{ member.user.email|first|upper }}</span><strong>{{ member.user.email }}</strong></div></td>
+          <td data-label="{% trans 'Email' %}"><div class="entity-cell"><span class="entity-avatar">{{ member.user.email|first|upper }}</span><strong>{{ member.user.email }}</strong>{% birthday_marker member %}</div></td>
           <td data-label="{% trans 'Role' %}"><span class="state-badge">{{ member.get_role_display }}</span></td>
           <td data-label="{% trans 'Clients' %}">
             {% if member.role == 'owner' %}{% trans "All clients" %}{% else %}
@@ -34,6 +45,14 @@
           </td>
           <td class="row-actions" data-label="{% trans 'Action' %}">
             <a class="button button-secondary button-small" href="{% url 'team_edit' member.pk %}">{% trans "Edit" %}</a>
+            <a class="button button-secondary button-small" href="{% url 'team_profile' member.pk %}">{% trans "Profile" %}</a>
+            {% if not member.user.has_usable_password %}
+              <form method="post" action="{% url 'team_resend_activation' member.pk %}">
+                {% csrf_token %}
+                <span class="state-badge">{% trans "Waiting for activation" %}</span>
+                <button class="link-button">{% trans "Resend activation email" %}</button>
+              </form>
+            {% endif %}
             {% if member.pk != request.membership.pk %}
               <form method="post" action="{% url 'team_remove' member.pk %}">
                 {% csrf_token %}

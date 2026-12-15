@@ -43,6 +43,7 @@ class OrganizationCreateTests(TestCase):
         self.assertEqual(owner.first_name, "Bruno")
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("bruno@example.com", mail.outbox[0].to)
+        self.assertIn("/accounts/activate/", mail.outbox[0].body)  # the owner sets their own password (D-80)
 
     def test_platform_admin_is_not_made_a_member(self):
         self.client.force_login(self.platform_admin)

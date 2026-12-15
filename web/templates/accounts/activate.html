@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Set your password" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% trans "Set your password" %}</h1><p>{% trans "Choose a password for your account. Only you know it." %}</p></div></div>
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save password" %}</button></div>
+  </form>
+{% endblock %}

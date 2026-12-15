@@ -273,6 +273,96 @@ def add_missing(catalog):
     return added
 
 
+# Profile, time zones and birthdays (D-76, D-86, D-89, AUTH-037 to AUTH-047)
+NEW.update({
+    "Your profile in this company": "Seu perfil nesta empresa",
+    "Job title, birthday, phone and notes. The birthday is only the day and month.": "Cargo, aniversário, telefone e observações. O aniversário é só dia e mês.",
+    "Job title": "Cargo",
+    "Job title (other)": "Cargo (outro)",
+    "Not set": "Não definido",
+    "Director": "Diretor",
+    "Operations head": "Head de operações",
+    "Content head": "Head de conteúdo",
+    "Customer service": "Atendimento",
+    "Customer service assistant": "Assistente de atendimento",
+    "Social media": "Social media",
+    "Content planning": "Planejamento de conteúdo",
+    "Designer": "Designer",
+    "Videomaker": "Videomaker",
+    "Video editor": "Editor de vídeos",
+    "Photographer": "Fotógrafo",
+    "Audiovisual producer": "Produtor audiovisual",
+    "Other": "Outro",
+    "Type the job title, or pick one from the list.": "Digite o cargo ou escolha um da lista.",
+    "Birthday: day": "Aniversário: dia",
+    "Birthday: month": "Aniversário: mês",
+    "Enter both the day and the month, or leave both empty.": "Informe o dia e o mês, ou deixe os dois vazios.",
+    "That day does not exist in that month.": "Esse dia não existe nesse mês.",
+    "Responsibilities": "Responsabilidades",
+    "Phone": "Telefone",
+    "Profile saved.": "Perfil salvo.",
+    "Time zone": "Fuso horário",
+    "Use the company's time zone": "Usar o fuso horário da empresa",
+    "Dates and times are shown in this zone. Leave it empty to use the company's zone.": "Datas e horários aparecem neste fuso. Deixe vazio para usar o fuso da empresa.",
+    "São Paulo, Rio, Belo Horizonte (Brasília)": "São Paulo, Rio, Belo Horizonte (Brasília)",
+    "Fortaleza, Salvador, Recife": "Fortaleza, Salvador, Recife",
+    "Fernando de Noronha": "Fernando de Noronha",
+    "Birthday today": "Aniversário hoje",
+    "Happy birthday!": "Feliz aniversário!",
+    "Stop for today": "Parar por hoje",
+    "Differences are marked in the Status column.": "As diferenças aparecem na coluna Status.",
+    "Search time zones": "Buscar fusos horários",
+    "Type a city or a country, e.g. Lisbon": "Digite uma cidade ou um país, ex.: Lisboa",
+    "%(count)d time zones shown": "%(count)d fusos horários exibidos",
+    "Your browser is set to %(zone)s.": "Seu navegador está em %(zone)s.",
+    "Use this zone": "Usar este fuso",
+    "Profile": "Perfil",
+    # Activation (D-80, G-26, AUTH-032 to AUTH-036)
+    "Set your password": "Defina sua senha",
+    "Choose a password for your account. Only you know it.": "Escolha uma senha para sua conta. Só você a conhece.",
+    "Save password": "Salvar senha",
+    "This link is no longer valid": "Este link não é mais válido",
+    "The link has expired or was already used. Ask the person who invited you to send a new one.": "O link expirou ou já foi usado. Peça a quem convidou você que envie um novo.",
+    "Go to sign-in": "Ir para o login",
+    "Waiting for activation": "Aguardando ativação",
+    "Resend activation email": "Reenviar e-mail de ativação",
+    "Activation email sent.": "E-mail de ativação enviado.",
+    "Your password is set. Sign in with your email.": "Sua senha foi definida. Entre com seu e-mail.",
+    "Create your password with this link. It works once and expires in 7 days:": "Crie sua senha com este link. Ele funciona uma vez e expira em 7 dias:",
+    "This person has already set a password.": "Esta pessoa já definiu uma senha.",
+    # Client list (DLV-020, CLI-009, CLI-013)
+    "Counters": "Contadores",
+    "total": "total",
+    "active": "ativos",
+    "inactive": "inativos",
+    "Search clients": "Buscar clientes",
+    "Search by client, contact or niche": "Busque por cliente, contato ou nicho",
+    "Search": "Buscar",
+    "Clear filters": "Limpar filtros",
+    "Show": "Mostrar",
+    "All": "Todos",
+    "Active": "Ativos",
+    "Inactive": "Inativos",
+    "Logo of %(name)s": "Logo de %(name)s",
+    "Approval required": "Aprovação obrigatória",
+    "Approval not required": "Aprovação não obrigatória",
+    "No clients match these filters.": "Nenhum cliente corresponde a estes filtros.",
+    "Contact person": "Pessoa de contato",
+    "Niche": "Nicho",
+    "Logo link": "Link do logo",
+    "A link to the logo image. The logo file itself is not uploaded here.": "Link para a imagem do logo. O arquivo do logo não é enviado aqui.",
+    # Support button and role legend (D-66, D-77, AUTH-042, PRM-011)
+    "Support on WhatsApp": "Suporte pelo WhatsApp",
+    "opens in a new tab": "abre em uma nova aba",
+    "Roles": "Papéis",
+    "everything in the company, including finance, team and settings.": "tudo da empresa, incluindo financeiro, equipe e configurações.",
+    "the clients they are given; sends posts to the client and approves internally.": "os clientes que recebem; envia posts ao cliente e aprova internamente.",
+    "creates and edits posts for the clients they are given.": "cria e edita posts dos clientes que recebe.",
+    "only the posts and tasks assigned to them.": "só os posts e tarefas atribuídos a elas.",
+    "their own brand's posts, approvals, chats and reports.": "posts, aprovações, chats e relatórios da própria marca.",
+})
+
+
 def strings_in_templates():
     found = set()
     for path in (ROOT / "web" / "templates").rglob("*.html"):
@@ -303,3 +393,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

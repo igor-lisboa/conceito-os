@@ -24,6 +24,7 @@ from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
+from apps.core.timezones import company_today
 from apps.tasks.queries import visible_tasks
 
 from .composition import build_content_service
@@ -161,7 +162,7 @@ def _calendar_tasks(membership, filters, month):
     if values.get("owner"):
         queryset = queryset.filter(owner=values["owner"])
 
-    today = timezone.localdate()
+    today = company_today(membership.organization)
     tasks = list(queryset)
     for task in tasks:
         task.kind = "task"
@@ -189,7 +190,8 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
         membership = self.request.membership
         actor = actor_for(membership)
         filters = PlanningFilterForm(self.request.GET or None, membership=membership, show_state=True)
-        month = _month_start(self.request.GET.get("month", "")) or timezone.localdate().replace(day=1)
+        today = company_today(membership.organization)
+        month = _month_start(self.request.GET.get("month", "")) or today.replace(day=1)
 
         # Local time boundaries, so "a day" means the organization's day.
         start = timezone.make_aware(dt.datetime.combine(month, dt.time.min))

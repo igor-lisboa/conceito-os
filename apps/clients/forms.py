@@ -17,6 +17,15 @@ class ClientForm(forms.Form):
         label=_("Contact email"),
         help_text=_("The brand's own address. The people who approve are added on the client page."),
     )
+    contact_name = forms.CharField(required=False, max_length=120, label=_("Contact person"))
+    phone = forms.CharField(required=False, max_length=30, label=_("Phone"))
+    niche = forms.CharField(required=False, max_length=120, label=_("Niche"))
+    logo_url = forms.URLField(
+        required=False,
+        max_length=500,
+        label=_("Logo link"),
+        help_text=_("A link to the logo image. The logo file itself is not uploaded here."),
+    )
     client_approval_required = forms.BooleanField(
         required=False,
         initial=True,

@@ -2,7 +2,7 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.6
+version: 1.7
 updated: 2026-12-15
 ---
 
@@ -106,7 +106,7 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - **PRM-008** Least privilege: "not by default" permissions change only through explicit owner configuration.
 - **PRM-009** The UI hides unauthorized modules, and the server blocks them too.
 - **PRM-010** Every permission change MUST be audited (who, what, when, before/after).
-- **PRM-011** The access screen (team page) MUST show a short role legend, one line per role (D-77, answer 26A, 2026-12-15; pending Beatriz's confirmation). Wording PROPOSAL, translated in the UI:
+- **PRM-011** The access screen (team page) MUST show a short role legend, one line per role (D-77, answer 26A, 2026-12-15; pending Beatriz's confirmation). Built 2026-12-15 (DLV-013): `apps/accounts/tests/test_support_and_legend.py`. Wording PROPOSAL, translated in the UI:
   - Owner / admin: everything in the company, including finance, team and settings.
   - Account manager: the clients they are given; sends posts to the client and approves internally.
   - Creative / collaborator: creates and edits posts for the clients they are given.

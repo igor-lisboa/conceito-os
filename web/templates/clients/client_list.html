@@ -7,21 +7,52 @@
     {% if can_edit %}<div class="page-actions"><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}{% include 'components/icon.html' with name='arrow' %}</a></div>{% endif %}
   </div>
 
+  <ul class="client-counters" aria-label="{% trans 'Counters' %}">
+    <li><strong>{{ counts.total }}</strong> {% trans "total" %}</li>
+    <li><strong>{{ counts.active }}</strong> {% trans "active" %}</li>
+    <li><strong>{{ counts.inactive }}</strong> {% trans "inactive" %}</li>
+  </ul>
+
+  <form method="get" class="client-search" role="search">
+    <label for="client-search-input" class="visually-hidden">{% trans "Search clients" %}</label>
+    <input id="client-search-input" type="search" name="q" value="{{ query }}" placeholder="{% trans 'Search by client, contact or niche' %}">
+    <input type="hidden" name="status" value="{{ status }}">
+    <button class="button-secondary button-small">{% trans "Search" %}</button>
+    {% if filtered %}<a class="button-secondary button-small" href="{% url 'client_list' %}">{% trans "Clear filters" %}</a>{% endif %}
+  </form>
+
+  <nav class="chips" aria-label="{% trans 'Show' %}">
+    <a class="chip{% if status == 'all' %} is-active{% endif %}" href="?status=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'all' %}aria-current="page"{% endif %}>{% trans "All" %}</a>
+    <a class="chip{% if status == 'active' %} is-active{% endif %}" href="?status=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'active' %}aria-current="page"{% endif %}>{% trans "Active" %}</a>
+    <a class="chip{% if status == 'inactive' %} is-active{% endif %}" href="?status=inactive{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'inactive' %}aria-current="page"{% endif %}>{% trans "Inactive" %}</a>
+  </nav>
+
   {% if clients %}
-    <div class="table-shell"><table class="data-table">
-      <thead><tr><th>{% trans "Brand" %}</th><th>{% trans "Client approval" %}</th><th></th></tr></thead>
-      <tbody>
-        {% for client in clients %}
-          <tr>
-            <td data-label="{% trans 'Brand' %}"><a class="entity-cell" href="{% url 'client_detail' client.pk %}"><span class="entity-avatar">{{ client.name|first|upper }}</span><strong>{{ client.name }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></td>
-            <td data-label="{% trans 'Client approval' %}">
-              <span class="approval-status {% if client.client_approval_required %}is-on{% else %}is-off{% endif %}">{% if client.client_approval_required %}{% trans "Required" %}{% else %}{% trans "Not required" %}{% endif %}</span>
-            </td>
-            <td class="row-actions" data-label="{% trans 'Action' %}">{% if can_edit %}<a class="button button-secondary button-small" href="{% url 'client_edit' client.pk %}">{% trans "Edit" %}</a>{% endif %}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table></div>
+    <ul class="client-cards">
+      {% for client in clients %}
+        <li class="client-card card{% if client.archived_at %} is-inactive{% endif %}">
+          <a class="client-card-link" href="{% url 'client_detail' client.pk %}">
+            {% if client.logo_url %}
+              <img class="client-logo" src="{{ client.logo_url }}" alt="{% blocktrans with name=client.name %}Logo of {{ name }}{% endblocktrans %}" loading="lazy" referrerpolicy="no-referrer">
+            {% else %}
+              <span class="entity-avatar" aria-hidden="true">{{ client.name|first|upper }}</span>
+            {% endif %}
+            <span class="client-card-body">
+              <strong>{{ client.name }}</strong>
+              {% if client.contact_name %}<span>{{ client.contact_name }}</span>{% endif %}
+              {% if client.niche %}<span class="client-niche">{{ client.niche }}</span>{% endif %}
+            </span>
+          </a>
+          <div class="client-card-meta">
+            {% if client.archived_at %}<span class="state-badge">{% trans "Inactive" %}</span>{% endif %}
+            <span class="approval-status {% if client.client_approval_required %}is-on{% else %}is-off{% endif %}">{% if client.client_approval_required %}{% trans "Approval required" %}{% else %}{% trans "Approval not required" %}{% endif %}</span>
+            {% if can_edit %}<a class="button button-secondary button-small" href="{% url 'client_edit' client.pk %}">{% trans "Edit" %}</a>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif filtered %}
+    <div class="card empty-state"><h2>{% trans "No clients match these filters." %}</h2><a class="button button-secondary" href="{% url 'client_list' %}">{% trans "Clear filters" %}</a></div>
   {% else %}
     <div class="card empty-state">{% include 'components/icon.html' with name='users' %}<h2>{% trans "No clients available for you yet." %}</h2>{% if can_edit %}<a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}</a>{% endif %}</div>
   {% endif %}

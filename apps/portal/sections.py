@@ -16,6 +16,7 @@ from apps.accounts.permissions import Capability
 from apps.clients.models import BrandAsset
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
+from apps.core.timezones import company_today
 from apps.production.queries import visible_content
 from apps.reports.models import EXPECTED_METRICS, MetricEntry, Platform
 
@@ -26,7 +27,7 @@ class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        today = timezone.localdate()
+        today = company_today(self.request.membership.organization)
         items = (
             visible_content(actor_for(self.request.membership))
             .filter(scheduled_for__isnull=False, scheduled_for__gte=timezone.now() - dt.timedelta(days=1))
@@ -48,7 +49,7 @@ class PortalResultsView(CapabilityRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        month = timezone.localdate().replace(day=1)
+        month = company_today(self.request.membership.organization).replace(day=1)
         blocks = []
         for client in visible_clients(self.request.membership):
             values = {

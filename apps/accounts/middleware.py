@@ -36,9 +36,17 @@ def get_active_membership(request):
     return memberships[0]
 
 
-class OrganizationTimezoneMiddleware:
-    """Show and enter dates in the active organization's time zone.
+def viewer_zone_name(user, membership):
+    """The time zone a person sees: their own when set (AUTH-045), otherwise the company's (AUTH-046)."""
+    if user is not None and getattr(user, "is_authenticated", False) and user.timezone:
+        return user.timezone
+    return membership.organization.timezone
 
+
+class OrganizationTimezoneMiddleware:
+    """Show and enter dates in the viewer's time zone (D-89, AUTH-046).
+
+    The person's own zone is used when they set one, otherwise the active organization's.
     Times are stored in UTC; this only changes how they are displayed and typed.
     """
 
@@ -51,7 +59,7 @@ class OrganizationTimezoneMiddleware:
             timezone.deactivate()
         else:
             try:
-                timezone.activate(ZoneInfo(membership.organization.timezone))
+                timezone.activate(ZoneInfo(viewer_zone_name(getattr(request, "user", None), membership)))
             except (ZoneInfoNotFoundError, ValueError):
                 timezone.activate(ZoneInfo("UTC"))
         return self.get_response(request)

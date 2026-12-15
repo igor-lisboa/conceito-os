@@ -2,7 +2,7 @@
 
 {% blocktrans with org=organization %}Organization: {{ org }}{% endblocktrans %}
 
-{% trans "Create your password with this link. It works once and expires in 24 hours:" %}
+{% trans "Create your password with this link. It works once and expires in 7 days:" %}
 {{ link }}
 
 {% trans "Then sign in with your email address on the sign-in page." %}

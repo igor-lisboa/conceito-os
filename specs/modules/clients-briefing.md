@@ -2,7 +2,7 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.7
+version: 1.8
 updated: 2026-12-15
 ---
 
@@ -76,6 +76,8 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 
 ## Evidence
 
+- Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact and niche, client wall in the counters: `apps/clients/tests/test_client_list.py`. *Not yet: the network icons on cards (they come from the social networks tab, DLV-021); CLI-014 tabs are DLV-021.*
+- General fields `contact_name`, `phone`, `niche`, `logo_url` (CLI-014 General tab fields): `apps/clients/tests/test_client_list.py` (`ClientGeneralFieldsTests`).
 - Client scope and visibility: `apps/clients/tests/test_scope.py
 - Services and audit: `apps/clients/tests/test_services.py
 - Screens: `apps/clients/tests/test_views.py` (covers the old client page and briefing form, before D-67 and D-78)

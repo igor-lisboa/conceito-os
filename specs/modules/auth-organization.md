@@ -2,7 +2,7 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.7
+version: 2.10
 updated: 2026-12-15
 ---
 
@@ -57,7 +57,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-033** The activation link is valid for 7 days and works once (PROPOSAL, G-26 Claude's call). The password-reset link stays at 24 hours (AUTH-002).
 - **AUTH-034** Until the person activates the account, the team page shows "Waiting for activation" with a "Resend activation email" button, for the people who can invite (AUTH-011). Resending is audited. (G-26.)
 - **AUTH-035** The welcome email is sent after activation, not when the account is created. Built today as a signal on user creation (`apps/accounts/signals.py`); to change per D-80. (G-26.)
-- **AUTH-036** `create_initial_admin` creates the first platform administrator without a password and sends the activation email; in development it also prints the link. Built today with a password read from the environment; to change per D-80. (G-26.)
+- **AUTH-036** `create_initial_admin` creates the first platform administrator without a password and sends the activation email; in development it also prints the link. Built 2026-12-15 (DLV-011): no password is read or set; the administrator gets the activation link. (G-26.)
 
 ### People profiles (D-76)
 
@@ -115,6 +115,12 @@ Expired invitation; revoked user with an open session; email already a member; l
 
 ## Evidence
 
+- Activation (DLV-011, D-80, G-26; AUTH-032 to AUTH-036): invitations and the first administrator get a link valid 7 days, single-use (the link stops working once the password changes), no password set by anyone; the welcome email follows the activation; owner resend for people waiting, others refused; invalid, expired or used links get a plain page: `apps/accounts/tests/test_activation.py`, `apps/accounts/tests/test_team.py`, `apps/accounts/tests/test_organization_create.py`.
+- WhatsApp support button (D-66, AUTH-042): team users only, digits only, new tab, hidden when the number is empty, never on the sign-in page: `apps/accounts/tests/test_support_and_legend.py`.
+- Role legend on the team page (D-77, PRM-011): `apps/accounts/tests/test_support_and_legend.py`.
+- Profile fields in one company, job title list and "Other", birthday day and month with the impossible-date check, phone and notes optional, responsibilities only for team roles (AUTH-037, AUTH-038): `apps/accounts/tests/test_profile_time_zones_birthdays.py` (`MembershipProfileTests`, `BirthdayRuleTests`). Owner edit from the team page (`team/<id>/profile/`, owner only, other companies answer 404): same file, `OwnerEditsProfileTests`. The person edits their own profile on the account page. Checked in a real browser (Edge, PostgreSQL): owner saves a person's profile.
+- Birthday rules, the 29 February rule, and who sees the 🎂 marker (AUTH-043, AUTH-044): `apps/accounts/tests/test_profile_time_zones_birthdays.py` (`BirthdayRuleTests`, `BirthdayPageTests`). Marker on the team list, the tasks list (agenda) and the board's assignee chips: `BirthdayPageTests`, `OwnerBirthdayMarkerTests`. Checked in a real browser: banner, fireworks removed after about 2.5 s, clicks not blocked, "Stop for today" kept for the day, reduced motion gives the banner only. *Not built yet: the marker in chat, since the chat is not built (DLV-06x).*
+- Personal time zone, viewer's zone wins, company zone for date-only rules, full IANA list, unknown zone refused (AUTH-045 to AUTH-047): `apps/accounts/tests/test_profile_time_zones_birthdays.py` (`TimeZoneListTests`, `PersonalTimeZoneTests`, `CompanyDayTests`); date-only rules: `apps/tasks/tests`, `apps/core/tests`, `apps/production/tests` (existing tests still pass). Searchable picker and the browser-zone hint (AUTH-045): `OwnerEditsProfileTests.test_the_time_zone_field_is_marked...`, plus the browser check (search narrows 490 to 2 for "lisbon"; hint sets the zone).
 - Sign-in by email, password recovery, welcome email, first administrator: `apps/accounts/tests/test_auth.py` (welcome email at creation and admin with a password: the behaviour before D-80)
 - Roles and capability matrix: `apps/accounts/tests/test_permissions.py`
 - Active organization selection: `apps/accounts/tests/test_middleware.py`

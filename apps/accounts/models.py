@@ -25,6 +25,8 @@ class User(AbstractUser):
     email = models.EmailField("email address", unique=True)
     # The language of the emails sent to this person (NTF-010). Blank = not chosen yet.
     language = models.CharField(max_length=10, blank=True, choices=EMAIL_LANGUAGE_CHOICES)
+    # The person's own time zone (D-89, AUTH-045). Blank = use the company's time zone.
+    timezone = models.CharField(max_length=60, blank=True, default="")
 
     REQUIRED_FIELDS = ["email"]
 
@@ -60,6 +62,18 @@ class Membership(SoftDeleteModel):
     # D-16: a per-person permission. Only an owner can change it; it applies to account managers.
     crm_access = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Profile fields (D-76, D-86, AUTH-037, AUTH-038). Phone and birthday are optional.
+    job_title = models.CharField(max_length=80, blank=True, default="")
+    # Day and month only, no year (G-24): less personal data.
+    birthday_day = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(31)]
+    )
+    birthday_month = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(12)]
+    )
+    phone = models.CharField(max_length=30, blank=True, default="")
+    responsibilities = models.TextField(blank=True, default="")
+    notes = models.TextField(blank=True, default="")
 
     class Meta:
         ordering = ["created_at"]

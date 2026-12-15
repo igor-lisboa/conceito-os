@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
@@ -20,23 +21,62 @@ def _client_fields(data):
     return {
         "name": data["name"],
         "email": data.get("email") or "",
+        "contact_name": data.get("contact_name") or "",
+        "phone": data.get("phone") or "",
+        "niche": data.get("niche") or "",
+        "logo_url": data.get("logo_url") or "",
         "client_approval_required": data["client_approval_required"],
         "approval_mode": data["approval_mode"],
         "approval_minimum": 1 if data.get("approval_minimum") is None else data["approval_minimum"],
     }
 
 
+STATUS_FILTERS = ("all", "active", "inactive")
+
+
 class ClientListView(CapabilityRequiredMixin, ListView):
+    """Client list with counters, one search box and All / Active / Inactive chips (DLV-020, CLI-009, CLI-013).
+
+    Inactive means archived (G-31). Everything starts from visible_clients, so the client wall holds.
+    """
+
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "clients/client_list.html"
     context_object_name = "clients"
 
+    def _status(self):
+        value = self.request.GET.get("status", "all")
+        return value if value in STATUS_FILTERS else "all"
+
+    def _query(self):
+        return (self.request.GET.get("q") or "").strip()
+
     def get_queryset(self):
-        return visible_clients(self.request.membership)
+        queryset = visible_clients(self.request.membership, include_archived=True)
+        status = self._status()
+        if status == "active":
+            queryset = queryset.filter(archived_at__isnull=True)
+        elif status == "inactive":
+            queryset = queryset.filter(archived_at__isnull=False)
+        query = self._query()
+        if query:
+            queryset = queryset.filter(
+                Q(name__icontains=query) | Q(contact_name__icontains=query) | Q(niche__icontains=query)
+            )
+        return queryset.order_by("name")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        everything = visible_clients(self.request.membership, include_archived=True)
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        context["counts"] = {
+            "total": everything.count(),
+            "active": everything.filter(archived_at__isnull=True).count(),
+            "inactive": everything.filter(archived_at__isnull=False).count(),
+        }
+        context["status"] = self._status()
+        context["query"] = self._query()
+        context["filtered"] = bool(self._query()) or self._status() != "all"
         return context
 
 
@@ -147,6 +187,10 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
         return {
             "name": self.client_record.name,
             "email": self.client_record.email,
+            "contact_name": self.client_record.contact_name,
+            "phone": self.client_record.phone,
+            "niche": self.client_record.niche,
+            "logo_url": self.client_record.logo_url,
             "client_approval_required": self.client_record.client_approval_required,
             "approval_mode": self.client_record.approval_mode,
             "approval_minimum": self.client_record.approval_minimum,

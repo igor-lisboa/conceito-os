@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n birthdays %}
 
 {% block title %}{% trans "Tasks" %} · MídiaOS{% endblock %}
 
@@ -27,7 +27,7 @@
           <strong>{{ task.title }}</strong><br>
           <small>
             {% if task.client %}{{ task.client.name }} · {% endif %}
-            {% if task.owner %}{{ task.owner.email }} · {% endif %}
+            {% if task.owner %}{{ task.owner.email }}{% user_birthday_marker task.owner %} · {% endif %}
             {% if task.due_date %}{% trans "Due" %} {{ task.due_date|date:"d/m/Y" }}{% endif %}
           </small>
         </span>

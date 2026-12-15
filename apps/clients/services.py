@@ -63,6 +63,10 @@ def update_client(
     email="",
     approval_mode=CLIENT_APPROVAL_ANY,
     approval_minimum=1,
+    contact_name="",
+    phone="",
+    niche="",
+    logo_url="",
 ):
     """Change a client's name, contact email or approval rule (CLI-010, CLI-012). Changes are audited.
 
@@ -81,6 +85,10 @@ def update_client(
     new_values = {
         "name": name,
         "email": email,
+        "contact_name": (contact_name or "").strip(),
+        "phone": (phone or "").strip(),
+        "niche": (niche or "").strip(),
+        "logo_url": (logo_url or "").strip(),
         "client_approval_required": client_approval_required,
         "approval_mode": approval_mode,
         "approval_minimum": approval_minimum,
@@ -115,6 +123,10 @@ def create_client(
     email="",
     approval_mode=CLIENT_APPROVAL_ANY,
     approval_minimum=1,
+    contact_name="",
+    phone="",
+    niche="",
+    logo_url="",
 ):
     """Create a client and give the creator access to it, so they can see what they made."""
     require_capability(membership, Capability.CREATE_CLIENT)
@@ -128,6 +140,10 @@ def create_client(
         organization=membership.organization,
         name=name,
         email=(email or "").strip().lower(),
+        contact_name=(contact_name or "").strip(),
+        phone=(phone or "").strip(),
+        niche=(niche or "").strip(),
+        logo_url=(logo_url or "").strip(),
         client_approval_required=client_approval_required,
         approval_mode=approval_mode,
         approval_minimum=approval_minimum,

@@ -4,21 +4,32 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.timezones import zone_choices
 
-from .models import Organization, User
+from .models import Membership, Organization, User
+from .profile import JOB_TITLE_CHOICES, JOB_TITLE_VALUES, validate_birthday
 from .roles import Role
 
-# Time zones offered in the settings screen. Brazil spans several; UTC is for tests and exports.
-TIMEZONE_CHOICES = [
-    ("America/Sao_Paulo", "Brasília (São Paulo, Rio, Belo Horizonte)"),
-    ("America/Manaus", "Manaus"),
-    ("America/Cuiaba", "Cuiabá"),
-    ("America/Fortaleza", "Fortaleza, Salvador, Recife"),
-    ("America/Belem", "Belém"),
-    ("America/Rio_Branco", "Rio Branco"),
-    ("America/Noronha", "Fernando de Noronha"),
-    ("UTC", "UTC"),
-]
+
+# Company and personal time zones: the full IANA list, Brazil first (D-89, AUTH-047).
+def timezone_widget(suggest_browser=False):
+    """A select that can be searched by typing, and can suggest the browser's zone (AUTH-045, DLV-016)."""
+    attrs = {
+        "data-timezone-field": "",
+        "data-search-label": _("Search time zones"),
+        "data-search-placeholder": _("Type a city or a country, e.g. Lisbon"),
+        "data-count-text": _("%(count)d time zones shown"),
+        "data-suggest-text": _("Your browser is set to %(zone)s."),
+        "data-suggest-button": _("Use this zone"),
+    }
+    if suggest_browser:
+        attrs["data-suggest-browser"] = ""
+    return forms.Select(attrs=attrs)
+
+
+def personal_timezone_choices():
+    """The person's own zone, with a first choice that means "use the company's" (AUTH-045)."""
+    return [("", _("Use the company's time zone")), *zone_choices()]
 
 
 class EmailAuthenticationForm(AuthenticationForm):
@@ -88,7 +99,15 @@ class AccountPasswordForm(PasswordChangeForm):
 
 
 class AccountProfileForm(forms.ModelForm):
-    """The person's own name and email. Changing the email (the sign-in address) needs the current password."""
+    """The person's own name, email and time zone. Changing the email (the sign-in address) needs the password."""
+
+    timezone = forms.ChoiceField(
+        label=_("Time zone"),
+        choices=personal_timezone_choices,
+        required=False,
+        help_text=_("Dates and times are shown in this zone. Leave it empty to use the company's zone."),
+        widget=timezone_widget(suggest_browser=True),
+    )
 
     current_password = forms.CharField(
         label=_("Current password"),
@@ -99,7 +118,7 @@ class AccountProfileForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "email"]
+        fields = ["first_name", "last_name", "email", "timezone"]
         labels = {"first_name": _("First name"), "last_name": _("Last name"), "email": _("Email")}
 
     def __init__(self, *args, **kwargs):
@@ -131,7 +150,9 @@ class OrganizationCreateForm(forms.Form):
     """A platform administrator creates a company and names its first owner (D-47, option A)."""
 
     name = forms.CharField(max_length=120, label=_("Company name"))
-    timezone = forms.ChoiceField(label=_("Time zone"), choices=TIMEZONE_CHOICES, initial="America/Sao_Paulo")
+    timezone = forms.ChoiceField(
+        label=_("Time zone"), choices=zone_choices, initial="America/Sao_Paulo", widget=timezone_widget()
+    )
     owner_name = forms.CharField(max_length=150, label=_("Owner's name"))
     owner_email = forms.EmailField(
         max_length=254,
@@ -144,7 +165,7 @@ class OrganizationCreateForm(forms.Form):
 
 
 class OrganizationForm(forms.ModelForm):
-    timezone = forms.ChoiceField(label=_("Time zone"), choices=TIMEZONE_CHOICES)
+    timezone = forms.ChoiceField(label=_("Time zone"), choices=zone_choices, widget=timezone_widget())
 
     class Meta:
         model = Organization
@@ -153,3 +174,79 @@ class OrganizationForm(forms.ModelForm):
             "name": _("Organization name"),
             "task_reminder_days": _("Remind about tasks this many days before they are due"),
         }
+
+
+class MembershipProfileForm(forms.ModelForm):
+    """A person's profile inside one company (AUTH-037, AUTH-038): job title, birthday, phone, notes.
+
+    Responsibilities are for team roles only (AUTH-037); end clients do not get that field.
+    """
+
+    job_title_choice = forms.ChoiceField(
+        label=_("Job title"),
+        required=False,
+        choices=[("", _("Not set")), *[(value, label) for value, label in JOB_TITLE_CHOICES]],
+    )
+    job_title_other = forms.CharField(label=_("Job title (other)"), max_length=80, required=False)
+    birthday_day = forms.IntegerField(label=_("Birthday: day"), min_value=1, max_value=31, required=False)
+    birthday_month = forms.IntegerField(label=_("Birthday: month"), min_value=1, max_value=12, required=False)
+
+    # Job title and birthday first, as on the form in the design; the model fields follow.
+    field_order = [
+        "job_title_choice",
+        "job_title_other",
+        "birthday_day",
+        "birthday_month",
+        "phone",
+        "responsibilities",
+        "notes",
+    ]
+
+    class Meta:
+        model = Membership
+        fields = ["phone", "responsibilities", "notes"]
+        labels = {
+            "phone": _("Phone"),
+            "responsibilities": _("Responsibilities"),
+            "notes": _("Notes"),
+        }
+
+    def __init__(self, *args, is_team=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.is_team = is_team
+        if not is_team:
+            self.fields.pop("responsibilities")
+        if not self.is_bound and self.instance.pk:
+            known = self.instance.job_title in JOB_TITLE_VALUES
+            if known:
+                self.initial["job_title_choice"] = self.instance.job_title
+            else:
+                self.initial["job_title_choice"] = "other" if self.instance.job_title else ""
+            self.initial["job_title_other"] = "" if known else self.instance.job_title
+
+    def clean(self):
+        cleaned = super().clean()
+        choice = cleaned.get("job_title_choice", "")
+        other = (cleaned.get("job_title_other") or "").strip()
+        if choice == "other":
+            cleaned["job_title"] = other
+            if not other:
+                self.add_error("job_title_other", _("Type the job title, or pick one from the list."))
+        else:
+            cleaned["job_title"] = choice
+        error = validate_birthday(cleaned.get("birthday_day"), cleaned.get("birthday_month"))
+        if error == "incomplete":
+            self.add_error("birthday_day", _("Enter both the day and the month, or leave both empty."))
+        elif error == "invalid":
+            self.add_error("birthday_day", _("That day does not exist in that month."))
+        return cleaned
+
+    def save(self, commit=True):
+        membership = super().save(commit=False)
+        data = self.cleaned_data
+        membership.job_title = data.get("job_title", "")
+        membership.birthday_day = data.get("birthday_day")
+        membership.birthday_month = data.get("birthday_month")
+        if commit:
+            membership.save()
+        return membership

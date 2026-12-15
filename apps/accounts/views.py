@@ -3,6 +3,7 @@ import uuid
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
@@ -17,9 +18,10 @@ from django.views.i18n import set_language
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
+from apps.core.exceptions import DomainError
 from apps.core.http import run_action
 
-from . import mfa_views, team, throttle
+from . import activation, emails, mfa_views, team, throttle
 from .admin_view import (
     ADMIN_ORGANIZATION_SESSION_KEY,
     close_company,
@@ -32,12 +34,14 @@ from .forms import (
     AccountProfileForm,
     EmailAuthenticationForm,
     InviteMemberForm,
+    MembershipProfileForm,
     OrganizationCreateForm,
     OrganizationForm,
     TeamMemberForm,
 )
 from .middleware import ACTIVE_MEMBERSHIP_SESSION_KEY
 from .models import EMAIL_LANGUAGE_CHOICES, Membership, Organization, User
+from .roles import Role
 
 
 class ThrottledLoginView(auth_views.LoginView):
@@ -174,6 +178,93 @@ class TeamMemberEditView(CapabilityRequiredMixin, FormView):
         return super().form_valid(form) if saved else self.form_invalid(form)
 
 
+class TeamMemberProfileView(CapabilityRequiredMixin, FormView):
+    """Owner action: edit another person's profile in this company (AUTH-039).
+
+    The person edits their own profile on the account page.
+    """
+
+    required_capability = Capability.MANAGE_TEAM
+    template_name = "accounts/team_member_profile.html"
+    form_class = MembershipProfileForm
+    success_url = reverse_lazy("team_list")
+
+    def _load(self):
+        # After the capability check: people without MANAGE_TEAM get 403, not 404.
+        self.target = get_object_or_404(
+            Membership, pk=self.kwargs["pk"], organization=self.request.membership.organization
+        )
+
+    def get(self, request, *args, **kwargs):
+        self._load()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self._load()
+        return super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["instance"] = self.target
+        kwargs["is_team"] = self.target.role != Role.CLIENT
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(target=self.target, **kwargs)
+
+    def form_valid(self, form):
+        form.save()
+        messages.success(self.request, gettext("Profile saved."))
+        return super().form_valid(form)
+
+
+class TeamResendActivationView(CapabilityRequiredMixin, View):
+    """Owner action: send the activation link again (AUTH-034)."""
+
+    required_capability = Capability.MANAGE_TEAM
+
+    def post(self, request, pk):
+        target = get_object_or_404(Membership, pk=pk, organization=request.membership.organization)
+        try:
+            team.resend_activation(request.membership, target)
+        except DomainError as error:
+            messages.error(request, gettext(str(error)))
+        else:
+            messages.success(request, gettext("Activation email sent."))
+        return redirect("team_list")
+
+
+class AccountActivateView(View):
+    """The person sets their own password from the emailed link (D-80, AUTH-033, AUTH-035).
+
+    An invalid, expired or used link gets a plain page; it never says whether the account exists.
+    """
+
+    template_name = "accounts/activate.html"
+    invalid_template_name = "accounts/activate_invalid.html"
+
+    def _user(self, uidb64, token):
+        return activation.user_for_link(uidb64, token)
+
+    def get(self, request, uidb64, token):
+        user = self._user(uidb64, token)
+        if user is None:
+            return render(request, self.invalid_template_name, status=400)
+        return render(request, self.template_name, {"form": SetPasswordForm(user)})
+
+    def post(self, request, uidb64, token):
+        user = self._user(uidb64, token)
+        if user is None:
+            return render(request, self.invalid_template_name, status=400)
+        form = SetPasswordForm(user, request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, {"form": form}, status=400)
+        form.save()
+        emails.send_welcome_email(user)  # the welcome follows the activation (AUTH-035)
+        messages.success(request, gettext("Your password is set. Sign in with your email."))
+        return redirect("login")
+
+
 class TeamRemoveView(CapabilityRequiredMixin, View):
     required_capability = Capability.MANAGE_TEAM
     http_method_names = ["post"]
@@ -239,7 +330,21 @@ class AccountView(LoginRequiredMixin, View):
     def post(self, request):
         if request.POST.get("section") == "password":
             return self._change_password(request)
+        if request.POST.get("section") == "membership":
+            return self._change_membership(request)
         return self._change_profile(request)
+
+    def _change_membership(self, request):
+        """The person's profile in the current company (AUTH-037, AUTH-038): job title, birthday, phone, notes."""
+        if request.membership is None:
+            raise PermissionDenied
+        membership = Membership.objects.get(pk=request.membership.pk)  # a fresh copy, as in _change_profile
+        form = MembershipProfileForm(request.POST, instance=membership, is_team=membership.role != Role.CLIENT)
+        if not form.is_valid():
+            return self._render(request, membership=form, status=400)
+        form.save()
+        messages.success(request, gettext("Profile saved."))
+        return redirect("account")
 
     def _change_profile(self, request):
         user = User.objects.get(pk=request.user.pk)  # a fresh copy: a failed form must not touch request.user
@@ -265,7 +370,12 @@ class AccountView(LoginRequiredMixin, View):
 
     def _render(self, request, status=200, **forms):
         language = request.user.get_language_display() if request.user.language else gettext("Portuguese (default)")
+        membership = request.membership
+        membership_form = forms.get("membership")
+        if membership_form is None and membership is not None:
+            membership_form = MembershipProfileForm(instance=membership, is_team=membership.role != Role.CLIENT)
         context = {
+            "membership_form": membership_form,
             "profile": forms.get("profile"),
             "password": forms.get("password") or AccountPasswordForm(request.user),
             "email_language": language,

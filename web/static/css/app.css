@@ -977,3 +977,43 @@ dialog form { padding: 28px; }
 .compare-status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .compare-status.is-same { background: var(--color-soft); color: var(--color-muted); border: 1px solid var(--color-border); }
 .compare-status.is-changed { background: var(--color-strong); color: var(--color-on-strong); }
+
+/* Birthday celebration (AUTH-043, AUTH-044). Fireworks never take clicks; the banner is the only control. */
+.birthday-fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+.birthday-banner {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1001;
+  display: flex; align-items: center; gap: 16px; padding: 12px 18px; max-width: calc(100vw - 32px);
+  background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-lift);
+}
+.birthday-banner p { margin: 0; font-weight: 600; }
+.birthday-marker { margin-left: 4px; }
+
+/* Time zone picker (DLV-016): search box above the select, count and browser-zone hint. */
+.timezone-search { display: block; width: 100%; margin-bottom: 8px; }
+.timezone-count { margin: 4px 0 0; }
+.timezone-suggestion { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+/* WhatsApp support button (D-66, AUTH-042): team users only, bottom right, a new tab. */
+.support-whatsapp {
+  position: fixed; right: 16px; bottom: 16px; z-index: 900; padding: 10px 16px;
+  background: var(--color-strong); color: var(--color-on-strong); border-radius: 999px;
+  box-shadow: var(--shadow-lift); font-weight: 600; text-decoration: none;
+}
+.role-legend ul { margin: 0 0 16px; padding-left: 18px; color: var(--color-muted); }
+
+/* Client list (DLV-020, CLI-009, CLI-013): counters, search, chips and cards. */
+.client-counters { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; padding: 0; margin: 0 0 16px; color: var(--color-muted); }
+.client-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.client-search input[type="search"] { flex: 1 1 260px; min-width: 0; }
+.chips { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.chip { padding: 6px 14px; border-radius: 999px; background: var(--color-soft); color: var(--color-link); text-decoration: none; font-size: 0.9rem; }
+.chip.is-active { background: var(--color-strong); color: var(--color-on-strong); }
+.client-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.client-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.client-card.is-inactive { opacity: 0.75; }
+.client-card-link { display: flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+.client-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.client-niche { color: var(--color-muted); font-size: 0.9rem; }
+.client-logo { width: 44px; height: 44px; border-radius: var(--radius-small); object-fit: contain; background: var(--color-soft); }
+.client-card-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }

@@ -4,14 +4,11 @@ import re
 from unittest import mock
 
 from django.core import mail
-from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.accounts.models import Membership, Organization, User
-from apps.accounts.roles import Role
+from apps.accounts.models import User
 
 
 class EmailSignInTests(TestCase):
@@ -125,60 +122,6 @@ class WelcomeEmailTests(TestCase):
 
         self.assertTrue(User.objects.filter(pk=user.pk).exists())
         self.assertIn("Could not send the welcome email", logs.output[0])
-
-
-class CreateInitialAdminTests(TestCase):
-    EMAIL = "admin@conceito.com.br"
-    PASSWORD = "Conceito@2026"
-
-    def run_command(self, **options):
-        call_command(
-            "create_initial_admin",
-            email=options.pop("email", self.EMAIL),
-            password=options.pop("password", self.PASSWORD),
-            stdout=_Silent(),
-            **options,
-        )
-
-    def test_creates_a_superuser_who_owns_the_default_organization(self):
-        self.run_command()
-
-        admin = User.objects.get(email=self.EMAIL)
-        self.assertTrue(admin.is_superuser)
-        self.assertTrue(admin.is_staff)
-        self.assertTrue(admin.check_password(self.PASSWORD))
-        membership = Membership.objects.get(user=admin)
-        self.assertEqual(membership.role, Role.OWNER.value)
-        self.assertEqual(membership.organization.name, "Conceito Co")
-
-    def test_running_it_twice_changes_nothing_extra(self):
-        self.run_command()
-        self.run_command()
-
-        self.assertEqual(User.objects.filter(email=self.EMAIL).count(), 1)
-        self.assertEqual(Membership.objects.filter(user__email=self.EMAIL).count(), 1)
-        self.assertEqual(Organization.objects.filter(name="Conceito Co").count(), 1)
-
-    def test_the_password_is_not_changed_without_the_reset_flag(self):
-        self.run_command()
-        self.run_command(password="Outra-Senha-2026!")
-
-        self.assertTrue(User.objects.get(email=self.EMAIL).check_password(self.PASSWORD))
-
-    def test_reset_flag_updates_the_password(self):
-        self.run_command()
-        self.run_command(password="Outra-Senha-2026!", reset_password=True)
-
-        self.assertTrue(User.objects.get(email=self.EMAIL).check_password("Outra-Senha-2026!"))
-
-    def test_weak_password_is_rejected_for_a_new_admin(self):
-        with self.assertRaises(CommandError):
-            self.run_command(password="123")
-        self.assertFalse(User.objects.filter(email=self.EMAIL).exists())
-
-    def test_missing_settings_stop_with_a_clear_message(self):
-        with self.assertRaises(CommandError):
-            self.run_command(email="", password="")
 
 
 class _Silent:

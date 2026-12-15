@@ -2291,12 +2291,15 @@ msgid "The number cannot be more than the people with access to this client."
 msgstr ""
 "O número não pode ser maior que o de pessoas com acesso a este cliente."
 
-msgid "Add the people who can approve this client first, then choose a number."
+msgid ""
+"Add the people who can approve this client first, then choose a number."
 msgstr ""
-"Adicione primeiro as pessoas que podem aprovar este cliente e depois escolha um número."
+"Adicione primeiro as pessoas que podem aprovar este cliente e depois escolha"
+" um número."
 
 msgid ""
-"At least 1, and no more than the number of people with access to this client."
+"At least 1, and no more than the number of people with access to this "
+"client."
 msgstr ""
 "Pelo menos 1, e no máximo o número de pessoas com acesso a este cliente."
 
@@ -2488,11 +2491,25 @@ msgstr ""
 "A data planejada fica bloqueada enquanto o conteúdo está agendado ou "
 "publicado."
 
-msgid "Anonymize this person's data? Their name and email are replaced, and their sign-in and two-step sign-in are switched off, so they cannot sign in again. Their comments, approvals and history stay, without their name or email. This cannot be undone."
-msgstr "Anonimizar os dados pessoais desta pessoa? Nome e e-mail são substituídos, e o acesso e a verificação em duas etapas são desligados, então ela não consegue mais entrar. Comentários, aprovações e histórico continuam, sem o nome nem o e-mail. Não pode ser desfeito."
+msgid ""
+"Anonymize this person's data? Their name and email are replaced, and their "
+"sign-in and two-step sign-in are switched off, so they cannot sign in again."
+" Their comments, approvals and history stay, without their name or email. "
+"This cannot be undone."
+msgstr ""
+"Anonimizar os dados pessoais desta pessoa? Nome e e-mail são substituídos, e"
+" o acesso e a verificação em duas etapas são desligados, então ela não "
+"consegue mais entrar. Comentários, aprovações e histórico continuam, sem o "
+"nome nem o e-mail. Não pode ser desfeito."
 
-msgid "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone."
-msgstr "Anonimizar os dados deste lead? Nome, contato, observações e próxima ação são substituídos por uma marca. Etapa e datas continuam, e o lead passa a ser somente leitura. Não pode ser desfeito."
+msgid ""
+"Anonymize this lead's data? Its name, contact, notes and next action are "
+"replaced with a marker. Its stage and dates stay, and the lead becomes read-"
+"only. This cannot be undone."
+msgstr ""
+"Anonimizar os dados deste lead? Nome, contato, observações e próxima ação "
+"são substituídos por uma marca. Etapa e datas continuam, e o lead passa a "
+"ser somente leitura. Não pode ser desfeito."
 
 msgid "You were assigned the task “{title}”."
 msgstr "Você recebeu a tarefa “{title}”."
@@ -2533,8 +2550,12 @@ msgstr "Uma tarefa minha vence em breve"
 msgid "Notification settings"
 msgstr "Configurações de notificações"
 
-msgid "Choose, for each kind of notification, whether it shows in your inbox and whether it is also sent to your email."
-msgstr "Escolha, para cada tipo de notificação, se ela aparece na sua caixa de notificações e se também é enviada por e-mail."
+msgid ""
+"Choose, for each kind of notification, whether it shows in your inbox and "
+"whether it is also sent to your email."
+msgstr ""
+"Escolha, para cada tipo de notificação, se ela aparece na sua caixa de "
+"notificações e se também é enviada por e-mail."
 
 msgid "Notification"
 msgstr "Notificação"
@@ -2546,4 +2567,268 @@ msgid "No notifications apply to your account."
 msgstr "Nenhuma notificação se aplica à sua conta."
 
 msgid "Remind about tasks this many days before they are due"
-msgstr "Avisar sobre tarefas com este número de dias de antecedência do vencimento"
+msgstr ""
+"Avisar sobre tarefas com este número de dias de antecedência do vencimento"
+
+msgid ""
+"Creates the company and invites its first owner. The owner then manages the "
+"company's own team. You do not join the company, so you cannot see its data."
+msgstr ""
+"Cria a empresa e convida a primeira proprietária. Depois, ela gerencia a "
+"própria equipe. Você não entra na empresa, então não vê os dados dela."
+
+msgid "The number cannot be negative."
+msgstr "O número não pode ser negativo."
+
+msgid ""
+"0 means client approval is not required. The most is the number of people "
+"with access to this client."
+msgstr ""
+"0 significa que a aprovação do cliente não é necessária. O máximo é o número"
+" de pessoas com acesso a este cliente."
+
+msgid "Your profile in this company"
+msgstr "Seu perfil nesta empresa"
+
+msgid ""
+"Job title, birthday, phone and notes. The birthday is only the day and "
+"month."
+msgstr ""
+"Cargo, aniversário, telefone e observações. O aniversário é só dia e mês."
+
+msgid "Job title"
+msgstr "Cargo"
+
+msgid "Job title (other)"
+msgstr "Cargo (outro)"
+
+msgid "Not set"
+msgstr "Não definido"
+
+msgid "Director"
+msgstr "Diretor"
+
+msgid "Operations head"
+msgstr "Head de operações"
+
+msgid "Content head"
+msgstr "Head de conteúdo"
+
+msgid "Customer service"
+msgstr "Atendimento"
+
+msgid "Customer service assistant"
+msgstr "Assistente de atendimento"
+
+msgid "Social media"
+msgstr "Social media"
+
+msgid "Content planning"
+msgstr "Planejamento de conteúdo"
+
+msgid "Designer"
+msgstr "Designer"
+
+msgid "Videomaker"
+msgstr "Videomaker"
+
+msgid "Video editor"
+msgstr "Editor de vídeos"
+
+msgid "Photographer"
+msgstr "Fotógrafo"
+
+msgid "Audiovisual producer"
+msgstr "Produtor audiovisual"
+
+msgid "Type the job title, or pick one from the list."
+msgstr "Digite o cargo ou escolha um da lista."
+
+msgid "Birthday: day"
+msgstr "Aniversário: dia"
+
+msgid "Birthday: month"
+msgstr "Aniversário: mês"
+
+msgid "Enter both the day and the month, or leave both empty."
+msgstr "Informe o dia e o mês, ou deixe os dois vazios."
+
+msgid "That day does not exist in that month."
+msgstr "Esse dia não existe nesse mês."
+
+msgid "Responsibilities"
+msgstr "Responsabilidades"
+
+msgid "Phone"
+msgstr "Telefone"
+
+msgid "Profile saved."
+msgstr "Perfil salvo."
+
+msgid "Use the company's time zone"
+msgstr "Usar o fuso horário da empresa"
+
+msgid ""
+"Dates and times are shown in this zone. Leave it empty to use the company's "
+"zone."
+msgstr ""
+"Datas e horários aparecem neste fuso. Deixe vazio para usar o fuso da "
+"empresa."
+
+msgid "São Paulo, Rio, Belo Horizonte (Brasília)"
+msgstr "São Paulo, Rio, Belo Horizonte (Brasília)"
+
+msgid "Fortaleza, Salvador, Recife"
+msgstr "Fortaleza, Salvador, Recife"
+
+msgid "Fernando de Noronha"
+msgstr "Fernando de Noronha"
+
+msgid "Birthday today"
+msgstr "Aniversário hoje"
+
+msgid "Happy birthday!"
+msgstr "Feliz aniversário!"
+
+msgid "Stop for today"
+msgstr "Parar por hoje"
+
+msgid "Differences are marked in the Status column."
+msgstr "As diferenças aparecem na coluna Status."
+
+msgid "Search time zones"
+msgstr "Buscar fusos horários"
+
+msgid "Type a city or a country, e.g. Lisbon"
+msgstr "Digite uma cidade ou um país, ex.: Lisboa"
+
+msgid "%(count)d time zones shown"
+msgstr "%(count)d fusos horários exibidos"
+
+msgid "Your browser is set to %(zone)s."
+msgstr "Seu navegador está em %(zone)s."
+
+msgid "Use this zone"
+msgstr "Usar este fuso"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Set your password"
+msgstr "Defina sua senha"
+
+msgid "Choose a password for your account. Only you know it."
+msgstr "Escolha uma senha para sua conta. Só você a conhece."
+
+msgid "Save password"
+msgstr "Salvar senha"
+
+msgid "This link is no longer valid"
+msgstr "Este link não é mais válido"
+
+msgid ""
+"The link has expired or was already used. Ask the person who invited you to "
+"send a new one."
+msgstr ""
+"O link expirou ou já foi usado. Peça a quem convidou você que envie um novo."
+
+msgid "Go to sign-in"
+msgstr "Ir para o login"
+
+msgid "Waiting for activation"
+msgstr "Aguardando ativação"
+
+msgid "Resend activation email"
+msgstr "Reenviar e-mail de ativação"
+
+msgid "Activation email sent."
+msgstr "E-mail de ativação enviado."
+
+msgid "Your password is set. Sign in with your email."
+msgstr "Sua senha foi definida. Entre com seu e-mail."
+
+msgid ""
+"Create your password with this link. It works once and expires in 7 days:"
+msgstr ""
+"Crie sua senha com este link. Ele funciona uma vez e expira em 7 dias:"
+
+msgid "This person has already set a password."
+msgstr "Esta pessoa já definiu uma senha."
+
+msgid "Support on WhatsApp"
+msgstr "Suporte pelo WhatsApp"
+
+msgid "opens in a new tab"
+msgstr "abre em uma nova aba"
+
+msgid "Roles"
+msgstr "Papéis"
+
+msgid "everything in the company, including finance, team and settings."
+msgstr "tudo da empresa, incluindo financeiro, equipe e configurações."
+
+msgid ""
+"the clients they are given; sends posts to the client and approves "
+"internally."
+msgstr ""
+"os clientes que recebem; envia posts ao cliente e aprova internamente."
+
+msgid "creates and edits posts for the clients they are given."
+msgstr "cria e edita posts dos clientes que recebe."
+
+msgid "only the posts and tasks assigned to them."
+msgstr "só os posts e tarefas atribuídos a elas."
+
+msgid "their own brand's posts, approvals, chats and reports."
+msgstr "posts, aprovações, chats e relatórios da própria marca."
+
+msgid "Counters"
+msgstr "Contadores"
+
+msgid "total"
+msgstr "total"
+
+msgid "active"
+msgstr "ativos"
+
+msgid "inactive"
+msgstr "inativos"
+
+msgid "Search clients"
+msgstr "Buscar clientes"
+
+msgid "Search by client, contact or niche"
+msgstr "Busque por cliente, contato ou nicho"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Active"
+msgstr "Ativos"
+
+msgid "Inactive"
+msgstr "Inativos"
+
+msgid "Logo of %(name)s"
+msgstr "Logo de %(name)s"
+
+msgid "Approval required"
+msgstr "Aprovação obrigatória"
+
+msgid "Approval not required"
+msgstr "Aprovação não obrigatória"
+
+msgid "No clients match these filters."
+msgstr "Nenhum cliente corresponde a estes filtros."
+
+msgid "Contact person"
+msgstr "Pessoa de contato"
+
+msgid "Niche"
+msgstr "Nicho"
+
+msgid "Logo link"
+msgstr "Link do logo"
+
+msgid "A link to the logo image. The logo file itself is not uploaded here."
+msgstr "Link para a imagem do logo. O arquivo do logo não é enviado aqui."

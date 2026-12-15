@@ -16,6 +16,7 @@
     } catch (e) {}
   </script>
   <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/timezone-field.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated and request.membership and not public_page %}workspace{% else %}public-site{% endif %}">
@@ -98,5 +99,9 @@
     <footer class="public-footer"><div>{% include 'components/brand.html' with destination='landing' %}<p>{% trans "A little more flow. A lot more concept." %}</p></div><span>{% trans "Made for creative routines." %} &copy; {% now 'Y' %} MídiaOS</span><a href="{% url 'contact' %}">{% trans "Let's talk" %}{% include 'components/icon.html' with name='arrow' %}</a></footer>
   {% endif %}
   {% block extra_scripts %}{% endblock %}
+  {% if birthday_today %}{% include 'components/birthday.html' %}{% endif %}
+  {% if support_whatsapp_url and user.is_authenticated and request.membership and not public_page %}
+    <a class="support-whatsapp" href="{{ support_whatsapp_url }}" target="_blank" rel="noopener">{% trans 'Support on WhatsApp' %} <span class="visually-hidden">({% trans 'opens in a new tab' %})</span></a>
+  {% endif %}
 </body>
 </html>

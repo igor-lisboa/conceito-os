@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n birthdays %}
 
 {% block title %}{% trans "Board" %} · MídiaOS{% endblock %}
 
@@ -30,7 +30,7 @@
               <strong class="board-card-title">{{ item.title }}</strong>
               <span class="board-card-foot">
                 <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
-                {% if item.owner %}<span class="owner-chip" title="{{ item.owner.email }}" aria-label="{% trans 'Responsible' %}: {{ item.owner.email }}">{{ item.owner.email|first|upper }}</span>{% endif %}
+                {% if item.owner %}<span class="owner-chip" title="{{ item.owner.email }}" aria-label="{% trans 'Responsible' %}: {{ item.owner.email }}">{{ item.owner.email|first|upper }}</span>{% user_birthday_marker item.owner %}{% endif %}
               </span>
             </span>
           </a>

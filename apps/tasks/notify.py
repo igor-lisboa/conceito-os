@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Membership
+from apps.core.timezones import company_today
 from apps.notifications.adapters import DjangoNotifier
 
 from .models import Task
@@ -44,18 +45,20 @@ def send_due_reminders(today=None):
     One reminder per task and due date, so running it again the same day sends nothing new.
     Returns the number of reminders written.
     """
-    today = today or timezone.localdate()
+    # Each company counts "today" in its own time zone (G-40). The query window covers every zone.
+    anchor = today or timezone.now().date()
     candidates = Task.objects.select_related("organization", "owner").filter(
         done_at__isnull=True,
         owner__isnull=False,
-        due_date__gte=today,
-        due_date__lte=today + datetime.timedelta(days=MAX_REMINDER_DAYS),
+        due_date__gte=anchor - datetime.timedelta(days=1),
+        due_date__lte=anchor + datetime.timedelta(days=MAX_REMINDER_DAYS + 1),
     )
     notifier = DjangoNotifier()
     written = 0
     for task in candidates:
         days = task.organization.task_reminder_days
-        if (task.due_date - today).days > days or not _can_see(task, task.owner):
+        company_day = today or company_today(task.organization)
+        if not 0 <= (task.due_date - company_day).days <= days or not _can_see(task, task.owner):
             continue
         created = notifier.notify_users(
             users=[task.owner],

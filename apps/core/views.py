@@ -5,7 +5,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Q
 from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import FormView, ListView, TemplateView
@@ -15,6 +14,7 @@ from apps.accounts.models import Role
 from apps.accounts.permissions import Capability
 from apps.clients.models import ClientBriefing
 from apps.clients.queries import visible_clients
+from apps.core.timezones import company_today
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
 from apps.production.queries import visible_content
@@ -69,7 +69,7 @@ class HomeView(LoginRequiredMixin, View):
             return redirect("portal_list")
 
         content = visible_content(actor_for(membership))
-        today = timezone.localdate()
+        today = company_today(membership.organization)
         counts = {
             "internal_review": content.filter(state=ContentState.INTERNAL_REVIEW).count(),
             "client_review": content.filter(state=ContentState.CLIENT_REVIEW).count(),

@@ -27,6 +27,11 @@ class Client(UUIDModel):
     # The brand's own contact email (CLI-012). The people who approve are separate: they are
     # end-client members with access to this brand.
     email = models.EmailField(blank=True)
+    # General tab of the client record (DLV-020, CLI-014): who to talk to, what the brand is, its logo.
+    contact_name = models.CharField(max_length=120, blank=True, default="")
+    phone = models.CharField(max_length=30, blank=True, default="")
+    niche = models.CharField(max_length=120, blank=True, default="")
+    logo_url = models.URLField(max_length=500, blank=True, default="")
     # When True, content must be approved by the client before it can be scheduled.
     client_approval_required = models.BooleanField(default=True)
     approval_mode = models.CharField(max_length=10, choices=APPROVAL_MODE_CHOICES, default=CLIENT_APPROVAL_ANY)

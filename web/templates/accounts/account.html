@@ -43,6 +43,30 @@
       </form>
     </section>
 
+    {% if membership_form %}
+    <section class="account-section card" id="membership" aria-labelledby="membership-title">
+      <div class="account-intro">
+        <h2 id="membership-title">{% trans "Your profile in this company" %}</h2>
+        <p>{% trans "Job title, birthday, phone and notes. The birthday is only the day and month." %}</p>
+      </div>
+      <form method="post" class="account-body">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="membership">
+        {{ membership_form.non_field_errors }}
+        {% for field in membership_form %}
+          <div class="account-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <div class="account-actions">
+          <button type="submit" class="button-primary">{% trans "Save" %}</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
     {# Closed by default: opens only when the person asks to change the password, or when that form has errors. #}
     <details class="card account-disclosure" id="password"{% if password.errors or password.non_field_errors %} open{% endif %}>
       <summary>

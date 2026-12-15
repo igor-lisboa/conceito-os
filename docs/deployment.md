@@ -116,16 +116,16 @@ step is needed.
 The administrator is created with a command, the same one used locally. It reads
 `INITIAL_ADMIN_*` from the environment, so the password is never stored in the code.
 
-1. Choose a strong password for the production administrator. Do not reuse the
-   local development password.
+1. No password is chosen by you or stored anywhere (D-80). The command sends an
+   activation email to the administrator, and that person sets their own password
+   from the link (valid 7 days).
 2. Run once, from your machine, with the **production** database and SMTP settings
    in your shell (see step 5 for the pattern):
 
    ```powershell
    $env:INITIAL_ADMIN_EMAIL = "admin@conceito.com.br"
-   $env:INITIAL_ADMIN_PASSWORD = "<the new strong password>"
    python manage.py create_initial_admin
-   Remove-Item Env:INITIAL_ADMIN_PASSWORD
+   Remove-Item Env:INITIAL_ADMIN_EMAIL
    ```
 
 3. Sign in at `https://your-project.vercel.app/accounts/login/` with the email address.

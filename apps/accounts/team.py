@@ -11,22 +11,15 @@ accounts and clients; see docs/architecture.md).
 import logging
 import uuid
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import PermissionDenied
-from django.core.mail import send_mail
 from django.db import transaction
-from django.template.loader import render_to_string
-from django.urls import reverse
-from django.utils import translation
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
 
 from apps.clients.models import Client, ClientAccess
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError
 
+from . import activation
 from .models import Membership, MFADevice, Organization
 from .permissions import Capability, require_capability
 from .roles import Role
@@ -36,6 +29,7 @@ User = get_user_model()
 logger = logging.getLogger(__name__)
 
 MEMBER_INVITED = "member.invited"
+ACTIVATION_RESENT = "member.activation_resent"
 MEMBER_REMOVED = "member.removed"
 MEMBER_ANONYMIZED = "person.anonymized"
 ORGANIZATION_CREATED = "organization.created"
@@ -252,20 +246,24 @@ def _owner_count(organization):
 
 
 def send_invitation_email(user, organization_name):
-    """Email the set-password link. A failed send is logged; the invitation stays valid."""
-    with translation.override(INVITATION_LANGUAGE):
-        uid = urlsafe_base64_encode(force_bytes(user.pk))
-        token = default_token_generator.make_token(user)
-        context = {
-            "organization": organization_name,
-            "link": f"{settings.SITE_URL}{reverse('password_reset_confirm', args=[uid, token])}",
-        }
-        subject = render_to_string("emails/invite_subject.txt", context).strip()
-        body = render_to_string("emails/invite.txt", context)
-    try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:
-        logger.exception("Could not send the invitation to user %s", user.pk)
+    """Email the activation link (7 days, G-26). A failed send is logged; the invitation stays valid."""
+    activation.send_activation_email(user, organization_name)
+
+
+def resend_activation(membership, target):
+    """Owner action: send a new activation link to a person who has not set their password yet (AUTH-034)."""
+    require_capability(membership, Capability.MANAGE_TEAM)
+    user = target.user
+    if not activation.is_waiting(user):
+        raise DomainError("This person has already set a password.")
+    record_event(
+        organization=membership.organization,
+        actor=membership.user,
+        action=ACTIVATION_RESENT,
+        entity=target,
+        metadata={},
+    )
+    transaction.on_commit(lambda: send_invitation_email(user, membership.organization.name))
 
 
 @transaction.atomic

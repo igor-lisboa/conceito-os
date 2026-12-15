@@ -46,15 +46,15 @@ class InviteTests(TestCase):
 
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("convidado", mail.outbox[0].subject)  # pt-BR invitation, not the welcome text
-        self.assertIn("/accounts/password/reset/", mail.outbox[0].body)
+        self.assertIn("/accounts/activate/", mail.outbox[0].body)  # 7-day activation link, not the reset link (D-80)
 
     def test_the_invitation_link_lets_the_person_set_their_password(self):
         with self.captureOnCommitCallbacks(execute=True):
             self.invite("carla@conceito.com.br", Role.CREATIVE.value)
-        path = re.search(r"(/accounts/password/reset/[^/\s]+/[^/\s]+/)", mail.outbox[0].body).group(1)
+        path = re.search(r"(/accounts/activate/[^/\s]+/[^/\s]+/)", mail.outbox[0].body).group(1)
 
-        final_url = self.client.get(path, follow=True).redirect_chain[-1][0]
-        self.client.post(final_url, {"new_password1": "Senha-Nova-2026!", "new_password2": "Senha-Nova-2026!"})
+        self.client.get(path)
+        self.client.post(path, {"new_password1": "Senha-Nova-2026!", "new_password2": "Senha-Nova-2026!"})
 
         self.client.logout()
         self.assertTrue(self.client.login(username="carla@conceito.com.br", password="Senha-Nova-2026!"))
