@@ -2,7 +2,7 @@
 id: pro
 status: partially-implemented
 phase: MVP
-version: 2.12
+version: 2.13
 updated: 2026-12-16
 ---
 
@@ -46,6 +46,7 @@ PRO-026 to PRO-055 come from the decisions Igor Lisboa took on 2026-12-15 (D-54 
 - *Built 2026-12-16 (DLV-030, data layer): the 12 standard columns and their kinds, the column of each piece, and the migration of existing pieces (`apps/production/board.py`, `apps/production/domain/board.py`, tests in `apps/production/tests/test_board_columns.py`). The board screen still groups by technical state until DLV-031 and DLV-034 render the columns.*
 - **PRO-026** A new organization's board MUST start with 12 standard columns, in this order: Cronograma, Revisão de copy, Copy aprovada, Gravação, Edição, Design, Revisão, Aprovação, Ajuste, Aprovado, Programado, Publicado. Each column shows its card count. Standard names are shown translated in the English UI until the agency renames them; a name the agency typed is shown as typed (PROPOSAL). (D-54.)
 - **PRO-027** Every column MUST have one fixed kind: `work`, `client_approval`, `adjustment`, `approved`, `scheduled` or `published`. Standard kinds: Cronograma to Revisão are `work`; Aprovação `client_approval`; Ajuste `adjustment`; Aprovado `approved`; Programado `scheduled`; Publicado `published`. A column the agency adds is always `work`. The kind cannot be changed. The kind decides the technical state of its cards ([states-events](../technical/states-events.md#board-columns)). (G-02.)
+- *Built 2026-12-16 (DLV-031, D-117): the owner's column settings at `/content/settings/board/`, with one POST per action (`apps/production/board_settings.py`, `board_views.py`); tests in `apps/production/tests/test_board_settings.py`.*
 - **PRO-028** The owner MAY reorder, rename, add and remove columns (who: PROPOSAL, matching "Configure agency" in [roles](../product/01-roles-permissions.md)). Only `work` columns can be removed. Aprovação, Ajuste, Aprovado and Programado can be renamed and reordered but MUST NOT be removed, so there is always exactly one column of each non-work kind. At least one `work` column MUST remain (PROPOSAL). Every change is audited. (D-54; G-02.)
 - **PRO-029** Publicado MUST NOT be removed, renamed or moved, and it is always the last column. (D-54.)
 - **PRO-030** When a `work` column is removed, its cards MUST go to an "Unset" column (no column). Unset shows only while it holds cards. The cards keep their technical state and their move history, which shows the column they were in, so the team can move them to the right column. Nothing can be dropped into Unset. (D-54; G-02.)

@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.15
+version: 1.16
 updated: 2026-12-16
 ---
 
@@ -67,7 +67,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
 | [ ] | DLV-030 | Board columns with kinds:<br>- the 12 standard columns created for every organization<br>- existing pieces mapped to a column from their state | D-54, G-02, [PRO](../modules/production-approval.md), [EVT](../technical/states-events.md), [DAT](../technical/data-model.md), SM-03, PRO-026, PRO-027, EVT-005 | Migration test: every existing piece lands in the right column; technical states unchanged |  *Data layer built 2026-12-16 (D-112, D-113): columns, kinds, mapping, migration tested. Not ticked: the board screen still groups by state (DLV-031, DLV-034).*
-| [ ] | DLV-031 | Column settings (owner):<br>- reorder, rename, add (work) and remove (work)<br>- "Restore standard columns"<br>- "Unset" column while it holds cards<br>- Publicado locked | D-54, G-02, PRM, PRO-028 to PRO-031 | Tests: rule columns cannot be removed; Publicado cannot change; removed column → Unset with history; restore brings the default back |
+| [x] | DLV-031 | Column settings (owner):<br>- reorder, rename, add (work) and remove (work)<br>- "Restore standard columns"<br>- "Unset" column while it holds cards<br>- Publicado locked | D-54, G-02, PRM, PRO-028 to PRO-031 | Tests: rule columns cannot be removed; Publicado cannot change; removed column → Unset with history; restore brings the default back<br>*Done 2026-12-16 (D-117): settings and rules built and tested; the board screen shows the columns with DLV-034.* |
 | [ ] | DLV-032 | Post data changes, migrated:<br>- several networks (5 networks)<br>- the nine formats<br>- several assignees<br>- card text and art reference<br>- planned date required | D-56, D-57, D-58, D-59, G-06, SM-05, SM-06, SM-07, PRO-015, PRO-046 to PRO-049 | Migration tests for networks, formats (G-06 map) and owner → assignees; validation tests |
 | [ ] | DLV-033 | Post modal with four tabs:<br>- Information<br>- Media links<br>- Status with internal notes and move history<br>- Feedbacks<br>Full-screen page on phones. Client visibility per D-60. | D-59, D-60, G-07, SM-08, PRO-050 to PRO-053, POR-012 | Page tests; portal shows none of the hidden fields |
 | [ ] | DLV-034 | Free drag with move log:<br>- who, when, from, to, note<br>- reason required for Ajuste and Aprovado<br>- only owner and account manager may drop into Aprovação (creatives may move a card from Ajuste back to work, G-33)<br>- Programado asks for the date; Publicado asks for the link<br>- a failed publication goes to Ajuste with "Publishing failed" and keeps its approval (D-85, G-38) | D-55, D-85, G-04, G-05, G-38, SM-04, PRO-034 to PRO-042, EVT-006, PRM-014 | Tests per move and role (backend refuses forbidden drops); log entries written |

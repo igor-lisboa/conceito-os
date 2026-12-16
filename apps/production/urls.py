@@ -1,12 +1,14 @@
 from django.urls import path
 
-from . import planning, views
+from . import board_views, planning, views
 
 urlpatterns = [
     path("", views.ContentListView.as_view(), name="content_list"),
     path("new/", views.ContentCreateView.as_view(), name="content_create"),
     path("calendar/", planning.ContentCalendarView.as_view(), name="content_calendar"),
     path("board/", planning.ContentBoardView.as_view(), name="content_board"),
+    path("settings/board/", board_views.BoardSettingsView.as_view(), name="board_settings"),
+    path("settings/board/columns/", board_views.BoardColumnActionView.as_view(), name="board_column_action"),
     path("<uuid:pk>/", views.ContentDetailView.as_view(), name="content_detail"),
     path("<uuid:pk>/version/", views.ContentVersionView.as_view(), name="content_version"),
     path("<uuid:pk>/compare/", views.ContentCompareView.as_view(), name="content_compare"),

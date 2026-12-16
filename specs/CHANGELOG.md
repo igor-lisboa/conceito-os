@@ -4,6 +4,8 @@
 
 # Spec changelog
 
+- 2026-12-16 · planning/risks-open-decisions.md (v1.25: D-117), modules/production-approval.md (v2.13: PRO-028 built), planning/delivery-plan.md (v1.16: DLV-031 done). Code: apps/production/board_settings.py, board_views.py, capability EDIT_BOARD_COLUMNS (owner only), template production/board_settings.html, tests apps/production/tests/test_board_settings.py. Calls: G-44.
+
 - 2026-12-16 · planning/risks-open-decisions.md (v1.24: D-112 to D-116), technical/data-model.md (v1.13: board_columns and content_items.column built), modules/production-approval.md (v2.12: PRO-026 data layer built), planning/delivery-plan.md (v1.15: DLV-030 data layer; not ticked). Code: apps/production/domain/board.py, apps/production/board.py, models (BoardColumn, column link), migration 0009_board_columns, repository save sets the column, tests apps/production/tests/test_board_columns.py. Calls: G-42 (work column by state), G-43 (standard columns created once).
 
 - 2026-12-16 · planning/risks-open-decisions.md (v1.23: D-95 to D-111, answers to the 17 decision questions), planning/delivery-plan.md (v1.14: decisions noted on 16 rows), modules/notifications.md (NTF-007: daily run built, first GET of the day, D-102), docs/technical-debt.md (TD-10 closed, DLV-216). Code: apps/core/daily.py, apps/core/middleware.py, apps/core/models.py (ScheduledRun), board header links to the list view (D-95), tests in apps/core/tests/test_daily_jobs.py and test_multi_account_scenarios.py (several companies and roles). Calls: Content stays out of the sidebar, as SocialMind has no separate list (D-95).

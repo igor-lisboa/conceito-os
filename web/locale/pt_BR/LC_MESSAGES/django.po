@@ -3069,3 +3069,102 @@ msgstr "Ninguém ainda"
 
 msgid "List view"
 msgstr "Visão em lista"
+
+msgid "Board columns"
+msgstr "Colunas do quadro"
+
+msgid "Only the owner changes these. Every change is recorded."
+msgstr "Só a proprietária altera isto. Cada mudança é registrada."
+
+msgid "Back to the board"
+msgstr "Voltar ao quadro"
+
+msgid "Columns"
+msgstr "Colunas"
+
+msgid ""
+"Rule columns (Client approval, Adjustment, Approved, Scheduled) can be "
+"renamed and moved, not removed. Publicado cannot be changed."
+msgstr ""
+"As colunas de regra (Aprovação do cliente, Ajuste, Aprovado, Programado) "
+"podem ser renomeadas e movidas, mas não removidas. Publicado não pode ser "
+"alterado."
+
+msgid "Column"
+msgstr "Coluna"
+
+msgid "Cards"
+msgstr "Cards"
+
+msgid "Column name"
+msgstr "Nome da coluna"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Move down"
+msgstr "Descer"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Add a column"
+msgstr "Adicionar uma coluna"
+
+msgid "A new column is a work column and goes at the end of the work columns."
+msgstr "Uma nova coluna é de trabalho e fica no fim das colunas de trabalho."
+
+msgid "Add column"
+msgstr "Adicionar coluna"
+
+msgid "Restore standard columns"
+msgstr "Restaurar colunas padrão"
+
+msgid ""
+"Brings back the standard columns that were removed, in their standard order."
+" Your own columns stay."
+msgstr ""
+"Traz de volta as colunas padrão que foram removidas, na ordem padrão. Suas "
+"colunas próprias permanecem."
+
+msgid "Removed columns"
+msgstr "Colunas removidas"
+
+msgid "No removed columns."
+msgstr "Nenhuma coluna removida."
+
+msgid "Board updated."
+msgstr "Quadro atualizado."
+
+msgid "Work"
+msgstr "Trabalho"
+
+msgid "Adjustment"
+msgstr "Ajuste"
+
+msgid "A column needs a name."
+msgstr "Uma coluna precisa de um nome."
+
+msgid "A column name can have at most 40 characters."
+msgstr "O nome da coluna pode ter no máximo 40 caracteres."
+
+msgid "Publicado cannot be changed."
+msgstr "Publicado não pode ser alterado."
+
+msgid "Publicado cannot be moved."
+msgstr "Publicado não pode ser movido."
+
+msgid "Publicado stays last."
+msgstr "Publicado fica sempre por último."
+
+msgid "Only work columns can be removed."
+msgstr "Só colunas de trabalho podem ser removidas."
+
+msgid "At least one work column must remain."
+msgstr "Deve restar pelo menos uma coluna de trabalho."
+
+msgid "Column not found."
+msgstr "Coluna não encontrada."

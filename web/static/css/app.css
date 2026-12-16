@@ -1048,3 +1048,6 @@ dialog form { padding: 28px; }
 .form-chip input:checked + span { background: var(--color-strong); color: var(--color-on-strong); }
 .form-chip input:focus-visible + span { outline: 2px solid var(--color-link); outline-offset: 2px; }
 .form-person { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Board column settings (DLV-031): buttons side by side in a table cell. */
+.inline-actions { display: flex; gap: 6px; flex-wrap: wrap; }

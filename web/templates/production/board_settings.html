@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Board columns" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div><h1>{% trans "Board columns" %}</h1><p class="muted-text">{% trans "Only the owner changes these. Every change is recorded." %}</p></div>
+    <div class="page-actions"><a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Back to the board" %}</a></div>
+  </div>
+
+  <section class="card" aria-labelledby="columns-title">
+    <h2 id="columns-title">{% trans "Columns" %}</h2>
+    <p class="form-help">{% trans "Rule columns (Client approval, Adjustment, Approved, Scheduled) can be renamed and moved, not removed. Publicado cannot be changed." %}</p>
+    <div class="table-shell"><table class="data-table">
+      <thead><tr><th>{% trans "Column" %}</th><th>{% trans "Kind" %}</th><th>{% trans "Cards" %}</th><th>{% trans "Change" %}</th></tr></thead>
+      <tbody>
+        {% for column in columns %}
+          <tr>
+            <td data-label="{% trans 'Column' %}">
+              <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}
+                <input type="hidden" name="action" value="rename">
+                <input type="hidden" name="column" value="{{ column.pk }}">
+                <label class="visually-hidden" for="name-{{ column.pk }}">{% trans "Column name" %}</label>
+                <input id="name-{{ column.pk }}" name="name" value="{% if column.name %}{{ column.name }}{% else %}{{ column.standard_key|title }}{% endif %}" maxlength="40"{% if column.kind == 'published' %} disabled{% endif %}>
+                {% if column.kind != 'published' %}<button type="submit" class="button button-secondary button-small">{% trans "Rename" %}</button>{% endif %}
+              </form>
+            </td>
+            <td data-label="{% trans 'Kind' %}">{{ column.get_kind_display }}</td>
+            <td data-label="{% trans 'Cards' %}">{{ column.items.count }}</td>
+            <td data-label="{% trans 'Change' %}" class="inline-actions">
+              {% if column.kind != 'published' %}
+                <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="up"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Move up" %}</button></form>
+                <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="down"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Move down" %}</button></form>
+              {% endif %}
+              {% if column.kind == 'work' %}
+                <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Remove" %}</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="add-title">
+    <h2 id="add-title">{% trans "Add a column" %}</h2>
+    <p class="form-help">{% trans "A new column is a work column and goes at the end of the work columns." %}</p>
+    <form method="post" action="{% url 'board_column_action' %}" class="filter-form">{% csrf_token %}
+      <input type="hidden" name="action" value="add">
+      <label for="new-column-name">{% trans "Column name" %}</label>
+      <input id="new-column-name" name="name" maxlength="40" required>
+      <button type="submit" class="button-primary">{% trans "Add column" %}</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="restore-title">
+    <h2 id="restore-title">{% trans "Restore standard columns" %}</h2>
+    <p class="form-help">{% trans "Brings back the standard columns that were removed, in their standard order. Your own columns stay." %}</p>
+    <form method="post" action="{% url 'board_column_action' %}">{% csrf_token %}
+      <input type="hidden" name="action" value="restore">
+      <button type="submit" class="button-secondary">{% trans "Restore standard columns" %}</button>
+    </form>
+    {% if removed %}
+      <h3>{% trans "Removed columns" %}</h3>
+      <ul>{% for column in removed %}<li>{{ column.name|default:column.standard_key }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted-text">{% trans "No removed columns." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}
