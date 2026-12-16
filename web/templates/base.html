@@ -45,7 +45,7 @@
       </div>
       <div class="organization-label"><span class="organization-avatar">{{ request.membership.organization.name|first|upper }}</span><span>{{ request.membership.organization.name }}<small>{% if request.membership.platform_view %}{% trans "Platform administrator view" %}{% elif request.membership.role == 'client' %}{% trans "Client space" %}{% else %}{% trans "Your workspace" %}{% endif %}</small></span></div>
       <nav class="side-nav" aria-label="{% trans 'Main' %}">
-        {% for group in navigation_groups %}<div class="nav-group"><p class="nav-group-label">{{ group.label }}</p>{% for item in group.items %}{% include 'components/nav_link.html' %}{% endfor %}</div>{% endfor %}
+        {% for group in navigation_groups %}<div class="nav-group">{% if group.label %}<p class="nav-group-label">{{ group.label }}</p>{% endif %}{% for item in group.items %}{% include 'components/nav_link.html' %}{% endfor %}</div>{% endfor %}
       </nav>
       <a class="sidebar-about" href="{% url 'landing' %}">{% include 'components/icon.html' with name='spark' %}<span>{% trans "Discover MídiaOS" %}</span>{% include 'components/icon.html' with name='arrow' %}</a>
     </aside>
@@ -86,6 +86,7 @@
         <details class="account-menu dropdown">
           <summary aria-label="{% trans 'Account menu' %}"><span class="user-avatar">{{ user.get_full_name|default:user.username|first|upper }}</span><span class="account-name">{{ user.get_full_name|default:user.username }}</span>{% include 'components/icon.html' with name='chevron' %}</summary>
           <div class="dropdown-panel"><div class="account-identity"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.email }}</small></div>
+            {% for link in person_links %}<a href="{{ link.url }}">{% include 'components/icon.html' with name=link.icon %}{{ link.label }}</a>{% endfor %}
             <a href="{% url 'account' %}">{% include 'components/icon.html' with name='user' %}{% trans "Account" %}</a>
             {% if user.is_superuser %}<a href="{% url 'organization_list' %}">{% include 'components/icon.html' with name='layers' %}{% trans "Companies" %}</a>{% endif %}
             {% include 'components/language_switch.html' %}

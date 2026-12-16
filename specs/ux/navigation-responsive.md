@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 1.9
-updated: 2026-12-15
+version: 2.0
+updated: 2026-12-16
 ---
 
 # Navigation and responsiveness
@@ -128,6 +128,7 @@ Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-
 - **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Dashboard, Clients, CRM, Finance, Onboarding, Team, Agenda, Brand X-ray, Board, Approvals, Calendar, Boosts, Reports. It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.)
 - **NAV-022** Settings, the audit log, companies (platform administrator only) and the account page MUST sit in the person menu at the bottom of the sidebar, not in the list. (G-01.)
 - **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Calendar, Agenda, More. More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
+- *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
 - **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.)
 - **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
 
@@ -216,9 +217,9 @@ APPROVAL LINK (/review/<token>/) → Waiting / Approved → Approve or request a
 - [ ] Calendar: month/week on desktop; daily agenda and compact filters on mobile.
 - [ ] Client context is kept while navigating and going back.
 - [ ] Forms, uploads, alerts and confirmations work by touch and keyboard.
-- [ ] The sidebar is one flat list in the NAV-021 order, showing only built items the person may open; a creative never sees Finance or Boosts (NAV-021).
-- [ ] Settings, audit log, companies and account are in the person menu (NAV-022).
-- [ ] The phone bottom bar shows Home, Clients, Calendar, Agenda, More (NAV-023).
+- [x] The sidebar is one flat list in the NAV-021 order, showing only built items the person may open; a creative never sees Finance or Boosts (NAV-021).
+- [x] Settings and audit log are in the person menu (NAV-022); companies and account were already there.
+- [x] The phone bottom bar shows Home, Clients, Calendar, Agenda, More (NAV-023).
 - [ ] The WhatsApp button shows bottom right for team users only, opens `wa.me` in a new tab, and is absent when `SUPPORT_WHATSAPP_NUMBER` is empty, in the portal and on the link page (NAV-025).
 
 ## Open decisions
