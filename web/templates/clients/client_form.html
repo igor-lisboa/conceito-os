@@ -12,6 +12,7 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
+      {% if field.name == "client_approval_required" %}<h2 class="form-section-title" id="approval-section">{% trans "Approval" %}</h2>{% endif %}
       {% if field.name == "approval_mode" %}<div class="approval-rule" data-approval-rule-fields>{% endif %}
       {% if field.name == "approval_mode" or field.name == "approval_minimum" %}
         {# The rule can be a group of radio buttons, which cannot sit inside a <p>. #}

@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
 
-from .models import APPROVAL_MODE_CHOICES, BrandAsset, Campaign, ClientBriefing
+from .models import APPROVAL_MODE_CHOICES, BrandAsset, Campaign
 
 
 class ClientForm(forms.Form):
@@ -44,6 +44,21 @@ class ClientForm(forms.Form):
         widget=forms.RadioSelect,
         help_text=_("Applies when client approval is required."),
     )
+    approval_without_login = forms.BooleanField(
+        required=False,
+        label=_("Allow approval without login"),
+        help_text=_("While this is on, one approval decides and the rule is fixed at one approval."),
+    )
+    link_expires = forms.BooleanField(required=False, initial=True, label=_("Approval link expires"))
+    link_valid_days = forms.IntegerField(
+        required=False,
+        initial=30,
+        min_value=1,
+        max_value=365,
+        label=_("Days the link is valid"),
+        help_text=_("From 1 to 365 days. Default 30."),
+    )
+
     def __init__(self, *args, approver_count=0, **kwargs):
         super().__init__(*args, **kwargs)
         # The number runs from 1 to the people with access to the client (CLI-010). Nobody yet: no maximum here,
@@ -52,6 +67,12 @@ class ClientForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
+        if cleaned.get("client_approval_required") and cleaned.get("approval_without_login"):
+            # One approval decides, so the rule is fixed and the number is not checked (CLI-018).
+            cleaned["approval_mode"] = CLIENT_APPROVAL_ANY
+            self._errors.pop("approval_minimum", None)
+        if cleaned.get("link_expires") and cleaned.get("link_valid_days") is None:
+            self.add_error("link_valid_days", _("Enter how many days the link is valid, from 1 to 365."))
         cleaned["approval_mode"] = cleaned.get("approval_mode") or CLIENT_APPROVAL_ANY
         if not cleaned.get("client_approval_required"):
             # Approval is off: the rule fields are hidden, so their values are not checked.
@@ -75,26 +96,6 @@ def _minimum_field(approver_count):
         max_value=approver_count or None,
         help_text=_("At least 1, and no more than the number of people with access to this client."),
     )
-
-
-class ClientBriefingForm(forms.ModelForm):
-    class Meta:
-        model = ClientBriefing
-        fields = ["objective", "audience", "tone_of_voice", "competitors", "notes"]
-        labels = {
-            "objective": _("Objective"),
-            "audience": _("Audience"),
-            "tone_of_voice": _("Tone of voice"),
-            "competitors": _("Competitors"),
-            "notes": _("Notes"),
-        }
-        widgets = {
-            "objective": forms.Textarea(attrs={"rows": 3}),
-            "audience": forms.Textarea(attrs={"rows": 3}),
-            "tone_of_voice": forms.Textarea(attrs={"rows": 3}),
-            "competitors": forms.Textarea(attrs={"rows": 3}),
-            "notes": forms.Textarea(attrs={"rows": 3}),
-        }
 
 
 class BrandAssetForm(forms.ModelForm):

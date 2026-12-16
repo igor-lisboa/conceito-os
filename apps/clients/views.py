@@ -1,9 +1,12 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
-from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView
+from django.utils.translation import gettext_lazy as _
+from django.views.generic import CreateView, DetailView, FormView, ListView, View
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
@@ -15,12 +18,12 @@ from . import services
 from .forms import (
     BrandAssetForm,
     ClientAdministrativeForm,
-    ClientBriefingForm,
     ClientForm,
     ClientNetworksForm,
 )
-from .models import NETWORK_CHOICES, ClientNetworkHandle
+from .models import NETWORK_CHOICES, Client, ClientNetworkHandle, XrayActionItem
 from .queries import approvers, visible_clients
+from .services import brand_xray_of
 
 
 def _client_fields(data):
@@ -40,6 +43,9 @@ def _client_fields(data):
         "client_approval_required": data["client_approval_required"],
         "approval_mode": data["approval_mode"],
         "approval_minimum": 1 if data.get("approval_minimum") is None else data["approval_minimum"],
+        "approval_without_login": bool(data.get("approval_without_login")),
+        "link_expires": bool(data.get("link_expires")),
+        "link_valid_days": 30 if data.get("link_valid_days") is None else data["link_valid_days"],
     }
 
 
@@ -127,26 +133,123 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
         return context
 
 
-class BriefingUpdateView(CapabilityRequiredMixin, UpdateView):
-    required_capability = Capability.EDIT_BRIEFING
-    template_name = "clients/briefing_form.html"
-    form_class = ClientBriefingForm
+class BriefingRedirectView(CapabilityRequiredMixin, View):
+    """The old briefing address. The briefing is now the brand X-ray (D-78), so the link goes there."""
 
-    def get_object(self, queryset=None):
-        # Out-of-scope clients get 404, the same as clients that do not exist.
-        client = get_object_or_404(visible_clients(self.request.membership), pk=self.kwargs["pk"])
-        return client.briefing
+    required_capability = Capability.ACCESS_INTERNAL
 
-    def form_valid(self, form):
-        # Saving goes through the service so the change is audited.
-        saved = run_action(
-            self.request,
-            lambda: services.update_briefing(self.request.membership, self.object.client, **form.cleaned_data),
-            success_message="Briefing saved.",
+    def get(self, request, *args, **kwargs):
+        # Clients the person cannot see get 404, as before the redirect existed.
+        client = get_object_or_404(visible_clients(request.membership), pk=kwargs["pk"])
+        return redirect(f"{reverse('brand_xray')}?client={client.pk}")
+
+    post = get
+
+
+class BrandXrayView(CapabilityRequiredMixin, View):
+    """The brand X-ray page (CLI-020 to CLI-024): a client selector, five cards and the action plan.
+
+    Team members who can see the client see it; client people get 403 (CLI-023). Saving needs the
+    briefing permission, checked by the service.
+    """
+
+    required_capability = Capability.ACCESS_INTERNAL
+    template_name = "clients/brand_xray.html"
+
+    def _selected(self):
+        pk = self.request.GET.get("client") or self.request.POST.get("client")
+        if not pk:
+            return None
+        clients = visible_clients(self.request.membership)
+        try:
+            return clients.get(pk=pk)
+        except (Client.DoesNotExist, ValueError, ValidationError):
+            # Another client, or an invalid id: the same answer as a client that does not exist.
+            raise Http404("Client not found.") from None
+
+    def get(self, request, *args, **kwargs):
+        client = self._selected()
+        xray = brand_xray_of(client) if client else None
+        cards = []
+        for name in services.XRAY_CARD_FIELDS:
+            cards.append({"name": name, "label": _CARD_LABELS[name], "value": getattr(xray, name, "") if xray else ""})
+        items = list(xray.action_items.all()) if xray else []
+        return render(
+            request,
+            self.template_name,
+            {
+                "clients": visible_clients(request.membership).order_by("name"),
+                "client": client,
+                "cards": cards,
+                "items": items,
+                "can_edit": has_capability(request.membership, Capability.EDIT_BRIEFING),
+            },
         )
-        if not saved:
-            return self.form_invalid(form)
-        return redirect("client_detail", pk=self.object.client_id)
+
+    def post(self, request, *args, **kwargs):
+        client = self._selected()
+        if client is None:
+            return redirect("brand_xray")
+        fields = {name: request.POST.get(name, "") for name in services.XRAY_CARD_FIELDS}
+        run_action(
+            request,
+            lambda: services.update_brand_xray(request.membership, client, **fields),
+            success_message="Brand X-ray saved.",
+        )
+        return redirect(f"{reverse('brand_xray')}?client={client.pk}")
+
+
+_CARD_LABELS = {
+    "diagnosis": _("Diagnosis"),
+    "persona": _("Persona"),
+    "competition": _("Competition analysis"),
+    "objective": _("Objective"),
+    "tone_of_voice": _("Tone of voice"),
+}
+
+
+class XrayItemAddView(CapabilityRequiredMixin, View):
+    required_capability = Capability.ACCESS_INTERNAL
+
+    def post(self, request, *args, **kwargs):
+        client = get_object_or_404(visible_clients(request.membership), pk=request.POST.get("client"))
+        run_action(
+            request,
+            lambda: services.add_xray_action(request.membership, client, request.POST.get("text", "")),
+            success_message="Action added.",
+        )
+        return redirect(f"{reverse('brand_xray')}?client={client.pk}")
+
+
+class XrayItemCycleView(CapabilityRequiredMixin, View):
+    required_capability = Capability.ACCESS_INTERNAL
+
+    def post(self, request, *args, **kwargs):
+        item = get_object_or_404(
+            XrayActionItem.objects.select_related("xray__client"),
+            pk=kwargs["pk"],
+            organization=request.membership.organization,
+        )
+        run_action(request, lambda: services.cycle_xray_action(request.membership, item))
+        return redirect(f"{reverse('brand_xray')}?client={item.xray.client_id}")
+
+
+class XrayItemDeleteView(CapabilityRequiredMixin, View):
+    required_capability = Capability.ACCESS_INTERNAL
+
+    def post(self, request, *args, **kwargs):
+        item = get_object_or_404(
+            XrayActionItem.objects.select_related("xray__client"),
+            pk=kwargs["pk"],
+            organization=request.membership.organization,
+        )
+        client_id = item.xray.client_id
+        run_action(
+            request,
+            lambda: services.delete_xray_action(request.membership, item),
+            success_message="Action removed.",
+        )
+        return redirect(f"{reverse('brand_xray')}?client={client_id}")
 
 
 class AssetCreateView(CapabilityRequiredMixin, CreateView):
@@ -223,6 +326,9 @@ class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
             "client_approval_required": self.client_record.client_approval_required,
             "approval_mode": self.client_record.approval_mode,
             "approval_minimum": self.client_record.approval_minimum,
+            "approval_without_login": self.client_record.approval_without_login,
+            "link_expires": self.client_record.link_expires,
+            "link_valid_days": self.client_record.link_valid_days,
         }
 
     def get_form_kwargs(self):

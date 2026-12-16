@@ -4,6 +4,8 @@
 
 # Spec changelog
 
+- 2026-12-16 · modules/clients-briefing.md (v1.10: CLI-018 approval section built, CLI-020 to CLI-024 built, calls on placement and route, evidence), ux/screens.md (v2.1: SCR-049 route is `/clients/xray/?client=:id`, briefing address redirects), technical/data-model.md (v1.12: XrayActionItem, Client approval fields), planning/delivery-plan.md (v1.10: DLV-022 and DLV-023 done). Code: approval fields (migration 0008) and the X-ray (migration 0009, which copies every briefing into the X-ray; the briefing rows stay). Tests 820 on SQLite; ruff clean; both audits clean. Not verified: PostgreSQL run, browser check.
+
 - 2026-12-16 · planning/risks-open-decisions.md (v1.22: D-52 to D-89 marked confirmed by Beatriz; no open decisions), planning/simplification-socialmind.md (G-01 to G-41 confirmed as recorded), planning/delivery-plan.md (v1.9: DLV-001 done), docs/dlv-001-decision-sheet.md (status done). No code changed.
 
 - 2026-12-16 · planning/risks-open-decisions.md (v1.21: D-93 no decline option and no consent screen on the approval link, a client who works with the platform has agreed; D-94 sending name "Conceito OS" for now; D-91 and D-92 amended), docs/data-types.md (rows 17 and 18: agreement by working with the platform, D-93), planning/delivery-plan.md (v1.8: DLV-007 note). No code changed. DLV-041 and DLV-043 build without a consent step. Caveat recorded: the agreement by use is not checked against LGPD consent rules; the lawyer review is waived by Beatriz.

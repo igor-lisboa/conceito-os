@@ -2,7 +2,7 @@
 id: dat
 status: draft
 phase: all
-version: 1.11
+version: 1.12
 updated: 2026-12-16
 ---
 
@@ -62,6 +62,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | `Checklist` (`checklists`) | client, kind (`onboarding`, `offboarding`), started_at, started_by | Replaces the PROPOSAL `onboarding_checklists` above. | [ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23 |
 | `ChecklistStep` (`checklist_steps`) | checklist, area (`administrative`, `financial`, `client_service`, `operational`), title, is_default, position, done_at, done_by, note, hidden_at, hidden_by | Progress % = done steps ÷ steps not hidden. Only default steps are hidden; custom steps are deleted (ONB-014). | D-75, D-82 |
 | `BrandXray` (`brand_xrays`) | client, diagnosis, persona, competition, objective, tone_of_voice | One per client; replaces the briefing (D-78). Edits audited (G-27). | [CLI](../modules/clients-briefing.md), D-78, G-27 |
+| `XrayActionItem` (`clients_xrayactionitem`) | organization, xray, text (200), status (`todo`, `in_progress`, `done`), position | The action plan of the brand X-ray (CLI-021). Every change audited (CLI-024). Done 2026-12-16. |  |
 | `XrayActionItem` (`xray_action_items`) | xray, text, status (`todo`, `in_progress`, `done`), position | | D-78 |
 | `Boost` (`boosts`) | organization, client, date, theme, content_link, audience, metric (`followers`, `messages`, `clicks`), budget, duration_days, before, after, spent, status (`analysis`, `active`, `finished`), phase (`validation`, `analysis`, `movement`, or empty), result (`scale`, `post_swap`, or empty) | `new_results` and `cost_per_result` are computed, not stored (DAT-019). | [BST](../modules/paid-boosts.md), D-79, D-83 |
 
@@ -71,7 +72,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | --- | --- | --- |
 | `ContentItem` (`content_items`) | Adds `networks` (a set of `instagram`, `facebook`, `tiktok`, `youtube`, `linkedin`, at least one; replaces the single `channel`), `format` (`static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; replaces today's formats, mapping in G-06), `card_text`, `art_reference`, `assignees` (one or more users; replaces the single `owner`), `column` (`BoardColumn` or null = Unset). The planned date becomes required. | D-56 to D-59, G-06 |
 | `Approval` (`approvals`) | Adds `method` (`portal`, `link`, `manual`), `recorded_by` (the team member, for `manual`), `reason` (for `manual`), `typed_name`, `ip_address`, `user_agent`, `approval_link`. | D-55, D-61, G-03, G-08 |
-| `Client` (`clients`) | General: logo (link), contact person, company name, legal name, CNPJ, niche, phone, email, address, CEP. Administrative: plan, monthly fee, start date, contract period (months), due day, contract (link or text), notes, active. Approval settings: `approval_required` (today `client_approval_required`), `approval_without_login`, `approval_rule` (today `approval_mode`), `approval_minimum`, `link_expires`, `link_valid_days` (default 30, 1 to 365). | D-61, D-62, D-67, G-09, G-15 |
+| `Client` (`clients`) | Approval section (DLV-022): `approval_without_login`, `link_expires`, `link_valid_days` (default 30, 1 to 365). General: logo (link), contact person, company name, legal name, CNPJ, niche, phone, email, address, CEP. Administrative: plan, monthly fee, start date, contract period (months), due day, contract (link or text), notes, active. Approval settings: `approval_required` (today `client_approval_required`), `approval_without_login`, `approval_rule` (today `approval_mode`), `approval_minimum`, `link_expires`, `link_valid_days` (default 30, 1 to 365). | D-61, D-62, D-67, G-09, G-15 |
 | `Task` (`tasks`) | Adds `tag` (`planning`, `art`, `capture`, `editing`, `approval`, `scheduling`; empty for tasks moved from before) and `notes`. This is the team agenda ("Pauta"). | [CAL](../modules/calendar-seasonal.md), D-72, G-20 |
 | `Lead` (`leads`) | Stage values become `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (mapping from today's values in G-22). Every move goes to a lead move log (`lead_moves`: lead, from_stage, to_stage, actor, at; append only, like DAT-015). Table name PROPOSAL; the brief named no entity for it. | [CRM](../modules/crm-prospecting.md), D-74, G-22 |
 | `Membership` (`memberships`) | Profile fields: `job_title`, `birthday_day`, `birthday_month` (no year), `phone`, `responsibilities` (team only), `notes`. Client people with a login get the same fields except `responsibilities`. | [AUTH](../modules/auth-organization.md), D-76, G-24 |

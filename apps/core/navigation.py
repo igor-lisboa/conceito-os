@@ -31,8 +31,9 @@ def navigation(request):
     else:
         work = [item("home", _("Home"), "home"),
                 item("client_list", _("Clients"), "users"),
-                item("content_list", _("Content"), "layers")]
-        work[-1]["active"] = work[-1]["active"] and not request.path.startswith(
+                item("content_list", _("Content"), "layers"),
+                item("brand_xray", _("Brand X-ray"), "spark")]
+        work[2]["active"] = work[2]["active"] and not request.path.startswith(
             (reverse("content_calendar"), reverse("content_board")))
         planning = [item("content_calendar", _("Calendar"), "calendar"),
                     item("content_board", _("Board"), "board"),

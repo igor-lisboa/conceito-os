@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.0
+version: 2.1
 updated: 2026-12-16
 ---
 
@@ -25,7 +25,7 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/dashboard/` | Authenticated dashboard (`home` route name); clients redirect to the portal. *Changed 2026-12-15 by D-65: today first (SCR-040)* | MVP |
 | `/clients` | List, filters, search, add, archive with confirmation. *Changed 2026-12-15 by D-67: counters, search, chips and cards (SCR-048)* | MVP |
 | `/clients/:id/summary` | Brand, owners, plan, status, links, invite authorized users. *Superseded 2026-12-15 by D-67: the client record tabs (SCR-048)* | MVP |
-| `/clients/:id/briefing` | Sectioned form, attachments, versions, gaps. *Superseded 2026-12-15 by D-78: the Brand X-ray `/clients/:id/xray` (SCR-049)* | MVP |
+| `/clients/:id/briefing` | Sectioned form, attachments, versions, gaps. *Superseded 2026-12-15 by D-78: the Brand X-ray (SCR-049). The old address redirects to it for the client.* | MVP |
 | `/clients/:id/identity` | Visual audit, change briefing, moodboards, proposals, before/after comparator, approval | P2 |
 | `/clients/:id/strategy` | Goals, positioning, DNA, pillars, competitors, approvals | P2 |
 | `/calendar` | Month/week/list, channels, clients, status; drag date with validation. *Changed 2026-12-15 by D-73: month, week (Sun–Sat) and five-day views, no tasks (SCR-052)* | MVP |
@@ -189,7 +189,7 @@ List: three counters, search, chips, one card per client. Record: tabs General, 
 - Recoverable error: a failed save keeps what was typed (CLI-014).
 - Forbidden: the Administrative tab is not shown to non-owners and its route answers forbidden (CLI-017); another client is not found.
 
-### Brand X-ray (SCR-049) · `/clients/:id/xray` · [CLI-020 to CLI-024](../modules/clients-briefing.md)
+### Brand X-ray (SCR-049) · `/clients/xray/?client=:id` (selector on the page; built 2026-12-16 as a call, see [CLI-020](../modules/clients-briefing.md)) · [CLI-020 to CLI-024](../modules/clients-briefing.md)
 
 Five cards (Diagnosis, Persona, Competition analysis, Objective, Tone of voice) and the action plan (To do → In progress → Done). The sidebar item opens a client selector first (CLI-020).
 

@@ -2932,3 +2932,98 @@ msgstr "Endereço"
 
 msgid "CEP"
 msgstr "CEP"
+
+msgid "Allow approval without login"
+msgstr "Permitir aprovação sem login"
+
+msgid ""
+"While this is on, one approval decides and the rule is fixed at one "
+"approval."
+msgstr ""
+"Enquanto estiver marcado, uma aprovação decide e a regra fica fixa em uma "
+"aprovação."
+
+msgid "Approval link expires"
+msgstr "O link de aprovação expira"
+
+msgid "Days the link is valid"
+msgstr "Dias de validade do link"
+
+msgid "From 1 to 365 days. Default 30."
+msgstr "De 1 a 365 dias. Padrão 30."
+
+msgid "Enter how many days the link is valid, from 1 to 365."
+msgstr "Informe quantos dias o link vale, de 1 a 365."
+
+msgid "The approval link must be valid from 1 to 365 days."
+msgstr "O link de aprovação deve valer de 1 a 365 dias."
+
+msgid "Brand X-ray"
+msgstr "Raio-X da marca"
+
+msgid ""
+"One page per client: the brand's diagnosis, persona, competition, objective,"
+" tone of voice and action plan."
+msgstr ""
+"Uma página por cliente: diagnóstico, persona, concorrência, objetivo, tom de"
+" voz e plano de ação da marca."
+
+msgid "Choose a client"
+msgstr "Escolha um cliente"
+
+msgid "Choose a client to see its brand X-ray."
+msgstr "Escolha um cliente para ver o raio-X da marca."
+
+msgid "Save brand X-ray"
+msgstr "Salvar raio-X da marca"
+
+msgid "Brand X-ray saved."
+msgstr "Raio-X da marca salvo."
+
+msgid "Diagnosis"
+msgstr "Diagnóstico"
+
+msgid "Persona"
+msgstr "Persona"
+
+msgid "Competition analysis"
+msgstr "Análise da concorrência"
+
+msgid "Action plan"
+msgstr "Plano de ação"
+
+msgid "No actions yet."
+msgstr "Nenhuma ação ainda."
+
+msgid "Next stage"
+msgstr "Próxima etapa"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "New action"
+msgstr "Nova ação"
+
+msgid "Add action"
+msgstr "Adicionar ação"
+
+msgid "Action added."
+msgstr "Ação adicionada."
+
+msgid "Action removed."
+msgstr "Ação removida."
+
+msgid "Write what the action is."
+msgstr "Escreva qual é a ação."
+
+msgid "The action is too long: 200 characters at most."
+msgstr "A ação é longa demais: no máximo 200 caracteres."
+
+msgid "Unknown X-ray card."
+msgstr "Campo do raio-X desconhecido."
+
+msgid "To do"
+msgstr "A fazer"
+
+msgid "In progress"
+msgstr "Em andamento"

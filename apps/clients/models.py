@@ -51,6 +51,11 @@ class Client(UUIDModel):
     client_approval_required = models.BooleanField(default=True)
     approval_mode = models.CharField(max_length=10, choices=APPROVAL_MODE_CHOICES, default=CLIENT_APPROVAL_ANY)
     approval_minimum = models.PositiveSmallIntegerField(default=1)
+    # Approval section (DLV-022, CLI-018, D-61, D-62). Without login, one approval decides and the rule is fixed.
+    approval_without_login = models.BooleanField(default=False)
+    # The approval link expires after link_valid_days when link_expires is on (1 to 365, default 30).
+    link_expires = models.BooleanField(default=True)
+    link_valid_days = models.PositiveSmallIntegerField(default=30)
     # Archived clients disappear from lists and accept no new content. Nothing is deleted.
     archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -99,9 +104,7 @@ class ClientAccess(SoftDeleteModel):
 
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="accesses")
-    membership = models.ForeignKey(
-        "accounts.Membership", on_delete=models.CASCADE, related_name="client_accesses"
-    )
+    membership = models.ForeignKey("accounts.Membership", on_delete=models.CASCADE, related_name="client_accesses")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -127,6 +130,47 @@ class ClientBriefing(UUIDModel):
 
     def __str__(self):
         return f"Briefing of {self.client}"
+
+
+XRAY_TODO, XRAY_IN_PROGRESS, XRAY_DONE = "todo", "in_progress", "done"
+XRAY_STATUS_CHOICES = [
+    (XRAY_TODO, _("To do")),
+    (XRAY_IN_PROGRESS, _("In progress")),
+    (XRAY_DONE, _("Done")),
+]
+
+
+class BrandXray(UUIDModel):
+    """The brand X-ray of one client (CLI-020, D-78). It replaces the briefing; the briefing rows are kept."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.OneToOneField(Client, on_delete=models.CASCADE, related_name="brand_xray")
+    diagnosis = models.TextField(blank=True, default="")
+    persona = models.TextField(blank=True, default="")
+    competition = models.TextField(blank=True, default="")
+    objective = models.TextField(blank=True, default="")
+    tone_of_voice = models.TextField(blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Brand X-ray of {self.client}"
+
+
+class XrayActionItem(UUIDModel):
+    """One item of the X-ray action plan (CLI-021): To do, In progress or Done."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    xray = models.ForeignKey(BrandXray, on_delete=models.CASCADE, related_name="action_items")
+    text = models.CharField(max_length=200)
+    status = models.CharField(max_length=20, choices=XRAY_STATUS_CHOICES, default=XRAY_TODO)
+    position = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+
+    def __str__(self):
+        return self.text
 
 
 class AssetKind(LabeledEnum):
@@ -169,4 +213,3 @@ class Campaign(SoftDeleteModel):
 
     def __str__(self):
         return self.name
-

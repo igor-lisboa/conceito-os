@@ -857,6 +857,11 @@ dialog form { padding: 28px; }
 .board-avatar { width: 22px; height: 22px; font-size: 10px; }
 .owner-chip { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-strong); color: var(--color-surface); font-size: 11px; font-weight: 700; }
 
+.xray-item.is-done .xray-item-text { text-decoration: line-through; color: var(--color-muted); }
+.xray-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.xray-item-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inline-form { display: inline; }
+
 /* Calendar status colours (CAL-012). The emoji carries the meaning; the colour is a quick second cue
    on the entry's left edge. Each stage has its own token so the legend and the grid always match. */
 :root {

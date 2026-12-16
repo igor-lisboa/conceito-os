@@ -2,7 +2,7 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.9
+version: 1.10
 updated: 2026-12-16
 ---
 
@@ -33,7 +33,7 @@ Since 2026-12-15 (SocialMind simplification, [plan](../planning/simplification-s
 - **CLI-015** The General tab holds the client name (CLI-011), logo (a link), contact person, company name, legal name, CNPJ, niche, phone, email (CLI-012), address and CEP. Only the name is required (PROPOSAL). (D-67; G-15 Claude's call.)
 - **CLI-016** The Social networks tab has one checkbox card per network: Instagram, Facebook, TikTok, YouTube and LinkedIn. A checked card asks for the @handle. The tab MUST NOT ask for or store any password ([SEC-014](../technical/security-privacy.md), D-80). (D-67; G-15.)
 - **CLI-017** The Administrative tab holds plan, monthly fee, start date, contract period (months), due day, contract (a link or free text), notes, and the active/inactive switch. Inactive means archived ([CLI-005](#requirements); G-31 Claude's call): switching a client to inactive archives it, switching it back restores it, and the "Inactive" chip of the list shows archived clients. Only the owner sees and edits this tab; the backend refuses everyone else (D-38). (D-67; G-15.)
-- **CLI-018** The approval settings (CLI-010) sit in their own "Approval" section of the client record, not in the owner-only Administrative tab; the owner and the client's account managers edit them, as today (G-30 Claude's call). They also hold "Allow approval without login" and "Approval link expires" with a number of days (default 30, from 1 to 365). While "without login" is ticked, the approval rule is fixed at one approval. The link and how a no-login approval works are owned by the [client portal](client-portal.md). (D-61, D-62; G-09.)
+- **CLI-018** The approval settings (CLI-010) sit in their own "Approval" section of the client record, not in the owner-only Administrative tab (built 2026-12-16 as a section on the General tab page, saved with it; a call, not a separate tab, because CLI-014 keeps three tabs); the owner and the client's account managers edit them, as today (G-30 Claude's call). They also hold "Allow approval without login" and "Approval link expires" with a number of days (default 30, from 1 to 365). While "without login" is ticked, the approval rule is fixed at one approval. The link and how a no-login approval works are owned by the [client portal](client-portal.md). (D-61, D-62; G-09.)
 - **CLI-019** Saving a monthly fee, start date and due day creates the client's recurring monthly income in Finance, and each generated entry stays editable on its own. How entries are generated, changed and removed is owned by [agency finance](agency-finance.md). (D-67; G-16 Claude's call.)
 - **CLI-020** Each client has one Brand X-ray page with five free-text cards: Diagnosis, Persona, Competition analysis, Objective and Tone of voice. The page opens from the sidebar item "Brand X-ray" with a client selector, and shows an empty state until a client is chosen. The selector lists only clients the person can see. (D-78, answer 27A, Igor Lisboa, 2026-12-15; G-01; pending Beatriz's confirmation.)
 - **CLI-021** The X-ray has an action plan: a list of items, each with a text and a status. One click moves an item To do → In progress → Done → To do. Done items are shown struck through. Items are added and deleted inline. (D-78.)
@@ -73,12 +73,15 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 
 - SocialMind simplification decided 2026-12-15: D-67 client record, D-78 brand X-ray and briefing; G-15, G-16, G-27 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 - D-21 Client approval required: per client, per content type, or both.
-- Interim (DLV-021, 2026-12-16, Claude's call): the approval rule stays on the General tab, editable by the owner and account managers, until DLV-022 moves it to its own section (CLI-018). CLI-010 text still says Administrative; CLI-018 governs.
+- Interim (DLV-021, 2026-12-16): the approval rule sits in the Approval section of the General tab, editable by the owner and account managers (DLV-022, built). CLI-010 text still says Administrative; CLI-018 governs.
+- Call (DLV-023, 2026-12-16): the Brand X-ray page is `/clients/xray/?client=:id` with a selector, as CLI-020 describes, instead of `/clients/:id/xray` in SCR-049. The old briefing address redirects to it.
 - Interim: CNPJ and CEP are free text until their input masks are built (DLV-010). Network chips on the client card are text, not icons, until icons are designed (DLV-020).
 
 ## Evidence
 
 - Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact and niche, client wall in the counters: `apps/clients/tests/test_client_list.py`. Network chips on the cards (enabled networks, text): `apps/clients/tests/test_client_record_tabs.py` (`ClientCardNetworksTests`). *Not yet: network icons (text chips are shown instead).*
+- Approval section (DLV-022, CLI-018, D-61, D-62, built 2026-12-16): approval without login fixes the rule at one approval; the link expiry is on by default with 30 days, 1 to 365; tests: `apps/clients/tests/test_client_approval_section.py`.
+- Brand X-ray (DLV-023, CLI-020 to CLI-024, D-78, G-27, built 2026-12-16): model `BrandXray` and `XrayActionItem`, migration 0009 copies every briefing field (`apps/clients/tests/test_brand_xray.py`). Team who see the client view it; editing needs the briefing permission; client people get 403; every change audited. The old briefing rows are kept, not deleted.
 - Client record with three tabs (DLV-021, CLI-014 to CLI-017, built 2026-12-16): tab bar, each tab saved on its own, networks tab with one checkbox and handle per network (`ClientNetworkHandle`, no password field), Administrative tab owner only with the active switch that archives and restores (nothing deleted), company data on General (CLI-015). Tests: `apps/clients/tests/test_client_record_tabs.py` (the record tests: networks rules, handle format, audit, owner-only admin on the backend, archive and restore, scope). Full suite 794 tests on SQLite, ruff clean, makemigrations clean. Not verified: PostgreSQL run, browser check of the tabs.
 
 - General fields `contact_name`, `phone`, `niche`, `logo_url` (CLI-014 General tab fields): `apps/clients/tests/test_client_list.py` (`ClientGeneralFieldsTests`).

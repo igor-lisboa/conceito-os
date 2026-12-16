@@ -54,18 +54,18 @@ class ClientViewsTests(TestCase):
         response = self.client.get(reverse("client_create"))
         self.assertEqual(response.status_code, 403)
 
-    def test_briefing_form_saves_answers(self):
+    def test_the_brand_xray_saves_the_objective(self):
+        # The briefing is now the brand X-ray (D-78); the old address leads there.
         self.client.force_login(self.owner.user)
         response = self.client.post(
-            reverse("client_briefing", args=[self.client_record.pk]),
-            {
-                "objective": "Aumentar pedidos",
-                "audience": "",
-                "tone_of_voice": "",
-                "competitors": "",
-                "notes": "",
-            },
+            reverse("brand_xray") + f"?client={self.client_record.pk}",
+            {"client": str(self.client_record.pk), "objective": "Aumentar pedidos"},
         )
-        self.assertRedirects(response, reverse("client_detail", args=[self.client_record.pk]))
-        self.client_record.briefing.refresh_from_db()
-        self.assertEqual(self.client_record.briefing.objective, "Aumentar pedidos")
+        self.assertRedirects(response, reverse("brand_xray") + f"?client={self.client_record.pk}")
+        self.assertEqual(self.client_record.brand_xray.objective, "Aumentar pedidos")
+
+    def test_the_old_briefing_address_leads_to_the_brand_xray(self):
+        self.client.force_login(self.owner.user)
+        response = self.client.get(reverse("client_briefing", args=[self.client_record.pk]))
+        target = reverse("brand_xray") + f"?client={self.client_record.pk}"
+        self.assertRedirects(response, target, fetch_redirect_response=False)

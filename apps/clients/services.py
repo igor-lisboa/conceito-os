@@ -11,7 +11,18 @@ from apps.production.domain.content import (
     CLIENT_APPROVAL_MODES,
 )
 
-from .models import NETWORK_CHOICES, Client, ClientAccess, ClientBriefing, ClientNetworkHandle
+from .models import (
+    NETWORK_CHOICES,
+    XRAY_DONE,
+    XRAY_IN_PROGRESS,
+    XRAY_TODO,
+    BrandXray,
+    Client,
+    ClientAccess,
+    ClientBriefing,
+    ClientNetworkHandle,
+    XrayActionItem,
+)
 from .queries import approvers, visible_clients
 
 CLIENT_CREATED = "client.created"
@@ -19,7 +30,7 @@ CLIENT_UPDATED = "client.updated"
 BRIEFING_UPDATED = "briefing.updated"
 
 
-def _approval_settings(required, mode, minimum, approver_count):
+def _approval_settings(required, mode, minimum, approver_count, without_login=False):
     """Check the approval rule (PRO-007, CLI-010). Returns the mode and the minimum to store.
 
     When client approval is off, the rule is only kept (it is hidden on the form), so it is not
@@ -30,6 +41,9 @@ def _approval_settings(required, mode, minimum, approver_count):
         kept_mode = mode if mode in CLIENT_APPROVAL_MODES else CLIENT_APPROVAL_ANY
         kept_minimum = minimum if isinstance(minimum, int) and minimum >= 1 else 1
         return kept_mode, kept_minimum
+    if without_login:
+        # One approval decides without login, so the rule is fixed at one approval (CLI-018).
+        return CLIENT_APPROVAL_ANY, 1
     if mode not in CLIENT_APPROVAL_MODES:
         raise DomainError("Choose how many people must approve.")
     if mode != CLIENT_APPROVAL_MINIMUM:
@@ -43,6 +57,12 @@ def _approval_settings(required, mode, minimum, approver_count):
     if minimum > approver_count:
         raise DomainError("The number cannot be more than the people with access to this client.")
     return mode, minimum
+
+
+def _check_link_days(link_expires, days):
+    """The approval link lasts 1 to 365 days when it expires (CLI-018, D-62)."""
+    if link_expires and (not isinstance(days, int) or not 1 <= days <= 365):
+        raise DomainError("The approval link must be valid from 1 to 365 days.")
 
 
 def _ensure_unique_name(organization, name, *, exclude_pk=None):
@@ -72,6 +92,9 @@ def update_client(
     cnpj="",
     address="",
     cep="",
+    approval_without_login=False,
+    link_expires=True,
+    link_valid_days=30,
 ):
     """Change a client's name, contact email or approval rule (CLI-010, CLI-012). Changes are audited.
 
@@ -84,8 +107,13 @@ def update_client(
     _ensure_unique_name(membership.organization, name, exclude_pk=client.pk)
     email = (email or "").strip().lower()
     approval_mode, approval_minimum = _approval_settings(
-        client_approval_required, approval_mode, approval_minimum, approver_count=approvers(client).count()
+        client_approval_required,
+        approval_mode,
+        approval_minimum,
+        approver_count=approvers(client).count(),
+        without_login=approval_without_login,
     )
+    _check_link_days(link_expires, link_valid_days)
 
     new_values = {
         "name": name,
@@ -102,6 +130,9 @@ def update_client(
         "client_approval_required": client_approval_required,
         "approval_mode": approval_mode,
         "approval_minimum": approval_minimum,
+        "approval_without_login": bool(approval_without_login) and bool(client_approval_required),
+        "link_expires": bool(link_expires),
+        "link_valid_days": link_valid_days,
     }
     changes = {
         field: {"from": getattr(client, field), "to": value}
@@ -142,14 +173,22 @@ def create_client(
     cnpj="",
     address="",
     cep="",
+    approval_without_login=False,
+    link_expires=True,
+    link_valid_days=30,
 ):
     """Create a client and give the creator access to it, so they can see what they made."""
     require_capability(membership, Capability.CREATE_CLIENT)
     _ensure_unique_name(membership.organization, name)
     # A new client has no one who can approve yet, so minimum mode is refused until people are added.
     approval_mode, approval_minimum = _approval_settings(
-        client_approval_required, approval_mode, approval_minimum, approver_count=0
+        client_approval_required,
+        approval_mode,
+        approval_minimum,
+        approver_count=0,
+        without_login=approval_without_login,
     )
+    _check_link_days(link_expires, link_valid_days)
 
     client = Client.objects.create(
         organization=membership.organization,
@@ -167,6 +206,9 @@ def create_client(
         client_approval_required=client_approval_required,
         approval_mode=approval_mode,
         approval_minimum=approval_minimum,
+        approval_without_login=bool(approval_without_login) and bool(client_approval_required),
+        link_expires=bool(link_expires),
+        link_valid_days=link_valid_days,
     )
     if is_saved_membership(membership):  # a platform-administrator view has no saved membership to link (D-49)
         ClientAccess.objects.create(organization=membership.organization, client=client, membership=membership)
@@ -318,9 +360,7 @@ def update_client_admin(membership, client, *, active=True, **fields):
         raise DomainError("The monthly fee cannot be negative.")
 
     text_fields = {"plan", "contract", "admin_notes"}
-    new_values = {
-        name: ((value or "").strip() if name in text_fields else value) for name, value in fields.items()
-    }
+    new_values = {name: ((value or "").strip() if name in text_fields else value) for name, value in fields.items()}
     changes = {
         name: {"from": str(getattr(client, name)), "to": str(value)}
         for name, value in new_values.items()
@@ -356,3 +396,110 @@ def update_client_admin(membership, client, *, active=True, **fields):
             metadata={"changes": {k: v for k, v in changes.items() if k != "active"}},
         )
     return client
+
+
+BRAND_XRAY_UPDATED = "brand_xray.updated"
+XRAY_ITEM_ADDED = "brand_xray.item_added"
+XRAY_ITEM_MOVED = "brand_xray.item_moved"
+XRAY_ITEM_DELETED = "brand_xray.item_deleted"
+XRAY_CARD_FIELDS = ("diagnosis", "persona", "competition", "objective", "tone_of_voice")
+XRAY_ITEM_MAX_LENGTH = 200
+NEXT_XRAY_STATUS = {XRAY_TODO: XRAY_IN_PROGRESS, XRAY_IN_PROGRESS: XRAY_DONE, XRAY_DONE: XRAY_TODO}
+
+
+def _visible_client_for_xray(membership, client):
+    """The X-ray belongs to a client the person can see (CLI-020, CLI-023); anything else is not found."""
+    if not visible_clients(membership).filter(pk=client.pk).exists():
+        raise NotFound("Client not found.")
+
+
+def brand_xray_of(client):
+    """The client's X-ray, or None before anyone has written on it (the page then shows empty cards)."""
+    return BrandXray.objects.filter(client=client).first()
+
+
+@transaction.atomic
+def update_brand_xray(membership, client, **fields):
+    """Save the five X-ray cards (CLI-020, CLI-023). Editing needs the briefing permission; changes are audited."""
+    require_capability(membership, Capability.EDIT_BRIEFING)
+    _visible_client_for_xray(membership, client)
+    unknown = set(fields) - set(XRAY_CARD_FIELDS)
+    if unknown:
+        raise DomainError("Unknown X-ray card.")
+    xray, _created = BrandXray.objects.get_or_create(client=client, defaults={"organization": membership.organization})
+    changes = {
+        name: {"from": getattr(xray, name), "to": (value or "").strip()}
+        for name, value in fields.items()
+        if (value or "").strip() != getattr(xray, name)
+    }
+    if not changes:
+        return xray
+    for name, change in changes.items():
+        setattr(xray, name, change["to"])
+    xray.save(update_fields=[*changes, "updated_at"])
+    record_event(
+        organization=membership.organization,
+        actor=membership.user,
+        action=BRAND_XRAY_UPDATED,
+        entity=xray,
+        metadata={"changes": changes},
+    )
+    return xray
+
+
+@transaction.atomic
+def add_xray_action(membership, client, text):
+    """Add an item to the action plan, To do (CLI-021)."""
+    require_capability(membership, Capability.EDIT_BRIEFING)
+    _visible_client_for_xray(membership, client)
+    text = (text or "").strip()
+    if not text:
+        raise DomainError("Write what the action is.")
+    if len(text) > XRAY_ITEM_MAX_LENGTH:
+        raise DomainError("The action is too long: 200 characters at most.")
+    xray, _created = BrandXray.objects.get_or_create(client=client, defaults={"organization": membership.organization})
+    last = xray.action_items.order_by("-position").values_list("position", flat=True).first() or 0
+    item = XrayActionItem.objects.create(organization=membership.organization, xray=xray, text=text, position=last + 1)
+    record_event(
+        organization=membership.organization,
+        actor=membership.user,
+        action=XRAY_ITEM_ADDED,
+        entity=item,
+        metadata={"text": text},
+    )
+    return item
+
+
+@transaction.atomic
+def cycle_xray_action(membership, item):
+    """One click: To do -> In progress -> Done -> To do (CLI-021). Audited with from and to."""
+    require_capability(membership, Capability.EDIT_BRIEFING)
+    _visible_client_for_xray(membership, item.xray.client)
+    before = item.status
+    item.status = NEXT_XRAY_STATUS[before]
+    item.save(update_fields=["status"])
+    record_event(
+        organization=membership.organization,
+        actor=membership.user,
+        action=XRAY_ITEM_MOVED,
+        entity=item,
+        metadata={"from": before, "to": item.status},
+    )
+    return item
+
+
+@transaction.atomic
+def delete_xray_action(membership, item):
+    """Remove an item from the action plan (CLI-021). The deletion is audited with its text."""
+    require_capability(membership, Capability.EDIT_BRIEFING)
+    _visible_client_for_xray(membership, item.xray.client)
+    text = item.text
+    organization = membership.organization
+    item.delete()
+    record_event(
+        organization=organization,
+        actor=membership.user,
+        action=XRAY_ITEM_DELETED,
+        entity=organization,
+        metadata={"text": text},
+    )
