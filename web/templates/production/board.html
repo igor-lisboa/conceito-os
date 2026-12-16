@@ -4,7 +4,7 @@
 {% block title %}{% trans "Board" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div></div>
+  <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "List view" %}</a></div></div>
 
   <details class="filters card"{% if filters.active %} open{% endif %}>
     <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>

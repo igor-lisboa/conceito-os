@@ -52,3 +52,8 @@ class ContentListPatternsTests(TestCase):
         response = self.client.get(reverse("content_board"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "0 pieces</small>")
+
+    def test_board_links_to_the_list_view(self):
+        response = self.client.get(reverse("content_board"))
+        self.assertContains(response, 'href="' + reverse("content_list") + '"')
+        self.assertContains(response, "List view")

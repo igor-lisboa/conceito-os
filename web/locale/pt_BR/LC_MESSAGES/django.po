@@ -3066,3 +3066,6 @@ msgstr "%(count)s peças"
 
 msgid "No one yet"
 msgstr "Ninguém ainda"
+
+msgid "List view"
+msgstr "Visão em lista"

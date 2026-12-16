@@ -217,6 +217,7 @@ NEW = {
     "__COUNT__ characters": "__COUNT__ caracteres",
     "1 piece": "1 peça",
     "No one yet": "Ninguém ainda",
+    "List view": "Visão em lista",
     "%(count)s pieces": "%(count)s peças",
 }
 

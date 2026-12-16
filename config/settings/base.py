@@ -101,6 +101,7 @@ MIDDLEWARE = [
     "apps.accounts.middleware.OrganizationTimezoneMiddleware",
     "apps.accounts.middleware.MFAEnforcementMiddleware",
     "apps.accounts.middleware.IdleTimeoutMiddleware",
+    "apps.core.middleware.DailyJobsMiddleware",
     "apps.core.db_routing.PrimaryAfterWriteMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.13
+version: 1.14
 updated: 2026-12-16
 ---
 
@@ -36,7 +36,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | [x] | DLV-004 | Designer approves or changes the stage and tag colours decided by D-84: one shared work colour, Publicado dark blue `#2b5bb5`, and the dark-theme values Claude derived | [DSG](../ux/design-system.md), D-84, G-32 | Colours marked confirmed |  *Done 2026-12-16: Beatriz answered for the designer (D-90, 1A, 2A, 3A). Built in `app.css` and `planning.py`; CAL-012 test updated for the shared work colour.*
 | [x] | DLV-005 | Older pending answers closed 2026-12-15 (answers 7A, 8A, 9A) | D-41 | D-41 moved to Decided |
 | [x] | DLV-006 | *Gate.* Lawyer confirms the legal bases Igor chose (D-86), including the new data: IP and device on link decisions, phone and birthday (optional), personal time zone | D-45, D-17, D-86, G-28, [data types](../../docs/data-types.md) | Bases marked confirmed |  *Done 2026-12-16 by Beatriz's decision (D-91: 1B, 2C, 3A, 4A). **Caveat:** the lawyer review was waived by Beatriz, so no lawyer has confirmed these bases. Go-live still needs the data-protection decision in DLV-095.*
-| [ ] | DLV-007 | *Gate.* Provider accounts: production PostgreSQL (Igor handles it, D-88); Resend account with a verified Conceito domain (D-88) | TD-13, TD-45, D-88 | Accounts exist, credentials only in hosting settings |  *Partly 2026-12-16 (D-92, D-94): sending name "Conceito OS" for now; Igor runs the database. Still open: the real sending domain, and the Resend and database accounts.*
+| [ ] | DLV-007 | *Gate.* Provider accounts: production PostgreSQL (Igor handles it, D-88); Resend account with a verified Conceito domain (D-88) | TD-13, TD-45, D-88 | Accounts exist, credentials only in hosting settings |  *Partly 2026-12-16 (D-92, D-94): sending name "Conceito OS" for now; Igor runs the database. Still open: the real sending domain, and the Resend and database accounts.*  *Decided 2026-12-16: D-97 (sending domain Conceito owns; Igor to supply it).*
 
 ## Phase 1: MVP
 
@@ -57,7 +57,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-020 | Client list in SocialMind style:<br>- counters: total, active, inactive<br>- one search box: client, contact, niche<br>- All, Active and Inactive chips<br>- cards with logo, contact, niche and network icons | D-67, [CLI](../modules/clients-briefing.md), SM-15, CLI-009, CLI-013 | List, search and filter tests; client wall test still passes |  *Partly done 2026-12-15: list, counters, search, chips, cards, general fields. Still to do: network icons on the cards (needs DLV-021 social networks tab).*
+| [ ] | DLV-020 | Client list in SocialMind style:<br>- counters: total, active, inactive<br>- one search box: client, contact, niche<br>- All, Active and Inactive chips<br>- cards with logo, contact, niche and network icons | D-67, [CLI](../modules/clients-briefing.md), SM-15, CLI-009, CLI-013 | List, search and filter tests; client wall test still passes |  *Partly done 2026-12-15: list, counters, search, chips, cards, general fields. Still to do: network icons on the cards (needs DLV-021 social networks tab).*  *Decided 2026-12-16: D-103 (text chips until icons are drawn).*
 | [x] | DLV-021 | Client record in three tabs:<br>- General: company data<br>- Social networks: handles, no passwords<br>- Administrative: owner only | D-67, G-15, CLI, CLI-014 to CLI-017 | Tests: each tab saves on its own; Administrative tab forbidden to non-owners on the backend |  *Done 2026-12-16, evidence in [CLI](../modules/clients-briefing.md) Evidence. Interim: approval rule stays on General until DLV-022.*
 | [x] | DLV-022 | Client approval settings (own "Approval" section; owner and account managers, G-30):<br>- approval required<br>- "Allow approval without login", which locks the rule to one approval<br>- "Approval link expires", with days (default 30, from 1 to 365) | D-61, D-62, G-09, CLI, [POR](../modules/client-portal.md), CLI-018, POR-015, POR-020 | Tests for the lock and the validation |  *Done 2026-12-16: tests in [CLI](../modules/clients-briefing.md) Evidence (`test_client_approval_section.py`).*
 | [x] | DLV-023 | Brand X-ray page per client:<br>- four cards plus tone of voice<br>- action plan: To do → In progress → Done<br>- briefing data moved into it by migration | D-78, G-27, CLI, SM-23, CLI-020 to CLI-024 | Migration test maps every briefing field; edits audited; client people forbidden |  *Done 2026-12-16: migration test maps every briefing field, edits audited, client people 403 (`test_brand_xray.py`).*
@@ -122,12 +122,12 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-080 | Daily run of the due-date reminders (`send_due_reminders`); choose the scheduler (the choice is open in NTF-007) | NTF-007 | Runs daily in production; run logged |
+| [ ] | DLV-080 | Daily run of the due-date reminders (`send_due_reminders`); choose the scheduler (the choice is open in NTF-007) | NTF-007 | Runs daily in production; run logged<br>*Decided 2026-12-16: D-102 (first page load of the day runs it; built).* |
 | [ ] | DLV-081 | pt-BR translations complete for every new screen, email and message | i18n rule | Translation check passes, no missing entries |
 | [ ] | DLV-082 | Accessibility check of the new screens (WCAG 2.2 AA, axe), plus the screen reader pass still open | TD-36, NFR-010 | 0 automated violations; screen reader notes recorded |
 | [ ] | DLV-083 | Permission audit of every new route, and a client wall test for each new screen and link | PRM, SEC-017 | Audit clean; tests listed in the specs' Evidence |
 | [ ] | DLV-084 | Spec coverage: every new requirement ID traced to code and tests; statuses set to implemented with evidence | PROCESS | Coverage report has no gaps for MVP IDs |
-| [ ] | DLV-085 | Alerts for failed emails, failed sign-ins and server errors (external service) | TD-14, ARC-006 | Alert received in a test |
+| [ ] | DLV-085 | Alerts for failed emails, failed sign-ins and server errors (external service) | TD-14, ARC-006 | Alert received in a test<br>*Decided 2026-12-16: D-100 (logs only).* |
 | [ ] | DLV-086 | MVP acceptance checklist verified, row by row | [mvp-acceptance](mvp-acceptance.md) | Every row ticked with evidence |
 
 ### 1.9 Go-live
@@ -135,54 +135,54 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
 | [ ] | DLV-090 | Verified email domain and SMTP with Resend (D-88) | TD-45, D-88 | Activation and reset emails delivered from production |
-| [ ] | DLV-091 | Production database, backups, and a recorded restore test | TD-13, NFR-040 | Restore test date and result recorded |
+| [ ] | DLV-091 | Production database, backups, and a recorded restore test | TD-13, NFR-040 | Restore test date and result recorded<br>*Decided 2026-12-16: D-96 (one database until go-live).* |
 | [ ] | DLV-092 | Deploy to Vercel and check end to end against production PostgreSQL and SMTP | TD-39 | Deploy check passes; smoke test of the main flows recorded |
 | [ ] | DLV-093 | Production secrets only in the hosting settings. The first platform administrator activated by email (no password set by anyone). | TD-40, G-26 | Deploy check finds no tracked secret |
-| [ ] | DLV-094 | Production environment variables: `SUPPORT_WHATSAPP_NUMBER` (Igor's number for now), `REALTIME_POLL_SECONDS` | D-64, D-66 | Button and polling work in production |
-| [ ] | DLV-095 | Personal data export on request (LGPD); legal bases confirmed (DLV-006) | TD-47, SEC-009 | Export test; gate DLV-006 ticked |
+| [ ] | DLV-094 | Production environment variables: `SUPPORT_WHATSAPP_NUMBER` (Igor's number for now), `REALTIME_POLL_SECONDS` | D-64, D-66 | Button and polling work in production<br>*Decided 2026-12-16: D-98 (Igor's number for now).* |
+| [ ] | DLV-095 | Personal data export on request (LGPD); legal bases confirmed (DLV-006) | TD-47, SEC-009 | Export test; gate DLV-006 ticked<br>*Decided 2026-12-16: D-101 (before go-live; JSON).* |
 | [ ] | DLV-096 | First real agency (Beatriz's) goes live; support number switched to Beatriz's when she sends it | roadmap | Agency using it; number changed in the hosting settings |
-| [ ] | DLV-097 | HSTS subdomains and preload, once the domain is final | TD-44 | `check --deploy` clean |
+| [ ] | DLV-097 | HSTS subdomains and preload, once the domain is final | TD-44 | `check --deploy` clean<br>*Decided 2026-12-16: D-99 (HSTS without preload, once the domain is final).* |
 | [ ] | DLV-098 | After go-live, decide whether to build it (D-88). Optional: live mode (`REALTIME_POLL_SECONDS=0`). Pick a websocket-capable host or service, build it, test the polling fallback. | D-64, G-12 | Live messages work there; fallback logged and tested |
 
 ## Phase 2: operations and intelligent strategy
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-200 | End-to-end browser tests of the main flows; role matrix completeness check | TD-37 | Suite runs in CI |
+| [ ] | DLV-200 | End-to-end browser tests of the main flows; role matrix completeness check | TD-37 | Suite runs in CI<br>*Decided 2026-12-16: D-111 (Playwright).* |
 | [ ] | DLV-201 | Performance targets and load test at the D-42 sizing | TD-38, NFR-030..032 | Report recorded |
 | [ ] | DLV-202 | Owner edits the onboarding and offboarding default steps (templates) | ONB-006 | Template screen and tests |
 | [ ] | DLV-203 | Briefing filled by the client in the portal, with conditional questions | TD-16, ONB-005 | Built and tested |
-| [ ] | DLV-204 | Proposal and contract templates, PDF, signed PDF upload | D-01, D-07, ONB | Built and tested |
+| [ ] | DLV-204 | Proposal and contract templates, PDF, signed PDF upload | D-01, D-07, ONB | Built and tested<br>*Decided 2026-12-16: D-109 (browser print-to-PDF).* |
 | [ ] | DLV-205 | Finance: hours, costs, margin and overdue alerts | FIN-001, FIN-002, TD-24, D-68 | Built and tested |
 | [ ] | DLV-206 | Agency invoices table | D-11 | Built and tested |
 | [ ] | DLV-207 | Strategy and Conceito DNA per client, built on the brand X-ray | TD-18, STR, D-78 | Built and tested |
 | [ ] | DLV-208 | Identity audit and redesign with moodboards | TD-17, BRD, D-78 | Built and tested |
 | [ ] | DLV-209 | Seasonal calendar with Brazilian dates and assisted 30-day planning | TD-28, CAL-007..010 | Built and tested |
-| [ ] | DLV-210 | Social network connections: OAuth, token renewal, publishing, manual fallback | TD-20, INT | Built and tested per network |
+| [ ] | DLV-210 | Social network connections: OAuth, token renewal, publishing, manual fallback | TD-20, INT | Built and tested per network<br>*Decided 2026-12-16: D-105 (Instagram and TikTok first; the layer covers the others).* |
 | [ ] | DLV-211 | Metrics imported from the networks, charts, PDF report | TD-19, MET | Built and tested |
 | [ ] | DLV-212 | Dashboard performance and attention blocks come back with the D-37 formulas | D-37, D-65 | Formulas confirmed and tested |
 | [ ] | DLV-213 | CRM: AI approach drafts with the approved-approach rule | CRM, D-74 | Built and tested |
 | [ ] | DLV-214 | Step-by-step post editor on phones | TD-51 | Built and tested |
 | [ ] | DLV-215 | Formal design system: SVG logo, token validation, component states | TD-35 | Done |
-| [ ] | DLV-216 | Check whether TD-10 (notification preferences) is fully covered by NTF-005, built 2026-12-10; close it or build the rest | TD-10, NTF-005 | TD-10 closed |
+| [ ] | DLV-216 | Check whether TD-10 (notification preferences) is fully covered by NTF-005, built 2026-12-10; close it or build the rest | TD-10, NTF-005 | TD-10 closed<br>*Decided 2026-12-16: D-104 (closed: TD-10 covered by NTF-005).* |
 
 ## Phase 3: differentiating intelligence
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-300 | Own job queue, idempotent jobs and webhooks with dead-letter handling | D-05, TD-46, ARC-003 | Built and tested |
-| [ ] | DLV-301 | AI provider layer, cost per task | D-06, ARC-007, TD-21 | Built and tested |
+| [ ] | DLV-300 | Own job queue, idempotent jobs and webhooks with dead-letter handling | D-05, TD-46, ARC-003 | Built and tested<br>*Decided 2026-12-16: D-107 (database table queue).* |
+| [ ] | DLV-301 | AI provider layer, cost per task | D-06, ARC-007, TD-21 | Built and tested<br>*Decided 2026-12-16: D-108 (several providers behind the layer).* |
 | [ ] | DLV-302 | Mia engines: DNA memory, Lab, Radar, Pulse (with FIN-008), Trends, Updates | TD-21, AI, D-36a | Built per engine |
 | [ ] | DLV-303 | Trend pipeline and platform update tracking | TD-25, AI-050..061 | Built and tested |
 | [ ] | DLV-304 | Automations with safeguards and an execution log | TD-22, AUT | Built and tested |
 | [ ] | DLV-305 | Notification digests and intelligence alerts | TD-27, NTF-008 | Built and tested |
-| [ ] | DLV-306 | File storage for uploads, video processing and quotas (media stays link-only until then) | TD-33, D-14 | Built and tested |
+| [ ] | DLV-306 | File storage for uploads, video processing and quotas (media stays link-only until then) | TD-33, D-14 | Built and tested<br>*Decided 2026-12-16: D-106 (not planned: links only).* |
 
 ## Phase 4: multi-agency product
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-400 | Choose the payment gateway | D-08 | Decided |
+| [ ] | DLV-400 | Choose the payment gateway | D-08 | Decided<br>*Decided 2026-12-16: D-110 (agnostic adapter; gateway chosen later).* |
 | [ ] | DLV-401 | SaaS billing: plans, gateway, webhooks, grace period (one environment variable, default 3 days, D-41), suspension | TD-23, BIL, D-09, D-10, D-41 | Built and tested |
 | [ ] | DLV-402 | Self-service onboarding, plan limits, usage policies | TD-50 | Built and tested |
 | [ ] | DLV-403 | Observability, support, export and expanded security | roadmap Phase 4 | Done |

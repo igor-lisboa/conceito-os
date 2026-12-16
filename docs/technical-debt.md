@@ -88,7 +88,6 @@ Phase 1 code scope is complete except the items marked *partly* in the P1 table.
 
 | ID | Debt | Spec reference | Phase |
 | --- | --- | --- | --- |
-| TD-10 | Per-user notification preferences by type and channel. | NTF-005 | P2 |
 | TD-21 | AI engines: DNA memory, Lab experiments, Radar, Pulse, Trends, Updates; provider layer with cost per task. | section 4, AI-001..061, ARC-007 | P3 |
 | TD-22 | Automations with triggers, safeguards and an execution log. | AUT-001..020 | P3 |
 | TD-25 | Trend pipeline (collection, deduplication, classification) and platform update tracking. | AI-050..061 | P3 |
@@ -118,6 +117,7 @@ cost later.
 
 | ID | Done on | Evidence |
 | --- | --- | --- |
+| TD-10 | 2026-12-16 | Per-user preferences by type and channel (NTF-005, built 2026-12-10). Closed after a check (DLV-216, answer 10A): `apps/notifications/tests/test_task_and_email_settings.py` (NotificationChoicesTests) |
 | TD-01 (manual minimum) | 2026-11-01 | `apps/crm/tests/test_crm.py`, `apps/reports/tests/test_reports.py` |
 | TD-02 | 2026-11-01 | `apps/clients/tests/test_library.py` |
 | TD-03 | 2026-11-01 | `apps/accounts/tests/test_team.py` |

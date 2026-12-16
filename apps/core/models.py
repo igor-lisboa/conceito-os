@@ -91,3 +91,17 @@ class AuditEvent(UUIDModel):
 
     def delete(self, *args, **kwargs):
         raise RuntimeError("Audit events are append-only and cannot be deleted.")
+
+
+class ScheduledRun(UUIDModel):
+    """The day a daily job last ran. Used to run a job once a day from the first request of that day (NTF-007).
+
+    Why: the hosting has no scheduler yet (D-88, answer 8). Any page request may run the job; this row makes
+    sure only one request per day does.
+    """
+
+    name = models.CharField(max_length=60, unique=True)
+    last_run_on = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.name}: {self.last_run_on}"
