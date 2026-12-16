@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.8
-updated: 2026-12-15
+version: 1.9
+updated: 2026-12-16
 ---
 
 # Conceito OS visual identity and design system
@@ -141,7 +141,7 @@ The tokens are the existing `--status-*` in `web/static/css/app.css` (today used
 
 Ratios computed 2026-12-15 with the WCAG 2.x formula against the card surface of each theme (`#ffffff` light, `#103f49` dark). All pass 3:1 for non-text UI. Done, open and overdue tasks use the same values as approved, planned and changes. In the dark theme, Aprovação (magenta) and Ajuste (coral red) are kept apart by hue; Aprovado (green) and Publicado (blue) likewise. The text label is always shown, so colour is never the only cue (DSG-014).
 
-For the designer (DLV-004): approve or change the light Publicado blue and every dark value above.
+Approved by Beatriz on 2026-12-16 (D-90, answers 1A, 2A, 3A): the light Publicado blue `#2b5bb5` and the dark values above are in `web/static/css/app.css`. The work columns Planned, In production and Internal review share one colour.
 
 - **DSG-016** Each board column MUST have one colour token, used the same on the board, calendar chips ([CAL-015](../modules/calendar-seasonal.md)), dashboard counters, badges and legend, and MUST always show its text label next to the colour (DSG-014). The colour follows the column's kind, so a renamed column keeps its colour, and all work columns share one colour (D-84). Mapping: the table above; the designer approves the dark values and the Publicado blue.
 - **DSG-017** Each of the six agenda tags MUST have one colour token, shown with the tag's name ([CAL-023](../modules/calendar-seasonal.md)). Mapping: the table above; the designer approves the dark values.

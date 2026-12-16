@@ -2,8 +2,8 @@
 id: cal
 status: draft
 phase: MVP (content calendar and team agenda) / P2 (seasonal and assisted generation)
-version: 1.12
-updated: 2026-12-15
+version: 1.13
+updated: 2026-12-16
 ---
 
 # Editorial calendar, team agenda and seasonality
@@ -24,7 +24,7 @@ updated: 2026-12-15
 - **CAL-006** 30/60/90-day planning per client, platform, format, owner and campaign.
 - **CAL-011** Timezone per agency; publishing date/time per channel. Dates are stored in UTC and shown in the agency timezone. *Changed 2026-12-15 by D-89: times are shown in the viewer's own time zone when set; the calendar's day boundaries stay in the agency's zone ([AUTH-046](auth-organization.md)).*
 - **CAL-014** The calendar MUST open on a month grid. Each day shows its posts as chips; when a day has more posts than fit, it shows "+N more" (D-73).
-- **CAL-015** Each chip MUST be coloured by the post's board column, with the same colours as the [board](production-approval.md), and a legend MUST explain every colour (D-73). Colour is never the only signal: the chip keeps the column name for screen readers (CAL-013). PROPOSAL: the colour comes from the column's kind (G-02), so renamed and custom columns stay coloured; a post in "Unset" has its own neutral colour.
+- **CAL-015** Each chip MUST be coloured by the post's board column, with the same colours as the [board](production-approval.md), and a legend MUST explain every colour (D-73). Colour is never the only signal: the chip keeps the column name for screen readers (CAL-013). PROPOSAL: the colour comes from the column's kind (G-02), so renamed and custom columns stay coloured; a post in "Unset" has its own neutral colour. Built 2026-12-16 (D-90): Planned, In production and Internal review share one colour; the icon and label tell them apart.
 - **CAL-016** Clicking a day or its "+N more" MUST open a "Posts of the day" pop-up listing all that day's posts. Each post has a read-only quick preview (media link, networks, format, date, title, caption and column) and a link that opens the post. Nothing can be edited in the pop-up (D-73).
 - **CAL-017** The week view MUST run from Sunday to Saturday (D-73).
 - **CAL-018** The five-day view MUST show two days before today, today and two days after (D-73). PROPOSAL: previous and next move the window by five days, and "Today" brings it back.

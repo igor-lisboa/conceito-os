@@ -55,8 +55,11 @@ class CalendarStatusIconTests(TestCase):
 
     def test_every_stage_has_an_icon_and_a_colour(self):
         self.assertEqual(set(CONTENT_STATUS_ICONS), set(ContentState))
-        keys = [key for _icon, key in CONTENT_STATUS_ICONS.values()]
-        self.assertEqual(len(keys), len(set(keys)))
+        # Work stages share one colour (D-84, DSG-016); every other stage has its own.
+        work = {ContentState.PLANNED, ContentState.IN_PRODUCTION, ContentState.INTERNAL_REVIEW}
+        self.assertEqual({CONTENT_STATUS_ICONS[state][1] for state in work}, {"production"})
+        others = [key for state, (_icon, key) in CONTENT_STATUS_ICONS.items() if state not in work]
+        self.assertEqual(len(others), len(set(others)))
 
     def test_calendar_still_hides_the_other_clients_pieces(self):
         outsider = make_owner(make_organization("Outra"))

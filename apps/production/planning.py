@@ -52,9 +52,10 @@ def _shift_month(day, months):
 # set in web/static/css/app.css (.status-<key>).
 CONTENT_STATUS_ICONS = {
     ContentState.DRAFT: ("📝", "draft"),
-    ContentState.PLANNED: ("🗓️", "planned"),
+    # Work columns share one colour (D-84, answer 3A, DSG-016); the icon and label tell them apart.
+    ContentState.PLANNED: ("🗓️", "production"),
     ContentState.IN_PRODUCTION: ("🛠️", "production"),
-    ContentState.INTERNAL_REVIEW: ("👀", "review"),
+    ContentState.INTERNAL_REVIEW: ("👀", "production"),
     ContentState.CLIENT_REVIEW: ("⏳", "client"),
     ContentState.CHANGES_REQUESTED: ("↩️", "changes"),
     ContentState.APPROVED: ("✅", "approved"),
