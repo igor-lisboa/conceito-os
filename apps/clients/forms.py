@@ -1,6 +1,10 @@
+from decimal import Decimal
+
 from django import forms
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.numbers import parse_money
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
 
 from .models import APPROVAL_MODE_CHOICES, BrandAsset, Campaign
@@ -18,13 +22,32 @@ class ClientForm(forms.Form):
         help_text=_("The brand's own address. The people who approve are added on the client page."),
     )
     contact_name = forms.CharField(required=False, max_length=120, label=_("Contact person"))
-    phone = forms.CharField(required=False, max_length=30, label=_("Phone"))
+    phone = forms.CharField(
+        required=False,
+        max_length=30,
+        label=_("Phone"),
+        widget=forms.TextInput(
+            attrs={"data-mask": "phone", "inputmode": "tel", "placeholder": _("Ex: (11) 91234-5678")}
+        ),
+    )
     niche = forms.CharField(required=False, max_length=120, label=_("Niche"))
     company_name = forms.CharField(required=False, max_length=120, label=_("Company name"))
     legal_name = forms.CharField(required=False, max_length=150, label=_("Legal name"))
-    cnpj = forms.CharField(required=False, max_length=18, label=_("CNPJ"))
+    cnpj = forms.CharField(
+        required=False,
+        max_length=18,
+        label=_("CNPJ"),
+        widget=forms.TextInput(
+            attrs={"data-mask": "cnpj", "inputmode": "numeric", "placeholder": _("Ex: 12.345.678/0001-90")}
+        ),
+    )
     address = forms.CharField(required=False, max_length=255, label=_("Address"))
-    cep = forms.CharField(required=False, max_length=9, label=_("CEP"))
+    cep = forms.CharField(
+        required=False,
+        max_length=9,
+        label=_("CEP"),
+        widget=forms.TextInput(attrs={"data-mask": "cep", "inputmode": "numeric", "placeholder": _("Ex: 01234-567")}),
+    )
     logo_url = forms.URLField(
         required=False,
         max_length=500,
@@ -155,12 +178,13 @@ class ClientAdministrativeForm(forms.Form):
     """The Administrative tab (CLI-017). Owner only: the view and the service both check it."""
 
     plan = forms.CharField(required=False, max_length=60, label=_("Plan"))
-    monthly_fee = forms.DecimalField(
+    monthly_fee = forms.CharField(
         required=False,
-        min_value=0,
-        max_digits=12,
-        decimal_places=2,
-        label=_("Monthly fee"),
+        max_length=20,
+        label=_("Monthly fee (R$)"),
+        widget=forms.TextInput(
+            attrs={"data-mask": "money", "inputmode": "decimal", "placeholder": _("Ex: 1.500,00")}
+        ),
         help_text=_("Used by Finance later. Leave empty if there is no fee yet."),
     )
     starts_on = forms.DateField(
@@ -189,3 +213,17 @@ class ClientAdministrativeForm(forms.Form):
         label=_("Active"),
         help_text=_("Turning this off archives the client. Nothing is deleted, and it can be turned back on."),
     )
+
+    def clean_monthly_fee(self):
+        raw = self.cleaned_data["monthly_fee"].strip()
+        if not raw:
+            return None
+        try:
+            amount = parse_money(raw)
+        except ValueError:
+            raise ValidationError(_("Enter an amount such as 1.500,00.")) from None
+        if amount < Decimal("0"):
+            raise ValidationError(_("Enter an amount of 0 or more."))
+        if amount >= Decimal("10000000000"):
+            raise ValidationError(_("Enter an amount with at most 10 digits before the decimal point."))
+        return amount

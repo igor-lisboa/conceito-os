@@ -204,6 +204,17 @@ NEW = {
     "To do": "A fazer",
     "In progress": "Em andamento",
     "Done": "Concluído",
+    # DLV-010 input masks and caption counter
+    "Ex: (11) 91234-5678": "Ex: (11) 91234-5678",
+    "Ex: 12.345.678/0001-90": "Ex: 12.345.678/0001-90",
+    "Ex: 01234-567": "Ex: 01234-567",
+    "Ex: 1.500,00": "Ex: 1.500,00",
+    "Monthly fee (R$)": "Mensalidade (R$)",
+    "Enter an amount such as 1.500,00.": "Informe um valor, como 1.500,00.",
+    "Enter an amount of 0 or more.": "Informe um valor igual ou maior que zero.",
+    "Enter an amount with at most 10 digits before the decimal point.": "Informe um valor com no máximo 10 dígitos antes da vírgula.",
+    "1 character": "1 caractere",
+    "__COUNT__ characters": "__COUNT__ caracteres",
 }
 
 

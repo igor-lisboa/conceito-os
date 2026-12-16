@@ -31,6 +31,7 @@
   </script>
   <script src="{% static 'js/app.js' %}" defer></script>
   <script src="{% static 'js/timezone-field.js' %}" defer></script>
+  <script src="{% static 'js/input-masks.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated and request.membership and not public_page %}workspace{% else %}public-site{% endif %}">

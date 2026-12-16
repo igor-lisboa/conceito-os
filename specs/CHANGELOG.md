@@ -4,6 +4,8 @@
 
 # Spec changelog
 
+- 2026-12-16 · modules/clients-briefing.md (v1.11: phone, CNPJ, CEP and monthly fee have input masks; the monthly fee is read from R$ 1.234,56 or 1,500.00), ux/screens.md (v2.2: masks and caption counter built on the client record and content form), planning/delivery-plan.md (v1.11: DLV-010 partly done; counters, empty states, chips and avatar picker still open). Code: apps/core/numbers.py, web/static/js/input-masks.js, apps/clients/forms.py, apps/production/forms.py, tests in apps/core/tests/test_input_masks.py. Call: the money mask always shows the Brazilian format, as screens.md specifies, and the caption counter has no limit because the specs set none.
+
 - 2026-12-16 · modules/clients-briefing.md (v1.10: CLI-018 approval section built, CLI-020 to CLI-024 built, calls on placement and route, evidence), ux/screens.md (v2.1: SCR-049 route is `/clients/xray/?client=:id`, briefing address redirects), technical/data-model.md (v1.12: XrayActionItem, Client approval fields), planning/delivery-plan.md (v1.10: DLV-022 and DLV-023 done). Code: approval fields (migration 0008) and the X-ray (migration 0009, which copies every briefing into the X-ray; the briefing rows stay). Tests 820 on SQLite; ruff clean; both audits clean. Not verified: PostgreSQL run, browser check.
 
 - 2026-12-16 · planning/risks-open-decisions.md (v1.22: D-52 to D-89 marked confirmed by Beatriz; no open decisions), planning/simplification-socialmind.md (G-01 to G-41 confirmed as recorded), planning/delivery-plan.md (v1.9: DLV-001 done), docs/dlv-001-decision-sheet.md (status done). No code changed.

@@ -2,7 +2,7 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.10
+version: 1.11
 updated: 2026-12-16
 ---
 
@@ -75,7 +75,7 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - D-21 Client approval required: per client, per content type, or both.
 - Interim (DLV-021, 2026-12-16): the approval rule sits in the Approval section of the General tab, editable by the owner and account managers (DLV-022, built). CLI-010 text still says Administrative; CLI-018 governs.
 - Call (DLV-023, 2026-12-16): the Brand X-ray page is `/clients/xray/?client=:id` with a selector, as CLI-020 describes, instead of `/clients/:id/xray` in SCR-049. The old briefing address redirects to it.
-- Interim: CNPJ and CEP are free text until their input masks are built (DLV-010). Network chips on the client card are text, not icons, until icons are designed (DLV-020).
+- Built (DLV-010, 2026-12-16): phone, CNPJ, CEP and monthly fee have input masks and examples (monthly fee shown as R$ 1.234,56; typed 1.500,00 or 1,500.00 both read as 1500.00). The masks only shape what is typed; CNPJ and CEP are still not checked as real numbers. Network chips on the client card are text, not icons, until icons are designed (DLV-020).
 
 ## Evidence
 

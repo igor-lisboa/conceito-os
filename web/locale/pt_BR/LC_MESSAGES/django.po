@@ -3027,3 +3027,33 @@ msgstr "A fazer"
 
 msgid "In progress"
 msgstr "Em andamento"
+
+msgid "Ex: (11) 91234-5678"
+msgstr "Ex: (11) 91234-5678"
+
+msgid "Ex: 12.345.678/0001-90"
+msgstr "Ex: 12.345.678/0001-90"
+
+msgid "Ex: 01234-567"
+msgstr "Ex: 01234-567"
+
+msgid "Ex: 1.500,00"
+msgstr "Ex: 1.500,00"
+
+msgid "Monthly fee (R$)"
+msgstr "Mensalidade (R$)"
+
+msgid "Enter an amount such as 1.500,00."
+msgstr "Informe um valor, como 1.500,00."
+
+msgid "Enter an amount of 0 or more."
+msgstr "Informe um valor igual ou maior que zero."
+
+msgid "Enter an amount with at most 10 digits before the decimal point."
+msgstr "Informe um valor com no máximo 10 dígitos antes da vírgula."
+
+msgid "1 character"
+msgstr "1 caractere"
+
+msgid "__COUNT__ characters"
+msgstr "__COUNT__ caracteres"

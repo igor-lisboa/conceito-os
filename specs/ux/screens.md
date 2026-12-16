@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.1
+version: 2.2
 updated: 2026-12-16
 ---
 
@@ -291,8 +291,8 @@ From section 2 of the [plan](../planning/simplification-socialmind.md). Layout a
 - Friendly empty states with an icon and the next step.
 - "Clear filters" only when a filter is set.
 - Clickable chips instead of dropdowns for networks, format and stage; an avatar picker for people.
-- Example placeholders ("Ex: …") and input masks (phone, CNPJ, CEP, money as R$ 1.234,56) instead of help paragraphs.
-- A live character counter on the caption.
+- Example placeholders ("Ex: …") and input masks (phone, CNPJ, CEP, money as R$ 1.234,56) instead of help paragraphs. Built 2026-12-16 (DLV-010) on the client record (phone, CNPJ, CEP, monthly fee).
+- A live character counter on the caption. Built 2026-12-16 (DLV-010) on the content form; the counter shows a count only, with no limit, because no caption limit is set in the specs.
 - One colour per stage, the same on the board, calendar, badges and legend, always with the text label ([DSG-016](design-system.md), DSG-014).
 - Month folders for finished posts on the board.
 - A read-only quick preview of a post from the dashboard or the calendar.

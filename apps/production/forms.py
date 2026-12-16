@@ -22,7 +22,16 @@ User = get_user_model()
 class ContentVersionForm(forms.Form):
     """The text and media of one version. Used for new versions and inside ContentForm."""
 
-    caption = forms.CharField(label=_("Caption"), widget=forms.Textarea(attrs={"rows": 4}), required=False)
+    caption = forms.CharField(
+        label=_("Caption"),
+        required=False,
+        widget=forms.Textarea(attrs={
+            "rows": 4,
+            "data-counter": "true",
+            "data-counter-one": _("1 character"),
+            "data-counter-other": _("__COUNT__ characters"),
+        }),
+    )
     cta = forms.CharField(label=_("Call to action (CTA)"), max_length=200, required=False)
     script = forms.CharField(label=_("Script"), widget=forms.Textarea(attrs={"rows": 4}), required=False)
     # Optional on purpose: a piece can be created before its media link exists.
