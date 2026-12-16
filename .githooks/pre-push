@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs the pending database migrations on the Vercel database before a push to main.
+# A failed migration stops the push. Pushes to other branches are not affected.
+# Enabled with: git config core.hooksPath .githooks
+
+zero=0000000000000000000000000000000000000000
+if [ -x ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"
+elif [ -x ".venv/bin/python" ]; then PY=".venv/bin/python"
+else PY=""; fi
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then
+    if [ -z "$PY" ]; then
+      echo "pre-push: no .venv found; run the migrations by hand first."
+      exit 1
+    fi
+    "$PY" scripts/deploy/migrate_vercel.py || exit 1
+  fi
+done
+exit 0
