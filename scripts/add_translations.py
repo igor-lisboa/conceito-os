@@ -215,6 +215,9 @@ NEW = {
     "Enter an amount with at most 10 digits before the decimal point.": "Informe um valor com no máximo 10 dígitos antes da vírgula.",
     "1 character": "1 caractere",
     "__COUNT__ characters": "__COUNT__ caracteres",
+    "1 piece": "1 peça",
+    "No one yet": "Ninguém ainda",
+    "%(count)s pieces": "%(count)s peças",
 }
 
 

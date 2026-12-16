@@ -1,0 +1,12 @@
+{% comment %}
+  Chips (DLV-010): one choice per chip, shown as a radio group so it works without JavaScript.
+  Usage: {% include 'components/chips.html' with field=form.channel %}
+{% endcomment %}
+<fieldset class="form-field form-chip-group">
+  <legend>{{ field.label }}</legend>
+  <div class="form-chip-list">
+    {% for radio in field %}<label class="form-chip">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+  </div>
+  {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+  {{ field.errors }}
+</fieldset>

@@ -3057,3 +3057,12 @@ msgstr "1 caractere"
 
 msgid "__COUNT__ characters"
 msgstr "__COUNT__ caracteres"
+
+msgid "1 piece"
+msgstr "1 peça"
+
+msgid "%(count)s pieces"
+msgstr "%(count)s peças"
+
+msgid "No one yet"
+msgstr "Ninguém ainda"

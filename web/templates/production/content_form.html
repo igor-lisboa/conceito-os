@@ -47,8 +47,8 @@
       <div class="form-grid">
         {% include "components/field.html" with field=form.client %}
         {% include "components/field.html" with field=form.title %}
-        {% include "components/field.html" with field=form.channel %}
-        {% include "components/field.html" with field=form.content_format %}
+        {% include "components/chips.html" with field=form.channel %}
+        {% include "components/chips.html" with field=form.content_format %}
       </div>
     </section>
 
@@ -56,7 +56,7 @@
       <summary>{% trans "Campaign and responsible person (optional)" %}</summary>
       <div class="form-grid">
         {% include "components/field.html" with field=form.campaign %}
-        {% include "components/field.html" with field=form.owner %}
+        {% include "components/people_picker.html" with field=form.owner %}
       </div>
     </details>
 

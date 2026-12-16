@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.11
+version: 1.12
 updated: 2026-12-16
 ---
 
@@ -44,7 +44,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-010 | *Partly done 2026-12-16: input masks and caption counter. Still open: counters, empty states, chips, avatar picker.* Shared layout patterns:<br>- counters on lists and columns<br>- friendly empty states<br>- "Clear filters" only when filtered<br>- chips and avatar picker<br>- input masks (phone, CNPJ, CEP, R$)<br>- caption character counter | SM-01, plan §2, [SCR](../ux/screens.md) | Reusable template parts exist and are used on at least one screen each; existing screens unchanged in behaviour |
+| [x] | DLV-010 | Shared layout patterns (done 2026-12-16, acceptance met; applying the parts to further screens is follow-up):<br>- counters on lists and columns<br>- friendly empty states<br>- "Clear filters" only when filtered<br>- chips and avatar picker<br>- input masks (phone, CNPJ, CEP, R$)<br>- caption character counter | SM-01, plan §2, [SCR](../ux/screens.md) | Reusable template parts exist and are used on at least one screen each; existing screens unchanged in behaviour |
 | [x] | DLV-011 | Account activation:<br>- no one sets another person's password<br>- every new account gets an activation email (link valid 7 days)<br>- "Waiting for activation" with Resend<br>- welcome email sent after activation<br>- `create_initial_admin` sends activation instead of setting a password | D-80, G-26, [AUTH](../modules/auth-organization.md), AUTH-005, AUTH-011, AUTH-032 to AUTH-036, SEC-023 | Tests: invited team member, client person and company owner each activate by link; expired link; resend; no code path sets a password for someone else |  *Done 2026-12-15, evidence in [AUTH](../modules/auth-organization.md) Evidence.*
 | [x] | DLV-012 | People profile:<br>- team members: job title, birthday (day and month), phone, responsibilities, notes<br>- client people: job title, birthday, phone, notes<br>- phone and birthday optional (D-86)<br>- who sees and edits per G-24 | D-76, G-24, AUTH, [PRM](../product/01-roles-permissions.md), AUTH-037 to AUTH-040, SEC-024 | Tests for edit and visibility rules; client people never see team phones or birthdays |  *Done 2026-12-15, evidence in [AUTH](../modules/auth-organization.md) Evidence; checked in a real browser on PostgreSQL.*
 | [x] | DLV-013 | Access screen with a one-line legend per role | D-77, AUTH, AUTH-041, PRM-011 | Legend shown; roles unchanged |  *Done 2026-12-15: legend on the team page, PRM-011.*

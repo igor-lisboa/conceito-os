@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.2
+version: 2.3
 updated: 2026-12-16
 ---
 
@@ -287,10 +287,10 @@ List of columns with kind, colour and card count; rename, reorder, add, remove (
 
 From section 2 of the [plan](../planning/simplification-socialmind.md). Layout and wording only; our tokens stay; no rule or permission changes.
 
-- Counters on every list header and board column ("7 posts", "4 prospects in the funnel"), with correct singular and plural.
-- Friendly empty states with an icon and the next step.
-- "Clear filters" only when a filter is set.
-- Clickable chips instead of dropdowns for networks, format and stage; an avatar picker for people.
+- Counters on every list header and board column ("7 posts", "4 prospects in the funnel"), with correct singular and plural. Built 2026-12-16 (DLV-010) on the content list header and the board columns ("1 piece", "N pieces"); the client list already had its counters.
+- Friendly empty states with an icon and the next step. Built 2026-12-16 (DLV-010) as a shared part on the content list.
+- "Clear filters" only when a filter is set. Built 2026-12-16 (DLV-010) on the content list, board and calendar.
+- Clickable chips instead of dropdowns for networks, format and stage; an avatar picker for people. Built 2026-12-16 (DLV-010): channel and format are chips, and the responsible person is an avatar picker, on the content form. Networks as chips wait for the post's network field (PRO-050, not built yet). Stage chips wait for the board filters' rebuild (DLV-030 onwards).
 - Example placeholders ("Ex: …") and input masks (phone, CNPJ, CEP, money as R$ 1.234,56) instead of help paragraphs. Built 2026-12-16 (DLV-010) on the client record (phone, CNPJ, CEP, monthly fee).
 - A live character counter on the caption. Built 2026-12-16 (DLV-010) on the content form; the counter shows a count only, with no limit, because no caption limit is set in the specs.
 - One colour per stage, the same on the board, calendar, badges and legend, always with the text label ([DSG-016](design-system.md), DSG-014).

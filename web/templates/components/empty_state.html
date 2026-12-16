@@ -1,0 +1,5 @@
+{% comment %}
+  Empty state (DLV-010): an icon, one heading and, when there is a next step, one button.
+  Usage: {% include 'components/empty_state.html' with icon='layers' heading=no_items action_url=url action_label=label %}
+{% endcomment %}
+<div class="card empty-state">{% include 'components/icon.html' with name=icon %}<h2>{{ heading }}</h2>{% if action_url %}<a class="button button-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}</div>

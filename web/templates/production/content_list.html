@@ -3,7 +3,9 @@
 
 {% block content %}
   <div class="page-header">
-    <div><h1>{% trans "Content" %}</h1></div>
+    <div><h1>{% trans "Content" %}</h1>
+      {% with total=items|length %}<p class="muted-text">{% if total == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=total %}{{ count }} pieces{% endblocktrans %}{% endif %}</p>{% endwith %}
+    </div>
     <div class="page-actions"><a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a></div>
   </div>
 
@@ -12,7 +14,7 @@
     <form method="get" class="filter-form">
       {{ filter_form.non_field_errors }}
       {{ filter_form.as_p }}
-      <div class="filter-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Clear filters" %}</a><button type="submit" class="button-primary">{% trans "Filter" %}</button></div>
+      <div class="filter-actions">{% if filter_form.active %}<a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Clear filters" %}</a>{% endif %}<button type="submit" class="button-primary">{% trans "Filter" %}</button></div>
     </form>
   </details>
 
@@ -32,6 +34,7 @@
       </tbody>
     </table></div>
   {% else %}
-    <div class="card empty-state">{% include 'components/icon.html' with name='layers' %}<h2>{% trans "No content found." %}</h2><a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}</a></div>
+    {% trans "No content found." as no_items %}{% trans "New content" as new_label %}{% url 'content_create' as create_url %}
+    {% include 'components/empty_state.html' with icon='layers' heading=no_items action_url=create_url action_label=new_label %}
   {% endif %}
 {% endblock %}

@@ -60,9 +60,26 @@ class ContentForm(ContentVersionForm):
         help_text=_("Optional. Must be a campaign of the chosen client."),
     )
     title = forms.CharField(label=_("Title"), max_length=160)
-    channel = forms.ChoiceField(label=_("Channel"), choices=translated_choices(Channel))
-    content_format = forms.ChoiceField(label=_("Format"), choices=translated_choices(ContentFormat))
-    owner = forms.ModelChoiceField(label=_("Responsible"), queryset=None, required=False)
+    # Chips (DLV-010): radio groups. The first choice is preselected, as the select was before.
+    channel = forms.ChoiceField(
+        label=_("Channel"),
+        choices=translated_choices(Channel),
+        initial=Channel.values()[0],
+        widget=forms.RadioSelect,
+    )
+    content_format = forms.ChoiceField(
+        label=_("Format"),
+        choices=translated_choices(ContentFormat),
+        initial=ContentFormat.values()[0],
+        widget=forms.RadioSelect,
+    )
+    owner = forms.ModelChoiceField(
+        label=_("Responsible"),
+        queryset=None,
+        required=False,
+        empty_label=_("No one yet"),
+        widget=forms.RadioSelect,
+    )
 
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
@@ -71,6 +88,8 @@ class ContentForm(ContentVersionForm):
         # End customers cannot be responsible for content.
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["owner"].queryset = User.objects.filter(memberships__in=internal).distinct()
+        # Django drops the blank choice for radio groups; the picker needs it for "No one yet".
+        self.fields["owner"].empty_label = _("No one yet")
 
 
 class ContentActionForm(forms.Form):

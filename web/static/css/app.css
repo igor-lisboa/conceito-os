@@ -1037,3 +1037,14 @@ dialog form { padding: 28px; }
 .client-niche { color: var(--color-muted); font-size: 0.9rem; }
 .client-logo { width: 44px; height: 44px; border-radius: var(--radius-small); object-fit: contain; background: var(--color-soft); }
 .client-card-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+/* Chips for single choices in forms (DLV-010): a radio group shown as pills. */
+.form-chip-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.form-chip-group legend { padding: 0; margin-bottom: 6px; font-size: 0.9rem; }
+.form-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-chip { position: relative; cursor: pointer; }
+.form-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.form-chip span { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--color-soft); color: var(--color-link); font-size: 0.9rem; }
+.form-chip input:checked + span { background: var(--color-strong); color: var(--color-on-strong); }
+.form-chip input:focus-visible + span { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.form-person { display: inline-flex; align-items: center; gap: 6px; }

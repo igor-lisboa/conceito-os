@@ -11,7 +11,7 @@
     <form method="get" class="filter-form filter-form-wide">
       <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
       {{ filters.as_p }}
-      <div class="filter-actions"><a class="button button-secondary" href="?month={{ month|date:'Y-m' }}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>
+      <div class="filter-actions">{% if filters.active %}<a class="button button-secondary" href="?month={{ month|date:'Y-m' }}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-primary">{% trans "Filter" %}</button></div>
     </form>
   </details>
 

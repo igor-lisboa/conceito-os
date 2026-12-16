@@ -10,7 +10,7 @@
     <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
     <form method="get" class="filter-form filter-form-wide">
       {{ filters.as_p }}
-      <div class="filter-actions"><a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a><button class="button-primary">{% trans "Filter" %}</button></div>
+      <div class="filter-actions">{% if filters.active %}<a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-primary">{% trans "Filter" %}</button></div>
     </form>
   </details>
 
@@ -18,7 +18,7 @@
     {% csrf_token %}
     {% for state, items in columns %}
       <section class="column" data-state="{{ state.value }}" aria-labelledby="col-{{ state.value }}">
-        <h2 id="col-{{ state.value }}">{{ state.label }} <small>({{ items|length }})</small></h2>
+        <h2 id="col-{{ state.value }}">{{ state.label }} <small>{% with n=items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></h2>
         {% for item in items %}
           <a class="card-link" href="{% url 'content_detail' item.pk %}"
              {% if item.can_drag %}draggable="true" data-content-id="{{ item.pk }}" data-state="{{ item.state }}" data-title="{{ item.title }}"{% endif %}>
