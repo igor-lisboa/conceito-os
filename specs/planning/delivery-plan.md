@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.8
+version: 1.9
 updated: 2026-12-16
 ---
 
@@ -30,7 +30,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
-| [ ] | DLV-001 | Beatriz confirms or steers the 2026-12-15 answers and Claude's calls G-01 to G-41 (she does it herself; nothing needed from Claude, answer 10) | [plan](simplification-socialmind.md) §3–4 | Each D-52 to D-89 row says "confirmed" or is changed |  *Open: item-by-item answers to D-52 to D-89 and G-01 to G-41 are pending from Beatriz.*
+| [x] | DLV-001 | Beatriz confirms or steers the 2026-12-15 answers and Claude's calls G-01 to G-41 (she does it herself; nothing needed from Claude, answer 10) | [plan](simplification-socialmind.md) §3–4 | Each D-52 to D-89 row says "confirmed" or is changed |  *Done 2026-12-16: Beatriz confirmed every 2026-12-15 answer as recorded (D-52 to D-89, G-01 to G-41).*
 | [x] | DLV-002 | ~~Beatriz sends the full onboarding and offboarding steps~~ Decided 2026-12-15: the current lists are the standard (D-81); a default step can be hidden per client (D-82) | D-75, D-81, D-82, G-23 | Default steps listed in [ONB](../modules/proposals-contracts-onboarding.md) (ONB-013) |
 | [x] | DLV-003 | Boost metric, status, phase and result lists: from SocialMind screenshots, 2026-12-15 (D-83) | D-79, D-83 | Lists in [BST](../modules/paid-boosts.md) BST-008, PROPOSAL removed |
 | [x] | DLV-004 | Designer approves or changes the stage and tag colours decided by D-84: one shared work colour, Publicado dark blue `#2b5bb5`, and the dark-theme values Claude derived | [DSG](../ux/design-system.md), D-84, G-32 | Colours marked confirmed |  *Done 2026-12-16: Beatriz answered for the designer (D-90, 1A, 2A, 3A). Built in `app.css` and `planning.py`; CAL-012 test updated for the shared work colour.*

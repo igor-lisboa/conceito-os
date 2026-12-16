@@ -437,6 +437,8 @@ Igor Lisboa answered the questions for "things that need someone else" on 2026-1
 
 ## 4. Calls made by Claude to fill gaps (G-NN, steerable)
 
+*Confirmed by Beatriz on 2026-12-16 (DLV-001): all G-01 to G-41 as recorded. G-28 and G-29's basis are replaced by D-91 and D-93 for the approval link.*
+
 Igor asked for no more questions on 2026-12-15. Where an answer left a gap, Claude chose the option below. Each one can be changed by saying "G-NN: …".
 
 | # | Gap | Call |

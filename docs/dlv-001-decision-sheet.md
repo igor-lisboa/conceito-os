@@ -1,7 +1,9 @@
 # DLV-001 decision sheet: confirm the 2026-12-15 answers
 
 Written for: Beatriz, the product owner, to choose per number.
-Status: **open**. Each number has three choices. **A** is the answer already recorded in the specs. **B** and **C** are alternatives written for this sheet, not requirements. Answer with the number and the letter, for example "1A, 2B, 17C".
+Status: **done 2026-12-16**. Beatriz confirmed every answer marked A (recorded) in this sheet, so all D-52 to D-89 and G-01 to G-41 are confirmed as recorded. B and C are kept for reference only.
+
+Each number has three choices. **A** is the answer already recorded in the specs. **B** and **C** are alternatives written for this sheet, not requirements. Answer with the number and the letter, for example "1A, 2B, 17C".
 
 Items already answered elsewhere are marked. Pros and cons are short on purpose.
 
