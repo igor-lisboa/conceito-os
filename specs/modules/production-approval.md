@@ -131,6 +131,6 @@ Added 2026-12-15 (not built; fields in [data model](../technical/data-model.md#a
 - Content list filters and columns (PRO-020): `apps/production/tests/test_content_list_filters.py`
 - Simplified form and piece page (PRO-021): `apps/production/tests/test_content_form_layout.py`, `apps/production/tests/test_content_list_filters.py`
 - Content guide (PRO-023) and card headers that show Show/Hide (PRO-021): `apps/production/tests/test_content_guide_and_disclosure.py`
-- Planned-date rule by state (PRO-016), confirmation and approval removal for date and text (PRO-013, PRO-024), undo publication (PRO-025): `apps/production/tests/test_planned_date_lock_and_edits.py` (680 tests OK on SQLite and on local PostgreSQL 17, 2026-12-10)
+- Planned-date rule by state (PRO-016), confirmation and approval removal for date and text (PRO-013, PRO-024), undo publication (PRO-025): `apps/production/tests/test_planned_date_lock_and_edits.py` (suite OK on SQLite and on local PostgreSQL 17 at that date, 2026-12-10)
 - Collapsible desktop menu (NAV-008): `apps/core/tests/test_sidebar_collapse.py`
 - SocialMind simplification (PRO-026 to PRO-055): none, not built.

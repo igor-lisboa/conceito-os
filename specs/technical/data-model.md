@@ -2,8 +2,8 @@
 id: dat
 status: draft
 phase: all
-version: 1.10
-updated: 2026-12-15
+version: 1.11
+updated: 2026-12-16
 ---
 
 # Data model — initial entities
@@ -90,7 +90,7 @@ Settings by environment variable, not tables: `SUPPORT_WHATSAPP_NUMBER` (D-66, G
 - **DAT-007** Soft delete always: no business record is ever removed from the database (decided 2026-11-16, D-17). Deleted rows are hidden from every screen and kept for audit.
 - **DAT-012** A campaign belongs to one client. A piece may reference one campaign of its own client; the service rejects any other (decided 2026-11-16, CAL-001). Campaigns are soft deleted like every other record.
 - **DAT-011** Personal data is anonymized, not deleted (decided 2026-11-16, D-17): on a person's request or when a contract ends, names, emails and contact fields are replaced by an anonymous marker; the record and its links stay. Anonymization is audited. Applies to team members and client-role contacts ([AUTH-024](../modules/auth-organization.md)) and to leads (name, contact, notes, next action), by a CRM user.
-- **DAT-012** `clients` holds the contact email (`email`, optional, lower case, PII: anonymized with the client's contact fields per DAT-011), the approval rule (`approval_mode`: `any`, `all` or `minimum`, default `any`) and the number (`approval_minimum`, 1 to the number of people with access, default 1; used only in `minimum` mode; checked by the service, not the database; changed 2026-12-10, the 0 value no longer means not required, the checkbox does that). Migrations `clients.0004` and `clients.0005`. The people who approve are not a column: they are the client-role memberships with access (`client_accesses`). *Built 2026-12-09; pending Beatriz's confirmation (D-48).*
+- **DAT-020** `clients` holds the contact email (`email`, optional, lower case, PII: anonymized with the client's contact fields per DAT-011), the approval rule (`approval_mode`: `any`, `all` or `minimum`, default `any`) and the number (`approval_minimum`, 1 to the number of people with access, default 1; used only in `minimum` mode; checked by the service, not the database; changed 2026-12-10, the 0 value no longer means not required, the checkbox does that). Migrations `clients.0004` and `clients.0005`. The people who approve are not a column: they are the client-role memberships with access (`client_accesses`). *Built 2026-12-09; pending Beatriz's confirmation (D-48).*
   Leads store the time of anonymization in `leads.anonymized_at` (migration crm 0002), not a marker name; see [CRM-013](../modules/crm-prospecting.md). Implemented 2026-12-09.
 - **DAT-010** Every record has a GUID (UUID) as its primary key, including people (users). Numbers are never used as record identifiers, so URLs and events cannot reveal how many records exist. Documentation codes (requirement IDs such as `CRM-001`, decision IDs `PD-NN`, debt IDs `TD-NN`) are names for people to read, not record keys. Evidence: `apps/core/tests/test_identifiers.py`.
 - **DAT-008** Timestamps stored in UTC; display in the organization's timezone. PROPOSAL. *Changed 2026-12-15 by D-89: date and time values are shown in the viewer's time zone (the user's own when set, otherwise the organization's); date-only business rules use the organization's zone ([AUTH-045 to AUTH-047](../modules/auth-organization.md), G-40).*
@@ -138,4 +138,4 @@ Organization
 - Detailed fields and indexes: to be defined in the ER model and migrations ([deliverables](../planning/engineering-deliverables.md)).
 - SocialMind simplification decided 2026-12-15: D-54 to D-63, D-67 to D-80; G-02, G-03, G-06, G-08, G-09, G-11, G-12, G-14 to G-20, G-22 to G-28 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 - Link token storage decided 2026-12-15 by Claude's call G-29: a hash for lookup plus the token encrypted at rest, so the team can copy the active link again ([SEC-018](security-privacy.md)).
-- Housekeeping: DAT-012 is used twice above (campaign rule and client approval fields). IDs are not renumbered; the second one is read as "DAT-012 (clients)".
+- Housekeeping (resolved 2026-12-16): DAT-012 was defined twice (campaign rule, and client approval fields). The client row keeps its meaning and becomes DAT-020; DAT-012 stays the campaign rule. IDs are never reused.

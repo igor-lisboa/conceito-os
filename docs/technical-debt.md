@@ -143,7 +143,7 @@ cost later.
 | TD-S1 (error pages) | 2026-11-02 | `apps/core/tests/test_error_pages.py`, `web/templates/403.html`, `web/templates/404.html`, `web/templates/500.html` |
 | pt-BR catalog encoding (34 double-encoded lines repaired) | 2026-11-02 | `apps/core/tests/test_i18n.py` (catalog test) |
 | TD-S3 (Mailpit pinned to `v1.28.2`) | 2026-11-02 | `docker-compose.yml`; tag verified by pulling it; container healthy |
-| TD-48 (email language per person, NTF-010) | 2026-11-02 | `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_account_language.py` |
+| TD-48 (email language per person, NTF-010) | 2026-11-02 | `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_website_language.py` |
 | Calendar drag of planned dates (PRO-015, PRO-016) | 2026-11-02 | `apps/production/tests/test_planned_date.py` |
 | TD-S14 (board drag on manual moves, PRO-017) | 2026-11-02 | `apps/production/tests/test_board_drag.py` |
 | TD-S11 (MFA secret encrypted at rest, key in `MFA_ENCRYPTION_KEY`; production refuses to start without it) | 2026-11-02 | `apps/accounts/tests/test_mfa_encryption.py`, `apps/accounts/tests/test_mfa_key_check.py`; migration `apps/accounts/migrations/0004_encrypt_mfa_secret.py` |

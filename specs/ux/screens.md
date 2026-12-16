@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 1.9
-updated: 2026-12-15
+version: 2.0
+updated: 2026-12-16
 ---
 
 # Screen inventory and behavior
@@ -71,6 +71,8 @@ Note: the client library lives both as the client's Files tab (MVP, [CLI-007](..
 
 ### Public entry (SCR-030)
 
+- **SCR-030** The public entry (landing, login entry and inquiry-to-email flow) follows NAV-015 and NAV-016 and uses the shared theme and language controls. Account data stays inside the authenticated area.
+
 The landing, login entry and inquiry-to-email flow follow NAV-015 and NAV-016 in
 [navigation-responsive.md](navigation-responsive.md). The public pages use the
 shared theme and language controls; account data stays inside the authenticated
@@ -110,6 +112,7 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 | My tasks today | The signed-in person's agenda tasks dated today, with the done tick, plus "N overdue" linking to their overdue tasks | Agenda rules: [CAL-021 to CAL-029](../modules/calendar-seasonal.md). |
 | Birthdays today | Team members' birthdays and birthdays of client people of clients the person can see (G-24) | Day and month only ([AUTH](../modules/auth-organization.md)). Hidden when there is none (PROPOSAL). |
 
+- **SCR-040** The dashboard is today first (D-65, G-13): greeting, five counters, today's posts with a quick preview, my tasks today with the overdue count, today's birthdays. Old blocks are removed (DLV-053). Pending: the built dashboard is still the earlier version.
 - **SCR-043** Every dashboard block MUST count and list only clients the person can see (client wall, [SEC-017](../technical/security-privacy.md); G-13). A client person never reaches the dashboard (redirect to the portal, unchanged).
 
 SCR-041 and SCR-042 below still apply. The table that follows is the earlier mockup layout, kept as history: *built in part; to change per D-65.*
