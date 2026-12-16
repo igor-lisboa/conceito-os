@@ -20,6 +20,11 @@ class ClientForm(forms.Form):
     contact_name = forms.CharField(required=False, max_length=120, label=_("Contact person"))
     phone = forms.CharField(required=False, max_length=30, label=_("Phone"))
     niche = forms.CharField(required=False, max_length=120, label=_("Niche"))
+    company_name = forms.CharField(required=False, max_length=120, label=_("Company name"))
+    legal_name = forms.CharField(required=False, max_length=150, label=_("Legal name"))
+    cnpj = forms.CharField(required=False, max_length=18, label=_("CNPJ"))
+    address = forms.CharField(required=False, max_length=255, label=_("Address"))
+    cep = forms.CharField(required=False, max_length=9, label=_("CEP"))
     logo_url = forms.URLField(
         required=False,
         max_length=500,
@@ -121,3 +126,65 @@ class CampaignForm(forms.ModelForm):
         if starts and ends and ends < starts:
             raise forms.ValidationError(_("The end date cannot be before the start date."))
         return cleaned
+
+
+class ClientNetworksForm(forms.Form):
+    """The Social networks tab (CLI-016): one checkbox and one @handle per network. No passwords, ever."""
+
+    def __init__(self, *args, networks=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        for code, label in networks:
+            self.fields[f"{code}_enabled"] = forms.BooleanField(required=False, label=label)
+            self.fields[f"{code}_handle"] = forms.CharField(
+                required=False,
+                max_length=60,
+                label=_("%(network)s handle") % {"network": label},
+                help_text=_("Without spaces. The @ is optional."),
+            )
+
+    def clean(self):
+        cleaned = super().clean()
+        for name in self.fields:
+            if name.endswith("_enabled") and cleaned.get(name) and not cleaned.get(name[:-8] + "_handle"):
+                self.add_error(name[:-8] + "_handle", _("Enter the handle of each checked network."))
+        return cleaned
+
+
+class ClientAdministrativeForm(forms.Form):
+    """The Administrative tab (CLI-017). Owner only: the view and the service both check it."""
+
+    plan = forms.CharField(required=False, max_length=60, label=_("Plan"))
+    monthly_fee = forms.DecimalField(
+        required=False,
+        min_value=0,
+        max_digits=12,
+        decimal_places=2,
+        label=_("Monthly fee"),
+        help_text=_("Used by Finance later. Leave empty if there is no fee yet."),
+    )
+    starts_on = forms.DateField(
+        required=False,
+        label=_("Start date"),
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    contract_months = forms.IntegerField(required=False, min_value=1, label=_("Contract period (months)"))
+    due_day = forms.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=31,
+        label=_("Due day"),
+        help_text=_("Day of the month the fee is due."),
+    )
+    contract = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        label=_("Contract"),
+        help_text=_("A link to the contract, or a short description."),
+    )
+    admin_notes = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}), label=_("Notes"))
+    active = forms.BooleanField(
+        required=False,
+        initial=True,
+        label=_("Active"),
+        help_text=_("Turning this off archives the client. Nothing is deleted, and it can be turned back on."),
+    )

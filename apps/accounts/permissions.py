@@ -32,6 +32,7 @@ class Capability:
     VIEW_AUDIT = "view_audit"
     MANAGE_CRM = "manage_crm"  # leads and proposals
     ENTER_METRICS = "enter_metrics"  # manual metric entry for reports
+    EDIT_CLIENT_ADMIN = "edit_client_admin"  # Administrative tab of a client: owner only (CLI-017)
 
 
 ROLE_CAPABILITIES = {
@@ -49,6 +50,7 @@ ROLE_CAPABILITIES = {
         Capability.VIEW_AUDIT,
         Capability.MANAGE_CRM,
         Capability.ENTER_METRICS,
+        Capability.EDIT_CLIENT_ADMIN,
     },
     Role.ACCOUNT_MANAGER: {
         Capability.ACCESS_INTERNAL,

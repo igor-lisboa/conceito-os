@@ -2,8 +2,8 @@
 id: dlv
 status: draft
 phase: all
-version: 1.5
-updated: 2026-12-15
+version: 1.6
+updated: 2026-12-16
 ---
 
 # Delivery plan: every item, in order
@@ -58,7 +58,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | Done | ID | Item | Spec | Done when |
 | --- | --- | --- | --- | --- |
 | [ ] | DLV-020 | Client list in SocialMind style:<br>- counters: total, active, inactive<br>- one search box: client, contact, niche<br>- All, Active and Inactive chips<br>- cards with logo, contact, niche and network icons | D-67, [CLI](../modules/clients-briefing.md), SM-15, CLI-009, CLI-013 | List, search and filter tests; client wall test still passes |  *Partly done 2026-12-15: list, counters, search, chips, cards, general fields. Still to do: network icons on the cards (needs DLV-021 social networks tab).*
-| [ ] | DLV-021 | Client record in three tabs:<br>- General: company data<br>- Social networks: handles, no passwords<br>- Administrative: owner only | D-67, G-15, CLI, CLI-014 to CLI-017 | Tests: each tab saves on its own; Administrative tab forbidden to non-owners on the backend |
+| [x] | DLV-021 | Client record in three tabs:<br>- General: company data<br>- Social networks: handles, no passwords<br>- Administrative: owner only | D-67, G-15, CLI, CLI-014 to CLI-017 | Tests: each tab saves on its own; Administrative tab forbidden to non-owners on the backend |  *Done 2026-12-16, evidence in [CLI](../modules/clients-briefing.md) Evidence. Interim: approval rule stays on General until DLV-022.*
 | [ ] | DLV-022 | Client approval settings (own "Approval" section; owner and account managers, G-30):<br>- approval required<br>- "Allow approval without login", which locks the rule to one approval<br>- "Approval link expires", with days (default 30, from 1 to 365) | D-61, D-62, G-09, CLI, [POR](../modules/client-portal.md), CLI-018, POR-015, POR-020 | Tests for the lock and the validation |
 | [ ] | DLV-023 | Brand X-ray page per client:<br>- four cards plus tone of voice<br>- action plan: To do → In progress → Done<br>- briefing data moved into it by migration | D-78, G-27, CLI, SM-23, CLI-020 to CLI-024 | Migration test maps every briefing field; edits audited; client people forbidden |
 

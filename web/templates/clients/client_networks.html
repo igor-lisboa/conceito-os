@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% trans "Edit client" %}</h1><p>{{ client.name }}</p></div></div>
+  {% include "clients/_client_tabs.html" %}
+  <form method="post" class="card crud-form client-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p class="form-help">{% trans "Check each network the brand is on and add its handle. Passwords are never asked for or stored here." %}</p>
+    {% for field in form %}
+      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+    {% endfor %}
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'client_detail' client.pk %}">{% trans "Cancel" %}</a>
+      <button type="submit" class="button-primary">{% trans "Save social networks" %}</button>
+    </div>
+  </form>
+{% endblock %}

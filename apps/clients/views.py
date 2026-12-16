@@ -12,7 +12,14 @@ from apps.core.http import run_action
 from apps.production.queries import visible_content
 
 from . import services
-from .forms import BrandAssetForm, ClientBriefingForm, ClientForm
+from .forms import (
+    BrandAssetForm,
+    ClientAdministrativeForm,
+    ClientBriefingForm,
+    ClientForm,
+    ClientNetworksForm,
+)
+from .models import NETWORK_CHOICES, ClientNetworkHandle
 from .queries import approvers, visible_clients
 
 
@@ -24,6 +31,11 @@ def _client_fields(data):
         "contact_name": data.get("contact_name") or "",
         "phone": data.get("phone") or "",
         "niche": data.get("niche") or "",
+        "company_name": data.get("company_name") or "",
+        "legal_name": data.get("legal_name") or "",
+        "cnpj": data.get("cnpj") or "",
+        "address": data.get("address") or "",
+        "cep": data.get("cep") or "",
         "logo_url": data.get("logo_url") or "",
         "client_approval_required": data["client_approval_required"],
         "approval_mode": data["approval_mode"],
@@ -63,7 +75,7 @@ class ClientListView(CapabilityRequiredMixin, ListView):
             queryset = queryset.filter(
                 Q(name__icontains=query) | Q(contact_name__icontains=query) | Q(niche__icontains=query)
             )
-        return queryset.order_by("name")
+        return queryset.prefetch_related("network_handles").order_by("name")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -163,8 +175,20 @@ class AssetCreateView(CapabilityRequiredMixin, CreateView):
         return reverse("client_detail", args=[self.client_record.pk])
 
 
-class ClientUpdateView(CapabilityRequiredMixin, FormView):
-    """Edit a client's name and its client-approval setting (CLI-010)."""
+class ClientTabsMixin:
+    """Shared by the three tabs of the client record (CLI-014): the tab bar and what the viewer may open."""
+
+    tab = "general"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["tab"] = self.tab
+        context["can_admin"] = has_capability(self.request.membership, Capability.EDIT_CLIENT_ADMIN)
+        return context
+
+
+class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
+    """The General tab of the client record (CLI-015), and the client-approval setting (CLI-010)."""
 
     required_capability = Capability.CREATE_CLIENT
     template_name = "clients/client_form.html"
@@ -190,6 +214,11 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
             "contact_name": self.client_record.contact_name,
             "phone": self.client_record.phone,
             "niche": self.client_record.niche,
+            "company_name": self.client_record.company_name,
+            "legal_name": self.client_record.legal_name,
+            "cnpj": self.client_record.cnpj,
+            "address": self.client_record.address,
+            "cep": self.client_record.cep,
             "logo_url": self.client_record.logo_url,
             "client_approval_required": self.client_record.client_approval_required,
             "approval_mode": self.client_record.approval_mode,
@@ -210,6 +239,110 @@ class ClientUpdateView(CapabilityRequiredMixin, FormView):
                 self.request.membership,
                 self.client_record,
                 **_client_fields(form.cleaned_data),
+            ),
+            success_message="Client saved.",
+        )
+        if not saved:
+            return self.form_invalid(form)
+        return redirect("client_detail", pk=self.client_record.pk)
+
+
+class ClientNetworksView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
+    """The Social networks tab (CLI-016): a checkbox and a handle per network. Saved on its own."""
+
+    tab = "networks"
+    required_capability = Capability.CREATE_CLIENT
+    template_name = "clients/client_networks.html"
+    form_class = ClientNetworksForm
+
+    def _load(self):
+        self.client_record = get_object_or_404(visible_clients(self.request.membership), pk=self.kwargs["pk"])
+
+    def get(self, request, *args, **kwargs):
+        self._load()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self._load()
+        return super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "networks": NETWORK_CHOICES}
+
+    def get_initial(self):
+        rows = {row.network: row for row in ClientNetworkHandle.objects.filter(client=self.client_record)}
+        initial = {}
+        for code, _label in NETWORK_CHOICES:
+            row = rows.get(code)
+            initial[f"{code}_enabled"] = bool(row and row.enabled)
+            initial[f"{code}_handle"] = row.handle if row else ""
+        return initial
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(client=self.client_record, **kwargs)
+
+    def form_valid(self, form):
+        handles = {
+            code: (form.cleaned_data[f"{code}_enabled"], form.cleaned_data[f"{code}_handle"])
+            for code, _label in NETWORK_CHOICES
+        }
+        saved = run_action(
+            self.request,
+            lambda: services.update_client_networks(self.request.membership, self.client_record, handles),
+            success_message="Client saved.",
+        )
+        if not saved:
+            return self.form_invalid(form)
+        return redirect("client_detail", pk=self.client_record.pk)
+
+
+class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
+    """The Administrative tab (CLI-017): owner only, and it can restore an archived client."""
+
+    tab = "admin"
+    required_capability = Capability.EDIT_CLIENT_ADMIN
+    template_name = "clients/client_administrative.html"
+    form_class = ClientAdministrativeForm
+
+    def _load(self):
+        # Archived clients are included: this tab is where an inactive client is turned back on.
+        self.client_record = get_object_or_404(
+            visible_clients(self.request.membership, include_archived=True), pk=self.kwargs["pk"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        self._load()
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self._load()
+        return super().post(request, *args, **kwargs)
+
+    def get_initial(self):
+        client = self.client_record
+        return {
+            "plan": client.plan,
+            "monthly_fee": client.monthly_fee,
+            "starts_on": client.starts_on,
+            "contract_months": client.contract_months,
+            "due_day": client.due_day,
+            "contract": client.contract,
+            "admin_notes": client.admin_notes,
+            "active": client.archived_at is None,
+        }
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(client=self.client_record, **kwargs)
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        saved = run_action(
+            self.request,
+            lambda: services.update_client_admin(
+                self.request.membership,
+                self.client_record,
+                active=data["active"],
+                **{name: data.get(name) for name in services.ADMIN_FIELDS},
             ),
             success_message="Client saved.",
         )

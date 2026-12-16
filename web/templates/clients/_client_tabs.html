@@ -1,0 +1,6 @@
+{% load i18n %}
+<nav class="client-tabs" aria-label="{% trans 'Client record' %}">
+  <a href="{% url 'client_edit' client.pk %}"{% if tab == "general" %} aria-current="page"{% endif %}>{% trans "General" %}</a>
+  <a href="{% url 'client_edit_networks' client.pk %}"{% if tab == "networks" %} aria-current="page"{% endif %}>{% trans "Social networks" %}</a>
+  {% if can_admin %}<a href="{% url 'client_edit_admin' client.pk %}"{% if tab == "admin" %} aria-current="page"{% endif %}>{% trans "Administrative" %}</a>{% endif %}
+</nav>

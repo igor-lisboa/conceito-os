@@ -7,6 +7,7 @@
   {% else %}
     <div class="page-header form-page-header"><div><h1>{% trans "New client" %}</h1></div></div>
   {% endif %}
+  {% if client %}{% include "clients/_client_tabs.html" with tab="general" %}{% endif %}
   <form method="post" class="card crud-form client-form" data-approval-rule>
     {% csrf_token %}
     {{ form.non_field_errors }}

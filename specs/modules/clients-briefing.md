@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.8
-updated: 2026-12-15
+version: 1.9
+updated: 2026-12-16
 ---
 
 # Clients, brands and briefing
@@ -64,8 +64,8 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - [ ] A private file cannot be opened without a valid signed URL.
 - [ ] Archiving asks for confirmation and keeps all data.
 - [ ] The client list counters and cards only include clients the person can see (CLI-013).
-- [ ] Only the owner can open or save the Administrative tab, checked on the backend (CLI-017).
-- [ ] No field on the client record asks for a password (CLI-016).
+- [x] Only the owner can open or save the Administrative tab, checked on the backend (CLI-017).
+- [x] No field on the client record asks for a password (CLI-016).
 - [ ] The existing briefing text appears in the matching X-ray cards (CLI-022).
 - [ ] An action plan item cycles To do → In progress → Done → To do with one click (CLI-021).
 
@@ -73,10 +73,14 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 
 - SocialMind simplification decided 2026-12-15: D-67 client record, D-78 brand X-ray and briefing; G-15, G-16, G-27 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
 - D-21 Client approval required: per client, per content type, or both.
+- Interim (DLV-021, 2026-12-16, Claude's call): the approval rule stays on the General tab, editable by the owner and account managers, until DLV-022 moves it to its own section (CLI-018). CLI-010 text still says Administrative; CLI-018 governs.
+- Interim: CNPJ and CEP are free text until their input masks are built (DLV-010). Network chips on the client card are text, not icons, until icons are designed (DLV-020).
 
 ## Evidence
 
-- Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact and niche, client wall in the counters: `apps/clients/tests/test_client_list.py`. *Not yet: the network icons on cards (they come from the social networks tab, DLV-021); CLI-014 tabs are DLV-021.*
+- Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact and niche, client wall in the counters: `apps/clients/tests/test_client_list.py`. Network chips on the cards (enabled networks, text): `apps/clients/tests/test_client_record_tabs.py` (`ClientCardNetworksTests`). *Not yet: network icons (text chips are shown instead).*
+- Client record with three tabs (DLV-021, CLI-014 to CLI-017, built 2026-12-16): tab bar, each tab saved on its own, networks tab with one checkbox and handle per network (`ClientNetworkHandle`, no password field), Administrative tab owner only with the active switch that archives and restores (nothing deleted), company data on General (CLI-015). Tests: `apps/clients/tests/test_client_record_tabs.py` (22 tests: networks rules, handle format, audit, owner-only admin on the backend, archive and restore, scope). Full suite 794 tests on SQLite, ruff clean, makemigrations clean. Not verified: PostgreSQL run, browser check of the tabs.
+
 - General fields `contact_name`, `phone`, `niche`, `logo_url` (CLI-014 General tab fields): `apps/clients/tests/test_client_list.py` (`ClientGeneralFieldsTests`).
 - Client scope and visibility: `apps/clients/tests/test_scope.py
 - Services and audit: `apps/clients/tests/test_services.py

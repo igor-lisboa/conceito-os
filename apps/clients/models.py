@@ -31,7 +31,22 @@ class Client(UUIDModel):
     contact_name = models.CharField(max_length=120, blank=True, default="")
     phone = models.CharField(max_length=30, blank=True, default="")
     niche = models.CharField(max_length=120, blank=True, default="")
+    # Company data (CLI-015). CNPJ and CEP are free text until their input masks are built (DLV-010).
+    company_name = models.CharField(max_length=120, blank=True, default="")
+    legal_name = models.CharField(max_length=150, blank=True, default="")
+    cnpj = models.CharField(max_length=18, blank=True, default="")
+    address = models.CharField(max_length=255, blank=True, default="")
+    cep = models.CharField(max_length=9, blank=True, default="")
     logo_url = models.URLField(max_length=500, blank=True, default="")
+    # Administrative tab, owner only (DLV-021, CLI-017). Nothing here is billed yet: the fee feeds
+    # Finance later (CLI-019, DLV-073).
+    plan = models.CharField(max_length=60, blank=True, default="")
+    monthly_fee = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    starts_on = models.DateField(null=True, blank=True)
+    contract_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    due_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    contract = models.TextField(blank=True, default="")
+    admin_notes = models.TextField(blank=True, default="")
     # When True, content must be approved by the client before it can be scheduled.
     client_approval_required = models.BooleanField(default=True)
     approval_mode = models.CharField(max_length=10, choices=APPROVAL_MODE_CHOICES, default=CLIENT_APPROVAL_ANY)
@@ -48,6 +63,35 @@ class Client(UUIDModel):
 
     def __str__(self):
         return self.name
+
+
+# The social networks a client can be on (CLI-016). No passwords are ever stored (SEC-014).
+NETWORK_CHOICES = [
+    ("instagram", "Instagram"),
+    ("facebook", "Facebook"),
+    ("tiktok", "TikTok"),
+    ("youtube", "YouTube"),
+    ("linkedin", "LinkedIn"),
+]
+
+
+class ClientNetworkHandle(UUIDModel):
+    """One social network of a client, with its @handle (CLI-016). `enabled` is the checkbox card."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="network_handles")
+    network = models.CharField(max_length=20, choices=NETWORK_CHOICES)
+    handle = models.CharField(max_length=60, blank=True, default="")
+    enabled = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["client", "network"], name="unique_client_network_handle"),
+        ]
+
+    def __str__(self):
+        return f"{self.client} {self.network}"
 
 
 class ClientAccess(SoftDeleteModel):

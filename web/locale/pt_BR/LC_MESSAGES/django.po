@@ -2832,3 +2832,103 @@ msgstr "Link do logo"
 
 msgid "A link to the logo image. The logo file itself is not uploaded here."
 msgstr "Link para a imagem do logo. O arquivo do logo não é enviado aqui."
+
+msgid "Client record"
+msgstr "Ficha do cliente"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Social networks"
+msgstr "Redes sociais"
+
+msgid "Administrative"
+msgstr "Administrativo"
+
+msgid "%(network)s handle"
+msgstr "@ de %(network)s"
+
+msgid "Without spaces. The @ is optional."
+msgstr "Sem espaços. O @ é opcional."
+
+msgid "Enter the handle of each checked network."
+msgstr "Informe o @ de cada rede marcada."
+
+msgid ""
+"Enter the handle without spaces: letters, numbers, dots, underscores or "
+"hyphens."
+msgstr ""
+"Informe o @ sem espaços: letras, números, pontos, sublinhados ou hífens."
+
+msgid "Unknown social network."
+msgstr "Rede social desconhecida."
+
+msgid ""
+"Check each network the brand is on and add its handle. Passwords are never "
+"asked for or stored here."
+msgstr ""
+"Marque cada rede em que a marca está e informe o @. Senhas nunca são pedidas"
+" nem guardadas aqui."
+
+msgid "Save social networks"
+msgstr "Salvar redes sociais"
+
+msgid "Monthly fee"
+msgstr "Mensalidade"
+
+msgid "Used by Finance later. Leave empty if there is no fee yet."
+msgstr ""
+"Usada pelo Financeiro depois. Deixe em branco se ainda não há mensalidade."
+
+msgid "Start date"
+msgstr "Data de início"
+
+msgid "Contract period (months)"
+msgstr "Período do contrato (meses)"
+
+msgid "Due day"
+msgstr "Dia de vencimento"
+
+msgid "Day of the month the fee is due."
+msgstr "Dia do mês em que a mensalidade vence."
+
+msgid "Contract"
+msgstr "Contrato"
+
+msgid "A link to the contract, or a short description."
+msgstr "Um link para o contrato, ou uma descrição curta."
+
+msgid ""
+"Turning this off archives the client. Nothing is deleted, and it can be "
+"turned back on."
+msgstr "Desligar arquiva o cliente. Nada é apagado, e ele pode ser reativado."
+
+msgid "Only the owner sees this tab."
+msgstr "Só o dono vê esta aba."
+
+msgid "Save administrative"
+msgstr "Salvar administrativo"
+
+msgid "The due day must be between 1 and 31."
+msgstr "O dia de vencimento deve estar entre 1 e 31."
+
+msgid "The contract period must be at least 1 month."
+msgstr "O período do contrato deve ser de pelo menos 1 mês."
+
+msgid "The monthly fee cannot be negative."
+msgstr "A mensalidade não pode ser negativa."
+
+msgid "Unknown administrative field."
+msgstr "Campo administrativo desconhecido."
+
+msgid "Legal name"
+msgstr "Nome jurídico"
+
+msgid "CNPJ"
+msgstr "CNPJ"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "CEP"
+msgstr "CEP"
