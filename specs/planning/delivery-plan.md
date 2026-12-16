@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.7
+version: 1.8
 updated: 2026-12-16
 ---
 
@@ -36,7 +36,7 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | [x] | DLV-004 | Designer approves or changes the stage and tag colours decided by D-84: one shared work colour, Publicado dark blue `#2b5bb5`, and the dark-theme values Claude derived | [DSG](../ux/design-system.md), D-84, G-32 | Colours marked confirmed |  *Done 2026-12-16: Beatriz answered for the designer (D-90, 1A, 2A, 3A). Built in `app.css` and `planning.py`; CAL-012 test updated for the shared work colour.*
 | [x] | DLV-005 | Older pending answers closed 2026-12-15 (answers 7A, 8A, 9A) | D-41 | D-41 moved to Decided |
 | [x] | DLV-006 | *Gate.* Lawyer confirms the legal bases Igor chose (D-86), including the new data: IP and device on link decisions, phone and birthday (optional), personal time zone | D-45, D-17, D-86, G-28, [data types](../../docs/data-types.md) | Bases marked confirmed |  *Done 2026-12-16 by Beatriz's decision (D-91: 1B, 2C, 3A, 4A). **Caveat:** the lawyer review was waived by Beatriz, so no lawyer has confirmed these bases. Go-live still needs the data-protection decision in DLV-095.*
-| [ ] | DLV-007 | *Gate.* Provider accounts: production PostgreSQL (Igor handles it, D-88); Resend account with a verified Conceito domain (D-88) | TD-13, TD-45, D-88 | Accounts exist, credentials only in hosting settings |  *Partly 2026-12-16 (D-92): sending from the main Conceito domain; Igor runs the database. Still open: the domain name and the Resend and database accounts.*
+| [ ] | DLV-007 | *Gate.* Provider accounts: production PostgreSQL (Igor handles it, D-88); Resend account with a verified Conceito domain (D-88) | TD-13, TD-45, D-88 | Accounts exist, credentials only in hosting settings |  *Partly 2026-12-16 (D-92, D-94): sending name "Conceito OS" for now; Igor runs the database. Still open: the real sending domain, and the Resend and database accounts.*
 
 ## Phase 1: MVP
 

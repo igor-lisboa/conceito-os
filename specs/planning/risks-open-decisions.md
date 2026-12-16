@@ -2,7 +2,7 @@
 id: rsk
 status: draft
 phase: all
-version: 1.20
+version: 1.21
 updated: 2026-12-16
 ---
 
@@ -27,15 +27,17 @@ Claude does NOT decide items on this list without approval from Beatriz (product
 
 ## Open decisions
 
-Open: DLV-001, Beatriz's item-by-item answers to D-52 to D-89 and G-01 to G-41 (the numbered sheet was sent 2026-12-16). Phase 0 answers recorded 2026-12-16: D-90 (DLV-004), D-91 (DLV-006), D-92 (DLV-007). The domain name for DLV-007 is still needed.
+Open: DLV-001, Beatriz's item-by-item answers to D-52 to D-89 and G-01 to G-41 (the numbered sheet was sent 2026-12-16). Phase 0 answers recorded 2026-12-16: D-90 (DLV-004), D-91 and D-93 (DLV-006), D-92 and D-94 (DLV-007). The real sending domain is still to be chosen.
 
 ## Decided
 
 | # | Decision | Date | Outcome |
 | --- | --- | --- | --- |
 | D-90 | Stage and tag colours (DLV-004) | 2026-12-16 | Beatriz's answers 1A, 2A, 3A: Publicado `#2b5bb5` (light); the dark-theme values in the design system approved as derived; one shared colour for the work columns Planned, In production and Internal review (icon and label tell them apart). Unset, Aprovação, Ajuste, Aprovado, Programado and Publicado keep their own colours. Confirms D-84. Built in `web/static/css/app.css` and `apps/production/planning.py`; the CAL-012 test now allows the shared work colour. |
-| D-91 | Legal bases for the new personal data (DLV-006) | 2026-12-16 | Beatriz's answers. **1B:** the lawyer's review is not required before real data is entered (Beatriz's instruction, 2026-12-16). The D-45 gate is waived by her decision, not satisfied; go-live still needs the data-protection decision in DLV-095. **2C:** IP address and device on approval decisions and the link access log rest on consent shown at the link. **Purpose:** the agency can see from where an approval came if a complaint is raised. This replaces the contract-performance basis that D-86 chose for these rows. **3A:** phone and birthday optional, contract performance (as D-86). **4A:** approval evidence kept as long as the approval record, anonymized at contract end or on request (as D-86). Specs updated: [data types](../../docs/data-types.md) rows 17 and 18. The consent step at the link is built with DLV-041 and DLV-043. |
-| D-92 | Provider accounts (DLV-007) | 2026-12-16 | Beatriz's answers. **1A:** approval and reset emails are sent from the main Conceito domain through Resend; the domain name must still be supplied to verify it. **2:** Igor runs the production database (D-88, confirmed). |
+| D-91 | Legal bases for the new personal data (DLV-006) | 2026-12-16 | Beatriz's answers. **1B:** the lawyer's review is not required before real data is entered (Beatriz's instruction, 2026-12-16). The D-45 gate is waived by her decision, not satisfied; go-live still needs the data-protection decision in DLV-095. **2C:** IP address and device on approval decisions and the link access log rest on consent shown at the link. **Purpose:** the agency can see from where an approval came if a complaint is raised. This replaces the contract-performance basis that D-86 chose for these rows. **3A:** phone and birthday optional, contract performance (as D-86). **4A:** approval evidence kept as long as the approval record, anonymized at contract end or on request (as D-86). Specs updated: [data types](../../docs/data-types.md) rows 17 and 18. *Amended the same day by D-93: no decline option and no consent screen.* |
+| D-92 | Provider accounts (DLV-007) | 2026-12-16 | Beatriz's answers. **1A:** approval and reset emails are sent from the Conceito domain through Resend. *Amended by D-94 for the name.* **2:** Igor runs the production database (D-88, confirmed). |
+| D-93 | Consent at the approval link (DLV-041, DLV-043) | 2026-12-16 | Beatriz: the client has no option to decline consent. A client who chooses to work with the platform has already agreed, because clients learn how the agency operates before they start. **No decline option and no consent screen** on the approval link. Replaces the consent basis of D-91 for rows 17 and 18 (see [data types](../../docs/data-types.md)). Note for the record: the lawyer review is waived by Beatriz (D-91), and the agreement by use has not been checked against LGPD consent rules. |
+| D-94 | Sending name for emails (DLV-007) | 2026-12-16 | Beatriz: use "Conceito OS" as the sending name for now. The real domain is decided later, after the accounts are set up. Amends D-92 item 1. |
 | D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-15 | Closed. 12a: grace period is one environment variable, default 3 days (D-09 changed). 12b withdrawn: invoices stay two tables, one per financial context (D-11 stands; answer 7A). 12c superseded by D-54. 12d answered by D-84. 12e (D-25) and 12g (D-32 to D-38) confirmed. 12f closed by D-59: the four-tab post modal is the phone editor (answer 8A). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |
 | D-81 | Onboarding and offboarding default steps | 2026-12-15 | Answers 1A and 2A: the current default lists (ONB-013) are the standard and may change later; each client may add its own steps. Replaces "Beatriz sends the cut-off steps". Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |
 | D-82 | Removing a default step for one client | 2026-12-15 | Answer 3B: a default step can be hidden on one client's checklist; hiding is logged and can be undone (ONB-014). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |
