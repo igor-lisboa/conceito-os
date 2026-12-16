@@ -2,7 +2,7 @@
 id: dat
 status: draft
 phase: all
-version: 1.12
+version: 1.13
 updated: 2026-12-16
 ---
 
@@ -41,6 +41,8 @@ updated: 2026-12-16
 | `agency_invoices` | Rename of `invoices` for context A if D-11 splits them | FIN-*, D-11 |
 
 ## Added by the SocialMind simplification (2026-12-15)
+
+- Built 2026-12-16 (DLV-030, D-112, D-113): `BoardColumn` (`apps/production/models.py`) with `standard_key`, `name`, `kind`, `position` and `archived_at`; `content_items.column` (nullable, null means Unset). Migration `0009_board_columns` creates the standard set for each company and maps existing pieces by state; technical states do not change. The rules are in `apps/production/domain/board.py`.
 
 Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.** Field lists are the shared names; types, indexes and migrations are set when built. Every new table has `organization_id` (DAT-001), a UUID key (DAT-010) and soft delete (DAT-007). The module specs own the rules.
 

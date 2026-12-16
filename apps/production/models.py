@@ -12,8 +12,31 @@ from django.db import models
 from apps.core.choices import translated_choices
 from apps.core.models import SoftDeleteModel, UUIDModel
 
+from .domain.board import ColumnKind
 from .domain.content import ApprovalDecision, ApprovalStage, Channel, ContentFormat
 from .domain.states import ContentState
+
+
+class BoardColumn(UUIDModel):
+    """One column of an organization's board (PRO-026 to PRO-028). Standard columns have a standard_key;
+    columns the agency adds have a name typed by the agency and are always work columns (G-02).
+
+    Archived columns (archived_at set) are kept for history; their cards go to Unset.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="board_columns")
+    standard_key = models.CharField(max_length=30, blank=True, default="")
+    name = models.CharField(max_length=60, blank=True, default="")
+    kind = models.CharField(max_length=20, choices=translated_choices(ColumnKind))
+    position = models.PositiveSmallIntegerField(default=0)
+    archived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        indexes = [models.Index(fields=["organization", "position"], name="board_col_org_pos_idx")]
+
+    def __str__(self):
+        return self.name or self.standard_key
 
 
 class ContentItem(UUIDModel):
@@ -42,6 +65,10 @@ class ContentItem(UUIDModel):
     scheduled_for = models.DateTimeField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     published_url = models.URLField(max_length=500, blank=True)
+    # The board column the card is in. Null means Unset (its column was removed, PRO-030). DLV-030.
+    column = models.ForeignKey(
+        "BoardColumn", null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
+    )
     # How the piece was published. Only "manual" until the network integrations exist (INT-010).
     publish_method = models.CharField(max_length=20, blank=True)
     failure_reason = models.TextField(blank=True)

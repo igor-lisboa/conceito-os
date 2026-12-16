@@ -10,6 +10,7 @@ the rows that are new. That keeps the adapter small and easy to reason about.
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
 from apps.clients.models import Campaign, Client, ClientAccess
+from apps.production.board import column_id_for
 
 from ..domain.content import (
     Approval,
@@ -49,6 +50,8 @@ class DjangoContentRepository:
         row.channel = content.channel.value
         row.content_format = content.content_format.value
         row.state = content.state.value
+        # The card's board column follows its state (DLV-030). Moves between work states keep the column.
+        row.column_id = column_id_for(content.organization_id, content.state, row.column_id)
         row.client_approval_required = content.client_approval_required
         row.planned_for = content.planned_for
         row.scheduled_for = content.scheduled_for

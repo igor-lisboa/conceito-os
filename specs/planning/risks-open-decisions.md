@@ -2,7 +2,7 @@
 id: rsk
 status: draft
 phase: all
-version: 1.23
+version: 1.24
 updated: 2026-12-16
 ---
 
@@ -55,6 +55,11 @@ None open. DLV-001 done 2026-12-16: Beatriz confirmed every 2026-12-15 answer as
 | D-109 | PDF for proposals and contracts (DLV-204) | 2026-12-16 | Answer 15C: browser print-to-PDF only; no server-side PDF library for now. Igor Lisboa, 2026-12-16. |
 | D-110 | Payment gateway (DLV-400, D-08) | 2026-12-16 | Answer 16: the billing code is agnostic. Gateway calls go through one adapter interface, so any gateway can be added later. The gateway itself is still to be chosen when Phase 4 starts. Igor Lisboa, 2026-12-16. |
 | D-111 | End-to-end browser tests (DLV-200) | 2026-12-16 | Answer 17A: Playwright. Phase 2. Igor Lisboa, 2026-12-16. |
+| D-112 | Board: work column of a new piece by state (DLV-030) | 2026-12-16 | Claude's call (G-42), taken within Igor's answers on the board (D-54): draft and planned start in Cronograma, in production in Gravação, internal review in Revisão. The spec fixes the kind of each column, not which work column a state uses. A card in a work column keeps it while its state stays a work state. Pending Beatriz's confirmation. |
+| D-113 | Board: standard columns created once (DLV-030, PRO-031) | 2026-12-16 | The 12 standard columns are created only for a company that has no columns. A column the owner removes is not recreated; "Restore standard columns" (DLV-031) brings it back. Claude's call (G-43). Pending Beatriz's confirmation. |
+| D-114 | Demo accounts in our system (no outside service) | 2026-12-16 | Igor, 2026-12-16: accounts are created only inside our system, not on outside services. `seed_demo_accounts --confirm` created one demo company, four demo accounts (one per role), a demo client, all with example.test emails, in the shared development database. The demo password is for demo accounts only. Before any outside person can reach the app, the demo accounts must be removed or given strong passwords (a `--remove` option is still to be decided). |
+| D-115 | Sidebar labels (DLV-014) | 2026-12-16 | Claude's call, Igor asked for the best (D-95 context): the first item keeps "Home"; Sales is renamed CRM and Tasks is renamed Agenda, as G-01 and NAV-021 name them. Pending Beatriz's confirmation. |
+| D-116 | Outside accounts are not created by Claude | 2026-12-16 | Igor, 2026-12-16: no account on an outside service is created by Claude (domain, email provider, database, any other). Igor creates them with his own identity and gives the settings. Claude works in our system only, with demo data labelled as demo. |
 | D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-15 | Closed. 12a: grace period is one environment variable, default 3 days (D-09 changed). 12b withdrawn: invoices stay two tables, one per financial context (D-11 stands; answer 7A). 12c superseded by D-54. 12d answered by D-84. 12e (D-25) and 12g (D-32 to D-38) confirmed. 12f closed by D-59: the four-tab post modal is the phone editor (answer 8A). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |
 | D-81 | Onboarding and offboarding default steps | 2026-12-15 | Answers 1A and 2A: the current default lists (ONB-013) are the standard and may change later; each client may add its own steps. Replaces "Beatriz sends the cut-off steps". Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). *Confirmed by Beatriz 2026-12-16 (DLV-001).* |
 | D-82 | Removing a default step for one client | 2026-12-15 | Answer 3B: a default step can be hidden on one client's checklist; hiding is logged and can be undone (ONB-014). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). *Confirmed by Beatriz 2026-12-16 (DLV-001).* |
