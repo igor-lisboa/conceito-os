@@ -8,27 +8,38 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
+from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
+from apps.accounts.roles import Role
 from apps.core.actors import actor_for
 from apps.core.http import run_action
+from apps.core.models import AuditEvent
 
+from .approval_progress import team_progress
+from .board import client_approver_choices, drop_targets
+from .board_settings import active_columns, column_label
 from .comments import add_comment, can_change_comment, delete_comment, update_comment
 from .composition import build_content_service
 from .domain.content import VersionData
 from .domain.states import ContentState
 from .forms import (
+    BoardMoveForm,
     ContentActionForm,
     ContentForm,
     ContentListFilterForm,
     ContentVersionForm,
+    ManualApprovalForm,
     PlannedDateForm,
+    PostInformationForm,
+    PostMediaForm,
     with_client_approval,
 )
 from .models import ContentItem
@@ -86,16 +97,18 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
 
     def form_valid(self, form):
         data = form.cleaned_data
-        owner = data["owner"]
         created = run_action(
             self.request,
             lambda: build_content_service().create(
                 actor_for(self.request.membership),
                 client_id=data["client"].pk,
                 title=data["title"],
-                channel=data["channel"],
+                networks=data["networks"],
                 content_format=data["content_format"],
-                owner_id=owner.pk if owner else None,
+                assignee_ids=[user.pk for user in data["assignees"]],
+                planned_for=data["planned_for"],
+                card_text=data["card_text"],
+                art_reference=data["art_reference"],
                 campaign_id=data["campaign"].pk if data.get("campaign") else None,
                 version=VersionData(
                     caption=data["caption"],
@@ -114,7 +127,9 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
     template_name = "production/content_detail.html"
 
     def get_queryset(self):
-        return visible_content(actor_for(self.request.membership)).select_related("client", "owner")
+        return visible_content(actor_for(self.request.membership)).select_related("client").prefetch_related(
+            "assignees", "networks"
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -132,12 +147,18 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         )
         context["action_form"] = ContentActionForm()
         context["approval_progress"] = client_approval_progress(self.object)
+        context["team_progress"] = team_progress(self.object, self.object.state)
+        context["can_approve"] = has_capability(actor_for(self.request.membership), Capability.APPROVE_INTERNAL)
+        context["manual_approval_form"] = ManualApprovalForm(
+            approver_choices=client_approver_choices(self.object.organization_id, self.object.client_id),
+        )
         context["planned_form"] = PlannedDateForm(initial={"planned_for": self.object.planned_for})
         comments = list(self.object.comments.select_related("author"))
         for comment in comments:
             comment.mine = comment.author_id == self.request.user.pk
         context["comments"] = comments
         context["actions"] = _available_actions(actor_for(self.request.membership), self.object.state)
+        context["can_edit"] = has_capability(actor_for(self.request.membership), Capability.EDIT_CONTENT)
         # A change to the planned date or the text asks for confirmation while the client approval counts (PRO-024).
         context["client_approved_now"] = bool(context["approval_progress"] and context["approval_progress"]["approved"])
         return context
@@ -232,6 +253,331 @@ class ContentVersionView(CapabilityRequiredMixin, View):
         return redirect("content_detail", pk=pk)
 
 
+POST_TABS = ("information", "media", "status", "feedbacks")
+TAB_LABELS = {
+    "information": _("Information"),
+    "media": _("Media links"),
+    "status": _("Status"),
+    "feedbacks": _("Feedbacks"),
+}
+
+# What the Status tab lists from the audit log (the history is kept for the team, never shown to the client).
+HISTORY_LABELS = {
+    "content.created": _("Created"),
+    "content.state_changed": _("Stage changed"),
+    "content.planned_date_changed": _("Planned date changed"),
+    "content.version_added": _("New version saved"),
+    "content.approval_recorded": _("Approval recorded"),
+    "content.client_approval_removed": _("Client approval removed"),
+    "content.details_changed": _("Internal fields changed"),
+    "content.moved": _("Card moved"),
+}
+
+
+class ContentEditView(CapabilityRequiredMixin, View):
+    """The post page with tabs: Information, Media links, Status and Feedbacks (DLV-033, PRO-050).
+
+    GET shows one tab. POST saves the Information or Media tab. Only changes the client sees make a
+    new version (PRO-051); internal fields are saved without one. The service checks every rule again.
+    """
+
+    required_capability = Capability.ACCESS_INTERNAL
+    template_name = "production/content_edit.html"
+
+    def load(self, request, pk):
+        return get_object_or_404(
+            visible_content(actor_for(request.membership))
+            .select_related("client", "campaign")
+            .prefetch_related("assignees", "networks"),
+            pk=pk,
+        )
+
+    def get(self, request, pk):
+        content = self.load(request, pk)
+        tab = request.GET.get("tab", "information")
+        if tab not in POST_TABS:
+            tab = "information"
+        return self.render_tab(request, content, tab)
+
+    def post(self, request, pk):
+        actor = actor_for(request.membership)
+        if not has_capability(actor, Capability.EDIT_CONTENT):
+            raise PermissionDenied("You cannot change this post.")
+        content = self.load(request, pk)
+        if request.POST.get("tab") == "media":
+            return self.save_media(request, content)
+        return self.save_information(request, content)
+
+    # --- saving ------------------------------------------------------------
+
+    def save_information(self, request, content):
+        actor = actor_for(request.membership)
+        form = PostInformationForm(request.POST, membership=request.membership, content=content)
+        if not form.is_valid():
+            return self.render_tab(request, content, "information", information_form=form, status=400)
+
+        data = form.cleaned_data
+        latest = content.versions.order_by("-number").first()
+        visible = (
+            data["title"] != content.title
+            or sorted(data["networks"]) != sorted(n.network for n in content.networks.all())
+            or data["content_format"] != content.content_format
+            or data["caption"] != latest.caption
+            or data["cta"] != latest.cta
+            or data["script"] != latest.script
+        )
+        confirmed = request.POST.get("confirmed") == "1"
+        service = build_content_service()
+        if visible:
+            previous_state = content.state
+            saved = run_action(
+                request,
+                lambda: service.add_version(
+                    actor,
+                    content.pk,
+                    VersionData(
+                        title=data["title"],
+                        content_format=data["content_format"],
+                        networks=tuple(sorted(data["networks"])),
+                        caption=data["caption"],
+                        cta=data["cta"],
+                        script=data["script"],
+                        media_url=latest.media_url,
+                    ),
+                    confirmed=confirmed,
+                ),
+                success_message="Post saved.",
+            )
+            if not saved:
+                return self.render_tab(request, content, "information", information_form=form, status=400)
+            _warn_if_approval_removed(request, previous_state, content.pk)
+
+        saved = run_action(
+            request,
+            lambda: service.update_details(
+                actor,
+                content.pk,
+                assignee_ids=[user.pk for user in data["assignees"]],
+                campaign_id=data["campaign"].pk if data.get("campaign") else None,
+                card_text=data["card_text"],
+                art_reference=data["art_reference"],
+            ),
+            success_message="Post saved.",
+        )
+        if not saved:
+            return self.render_tab(request, content, "information", information_form=form, status=400)
+        return redirect(_edit_url(content.pk, "information"))
+
+    def save_media(self, request, content):
+        actor = actor_for(request.membership)
+        form = PostMediaForm(request.POST)
+        if not form.is_valid():
+            return self.render_tab(request, content, "media", media_form=form, status=400)
+        latest = content.versions.order_by("-number").first()
+        media_url = form.cleaned_data["media_url"]
+        if media_url == latest.media_url:
+            messages.info(request, gettext("Nothing changed."))
+            return redirect(_edit_url(content.pk, "media"))
+        previous_state = content.state
+        saved = run_action(
+            request,
+            lambda: build_content_service().add_version(
+                actor,
+                content.pk,
+                VersionData(
+                    title=content.title,
+                    content_format=content.content_format,
+                    networks=tuple(sorted(n.network for n in content.networks.all())),
+                    caption=latest.caption,
+                    cta=latest.cta,
+                    script=latest.script,
+                    media_url=media_url,
+                ),
+                confirmed=request.POST.get("confirmed") == "1",
+            ),
+            success_message="Media link saved as a new version.",
+        )
+        if not saved:
+            return self.render_tab(request, content, "media", media_form=form, status=400)
+        _warn_if_approval_removed(request, previous_state, content.pk)
+        return redirect(_edit_url(content.pk, "media"))
+
+    # --- showing -----------------------------------------------------------
+
+    def render_tab(self, request, content, tab, *, information_form=None, media_form=None, status=200):
+        actor = actor_for(request.membership)
+        latest = content.versions.order_by("-number").first()
+        progress = client_approval_progress(content)
+        if information_form is None and tab == "information":
+            information_form = PostInformationForm(
+                membership=request.membership,
+                content=content,
+                initial={
+                    "title": content.title,
+                    "networks": [n.network for n in content.networks.all()],
+                    "content_format": content.content_format,
+                    "caption": latest.caption,
+                    "cta": latest.cta,
+                    "script": latest.script,
+                    "assignees": [user.pk for user in content.assignees.all()],
+                    "campaign": content.campaign_id,
+                    "card_text": content.card_text,
+                    "art_reference": content.art_reference,
+                },
+            )
+        if media_form is None and tab == "media":
+            media_form = PostMediaForm(initial={"media_url": latest.media_url})
+
+        context = {
+            "object": content,
+            "tab": tab,
+            "tabs": [(name, _edit_url(content.pk, name), TAB_LABELS[name]) for name in POST_TABS],
+            "information_form": information_form,
+            "media_form": media_form,
+            "client_approved_now": bool(progress and progress["approved"]),
+            "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
+            "comments_next": _edit_url(content.pk, tab),
+        }
+        if tab in ("status", "feedbacks"):
+            client_user_ids = set(
+                Membership.objects.filter(organization_id=content.organization_id, role=Role.CLIENT.value)
+                .values_list("user_id", flat=True)
+            )
+            comments = list(content.comments.select_related("author"))
+            context["internal_notes"] = [c for c in comments if c.author_id not in client_user_ids]
+            context["client_feedbacks"] = [c for c in comments if c.author_id in client_user_ids]
+        if tab == "status":
+            actor_flags = {
+                "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
+                "can_approve": has_capability(actor, Capability.APPROVE_INTERNAL),
+                "can_schedule": has_capability(actor, Capability.SCHEDULE_CONTENT),
+            }
+            targets = drop_targets(
+                content.state, content.column_id, active_columns(content.organization_id), **actor_flags
+            )
+            # The column chips of the Status tab apply the same rules as a drop on the board (PRO-050).
+            context["move_targets"] = [{"pk": column.pk, "label": column_label(column)} for column in targets]
+            context["move_approvers"] = client_approver_choices(content.organization_id, content.client_id)
+            context["move_url"] = reverse("content_move", args=[content.pk])
+            context["move_next"] = _edit_url(content.pk, "status")
+            context["history"] = [
+                {
+                    "at": event.created_at,
+                    "actor": event.actor.email if event.actor else "",
+                    "label": HISTORY_LABELS.get(event.action, event.action),
+                    "detail": _history_detail(event),
+                }
+                for event in AuditEvent.objects.filter(
+                    organization_id=content.organization_id,
+                    entity_type="ContentItem",
+                    entity_id=content.pk,
+                ).select_related("actor")[:100]
+                if event.action in HISTORY_LABELS
+            ]
+        return render(request, self.template_name, context, status=status)
+
+
+def _edit_url(pk, tab):
+    return f"{reverse('content_edit', args=[pk])}?tab={tab}"
+
+
+def _history_detail(event):
+    if event.action == "content.state_changed":
+        return f"{event.metadata.get('from', '')} → {event.metadata.get('to', '')}"
+    if event.action == "content.planned_date_changed":
+        return event.metadata.get("reason", "")
+    if event.action == "content.details_changed":
+        return ", ".join(event.metadata.get("fields", []))
+    if event.action == "content.moved":
+        detail = f"{event.metadata.get('from_column', '')} → {event.metadata.get('to_column', '')}"
+        reason = event.metadata.get("reason", "")
+        return f"{detail} · {reason}" if reason else detail
+    return ""
+
+
+def _warn_if_approval_removed(request, previous_state, pk):
+    """PRO-013: a change after client review or approval sends the piece back to internal review."""
+    if previous_state in (ContentState.APPROVED, ContentState.CLIENT_REVIEW):
+        current = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
+        if current == ContentState.INTERNAL_REVIEW.value:
+            messages.warning(
+                request,
+                gettext(
+                    "The client approval no longer applies to this version. "
+                    "The piece is back in internal review, and the client must approve the new version again."
+                ),
+            )
+
+
+class ContentManualApprovalView(CapabilityRequiredMixin, View):
+    """The team records approvals the client gave outside the platform (DLV-035, PRO-039). POST only."""
+
+    required_capability = Capability.ACCESS_INTERNAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        membership = request.membership
+        actor = actor_for(membership)
+        content = get_object_or_404(visible_content(actor), pk=pk)
+        form = ManualApprovalForm(
+            request.POST,
+            approver_choices=client_approver_choices(membership.organization_id, content.client_id),
+        )
+        if not form.is_valid():
+            messages.error(request, gettext("Check the fields you entered."))
+        else:
+            data = form.cleaned_data
+            run_action(
+                request,
+                lambda: build_content_service().record_manual_approval(
+                    actor, pk, approver_ids=data["approvers"], reason=data["reason"],
+                ),
+                success_message="Approval recorded.",
+            )
+        return redirect("content_detail", pk=pk)
+
+
+class ContentMoveView(CapabilityRequiredMixin, View):
+    """A drop on the board, or a column picked on the Status tab (DLV-034, PRO-034 to PRO-042). POST only.
+
+    The form carries what the column asks for; the service checks who may move the card and the rules.
+    """
+
+    required_capability = Capability.ACCESS_INTERNAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        membership = request.membership
+        actor = actor_for(membership)
+        content = get_object_or_404(visible_content(actor), pk=pk)
+        form = BoardMoveForm(
+            request.POST,
+            approver_choices=client_approver_choices(membership.organization_id, content.client_id),
+        )
+        if not form.is_valid():
+            messages.error(request, gettext("Check the fields you entered."))
+        else:
+            data = form.cleaned_data
+            run_action(
+                request,
+                lambda: build_content_service().move_card(
+                    actor,
+                    pk,
+                    column_id=data["column"],
+                    reason=data["reason"],
+                    when=data["scheduled_for"],
+                    link=data["link"],
+                    approver_ids=data["approvers"],
+                    confirmed=data["confirmed"],
+                ),
+                success_message="Card moved.",
+            )
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
+        return redirect("content_detail", pk=pk)
+
+
 # Each action name maps to one service call. The URL is /content/<pk>/action/<name>/
 ACTION_HANDLERS = {
     "plan": lambda s, a, i, d: s.move_to(a, i, ContentState.PLANNED),
@@ -311,6 +657,10 @@ class ContentCommentView(CapabilityRequiredMixin, View):
         else:
             add_comment(content, request.user, body)
             messages.success(request, gettext("Comment added."))
+        # The edit page sends "next" so the person stays on the Status tab.
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
         return redirect("content_detail", pk=pk)
 
 

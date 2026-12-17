@@ -27,13 +27,13 @@ class Scope:
             client_ids=frozenset(actor.client_ids),
         )
 
-    def allows(self, organization_id, client_id, owner_id):
-        """The rule for one piece: same organization, a visible client, and (for freelancers) their own."""
+    def allows(self, organization_id, client_id, assignee_ids):
+        """The rule for one piece: same organization, a visible client, and for freelancers, their assigned pieces."""
         if organization_id != self.organization_id:
             return False
         if not self.sees_all_clients and client_id not in self.client_ids:
             return False
-        if self.sees_only_assigned and owner_id != self.user_id:
+        if self.sees_only_assigned and self.user_id not in assignee_ids:
             return False
         return True
 
@@ -43,7 +43,7 @@ class Scope:
         if not self.sees_all_clients:
             queryset = queryset.filter(client_id__in=self.client_ids)
         if self.sees_only_assigned:
-            queryset = queryset.filter(owner_id=self.user_id)
+            queryset = queryset.filter(assignees=self.user_id)
         return queryset
 
 
@@ -52,4 +52,4 @@ def can_see_client(actor, client_id):
 
 
 def can_access(actor, content):
-    return Scope.of(actor).allows(content.organization_id, content.client_id, content.owner_id)
+    return Scope.of(actor).allows(content.organization_id, content.client_id, content.assignee_ids)

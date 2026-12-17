@@ -14,9 +14,11 @@ from apps.core.testing import add_client_contact, make_membership, make_organiza
 from apps.notifications.models import Notification
 from apps.production.comments import mentioned_emails
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import Comment, ContentItem
+from apps.production.tests.board_helpers import titles_by_kind
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class ContentFixtureMixin:
@@ -25,8 +27,10 @@ class ContentFixtureMixin:
         content_id = service.create(
             actor_for(owner_membership),
             client_id=client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[owner_membership.user_id],
+            planned_for=PLANNED_FOR,
             title=title,
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda", cta="Peça já", script="Roteiro"),
         )
@@ -144,7 +148,8 @@ class CalendarAndBoardTests(ContentFixtureMixin, TestCase):
         month = timezone.localdate(self.future).strftime("%Y-%m")
         response = self.client.get(reverse("content_calendar"), {"month": month})
         self.assertContains(response, "Agendado")
-        self.assertNotContains(response, "Rascunho")
+        # A draft with a planned date is on the calendar too (D-58: the date is required at creation).
+        self.assertContains(response, "Rascunho")
 
     def test_calendar_month_without_pieces_is_empty(self):
         self.client.force_login(self.owner.user)
@@ -161,13 +166,13 @@ class CalendarAndBoardTests(ContentFixtureMixin, TestCase):
         self.assertContains(response, "Agendado")
         self.assertNotContains(response, "Clínica secreta")
 
-    def test_board_has_one_column_per_stage_and_places_cards(self):
+    def test_board_has_one_column_per_board_column_and_places_cards(self):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("content_board"))
-        columns = dict((state.value, items) for state, items in response.context["columns"])
-        self.assertEqual([item.title for item in columns["draft"]], ["Rascunho"])
-        self.assertEqual([item.title for item in columns["scheduled"]], ["Agendado"])
-        self.assertEqual(len(columns), len(ContentState))
+        titles = titles_by_kind(response)
+        self.assertIn("Rascunho", titles["work"])
+        self.assertEqual(titles["scheduled"], ["Agendado"])
+        self.assertEqual(len(response.context["board_columns"]), 12)
 
 
 class DuplicateTests(ContentFixtureMixin, TestCase):

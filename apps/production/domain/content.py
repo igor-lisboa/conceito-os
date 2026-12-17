@@ -10,32 +10,56 @@ DDD terms used here:
 No database, no Django, no clock: the caller passes in `now` when time matters.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from apps.core.enums import LabeledEnum
 from apps.core.exceptions import DomainError
 
+from .board import KIND_FOR_STATE, ColumnKind
 from .states import ContentState, ensure_manual_move, ensure_transition, state_after_edit
 
 PUBLISH_METHOD_MANUAL = "manual"
+# Recorded when a drop asks for a reason and the person left it empty (PRO-042 removal, G-57).
+BOARD_MOVE_REASON = "Moved by hand on the board"
+MOVE_REASON_REQUIRED = "Write the reason for this move."
+WORK_STATES = {ContentState.DRAFT, ContentState.PLANNED, ContentState.IN_PRODUCTION, ContentState.INTERNAL_REVIEW}
 
 
-class Channel(LabeledEnum):
+class Network(LabeledEnum):
+    """The social networks a post goes to (PRO-046). A post has at least one."""
+
     INSTAGRAM = ("instagram", "Instagram")
+    FACEBOOK = ("facebook", "Facebook")
     TIKTOK = ("tiktok", "TikTok")
+    YOUTUBE = ("youtube", "YouTube")
+    LINKEDIN = ("linkedin", "LinkedIn")
 
 
 class ContentFormat(LabeledEnum):
-    FEED = ("feed", "Feed")
+    """The one format of a post (PRO-047, G-06). Codes as in the data model spec (DAT, G-06)."""
+
+    FEED = ("static", "Static")
     CAROUSEL = ("carousel", "Carousel")
     REELS = ("reels", "Reels")
-    STORY = ("story", "Stories")
-    TIKTOK_VIDEO = ("tiktok_video", "TikTok video")
+    REELS_TEST = ("trial_reels", "Reels test")
+    SHORTS = ("shorts", "Shorts")
+    LOFI = ("lofi", "Lo-fi")
+    STORY = ("story", "Story")
+    SCRIPT = ("script", "Script")
+    ARTICLE = ("article", "Article")
 
 
 class ApprovalStage(LabeledEnum):
     INTERNAL = ("internal", "Internal review")
     CLIENT = ("client", "Client")
+
+
+class ApprovalMethod(LabeledEnum):
+    """How an approval was given (PRO-043). Manual: the team recorded what the client said outside the platform."""
+
+    PORTAL = ("portal", "Client portal")
+    LINK = ("link", "Approval link")
+    MANUAL = ("manual", "Recorded by the team")
 
 
 class ApprovalDecision(LabeledEnum):
@@ -48,10 +72,16 @@ class ApprovalDecision(LabeledEnum):
 
 @dataclass(frozen=True)
 class VersionData:
+    """What the client sees in one version (PRO-051, PRO-052). A blank title, format or networks
+    means "as it is now", so a text-only change keeps the rest."""
+
     caption: str = ""
     cta: str = ""
     script: str = ""
     media_url: str = ""
+    title: str = ""
+    content_format: str = ""
+    networks: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -70,6 +100,8 @@ class Approval:
     decision: ApprovalDecision
     comment: str
     actor_user_id: int | None
+    method: str = ApprovalMethod.PORTAL.value
+    recorded_by_user_id: object = None  # the team member, for a manual approval
 
 
 # How many client approvals a version needs (PRO-007, CLI-010). "any": one person of the client
@@ -101,6 +133,21 @@ class ClientApprovalPolicy:
 
 
 @dataclass(frozen=True)
+class BoardDrop:
+    """One drop on the board, as the person made it (states-events.md, Board moves)."""
+
+    target_column_id: object
+    target_column_name: str
+    target_kind: ColumnKind
+    from_column_name: str
+    reason: str = ""
+    when: object = None
+    link: str = ""
+    approver_ids: tuple = ()
+    confirmed: bool = False
+
+
+@dataclass(frozen=True)
 class DomainEvent:
     name: str
     data: dict
@@ -126,16 +173,47 @@ def _require_text(text, message):
         raise DomainError(message)
 
 
+def _normalized_networks(networks):
+    """Networks as Network members, without repeats, in the order given."""
+    result = []
+    for network in networks:
+        member = Network(network)
+        if member not in result:
+            result.append(member)
+    return result
+
+
+def _with_what_the_client_sees(data, content):
+    """Fill the blanks of a version with the piece's current title, format and networks."""
+    return replace(
+        data,
+        title=data.title or content.title,
+        content_format=data.content_format or content.content_format.value,
+        networks=tuple(data.networks) or tuple(network.value for network in content.networks),
+    )
+
+
+def _unique_ids(ids):
+    result = []
+    for item in ids:
+        if item not in result:
+            result.append(item)
+    return result
+
+
 @dataclass
 class Content:
     organization_id: int
     client_id: int
     title: str
-    channel: Channel
+    networks: list
     content_format: ContentFormat
     client_approval_required: bool
-    owner_id: int | None = None
+    assignee_ids: list = field(default_factory=list)
     campaign_id: int | None = None
+    # Internal fields (PRO-048): changing them never makes a version (PRO-051).
+    card_text: str = ""
+    art_reference: str = ""
     state: ContentState = ContentState.DRAFT
     versions: list = field(default_factory=list)
     approvals: list = field(default_factory=list)
@@ -145,6 +223,8 @@ class Content:
     published_url: str = ""
     publish_method: str = ""
     failure_reason: str = ""
+    # The board column the card is in (DLV-034). None means Unset. The repository saves it.
+    column_id: object = None
     id: int | None = None  # set by the repository when the piece is first saved
     _events: list = field(default_factory=list, repr=False)
 
@@ -152,7 +232,17 @@ class Content:
 
     @classmethod
     def create(cls, *, first_version, created_by_user_id, **fields):
+        """Build a new piece. The rules for a new post are checked here (PRO-015, PRO-046, PRO-049)."""
+        if not fields.get("planned_for"):
+            raise DomainError("Enter the planned date.")
+        if not fields.get("networks"):
+            raise DomainError("Choose at least one network.")
+        if not fields.get("assignee_ids"):
+            raise DomainError("Choose at least one person responsible.")
+        fields["networks"] = _normalized_networks(fields["networks"])
+        fields["assignee_ids"] = _unique_ids(fields["assignee_ids"])
         content = cls(**fields)
+        first_version = _with_what_the_client_sees(first_version, content)
         content.versions.append(Version(number=1, data=first_version, created_by_user_id=created_by_user_id))
         content._emit("content.created", {"title": content.title, "client_id": str(content.client_id)})
         return content
@@ -188,6 +278,10 @@ class Content:
             )
 
         new_state = state_after_edit(self.state)
+        data = _with_what_the_client_sees(data, self)
+        self.title = data.title
+        self.content_format = ContentFormat(data.content_format)
+        self.networks = [Network(network) for network in data.networks]
         number = len(self.versions) + 1
         self.versions.append(Version(number=number, data=data, created_by_user_id=created_by_user_id))
         self._emit("content.version_added", {"number": number})
@@ -195,10 +289,179 @@ class Content:
         if new_state != self.state:
             self._change_state(new_state, comment="Content edited; a new review is needed.")
 
+    def update_internal(self, *, assignee_ids, campaign_id, card_text, art_reference):
+        """Save the internal fields (PRO-048, PRO-051). No version and no state change: the client never sees them."""
+        assignee_ids = _unique_ids(assignee_ids)
+        if not assignee_ids:
+            raise DomainError("Choose at least one person responsible.")
+        updates = {
+            "assignee_ids": assignee_ids,
+            "campaign_id": campaign_id,
+            "card_text": card_text,
+            "art_reference": art_reference,
+        }
+        def differs(name, value):
+            if name == "assignee_ids":
+                return sorted(getattr(self, name)) != sorted(value)
+            return getattr(self, name) != value
+
+        changed = [name for name, value in updates.items() if differs(name, value)]
+        for name in changed:
+            setattr(self, name, updates[name])
+        if changed:
+            self._emit("content.details_changed", {"fields": changed})
+
     def move_to(self, target):
         """A manual move between the early stages (see MANUAL_MOVES)."""
         ensure_manual_move(self.state, target)
         self._change_state(target)
+
+    # --- board (free drag, PRO-034 to PRO-042) -----------------------------
+
+    def move_on_board(self, drop, *, actor_user_id, now, policy=None):
+        """One drop on the board. The rules per target are in states-events.md (Board moves).
+
+        Each step is the same method the piece page uses, so the rules match. A drop that breaks a rule raises
+        DomainError (or ConfirmationRequired) and the caller saves nothing.
+        """
+        if self.state == ContentState.PUBLISHED and drop.target_kind is not ColumnKind.APPROVED:
+            raise DomainError("A published post can only go back to Approved.")
+        previous = self.state
+        handlers = {
+            ColumnKind.WORK: self._drop_to_work,
+            ColumnKind.CLIENT_APPROVAL: self._drop_to_client_approval,
+            ColumnKind.ADJUSTMENT: self._drop_to_adjustment,
+            ColumnKind.APPROVED: self._drop_to_approved,
+            ColumnKind.SCHEDULED: self._drop_to_scheduled,
+            ColumnKind.PUBLISHED: self._drop_to_published,
+        }
+        handlers[drop.target_kind](drop, actor_user_id=actor_user_id, now=now, policy=policy)
+        # The card sits in the column of its state. A drop that ends in another state (for example Aprovado
+        # with one of two approvals still missing, which stays in client review) leaves the column to follow the
+        # state when the repository saves it (DLV-034).
+        if KIND_FOR_STATE[self.state] is drop.target_kind:
+            self.column_id = drop.target_column_id
+        self._emit("content.moved", {
+            "from_column": drop.from_column_name,
+            "to_column": drop.target_column_name,
+            "from_state": previous.value,
+            "to_state": self.state.value,
+            "reason": (drop.reason or "").strip(),
+        })
+
+    def _drop_to_work(self, drop, *, actor_user_id, **_):
+        if self.state in WORK_STATES:
+            return  # work to work: the state does not change
+        self._unschedule_for_board()
+        self._release_client_approval(drop, actor_user_id)
+        self._change_state(ContentState.IN_PRODUCTION, comment=drop.reason)
+
+    def _drop_to_client_approval(self, drop, *, actor_user_id, policy, **_):
+        if not self.client_approval_required:
+            raise DomainError("This client does not need approval. Move the post to Approved instead.")
+        if self.state == ContentState.CLIENT_REVIEW:
+            return
+        self._unschedule_for_board()
+        self._release_client_approval(drop, actor_user_id)
+        self._to_internal_review(drop.reason)
+        # The internal approval of the drop (PRO-038); the client review follows from the rule of the client.
+        self.decide_internal(approve=True, comment=drop.reason, actor_user_id=actor_user_id, policy=policy)
+
+    def _drop_to_adjustment(self, drop, *, actor_user_id, **_):
+        _require_text(drop.reason, MOVE_REASON_REQUIRED)
+        self._unschedule_for_board()
+        was_waiting_or_approved = self.state in (ContentState.CLIENT_REVIEW, ContentState.APPROVED)
+        self._release_client_approval(drop, actor_user_id)
+        if was_waiting_or_approved:
+            # PRO-040: the team records the client's request for changes on the current version.
+            self._record_approval(
+                ApprovalStage.CLIENT, False, drop.reason, None,
+                method=ApprovalMethod.MANUAL.value, recorded_by_user_id=actor_user_id,
+            )
+        self._change_state(ContentState.CHANGES_REQUESTED, comment=drop.reason.strip())
+
+    def _drop_to_approved(self, drop, *, actor_user_id, policy, **_):
+        _require_text(drop.reason, MOVE_REASON_REQUIRED)
+        if self.state == ContentState.PUBLISHED:
+            self.undo_publish(reason=drop.reason)  # PRO-025, the undo publication
+            return
+        self._unschedule_for_board()
+        if self.state == ContentState.APPROVED:
+            return
+        if not self.client_approval_required:
+            self._to_internal_review(drop.reason)
+            self.decide_internal(approve=True, comment=drop.reason, actor_user_id=actor_user_id, policy=policy)
+            return
+        if not drop.approver_ids:
+            raise DomainError("Choose the client people who approved outside the platform.")
+        if self.state != ContentState.CLIENT_REVIEW:
+            self._to_internal_review(drop.reason)
+            self.decide_internal(approve=True, comment=drop.reason, actor_user_id=actor_user_id, policy=policy)
+        self.approve_by_hand(drop.approver_ids, recorded_by_user_id=actor_user_id, reason=drop.reason, policy=policy)
+
+    def _drop_to_scheduled(self, drop, *, now, **_):
+        if self.state == ContentState.SCHEDULED:
+            return
+        if self.state not in (ContentState.APPROVED, ContentState.FAILED):
+            raise DomainError("Only an approved post can be scheduled.")
+        self.schedule(drop.when, now=now)
+
+    def _drop_to_published(self, drop, *, now, **_):
+        if self.state == ContentState.PUBLISHED:
+            return
+        if not drop.link or not drop.link.strip():
+            raise DomainError("Enter the link to the published post.")
+        if self.state not in (ContentState.APPROVED, ContentState.SCHEDULED, ContentState.FAILED):
+            raise DomainError("Only an approved post can be published.")
+        if self.state == ContentState.APPROVED:
+            self._change_state(ContentState.SCHEDULED, scheduled_for=now, failure_reason="")
+        self.mark_published(now=now, url=drop.link)
+
+    def approve_by_hand(self, approver_user_ids, *, recorded_by_user_id, reason, policy=None):
+        """The team records the approvals the client gave outside the platform (PRO-039, G-03).
+
+        Each person counts once. The piece is approved when the client's rule is met; until then it waits
+        for the others, as in decide_client.
+        """
+        if self.state != ContentState.CLIENT_REVIEW:
+            raise DomainError("This content is not waiting for your approval.")
+        _require_text(reason, "Write where the approval came from, for example WhatsApp.")
+        for user_id in _unique_ids(approver_user_ids):
+            if user_id in self.client_approvers():
+                raise DomainError("This person already approved this version.")
+            self._record_approval(
+                ApprovalStage.CLIENT, True, reason.strip(), user_id,
+                method=ApprovalMethod.MANUAL.value, recorded_by_user_id=recorded_by_user_id,
+            )
+        policy = policy or ClientApprovalPolicy()
+        approvers = len(self.client_approvers())
+        needed = policy.approvals_needed()
+        if approvers >= needed:
+            self._change_state(ContentState.APPROVED, comment=reason.strip())
+        else:
+            self._emit(
+                "content.client_approval_recorded",
+                {"version": self.latest_version.number, "approvals": approvers, "needed": needed},
+            )
+
+    def _unschedule_for_board(self):
+        if self.state == ContentState.SCHEDULED:
+            self.unschedule()  # PRO-042: a drop out of Programado unschedules first
+
+    def _to_internal_review(self, reason):
+        if self.state != ContentState.INTERNAL_REVIEW:
+            self._change_state(ContentState.INTERNAL_REVIEW, comment=(reason or "").strip())
+
+    def _release_client_approval(self, drop, actor_user_id):
+        """PRO-042: a drop that takes an approved version out of approval needs the person's confirmation."""
+        if not self.client_approvers():
+            return
+        if not drop.confirmed:
+            raise ConfirmationRequired(
+                "The client already approved this version. Confirm the move: the approval is removed "
+                "and the piece goes back to internal review."
+            )
+        self.remove_client_approval(reason=drop.reason or BOARD_MOVE_REASON, actor_user_id=actor_user_id)
 
     # --- approvals ---------------------------------------------------------
 
@@ -370,7 +633,9 @@ class Content:
             {"from": previous.value, "to": target.value, "comment": comment},
         )
 
-    def _record_approval(self, stage, approve, comment, actor_user_id):
+    def _record_approval(
+        self, stage, approve, comment, actor_user_id, *, method=ApprovalMethod.PORTAL.value, recorded_by_user_id=None
+    ):
         decision = ApprovalDecision.APPROVED if approve else ApprovalDecision.CHANGES_REQUESTED
         approval = Approval(
             version_number=self.latest_version.number,
@@ -378,11 +643,18 @@ class Content:
             decision=decision,
             comment=comment,
             actor_user_id=actor_user_id,
+            method=method,
+            recorded_by_user_id=recorded_by_user_id,
         )
         self.approvals.append(approval)
         self._emit(
             "content.approval_recorded",
-            {"stage": stage.value, "decision": decision.value, "version": approval.version_number},
+            {
+                "stage": stage.value,
+                "decision": decision.value,
+                "version": approval.version_number,
+                "method": method,
+            },
         )
 
     def _emit(self, name, data):

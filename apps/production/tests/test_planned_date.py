@@ -13,9 +13,10 @@ from apps.core.exceptions import DomainError
 from apps.core.models import AuditEvent
 from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 PLANNED = timezone.make_aware(datetime(2030, 3, 10, 9, 0))
 MOVED = timezone.make_aware(datetime(2030, 3, 12, 14, 30))
@@ -33,8 +34,10 @@ class PlannedDateTests(TestCase):
         self.piece_id = self.service.create(
             actor_for(self.owner),
             client_id=self.client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post de março",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )
@@ -124,8 +127,10 @@ class PlannedDateScreenTests(TestCase):
         self.piece_id = self.service.create(
             actor_for(self.owner),
             client_id=self.client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post planejado",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )

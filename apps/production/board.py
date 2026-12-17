@@ -6,8 +6,45 @@ The pure rules live in domain/board.py; this module reads and writes the columns
 
 from django.utils import timezone
 
-from .domain.board import DEFAULT_KEY_FOR_STATE, KIND_FOR_STATE, STANDARD_COLUMNS, ColumnKind
+from apps.accounts.roles import Role
+from apps.clients.models import ClientAccess
+
+from .domain.board import (
+    DEFAULT_KEY_FOR_STATE,
+    KIND_FOR_STATE,
+    NEEDS_APPROVER,
+    NEEDS_SCHEDULER,
+    STANDARD_COLUMNS,
+    ColumnKind,
+    needs_for,
+)
+from .domain.states import ContentState
 from .models import BoardColumn
+
+
+def drop_targets(state, current_column_id, columns, *, can_edit, can_approve, can_schedule):
+    """The columns a card in this state may be dropped into by this viewer (PRO-035, states-events.md Board moves).
+
+    The page offers only these; the service checks every drop again. `columns` are the board's active columns.
+    """
+    if not can_edit:
+        return []
+    kinds = {column.pk: ColumnKind(column.kind) for column in columns}
+    source_kind = kinds.get(current_column_id) or KIND_FOR_STATE[ContentState(state)]
+    result = []
+    for column in columns:
+        target_kind = kinds[column.pk]
+        if column.pk == current_column_id:
+            continue
+        if state == ContentState.PUBLISHED.value and target_kind is not ColumnKind.APPROVED:
+            continue
+        needs = needs_for(source_kind, target_kind)
+        if NEEDS_APPROVER in needs and not can_approve:
+            continue
+        if NEEDS_SCHEDULER in needs and not can_schedule:
+            continue
+        result.append(column)
+    return result
 
 
 def ensure_standard_columns(organization_id):
@@ -49,6 +86,28 @@ def column_id_for(organization_id, state, current_column_id=None):
             return current.pk
     target = columns.get(DEFAULT_KEY_FOR_STATE[state])
     return target.pk if target else None
+
+
+def client_approver_choices(organization_id, client_id):
+    """The client's own people who can be picked as approvers of a drop into Aprovado (PRO-039).
+
+    Returns (user id, email) pairs, in email order.
+    """
+    accesses = (
+        ClientAccess.objects.filter(
+            organization_id=organization_id,
+            client_id=client_id,
+            membership__role=Role.CLIENT.value,
+            membership__deleted_at__isnull=True,
+        )
+        .select_related("membership__user")
+        .order_by("membership__user__email")
+    )
+    seen = {}
+    for access in accesses:
+        user = access.membership.user
+        seen.setdefault(user.pk, user.email)
+    return list(seen.items())
 
 
 def archive_column(column):

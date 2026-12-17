@@ -7,6 +7,7 @@ Django.
 
 from typing import Protocol
 
+from apps.production.domain.board import ColumnRef
 from apps.production.domain.content import ClientApprovalPolicy, Content
 
 
@@ -30,6 +31,15 @@ class ContentRepository(Protocol):
     def is_internal_member(self, organization_id: int, user_id: int) -> bool:
         """True if the user is a member of the organization and not a client end-user."""
 
+    def record_view(self, organization_id: int, content_id, viewer_user_id) -> None:
+        """Append one view of the current version by a client person (POR-027)."""
+
+    def board_column(self, organization_id: int, column_id) -> ColumnRef | None:
+        """The column of this organization with this id (archived ones included, flagged), or None."""
+
+    def client_people(self, organization_id: int, client_id: int) -> dict:
+        """The end-client people with access to this client, as {str(user id): user id} (PRO-039)."""
+
 
 class TaskDates(Protocol):
     def follow_planned_date(
@@ -48,7 +58,7 @@ class Notifier(Protocol):
         client_id: int,
         content_id: int,
         title: str,
-        owner_id: int | None,
+        assignee_ids: list,
         actor_user_id: int | None,
         event_key: str,
         extra: dict | None = None,

@@ -33,7 +33,7 @@ class NotifierRecipientsTests(TestCase):
         )
         self.notifier = DjangoNotifier()
 
-    def notify(self, kind, *, client=None, owner_id=None, actor=None, key="k1", extra=None):
+    def notify(self, kind, *, client=None, assignee_id=None, actor=None, key="k1", extra=None):
         client = client or self.bakery
         return self.notifier.notify(
             kind=kind,
@@ -41,7 +41,7 @@ class NotifierRecipientsTests(TestCase):
             client_id=client.pk,
             content_id=CONTENT_ID,
             title="Pão de queijo",
-            owner_id=owner_id,
+            assignee_ids=[assignee_id] if assignee_id else [],
             actor_user_id=actor.user_id if actor else None,
             event_key=key,
             extra=extra,
@@ -67,7 +67,7 @@ class NotifierRecipientsTests(TestCase):
         self.assertIn(self.manager.user_id, self.recipients())
 
     def test_a_rejection_goes_to_the_person_who_made_the_piece(self):
-        self.notify("internal_rejected", actor=self.manager, owner_id=self.creative.user_id)
+        self.notify("internal_rejected", actor=self.manager, assignee_id=self.creative.user_id)
 
         self.assertEqual(self.recipients(), {self.creative.user_id})
 

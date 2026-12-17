@@ -1,0 +1,14 @@
+{% load i18n birthdays %}
+{% if item.can_drag %}<a class="card-link" href="{% url 'content_detail' item.pk %}" draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-drop-targets="{{ item.drop_targets }}" data-approved="{% if item.approved_already %}1{% else %}0{% endif %}" data-approvers="{{ item.approver_json }}">{% else %}<a class="card-link" href="{% url 'content_detail' item.pk %}">{% endif %}
+  <span class="card board-card">
+    <span class="board-card-top">
+      <span class="board-channel">{{ item.networks_display }}</span>
+      {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% endif %}
+    </span>
+    <strong class="board-card-title">{{ item.title }}</strong>
+    <span class="board-card-foot">
+      <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
+      {% for person in item.assignees.all %}<span class="owner-chip" title="{{ person.email }}" aria-label="{% trans 'Assignee' %}: {{ person.email }}">{{ person.email|first|upper }}</span>{% user_birthday_marker person %}{% endfor %}
+    </span>
+  </span>
+</a>

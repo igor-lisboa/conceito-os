@@ -15,7 +15,6 @@ from apps.production.composition import build_content_service
 from apps.production.domain.content import (
     ApprovalDecision,
     ApprovalStage,
-    Channel,
     ConfirmationRequired,
     ContentFormat,
     VersionData,
@@ -23,6 +22,7 @@ from apps.production.domain.content import (
 from apps.production.domain.states import ContentState
 from apps.production.forms import with_client_approval
 from apps.production.models import Approval, ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 PLANNED = timezone.make_aware(datetime(2030, 3, 10, 9, 0))
 MOVED = timezone.make_aware(datetime(2030, 3, 12, 14, 30))
@@ -41,8 +41,10 @@ class ApprovalConfirmationTests(TestCase):
         self.piece_id = self.service.create(
             actor_for(self.owner),
             client_id=self.client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )

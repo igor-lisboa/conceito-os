@@ -1,0 +1,53 @@
+{% load i18n %}
+{% if team_progress %}
+<div class="approval-panel">
+  {% if team_progress.waiting %}
+  <p class="approval-progress">
+    {% blocktrans with approved=team_progress.approved needed=team_progress.needed %}Client approvals: {{ approved }} of {{ needed }} so far for this version.{% endblocktrans %}
+  </p>
+  {% endif %}
+  {% if team_progress.approvers %}
+  <h3>{% trans "Approved by" %}</h3>
+  <ul class="approval-list">
+    {% for item in team_progress.approvers %}
+      <li>{{ item.who }} · {{ item.method }}{% if item.manual %} · {% trans "recorded by" %} {{ item.recorded_by }}{% if item.reason %}: “{{ item.reason }}”{% endif %}{% endif %} · <small>{{ item.at|date:"d M, H:i" }}</small></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if team_progress.changes %}
+  <h3>{% trans "Asked for changes" %}</h3>
+  <ul class="approval-list">
+    {% for item in team_progress.changes %}
+      <li>{{ item.who }} · {{ item.method }}{% if item.comment %}: “{{ item.comment }}”{% endif %} · <small>{{ item.at|date:"d M, H:i" }}</small></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h3>{% trans "Who saw this version" %}</h3>
+  {% if team_progress.seen %}
+  <ul class="approval-list">
+    {% for item in team_progress.seen %}
+      <li>{{ item.who }} · {% trans "first seen" %} <small>{{ item.first|date:"d M, H:i" }}</small> · {% trans "last seen" %} <small>{{ item.last|date:"d M, H:i" }}</small></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted-text">{% trans "Nobody has opened this version yet." %}</p>
+  {% endif %}
+  {% if team_progress.waiting and team_progress.pending %}
+  <p class="muted-text">{% trans "Still to approve:" %} {{ team_progress.pending|join:", " }}</p>
+  {% endif %}
+  {% if can_approve and team_progress.waiting and team_progress.people %}
+  <form method="post" action="{% url 'content_manual_approval' object.pk %}" class="piece-subform">
+    {% csrf_token %}
+    <fieldset>
+      <legend>{% trans "Approved by" %} <small class="muted-text">{% trans "Approval given outside the platform, recorded on the client's behalf." %}</small></legend>
+      {% for pk, email in team_progress.people %}
+        <label><input type="checkbox" name="approvers" value="{{ pk }}"> {{ email }}</label>
+      {% endfor %}
+    </fieldset>
+    <label for="manual-reason">{% trans "Where the approval came from" %}</label>
+    <textarea id="manual-reason" name="reason" rows="2" maxlength="500" required></textarea>
+    <div class="actions"><button class="button-secondary">{% trans "Record approval" %}</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endif %}

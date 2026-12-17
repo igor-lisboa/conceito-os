@@ -14,9 +14,10 @@ from apps.core.testing import make_organization, make_owner
 from apps.production.board import archive_column, column_id_for, ensure_standard_columns
 from apps.production.composition import build_content_service
 from apps.production.domain.board import STANDARD_COLUMNS
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import BoardColumn, ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class StandardColumnsTests(TestCase):
@@ -82,7 +83,10 @@ class StandardColumnsTests(TestCase):
 
     def test_a_new_piece_starts_in_cronograma_and_keeps_its_draft_state(self):
         content_id = build_content_service().create(
-            actor_for(self.owner), client_id=self.bakery.pk, title="Pão", channel=Channel.INSTAGRAM.value,
+            actor_for(self.owner), client_id=self.bakery.pk, title="Pão",
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             content_format=ContentFormat.FEED.value, version=VersionData(caption="x"),
         )
         item = ContentItem.objects.select_related("column").get(pk=content_id)
@@ -100,7 +104,10 @@ class ExistingPiecesMigrationTests(TestCase):
         pieces = {}
         for state in ContentState:
             content_id = build_content_service().create(
-                actor_for(owner), client_id=bakery.pk, title=state.value, channel=Channel.INSTAGRAM.value,
+                actor_for(owner), client_id=bakery.pk, title=state.value,
+                networks=["instagram"],
+                assignee_ids=[owner.user_id],
+                planned_for=PLANNED_FOR,
                 content_format=ContentFormat.FEED.value, version=VersionData(caption="x"),
             )
             ContentItem.objects.filter(pk=content_id).update(state=state.value, column=None)

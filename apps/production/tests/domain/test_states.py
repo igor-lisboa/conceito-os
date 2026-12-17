@@ -31,9 +31,10 @@ class TransitionTableTests(TestCase):
         for current, target in MANUAL_MOVES:
             self.assertIn(target, ALLOWED_TRANSITIONS[current], f"{current} -> {target}")
 
-    def test_publishing_only_comes_from_scheduled(self):
-        sources = [s for s, targets in ALLOWED_TRANSITIONS.items() if ContentState.PUBLISHED in targets]
-        self.assertEqual(sources, [ContentState.SCHEDULED])
+    def test_publishing_comes_from_scheduled_or_a_failed_publication(self):
+        # A failed publication can be published by hand with the link (PRO-041, board move).
+        sources = {s for s, targets in ALLOWED_TRANSITIONS.items() if ContentState.PUBLISHED in targets}
+        self.assertEqual(sources, {ContentState.SCHEDULED, ContentState.FAILED})
 
     def test_scheduling_only_comes_from_approved_or_failed(self):
         sources = {s for s, targets in ALLOWED_TRANSITIONS.items() if ContentState.SCHEDULED in targets}

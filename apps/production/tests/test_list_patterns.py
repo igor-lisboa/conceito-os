@@ -8,7 +8,8 @@ from apps.clients.models import Client
 from apps.core.actors import actor_for
 from apps.core.testing import make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class ContentListPatternsTests(TestCase):
@@ -23,8 +24,10 @@ class ContentListPatternsTests(TestCase):
         build_content_service().create(
             actor_for(self.owner),
             client_id=self.bakery.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title=title,
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )

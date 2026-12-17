@@ -18,8 +18,13 @@ class ContentFormLayoutTests(TestCase):
 
     def create(self, **extra):
         data = {
-            "client": self.client_record.pk, "title": "Post sem mídia", "channel": "instagram",
-            "content_format": "feed", "owner": "", "caption": "Legenda",
+            "client": self.client_record.pk,
+            "title": "Post sem mídia",
+            "networks": ["instagram"],
+            "assignees": [self.owner.user.pk],
+            "planned_for": "2026-12-20T12:00",
+            "content_format": "static",
+            "caption": "Legenda",
         }
         data.update(extra)
         return self.client.post(reverse("content_create"), data)

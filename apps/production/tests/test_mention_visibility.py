@@ -40,8 +40,8 @@ class MentionVisibilityTests(TestCase):
             {
                 "client": self.bakery.pk,
                 "title": "Post da semana",
-                "channel": "instagram",
-                "content_format": "feed",
+                "networks": ["instagram"], "assignees": [self.owner.user.pk], "planned_for": "2026-12-20T12:00",
+                "content_format": "static",
                 "caption": "Legenda",
             },
         )

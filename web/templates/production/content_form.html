@@ -17,15 +17,15 @@
     <div class="content-guide-grid">
       <div class="content-guide-item">
         <h3>{% trans "Required to save" %}</h3>
-        <p>{% trans "Client, title, channel and format. The client list only shows the clients you can see." %}</p>
+        <p>{% trans "Client, title, planned date, at least one network, one format and at least one person responsible. The client list only shows the clients you can see." %}</p>
       </div>
       <div class="content-guide-item">
         <h3>{% trans "Optional, now or later" %}</h3>
-        <p>{% trans "Campaign, responsible person, caption, CTA, script and media link. A piece can be saved without a media link; add the rest on the piece page." %}</p>
+        <p>{% trans "Campaign, card text, art reference, caption, CTA, script and media link. A piece can be saved without a media link; add the rest on the piece page. Card text and art reference are internal and never shown to the client." %}</p>
       </div>
       <div class="content-guide-item">
         <h3>{% trans "Planned date" %}</h3>
-        <p>{% trans "Not asked here. Set it on the piece page or by dragging the card on the calendar. It is an internal planning date and is optional. Each change needs a reason, which is kept in the history. It can be changed until the piece is published. If the client already approved, a change asks you to confirm, and it removes that approval." %}</p>
+        <p>{% trans "Required when the piece is created. It is an internal planning date. Each later change needs a reason, which is kept in the history, whether you change it on the piece page or by dragging the card on the calendar. It can be changed until the piece is published. If the client already approved, a change asks you to confirm, and it removes that approval." %}</p>
       </div>
       <div class="content-guide-item">
         <h3>{% trans "Editing the text" %}</h3>
@@ -47,16 +47,19 @@
       <div class="form-grid">
         {% include "components/field.html" with field=form.client %}
         {% include "components/field.html" with field=form.title %}
-        {% include "components/chips.html" with field=form.channel %}
+        {% include "components/field.html" with field=form.planned_for %}
+        {% include "components/chips.html" with field=form.networks %}
         {% include "components/chips.html" with field=form.content_format %}
+        {% include "components/people_picker.html" with field=form.assignees %}
       </div>
     </section>
 
     <details class="content-disclosure">
-      <summary>{% trans "Campaign and responsible person (optional)" %}</summary>
+      <summary>{% trans "Campaign and internal details (optional)" %}</summary>
       <div class="form-grid">
         {% include "components/field.html" with field=form.campaign %}
-        {% include "components/people_picker.html" with field=form.owner %}
+        {% include "components/field.html" with field=form.card_text %}
+        {% include "components/field.html" with field=form.art_reference %}
       </div>
     </details>
 

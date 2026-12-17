@@ -58,21 +58,22 @@ class CalendarTasksTests(TestCase):
         self.assertNotContains(self.calendar(), "Abril")
 
     def test_a_content_entry_shows_its_stage(self):
-        ContentItem.objects.create(
+        piece = ContentItem.objects.create(
             organization=self.agency, client=self.padaria, title="Post planejado",
-            channel="instagram", content_format="feed", owner=self.owner.user,
+            content_format="static",
             planned_for=timezone.make_aware(dt.datetime(2030, 3, 10, 9, 0)), state="planned",
         )
+        piece.assignees.add(self.owner.user)
 
         response = self.calendar()
 
         self.assertContains(response, "Post planejado")
         self.assertContains(response, "Planned")
 
-    def test_a_channel_filter_leaves_tasks_out(self):
+    def test_a_network_filter_leaves_tasks_out(self):
         self.make_task("Sem canal", dt.date(2030, 3, 14))
 
-        self.assertNotContains(self.calendar(channel="instagram"), "Sem canal")
+        self.assertNotContains(self.calendar(network="instagram"), "Sem canal")
 
     def test_a_client_filter_keeps_the_client_tasks_and_drops_the_others(self):
         other = Client.objects.create(organization=self.agency, name="Loja")

@@ -48,8 +48,8 @@ class SoftDeleteTests(TestCase):
 
     def test_deleting_a_comment_keeps_the_row(self):
         piece = ContentItem.objects.create(
-            organization=self.agency, client=self.bakery, title="Post", channel="instagram",
-            content_format="feed", state="draft",
+            organization=self.agency, client=self.bakery, title="Post",
+            content_format="static", state="draft",
         )
         comment = Comment.objects.create(
             organization=self.agency, content=piece, author=self.owner.user, body="Ola"
@@ -91,8 +91,8 @@ class AnonymizeTests(TestCase):
 
     def test_a_removed_person_is_anonymized_and_the_records_stay(self):
         piece = ContentItem.objects.create(
-            organization=self.agency, client=self.bakery, title="Post", channel="instagram",
-            content_format="feed", state="draft",
+            organization=self.agency, client=self.bakery, title="Post",
+            content_format="static", state="draft",
         )
         Comment.objects.create(organization=self.agency, content=piece, author=self.person.user, body="Oi")
         team.remove_member(self.owner, self.person)

@@ -15,8 +15,9 @@ from apps.core.exceptions import DomainError
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production import board_settings as service
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.models import BoardColumn, ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class BoardSettingsRulesTests(TestCase):
@@ -74,7 +75,10 @@ class BoardSettingsRulesTests(TestCase):
     def test_removing_a_work_column_sends_its_cards_to_unset_and_keeps_history(self):
         bakery = Client.objects.create(organization=self.agency, name="Padaria")
         content_id = build_content_service().create(
-            actor_for(self.owner), client_id=bakery.pk, title="Pão", channel=Channel.INSTAGRAM.value,
+            actor_for(self.owner), client_id=bakery.pk, title="Pão",
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             content_format=ContentFormat.FEED.value, version=VersionData(caption="x"),
         )
         item = ContentItem.objects.get(pk=content_id)

@@ -13,7 +13,7 @@ from apps.core.choices import translated_choices
 from apps.core.models import SoftDeleteModel, UUIDModel
 
 from .domain.board import ColumnKind
-from .domain.content import ApprovalDecision, ApprovalStage, Channel, ContentFormat
+from .domain.content import ApprovalDecision, ApprovalMethod, ApprovalStage, ContentFormat, Network
 from .domain.states import ContentState
 
 
@@ -46,16 +46,14 @@ class ContentItem(UUIDModel):
     campaign = models.ForeignKey(
         "clients.Campaign", null=True, blank=True, on_delete=models.PROTECT, related_name="content_items"
     )
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="owned_content",
-    )
+    # The people responsible for the post; at least one, all notified (PRO-049). Replaces the single owner.
+    assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="assigned_content")
     title = models.CharField(max_length=160)
-    channel = models.CharField(max_length=20, choices=translated_choices(Channel), default=Channel.INSTAGRAM.value)
+    # The networks are in ContentNetwork (PRO-046). One format per post (PRO-047).
     content_format = models.CharField(max_length=20, choices=translated_choices(ContentFormat))
+    # Internal only: never shown to the client (PRO-048, PRO-052).
+    card_text = models.TextField(blank=True)
+    art_reference = models.CharField(max_length=500, blank=True)
     state = models.CharField(max_length=30, choices=translated_choices(ContentState), default=ContentState.DRAFT.value)
     # Copied from the client when the piece is created, so later changes to the
     # client do not silently change the rules of content already in progress.
@@ -86,6 +84,28 @@ class ContentItem(UUIDModel):
     def __str__(self):
         return self.title
 
+    @property
+    def networks_display(self):
+        """The networks as one line, e.g. "Instagram, TikTok" (PRO-046)."""
+        return ", ".join(network.get_network_display() for network in self.networks.all())
+
+
+class ContentNetwork(UUIDModel):
+    """One network a post goes to (PRO-046). A post has at least one; one approval covers all of them."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    content = models.ForeignKey(ContentItem, on_delete=models.CASCADE, related_name="networks")
+    network = models.CharField(max_length=20, choices=translated_choices(Network))
+
+    class Meta:
+        ordering = ["network"]
+        constraints = [
+            models.UniqueConstraint(fields=["content", "network"], name="unique_network_per_content"),
+        ]
+
+    def __str__(self):
+        return f"{self.content} · {self.network}"
+
 
 class ContentVersion(UUIDModel):
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
@@ -95,6 +115,10 @@ class ContentVersion(UUIDModel):
     cta = models.CharField(max_length=200, blank=True)
     script = models.TextField(blank=True)
     media_url = models.URLField(max_length=500, blank=True)
+    # What the client saw in this version (PRO-051, PRO-052). Networks are comma-separated codes.
+    title = models.CharField(max_length=160, blank=True)
+    content_format = models.CharField(max_length=20, blank=True)
+    networks = models.CharField(max_length=200, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -116,6 +140,13 @@ class Approval(UUIDModel):
     decision = models.CharField(max_length=30, choices=translated_choices(ApprovalDecision))
     comment = models.TextField(blank=True)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    # How it was given (PRO-043). A manual approval records the team member in recorded_by (DLV-034).
+    method = models.CharField(
+        max_length=20, choices=translated_choices(ApprovalMethod), default=ApprovalMethod.PORTAL.value
+    )
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -123,6 +154,22 @@ class Approval(UUIDModel):
 
     def __str__(self):
         return f"{ApprovalStage(self.stage).label}: {ApprovalDecision(self.decision).label} (v{self.version.number})"
+
+
+class ApprovalView(UUIDModel):
+    """One open of a post by a client person, in the portal (POR-027, PRO-045). Append-only (DAT-015).
+
+    The team's "who saw" is the first and last open of each person for the current version.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    content = models.ForeignKey(ContentItem, on_delete=models.CASCADE, related_name="approval_views")
+    version = models.ForeignKey(ContentVersion, on_delete=models.CASCADE, related_name="approval_views")
+    viewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
 
 
 class Comment(SoftDeleteModel):

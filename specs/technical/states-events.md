@@ -2,8 +2,8 @@
 id: evt
 status: draft
 phase: all
-version: 1.4
-updated: 2026-12-15
+version: 1.5
+updated: 2026-12-17
 ---
 
 # States and events
@@ -48,6 +48,7 @@ Every drop is one server action, checked like the Status tab (PRO-034). With fre
 
 - A `published` card leaves only to `approved`, as the undo publication (PRO-025).
 - Each drop writes a move record (`content.moved`) and, when it changes the state, `content.state_changed`.
+- Built 2026-12-17 (DLV-034): `Content.move_on_board` (`apps/production/domain/content.py`) runs the table above; the steps reuse the piece page methods. The transitions the table needs are in `ALLOWED_TRANSITIONS` (`domain/states.py`, marked "board"), and `docs/api-contracts.md` lists them. The drop rules by column kind are `domain/board.py` (`needs_for`, `STATE_FOR_KIND`). A drop that ends in another state keeps the card in the column of that state (G-59).
 
 ### Mapping to production stages (superseded 2026-12-15 by D-54; built; to change)
 

@@ -7,6 +7,8 @@ Removing a column keeps it with its history and sends its cards to Unset. Every 
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
@@ -60,6 +62,30 @@ def _column_in(membership, column_id):
 
 def _name_of(column):
     return column.name or column.standard_key
+
+
+# Names of the standard columns for the screen (translated at the edge, DLV-034).
+STANDARD_LABELS = {
+    "cronograma": _("Schedule"),
+    "revisao_copy": _("Copy review"),
+    "copia_aprovada": _("Approved copy"),
+    "gravacao": _("Recording"),
+    "edicao": _("Editing"),
+    "design": _("Design"),
+    "revisao": _("Review"),
+    "aprovacao": _("Client approval"),
+    "ajuste": _("Adjustment"),
+    "aprovado": _("Approved"),
+    "programado": _("Scheduled"),
+    "publicado": _("Published"),
+}
+
+
+def column_label(column):
+    """The name the team sees: the name an agency typed, or the translated name of a standard column."""
+    if column.name:
+        return column.name
+    return gettext(STANDARD_LABELS.get(column.standard_key, column.standard_key))
 
 
 @transaction.atomic

@@ -56,8 +56,10 @@
         button.className = 'button-secondary button-small';
         button.textContent = select.getAttribute('data-suggest-button') || 'Use this zone';
         button.addEventListener('click', function () {
-          var option = Array.prototype.find.call(select.options, function (o) { return o.value === browserZone; });
-          if (option) { select.value = browserZone; }
+          // A search may have hidden the zone from the list: clear it, so the zone is there to pick.
+          search.value = '';
+          show('');
+          select.value = browserZone;
           hint.remove();
         });
         hint.appendChild(button);

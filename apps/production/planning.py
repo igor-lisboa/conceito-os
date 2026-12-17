@@ -6,11 +6,13 @@ is the same as in the rest of the app.
 
 import calendar
 import datetime as dt
+import json
 from collections import defaultdict
 
 from django import forms
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -27,8 +29,11 @@ from apps.core.http import run_action
 from apps.core.timezones import company_today
 from apps.tasks.queries import visible_tasks
 
+from .board import client_approver_choices, drop_targets
+from .board_settings import active_columns, column_label
 from .composition import build_content_service
-from .domain.content import Channel, VersionData
+from .domain.board import ColumnKind
+from .domain.content import Network, VersionData
 from .domain.states import ContentState
 from .forms import with_client_approval
 from .queries import visible_content
@@ -89,22 +94,13 @@ def calendar_legend():
     return content, tasks
 
 
-# Board drag (D-28): each allowed card move and the action the piece page uses for it.
-# It is exactly the set of manual moves (PD-41); a test keeps the two in step.
-BOARD_DRAG_ACTIONS = {
-    (ContentState.DRAFT, ContentState.PLANNED): "plan",
-    (ContentState.PLANNED, ContentState.IN_PRODUCTION): "start_production",
-    (ContentState.CHANGES_REQUESTED, ContentState.IN_PRODUCTION): "start_production",
-    (ContentState.IN_PRODUCTION, ContentState.INTERNAL_REVIEW): "send_internal_review",
-}
-
-
 class PlanningFilterForm(forms.Form):
     """Filters for the calendar and the board (CAL-001). The URL keeps them; an empty field is no filter."""
 
     client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
-    channel = forms.ChoiceField(label=_("Channel"), choices=[], required=False)
-    owner = forms.ModelChoiceField(label=_("Owner"), queryset=None, required=False)
+    network = forms.ChoiceField(label=_("Network"), choices=[], required=False)
+    # Posts filter by assignee; tasks, which have one owner, filter by the same person (CAL-021).
+    assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False)
     state = forms.ChoiceField(label=_("State"), choices=[], required=False)
     campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False)
 
@@ -114,9 +110,9 @@ class PlanningFilterForm(forms.Form):
         from apps.production.forms import _visible_campaigns
 
         self.fields["campaign"].queryset = _visible_campaigns(membership)
-        self.fields["channel"].choices = [("", _("All"))] + translated_choices(Channel)
-        # Owners are people of this organization only (tenant isolation).
-        self.fields["owner"].queryset = get_user_model().objects.filter(
+        self.fields["network"].choices = [("", _("All"))] + translated_choices(Network)
+        # Assignees are people of this organization only (tenant isolation).
+        self.fields["assignee"].queryset = get_user_model().objects.filter(
             id__in=Membership.objects.filter(organization=membership.organization).values("user_id")
         )
         if show_state:
@@ -135,10 +131,10 @@ class PlanningFilterForm(forms.Form):
         values = self.cleaned_data
         if values.get("client"):
             queryset = queryset.filter(client=values["client"])
-        if values.get("channel"):
-            queryset = queryset.filter(channel=values["channel"])
-        if values.get("owner"):
-            queryset = queryset.filter(owner=values["owner"])
+        if values.get("network"):
+            queryset = queryset.filter(networks__network=values["network"])
+        if values.get("assignee"):
+            queryset = queryset.filter(assignees=values["assignee"])
         if values.get("state"):
             queryset = queryset.filter(state=values["state"])
         if values.get("campaign"):
@@ -153,15 +149,15 @@ def _calendar_tasks(membership, filters, month):
     filters apply to them.
     """
     values = filters.cleaned_data if filters.is_valid() else {}
-    if any(values.get(name) for name in ("channel", "state", "campaign")):
+    if any(values.get(name) for name in ("network", "state", "campaign")):
         return []
     queryset = visible_tasks(membership).filter(
         due_date__gte=month, due_date__lt=_shift_month(month, 1)
     ).select_related("client", "owner")
     if values.get("client"):
         queryset = queryset.filter(client=values["client"])
-    if values.get("owner"):
-        queryset = queryset.filter(owner=values["owner"])
+    if values.get("assignee"):
+        queryset = queryset.filter(owner=values["assignee"])
 
     today = company_today(membership.organization)
     tasks = list(queryset)
@@ -255,8 +251,13 @@ def _weekday_names():
     return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
+# States that mean the client approved the current version (the approval is kept after publication failed, PRO-041).
+APPROVED_LIKE_STATES = {ContentState.APPROVED.value, ContentState.SCHEDULED.value, ContentState.FAILED.value,
+                        ContentState.PUBLISHED.value}
+
+
 class ContentBoardView(CapabilityRequiredMixin, TemplateView):
-    """The production board: one column per stage, cards in each."""
+    """The production board: one column per board column (DLV-034), cards in each. Cards drag between columns."""
 
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "production/board.html"
@@ -264,23 +265,54 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
+        actor = actor_for(membership)
         filters = PlanningFilterForm(self.request.GET or None, membership=membership)
-        items = filters.apply(visible_content(actor_for(membership)).select_related("client", "owner"))
-        items = list(items)
-        # Dragging a card moves it only along the manual moves (D-28). The page sends the same
-        # action the piece page uses, so the server applies the same rule.
-        draggable_states = {source.value for source, _target in BOARD_DRAG_ACTIONS}
-        can_edit = has_capability(actor_for(membership), Capability.EDIT_CONTENT)
+        items = list(filters.apply(
+            visible_content(actor).select_related("client").prefetch_related("assignees", "networks")
+        ))
+        columns = active_columns(membership.organization_id)
+        kinds = {column.pk: ColumnKind(column.kind) for column in columns}
+        can_edit = has_capability(actor, Capability.EDIT_CONTENT)
+        can_approve = has_capability(actor, Capability.APPROVE_INTERNAL)
+        can_schedule = has_capability(actor, Capability.SCHEDULE_CONTENT)
+        approvers_by_client = {}
         for item in items:
-            item.can_drag = can_edit and item.state in draggable_states
+            item.drop_targets = []
+            item.can_drag = False
+            item.approver_json = "[]"
+            item.approved_already = item.state in APPROVED_LIKE_STATES
+            for column in drop_targets(
+                item.state, item.column_id, columns,
+                can_edit=can_edit, can_approve=can_approve, can_schedule=can_schedule,
+            ):
+                target_kind = kinds[column.pk]
+                item.drop_targets.append(str(column.pk))
+                if target_kind is ColumnKind.APPROVED:
+                    if item.client_id not in approvers_by_client:
+                        approvers_by_client[item.client_id] = client_approver_choices(
+                            membership.organization_id, item.client_id
+                        )
+                    item.approver_json = json.dumps(
+                        [{"id": str(pk), "label": email} for pk, email in approvers_by_client[item.client_id]]
+                    )
+            item.can_drag = bool(item.drop_targets)
+            item.drop_targets = " ".join(item.drop_targets)
+
+        placed = defaultdict(list)
+        unset = []
+        for item in items:
+            if item.column_id in kinds:
+                placed[item.column_id].append(item)
+            else:
+                unset.append(item)
         context["filters"] = filters
-        context["drag_moves"] = [
-            {"source": source.value, "target": target.value, "action": action}
-            for (source, target), action in BOARD_DRAG_ACTIONS.items()
+        context["board_columns"] = [
+            {"pk": column.pk, "label": column_label(column), "kind": kinds[column.pk].value,
+             "items": placed[column.pk]}
+            for column in columns
         ]
-        context["columns"] = [
-            (state, [item for item in items if item.state == state.value]) for state in ContentState
-        ]
+        context["unset_items"] = unset
+        context["move_form_url"] = reverse("content_move", args=["00000000-0000-0000-0000-000000000000"])
         return context
 
 
@@ -300,9 +332,12 @@ class ContentDuplicateView(CapabilityRequiredMixin, View):
                 actor_for(request.membership),
                 client_id=original.client_id,
                 title=f"{original.title} ({gettext('copy')})"[:160],
-                channel=original.channel,
+                networks=[network.network for network in original.networks.all()],
                 content_format=original.content_format,
-                owner_id=None,
+                assignee_ids=list(original.assignees.values_list("pk", flat=True)),
+                planned_for=original.planned_for,
+                card_text=original.card_text,
+                art_reference=original.art_reference,
                 version=VersionData(
                     caption=latest.caption,
                     cta=latest.cta,

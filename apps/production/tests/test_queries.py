@@ -12,10 +12,11 @@ from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.policy import can_access
 from apps.production.models import ContentItem
 from apps.production.queries import visible_content
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class ReadSideMatchesPolicyTests(TestCase):
@@ -42,10 +43,11 @@ class ReadSideMatchesPolicyTests(TestCase):
             content_id = service.create(
                 actor_for(self.owner),
                 client_id=client.pk,
+                networks=["instagram"],
+                assignee_ids=[owner.pk if owner else self.owner.user_id],
+                planned_for=PLANNED_FOR,
                 title=f"{client.name} / {owner}",
-                channel=Channel.TIKTOK.value,
-                content_format=ContentFormat.TIKTOK_VIDEO.value,
-                owner_id=owner.pk if owner else None,
+                content_format=ContentFormat.REELS.value,
                 version=VersionData(caption="x"),
             )
             self.pieces.append(ContentItem.objects.get(pk=content_id))

@@ -12,7 +12,15 @@ with fakes and the Django adapters are plugged in by production/composition.py.
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.exceptions import DomainError, NotFound
-from apps.production.domain.content import Channel, ClientApprovalPolicy, Content, ContentFormat, VersionData
+from apps.production.domain.board import KIND_FOR_STATE, NEEDS_APPROVER, NEEDS_SCHEDULER, needs_for
+from apps.production.domain.content import (
+    BoardDrop,
+    ClientApprovalPolicy,
+    Content,
+    ContentFormat,
+    Network,
+    VersionData,
+)
 from apps.production.domain.policy import can_access, can_see_client
 from apps.production.domain.states import ContentState
 
@@ -47,9 +55,12 @@ class ContentService:
         *,
         client_id,
         title,
-        channel,
+        networks,
         content_format,
-        owner_id=None,
+        assignee_ids,
+        planned_for,
+        card_text="",
+        art_reference="",
         version=None,
         campaign_id=None,
     ):
@@ -60,8 +71,10 @@ class ContentService:
         approval_required = self.repository.client_approval_rule(actor.organization_id, client_id)
         if approval_required is None:
             raise NotFound("Client not found.")
-        if owner_id is not None and not self.repository.is_internal_member(actor.organization_id, owner_id):
-            raise DomainError("The person responsible must be a member of the same organization.")
+        # Every assignee must be a team member of this organization (end customers cannot be responsible).
+        for user_id in assignee_ids or []:
+            if not self.repository.is_internal_member(actor.organization_id, user_id):
+                raise DomainError("Each person responsible must be a member of the same organization.")
         # A campaign of another client is "not found", like a client the person cannot see (SEC-017).
         if campaign_id is not None and not self.repository.campaign_belongs_to_client(
             actor.organization_id, client_id, campaign_id
@@ -71,11 +84,14 @@ class ContentService:
         content = Content.create(
             organization_id=actor.organization_id,
             client_id=client_id,
-            owner_id=owner_id,
+            assignee_ids=list(assignee_ids or []),
             title=title,
-            channel=Channel(channel),
+            networks=[Network(network) for network in networks or []],
             content_format=ContentFormat(content_format),
             client_approval_required=approval_required,
+            planned_for=planned_for,
+            card_text=card_text,
+            art_reference=art_reference,
             campaign_id=campaign_id,
             first_version=version or VersionData(),
             created_by_user_id=actor.user_id,
@@ -95,9 +111,115 @@ class ContentService:
             lambda c: c.add_version(version, created_by_user_id=actor.user_id, confirmed=confirmed),
         )
 
+    def update_details(self, actor, content_id, *, assignee_ids, campaign_id=None, card_text="", art_reference=""):
+        """Save the internal fields of a piece: no new version, no state change (PRO-048, PRO-051)."""
+        require_capability(actor, Capability.EDIT_CONTENT)
+        content = self._load(actor, content_id)
+        for user_id in assignee_ids or []:
+            if not self.repository.is_internal_member(actor.organization_id, user_id):
+                raise DomainError("Each person responsible must be a member of the same organization.")
+        # A campaign of another client is "not found" (SEC-017), as on create.
+        if campaign_id is not None and not self.repository.campaign_belongs_to_client(
+            actor.organization_id, content.client_id, campaign_id
+        ):
+            raise NotFound("Campaign not found.")
+        return self._change(
+            actor,
+            content_id,
+            lambda c: c.update_internal(
+                assignee_ids=list(assignee_ids or []),
+                campaign_id=campaign_id,
+                card_text=card_text,
+                art_reference=art_reference,
+            ),
+        )
+
     def move_to(self, actor, content_id, target):
         require_capability(actor, Capability.EDIT_CONTENT)
         return self._change(actor, content_id, lambda c: c.move_to(ContentState(target)))
+
+    def move_card(
+        self, actor, content_id, *, column_id, reason="", when=None, link="", approver_ids=(), confirmed=False
+    ):
+        """A drop on the board (DLV-034, PRO-034 to PRO-042). Who may drop where is checked here, not only on the page.
+
+        A drop into the same column does nothing. Approvers are picked from the client's own people (PRO-039).
+        """
+        require_capability(actor, Capability.EDIT_CONTENT)
+        target = self.repository.board_column(actor.organization_id, column_id)
+        if target is None or target.archived:
+            raise DomainError("Choose a column of this board.")
+        content = self._load(actor, content_id)
+        if content.column_id == target.id:
+            return content
+        from_name, from_kind = self._column_of(actor, content)
+        needs = needs_for(from_kind, target.kind)
+        if NEEDS_APPROVER in needs:
+            require_capability(actor, Capability.APPROVE_INTERNAL)
+        if NEEDS_SCHEDULER in needs:
+            require_capability(actor, Capability.SCHEDULE_CONTENT)
+        people = self.repository.client_people(actor.organization_id, content.client_id)
+        chosen = []
+        for approver in approver_ids:
+            if str(approver) not in people:
+                raise DomainError("Choose people of this client as approvers.")
+            chosen.append(people[str(approver)])
+        policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
+        drop = BoardDrop(
+            target_column_id=target.id,
+            target_column_name=target.name,
+            target_kind=target.kind,
+            from_column_name=from_name,
+            reason=reason,
+            when=when,
+            link=link,
+            approver_ids=tuple(chosen),
+            confirmed=confirmed,
+        )
+        return self._change(
+            actor,
+            content_id,
+            lambda c: c.move_on_board(
+                drop, actor_user_id=actor.user_id, now=self.clock(), policy=policy or ClientApprovalPolicy()
+            ),
+        )
+
+    def record_manual_approval(self, actor, content_id, *, approver_ids, reason):
+        """The team records approvals the client gave outside the platform, on their behalf (DLV-035, PRO-039).
+
+        Each chosen person must be a person of this client. The rule decides when the piece is approved.
+        """
+        require_capability(actor, Capability.APPROVE_INTERNAL)
+        content = self._load(actor, content_id)
+        people = self.repository.client_people(actor.organization_id, content.client_id)
+        chosen = []
+        for approver in approver_ids:
+            if str(approver) not in people:
+                raise DomainError("Choose people of this client as approvers.")
+            chosen.append(people[str(approver)])
+        policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
+        return self._change(
+            actor,
+            content_id,
+            lambda c: c.approve_by_hand(
+                chosen, recorded_by_user_id=actor.user_id, reason=reason, policy=policy or ClientApprovalPolicy()
+            ),
+        )
+
+    def record_view(self, actor, content_id):
+        """A client person opened the current version in the portal (POR-027, PRO-045). It is not an approval."""
+        require_capability(actor, Capability.ACCESS_PORTAL)
+        content = self._load(actor, content_id)
+        self.repository.record_view(actor.organization_id, content.id, actor.user_id)
+
+    def _column_of(self, actor, content):
+        """The name and kind of the card's column. A card in no column (Unset) takes the kind of its state."""
+        current = None
+        if content.column_id is not None:
+            current = self.repository.board_column(actor.organization_id, content.column_id)
+        if current is None:
+            return "Unset", KIND_FOR_STATE[content.state]
+        return current.name, current.kind
 
     def reschedule(self, actor, content_id, *, when, reason, confirmed=False):
         """Change the planned date and record the reason (PRO-015, PRO-016, PRO-024)."""
@@ -214,7 +336,7 @@ class ContentService:
             client_id=content.client_id,
             content_id=content.id,
             title=content.title,
-            owner_id=content.owner_id,
+            assignee_ids=content.assignee_ids,
             actor_user_id=actor.user_id,
             event_key=event_key,
             extra={"approved": progress["approvals"], "needed": progress["needed"]},
@@ -234,7 +356,7 @@ class ContentService:
             client_id=content.client_id,
             content_id=content.id,
             title=content.title,
-            owner_id=content.owner_id,
+            assignee_ids=content.assignee_ids,
             actor_user_id=actor.user_id,
             event_key=event_key,
             extra=extra,

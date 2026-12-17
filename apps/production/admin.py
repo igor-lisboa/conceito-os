@@ -8,7 +8,7 @@ from .models import Approval, ContentItem, ContentVersion
 @admin.register(ContentItem)
 class ContentItemAdmin(ReadOnlyModelAdmin):
     list_display = ("title", "client", "state", "scheduled_for", "published_at")
-    list_filter = ("state", "channel", "client__organization")
+    list_filter = ("state", "client__organization")
     search_fields = ("title",)
 
 

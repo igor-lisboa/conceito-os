@@ -17,7 +17,7 @@ class FakeActor:
 class FakeContent:
     organization_id: int = 1
     client_id: int = 5
-    owner_id: int | None = 1
+    assignee_ids: tuple = (1,)
 
 
 class PolicyTests(TestCase):
@@ -36,8 +36,8 @@ class PolicyTests(TestCase):
 
     def test_freelancer_only_sees_pieces_assigned_to_them(self):
         freelancer = FakeActor(user_id=8, client_ids=frozenset({5}), sees_only_assigned=True)
-        self.assertTrue(can_access(freelancer, FakeContent(client_id=5, owner_id=8)))
-        self.assertFalse(can_access(freelancer, FakeContent(client_id=5, owner_id=9)))
+        self.assertTrue(can_access(freelancer, FakeContent(client_id=5, assignee_ids=(8,))))
+        self.assertFalse(can_access(freelancer, FakeContent(client_id=5, assignee_ids=(9,))))
 
     def test_can_see_client_matches_access_rules(self):
         self.assertTrue(can_see_client(FakeActor(sees_all_clients=True), 42))

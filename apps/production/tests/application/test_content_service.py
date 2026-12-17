@@ -44,7 +44,7 @@ class CreateContentTests(TestCase):
     def test_responsible_must_be_a_team_member_of_the_same_organization(self):
         owner = self.h.owner()
         with self.assertRaises(DomainError):
-            self.h.create(owner, owner_id=999)
+            self.h.create(owner, assignee_id=999)
 
     def test_client_from_another_organization_is_not_found(self):
         owner = self.h.owner()
@@ -175,7 +175,7 @@ class FreelancerScopeTests(TestCase):
         self.assigned = actor(Role.FREELANCER, 8, client_ids={Harness.CLIENT_ID})
         self.other_freelancer = actor(Role.FREELANCER, 9, client_ids={Harness.CLIENT_ID})
         self.h.repository.internal_members.update({(Harness.ORGANIZATION_ID, 8), (Harness.ORGANIZATION_ID, 9)})
-        self.piece = self.h.create(self.owner, owner_id=8)
+        self.piece = self.h.create(self.owner, assignee_id=8)
 
     def test_freelancer_can_edit_the_piece_assigned_to_them(self):
         self.h.service.add_version(self.assigned, self.piece, VersionData(caption="Minha versão"))

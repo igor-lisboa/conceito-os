@@ -2,8 +2,8 @@
 id: dat
 status: draft
 phase: all
-version: 1.13
-updated: 2026-12-16
+version: 1.17
+updated: 2026-12-17
 ---
 
 # Data model — initial entities
@@ -42,6 +42,8 @@ updated: 2026-12-16
 
 ## Added by the SocialMind simplification (2026-12-15)
 
+- Built 2026-12-17 (DLV-033): `content_versions` gets `title`, `content_format` and `networks` (comma-separated network codes), so each version keeps what the client saw (PRO-051, PRO-052). Migration `0011_version_snapshot` fills existing versions from the piece's current values (PROPOSAL: earlier versions did not keep them, so their history is approximate). The snapshot is in `apps/production/models.py` (`ContentVersion`).
+
 - Built 2026-12-16 (DLV-030, D-112, D-113): `BoardColumn` (`apps/production/models.py`) with `standard_key`, `name`, `kind`, `position` and `archived_at`; `content_items.column` (nullable, null means Unset). Migration `0009_board_columns` creates the standard set for each company and maps existing pieces by state; technical states do not change. The rules are in `apps/production/domain/board.py`.
 
 Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.** Field lists are the shared names; types, indexes and migrations are set when built. Every new table has `organization_id` (DAT-001), a UUID key (DAT-010) and soft delete (DAT-007). The module specs own the rules.
@@ -52,7 +54,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | --- | --- | --- | --- |
 | `BoardColumn` (`board_columns`) | organization, name, kind (`work`, `client_approval`, `adjustment`, `approved`, `scheduled`, `published`), position, is_standard, archived_at | Per organization. "Unset" is not a row (DAT-014). | [PRO](../modules/production-approval.md), D-54, G-02 |
 | `ContentMove` (`content_moves`) | content_item, from_column, to_column, actor, at, note, reason | The move log; append only. `reason` is required for a manual move into Ajuste or Aprovado. | D-55, G-03 |
-| `ApprovalView` (`approval_views`) | content_item, version, viewer (user) or approval_link_access, first_seen_at, last_seen_at | "Who saw" a version. | D-55, D-61 |
+| `ApprovalView` (`approval_views`) | content_item, version, viewer (user) or approval_link_access, first_seen_at, last_seen_at | "Who saw" a version. Built 2026-12-17 (DLV-035): one append-only row per open with the viewer and the version (migration `0013_approval_views`); first and last seen are derived from the rows, not stored (G-63). The link viewer is not built yet (DLV-040 to DLV-043). | D-55, D-61 |
 | `ApprovalLink` (`approval_links`) | client, token_hash (lookup), token_encrypted (for Copy, G-29), created_by, created_at, expires_at (null = no expiry), revoked_at, revoked_by | One active link per client (DAT-016). | [POR](../modules/client-portal.md), D-62, G-09 |
 | `ApprovalLinkAccess` (`approval_link_accesses`) | approval_link, at, ip_address, user_agent, typed_name | One row per opening. Personal data (G-28). | D-62, G-08 |
 | `ChatMessage` (`chat_messages`) | organization, client, content_item (null = the client's general chat), author (user, nullable), link_name, via_link, body, edited_at, deleted_at | Text and links only (G-11). Internal notes stay in `comments` (team only). | D-63, G-11 |
@@ -72,8 +74,8 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 
 | Entity | Change | Source |
 | --- | --- | --- |
-| `ContentItem` (`content_items`) | Adds `networks` (a set of `instagram`, `facebook`, `tiktok`, `youtube`, `linkedin`, at least one; replaces the single `channel`), `format` (`static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; replaces today's formats, mapping in G-06), `card_text`, `art_reference`, `assignees` (one or more users; replaces the single `owner`), `column` (`BoardColumn` or null = Unset). The planned date becomes required. | D-56 to D-59, G-06 |
-| `Approval` (`approvals`) | Adds `method` (`portal`, `link`, `manual`), `recorded_by` (the team member, for `manual`), `reason` (for `manual`), `typed_name`, `ip_address`, `user_agent`, `approval_link`. | D-55, D-61, G-03, G-08 |
+| `ContentItem` (`content_items`) | Adds `networks` (a set of `instagram`, `facebook`, `tiktok`, `youtube`, `linkedin`, at least one; replaces the single `channel`), `format` (`static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; replaces today's formats, mapping in G-06), `card_text`, `art_reference`, `assignees` (one or more users; replaces the single `owner`), `column` (`BoardColumn` or null = Unset). The planned date becomes required. Built 2026-12-17 (DLV-032): table `content_networks` (`ContentNetwork`, one row per network, unique per piece) and the `assignees` many-to-many; `channel` and `owner` are removed by migration `0010_post_networks_assignees`, which copies them over; card text and art reference are on the piece. | D-56 to D-59, G-06 |
+| `Approval` (`approvals`) | Adds `method` (`portal`, `link`, `manual`), `recorded_by` (the team member, for `manual`), `reason` (for `manual`), `typed_name`, `ip_address`, `user_agent`, `approval_link`. Built 2026-12-17 (DLV-034): `method` and `recorded_by` (migration `0012_board_moves`); the reason is the approval's comment. | D-55, D-61, G-03, G-08 |
 | `Client` (`clients`) | Approval section (DLV-022): `approval_without_login`, `link_expires`, `link_valid_days` (default 30, 1 to 365). General: logo (link), contact person, company name, legal name, CNPJ, niche, phone, email, address, CEP. Administrative: plan, monthly fee, start date, contract period (months), due day, contract (link or text), notes, active. Approval settings: `approval_required` (today `client_approval_required`), `approval_without_login`, `approval_rule` (today `approval_mode`), `approval_minimum`, `link_expires`, `link_valid_days` (default 30, 1 to 365). | D-61, D-62, D-67, G-09, G-15 |
 | `Task` (`tasks`) | Adds `tag` (`planning`, `art`, `capture`, `editing`, `approval`, `scheduling`; empty for tasks moved from before) and `notes`. This is the team agenda ("Pauta"). | [CAL](../modules/calendar-seasonal.md), D-72, G-20 |
 | `Lead` (`leads`) | Stage values become `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (mapping from today's values in G-22). Every move goes to a lead move log (`lead_moves`: lead, from_stage, to_stage, actor, at; append only, like DAT-015). Table name PROPOSAL; the brief named no entity for it. | [CRM](../modules/crm-prospecting.md), D-74, G-22 |

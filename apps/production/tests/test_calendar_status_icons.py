@@ -10,10 +10,11 @@ from apps.clients.models import Client
 from apps.core.actors import actor_for
 from apps.core.testing import make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
 from apps.production.planning import CONTENT_STATUS_ICONS
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class CalendarStatusIconTests(TestCase):
@@ -26,8 +27,10 @@ class CalendarStatusIconTests(TestCase):
         content_id = build_content_service().create(
             actor_for(self.owner),
             client_id=self.bakery.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post de sexta",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )
@@ -67,8 +70,10 @@ class CalendarStatusIconTests(TestCase):
         other_id = build_content_service().create(
             actor_for(outsider),
             client_id=other_client.pk,
+            networks=["instagram"],
+            assignee_ids=[outsider.user_id],
+            planned_for=PLANNED_FOR,
             title="Segredo",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )

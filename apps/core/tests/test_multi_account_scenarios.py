@@ -14,9 +14,10 @@ from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class MultiAccountScenarioTests(TestCase):
@@ -46,8 +47,10 @@ class MultiAccountScenarioTests(TestCase):
         content_id = build_content_service().create(
             actor_for(member),
             client_id=client.pk,
+            networks=["instagram"],
+            assignee_ids=[member.user_id],
+            planned_for=PLANNED_FOR,
             title=title,
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="texto"),
         )

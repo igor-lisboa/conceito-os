@@ -9,10 +9,11 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
+from apps.clients.models import Campaign
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
-from .domain.content import ApprovalDecision, ApprovalStage, Channel, ContentFormat
+from .domain.content import ApprovalDecision, ApprovalStage, ContentFormat, Network
 from .domain.states import ContentState
 from .models import Approval, ContentVersion
 
@@ -51,34 +52,51 @@ class ContentForm(ContentVersionForm):
     """Creates a piece together with its first version."""
 
     field_order = [
-        "client", "campaign", "title", "channel", "content_format", "owner", "caption", "cta", "script", "media_url",
+        "client", "title", "planned_for", "networks", "content_format", "assignees",
+        "campaign", "card_text", "art_reference", "caption", "cta", "script", "media_url",
     ]
 
     client = forms.ModelChoiceField(queryset=None, label=_("Client"))
-    campaign = forms.ModelChoiceField(
-        queryset=None, label=_("Campaign"), required=False,
-        help_text=_("Optional. Must be a campaign of the chosen client."),
-    )
     title = forms.CharField(label=_("Title"), max_length=160)
-    # Chips (DLV-010): radio groups. The first choice is preselected, as the select was before.
-    channel = forms.ChoiceField(
-        label=_("Channel"),
-        choices=translated_choices(Channel),
-        initial=Channel.values()[0],
-        widget=forms.RadioSelect,
+    # Required when the piece is created (PRO-015, D-58). Changes later need a reason on the piece page.
+    planned_for = forms.DateTimeField(
+        label=_("Planned date"),
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
     )
+    # Several networks, one approval for all of them (PRO-046). Chips work without JavaScript.
+    networks = forms.MultipleChoiceField(
+        label=_("Networks"),
+        choices=translated_choices(Network),
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Choose at least one network.")},
+    )
+    # One format per post (PRO-047). The first choice is preselected, as before.
     content_format = forms.ChoiceField(
         label=_("Format"),
         choices=translated_choices(ContentFormat),
         initial=ContentFormat.values()[0],
         widget=forms.RadioSelect,
     )
-    owner = forms.ModelChoiceField(
-        label=_("Responsible"),
+    # At least one person, several allowed, all notified (PRO-049).
+    assignees = forms.ModelMultipleChoiceField(
+        label=_("Assignees"),
         queryset=None,
-        required=False,
-        empty_label=_("No one yet"),
-        widget=forms.RadioSelect,
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Choose at least one person responsible.")},
+    )
+    campaign = forms.ModelChoiceField(
+        queryset=None, label=_("Campaign"), required=False,
+        help_text=_("Optional. Must be a campaign of the chosen client."),
+    )
+    # Internal only: never shown to the client (PRO-048, PRO-052).
+    card_text = forms.CharField(
+        label=_("Card text"), widget=forms.Textarea(attrs={"rows": 3}), required=False,
+        help_text=_("Internal, never shown to the client."),
+    )
+    art_reference = forms.CharField(
+        label=_("Art reference"), max_length=500, required=False,
+        help_text=_("Internal, never shown to the client. A link, a Drive folder or a description."),
     )
 
     def __init__(self, *args, membership, **kwargs):
@@ -87,9 +105,80 @@ class ContentForm(ContentVersionForm):
         self.fields["campaign"].queryset = _visible_campaigns(membership)
         # End customers cannot be responsible for content.
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
-        self.fields["owner"].queryset = User.objects.filter(memberships__in=internal).distinct()
-        # Django drops the blank choice for radio groups; the picker needs it for "No one yet".
-        self.fields["owner"].empty_label = _("No one yet")
+        self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
+
+
+class PostInformationForm(forms.Form):
+    """The Information tab of a post (PRO-050). Client-visible fields and internal fields in one form;
+    the view saves them separately, because only client-visible changes make a version (PRO-051)."""
+
+    title = forms.CharField(label=_("Title"), max_length=160)
+    networks = forms.MultipleChoiceField(
+        label=_("Networks"),
+        choices=translated_choices(Network),
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Choose at least one network.")},
+    )
+    content_format = forms.ChoiceField(
+        label=_("Format"), choices=translated_choices(ContentFormat), widget=forms.RadioSelect
+    )
+    caption = forms.CharField(
+        label=_("Caption"),
+        required=False,
+        widget=forms.Textarea(attrs={
+            "rows": 4,
+            "data-counter": "true",
+            "data-counter-one": _("1 character"),
+            "data-counter-other": _("__COUNT__ characters"),
+        }),
+    )
+    cta = forms.CharField(label=_("Call to action (CTA)"), max_length=200, required=False)
+    script = forms.CharField(label=_("Script"), widget=forms.Textarea(attrs={"rows": 4}), required=False)
+    assignees = forms.ModelMultipleChoiceField(
+        label=_("Assignees"),
+        queryset=None,
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Choose at least one person responsible.")},
+    )
+    campaign = forms.ModelChoiceField(
+        queryset=None, label=_("Campaign"), required=False,
+        help_text=_("Optional. Must be a campaign of the chosen client."),
+    )
+    card_text = forms.CharField(
+        label=_("Card text"), widget=forms.Textarea(attrs={"rows": 3}), required=False,
+        help_text=_("Internal, never shown to the client."),
+    )
+    art_reference = forms.CharField(
+        label=_("Art reference"), max_length=500, required=False,
+        help_text=_("Internal, never shown to the client. A link, a Drive folder or a description."),
+    )
+
+    def __init__(self, *args, membership, content, **kwargs):
+        super().__init__(*args, **kwargs)
+        internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
+        self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
+        self.fields["campaign"].queryset = Campaign.objects.filter(
+            organization=membership.organization, client_id=content.client_id
+        )
+
+
+class PostMediaForm(forms.Form):
+    """The Media links tab (PRO-050). The link is client-visible, so saving it makes a version."""
+
+    media_url = forms.URLField(label=_("Media link (optional)"), max_length=500, required=False)
+
+
+class ManualApprovalForm(forms.Form):
+    """An approval the client gave outside the platform, recorded by the team (DLV-035, PRO-039)."""
+
+    approvers = forms.MultipleChoiceField(label=_("Approved by"), choices=[])
+    reason = forms.CharField(
+        label=_("Where the approval came from"), widget=forms.Textarea(attrs={"rows": 2}), max_length=500,
+    )
+
+    def __init__(self, *args, approver_choices=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["approvers"].choices = [(str(pk), email) for pk, email in approver_choices]
 
 
 class ContentActionForm(forms.Form):
@@ -103,6 +192,26 @@ class ContentActionForm(forms.Form):
         input_formats=["%Y-%m-%dT%H:%M"],
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
     )
+
+
+class BoardMoveForm(forms.Form):
+    """A drop on the board (DLV-034). The fields a column asks for are checked by the service, not here."""
+
+    column = forms.CharField(label=_("Column"), max_length=64)
+    reason = forms.CharField(label=_("Reason"), widget=forms.Textarea(attrs={"rows": 2}), required=False)
+    scheduled_for = forms.DateTimeField(
+        label=_("Publish on"),
+        required=False,
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    )
+    link = forms.URLField(label=_("Link to the published post"), max_length=500, required=False)
+    approvers = forms.MultipleChoiceField(label=_("Approved by"), required=False, choices=[])
+    confirmed = forms.BooleanField(label=_("Confirm the change"), required=False)
+
+    def __init__(self, *args, approver_choices=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["approvers"].choices = [(str(pk), email) for pk, email in approver_choices]
 
 
 class PlannedDateForm(forms.Form):

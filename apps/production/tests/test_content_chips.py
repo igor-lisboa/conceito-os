@@ -1,4 +1,7 @@
-"""Chips for channel and format on the content form (DLV-010): radio groups with the first choice preselected."""
+"""Chips on the content form (DLV-010, DLV-032): networks and assignees are checkbox chips, the format is a radio group.
+
+Cites PRO-046 (networks), PRO-047 (one format), PRO-049 (assignees), D-56, D-57, D-59.
+"""
 
 from django.test import TestCase
 from django.urls import reverse
@@ -15,33 +18,43 @@ class ContentFormChipsTests(TestCase):
         self.client.force_login(self.owner.user)
         self.bakery = Client.objects.create(organization=self.agency, name="Padaria")
 
-    def test_channel_and_format_are_chip_radio_groups(self):
+    def test_networks_and_assignees_are_checkbox_chips_and_format_is_a_radio_group(self):
         response = self.client.get(reverse("content_create"))
         self.assertContains(response, 'form-chip-group', count=3)
-        self.assertContains(response, 'type="radio" name="channel"')
+        self.assertContains(response, 'type="checkbox" name="networks"')
+        self.assertContains(response, 'type="checkbox" name="assignees"')
         self.assertContains(response, 'type="radio" name="content_format"')
 
-    def test_first_choice_is_preselected(self):
+    def test_the_format_first_choice_is_preselected(self):
         response = self.client.get(reverse("content_create"))
-        self.assertContains(response, 'value="instagram" id="id_channel_0" required checked')
+        self.assertContains(response, 'value="static" id="id_content_format_0" required checked')
 
-    def test_chip_values_create_the_piece(self):
+    def test_every_network_is_offered(self):
+        response = self.client.get(reverse("content_create"))
+        for network in ("instagram", "facebook", "tiktok", "youtube", "linkedin"):
+            self.assertContains(response, f'name="networks" value="{network}"')
+
+    def test_several_networks_and_assignees_create_the_piece(self):
         response = self.client.post(
             reverse("content_create"),
             {
                 "client": self.bakery.pk,
                 "title": "Chips",
-                "channel": "tiktok",
+                "networks": ["tiktok", "instagram"],
                 "content_format": "reels",
+                "assignees": [self.owner.user.pk],
+                "planned_for": "2026-12-20T12:00",
                 "caption": "x",
             },
         )
         self.assertEqual(response.status_code, 302)
         item = ContentItem.objects.get(title="Chips")
-        self.assertEqual(item.channel, "tiktok")
+        self.assertEqual(
+            sorted(item.networks.values_list("network", flat=True)), ["instagram", "tiktok"]
+        )
+        self.assertEqual(list(item.assignees.values_list("pk", flat=True)), [self.owner.user.pk])
 
-    def test_responsible_person_is_an_avatar_picker(self):
+    def test_responsible_people_are_an_avatar_picker(self):
         response = self.client.get(reverse("content_create"))
-        self.assertContains(response, 'name="owner"')
         self.assertContains(response, 'class="owner-chip"')
-        self.assertContains(response, "No one yet")
+        self.assertNotContains(response, "No one yet")

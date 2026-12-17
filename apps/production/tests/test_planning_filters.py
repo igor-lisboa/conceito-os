@@ -1,4 +1,4 @@
-"""Calendar and board filters: client, channel, owner and state (CAL-001, NAV-014)."""
+"""Calendar and board filters: client, network, assignee and state (CAL-001, NAV-014)."""
 
 from datetime import timedelta
 
@@ -11,9 +11,11 @@ from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, Network, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
+from apps.production.tests.board_helpers import board_items
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class PlanningFilterTests(TestCase):
@@ -24,44 +26,44 @@ class PlanningFilterTests(TestCase):
         self.bakery = Client.objects.create(organization=self.agency, name="Padaria", client_approval_required=False)
         self.service = build_content_service()
         self.in_month = timezone.localdate().replace(day=1) + timedelta(days=3)
-        self.instagram_by_owner = self.piece("Post A", Channel.INSTAGRAM, self.owner)
-        self.linkedin_by_ana = self.piece("Post B", Channel.TIKTOK, self.ana)
+        self.instagram_by_owner = self.piece("Post A", Network.INSTAGRAM, self.owner)
+        self.linkedin_by_ana = self.piece("Post B", Network.TIKTOK, self.ana)
 
-    def piece(self, title, channel, owner):
+    def piece(self, title, network, assignee):
         content_id = self.service.create(
             actor_for(self.owner),
             client_id=self.bakery.pk,
+            networks=[network.value],
+            assignee_ids=[assignee.user_id],
+            planned_for=PLANNED_FOR,
             title=title,
-            channel=channel.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )
-        item = ContentItem.objects.get(pk=content_id)
-        ContentItem.objects.filter(pk=item.pk).update(owner=owner.user)
-        return ContentItem.objects.get(pk=item.pk)
+        return ContentItem.objects.get(pk=content_id)
 
     def titles_on_board(self, params):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("content_board"), params)
-        return {item.title for column in response.context["columns"] for item in column[1]}
+        return {item.title for item in board_items(response)}
 
     def test_board_filters_by_channel(self):
-        self.assertEqual(self.titles_on_board({"channel": Channel.TIKTOK.value}), {"Post B"})
+        self.assertEqual(self.titles_on_board({"network": Network.TIKTOK.value}), {"Post B"})
 
     def test_board_filters_by_owner(self):
-        self.assertEqual(self.titles_on_board({"owner": self.owner.user.pk}), {"Post A"})
+        self.assertEqual(self.titles_on_board({"assignee": self.owner.user.pk}), {"Post A"})
 
     def test_board_without_filters_shows_everything(self):
         self.assertEqual(self.titles_on_board({}), {"Post A", "Post B"})
 
     def test_an_invalid_channel_is_ignored_rather_than_hiding_everything(self):
-        self.assertEqual(self.titles_on_board({"channel": "not-a-channel"}), {"Post A", "Post B"})
+        self.assertEqual(self.titles_on_board({"network": "not-a-channel"}), {"Post A", "Post B"})
 
     def test_owner_choices_are_members_of_this_organization_only(self):
         outsider = make_owner(make_organization("Outra"))
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("content_board"))
-        choices = [pk for pk, _label in response.context["filters"].fields["owner"].choices if pk]
+        choices = [pk for pk, _label in response.context["filters"].fields["assignee"].choices if pk]
         self.assertIn(self.ana.user.pk, choices)
         self.assertNotIn(outsider.user.pk, choices)
 
@@ -78,7 +80,7 @@ class PlanningFilterTests(TestCase):
         by_state = self.client.get(
             reverse("content_calendar"), {"month": month, "state": ContentState.SCHEDULED.value}
         )
-        by_channel = self.client.get(reverse("content_calendar"), {"month": month, "channel": Channel.TIKTOK.value})
+        by_channel = self.client.get(reverse("content_calendar"), {"month": month, "network": Network.TIKTOK.value})
 
         self.assertEqual(self.calendar_titles(by_state), {"Post A"})
         self.assertEqual(self.calendar_titles(by_channel), {"Post B"})
@@ -94,7 +96,7 @@ class PlanningFilterTests(TestCase):
     def test_the_filter_panel_opens_when_any_filter_is_set(self):
         self.client.force_login(self.owner.user)
         closed = self.client.get(reverse("content_board"))
-        open_panel = self.client.get(reverse("content_board"), {"channel": Channel.TIKTOK.value})
+        open_panel = self.client.get(reverse("content_board"), {"network": Network.TIKTOK.value})
 
         self.assertNotContains(closed, '<details class="filters card" open>')
         self.assertContains(open_panel, '<details class="filters card" open>')
@@ -104,8 +106,10 @@ class PlanningFilterTests(TestCase):
         self.piece_for_other = self.service.create(
             actor_for(self.owner),
             client_id=other.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post secreto",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )

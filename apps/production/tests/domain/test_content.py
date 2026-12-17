@@ -10,9 +10,9 @@ from apps.core.exceptions import DomainError
 from apps.production.domain.content import (
     ApprovalDecision,
     ApprovalStage,
-    Channel,
     Content,
     ContentFormat,
+    Network,
     VersionData,
 )
 from apps.production.domain.states import ContentState, InvalidTransition
@@ -27,9 +27,10 @@ def new_content(client_approval_required=True):
     return Content.create(
         organization_id=1,
         client_id=5,
-        owner_id=7,
+        assignee_ids=[7],
         title="Post de terça",
-        channel=Channel.INSTAGRAM,
+        networks=[Network.INSTAGRAM],
+        planned_for=NOW,
         content_format=ContentFormat.CAROUSEL,
         client_approval_required=client_approval_required,
         first_version=VersionData(caption="Legenda v1"),

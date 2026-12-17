@@ -8,6 +8,8 @@ technical state stays underneath (G-02). Column names are not here: the web laye
 ones and shows the names an agency typed as typed.
 """
 
+from dataclasses import dataclass
+
 from apps.core.enums import LabeledEnum
 
 from .states import ContentState
@@ -20,6 +22,16 @@ class ColumnKind(LabeledEnum):
     APPROVED = ("approved", "Approved")
     SCHEDULED = ("scheduled", "Scheduled")
     PUBLISHED = ("published", "Published")
+
+
+@dataclass(frozen=True)
+class ColumnRef:
+    """A column of a board, as the application needs it: its id, the name the log keeps, and its kind."""
+
+    id: object
+    name: str
+    kind: ColumnKind
+    archived: bool = False
 
 
 # PRO-026: the 12 standard columns, in this order: key, kind.
@@ -79,3 +91,35 @@ def key_for_state(state, current_key=None):
         if current_key in {key for key, kind in STANDARD_COLUMNS if kind is ColumnKind.WORK}:
             return current_key
     return DEFAULT_KEY_FOR_STATE[state]
+
+
+# What a person must hold to drop a card from one kind of column into another (PRO-035, G-04, G-05, G-33).
+# Creatives and freelancers move between work columns, and from Ajuste back to work to do the adjustment.
+# Anything else into or out of a non-work column needs an approver (APPROVE_INTERNAL: owner and account
+# manager). A drop into Programado or Publicado also needs SCHEDULE_CONTENT.
+NEEDS_APPROVER = "approver"
+NEEDS_SCHEDULER = "scheduler"
+
+
+def needs_for(source_kind, target_kind):
+    """The capabilities a drop needs, as a frozenset of NEEDS_* names. Empty means any editor may do it."""
+    if source_kind is ColumnKind.WORK and target_kind is ColumnKind.WORK:
+        return frozenset()
+    if source_kind is ColumnKind.ADJUSTMENT and target_kind is ColumnKind.WORK:
+        return frozenset()
+    needs = {NEEDS_APPROVER}
+    if target_kind in (ColumnKind.SCHEDULED, ColumnKind.PUBLISHED):
+        needs.add(NEEDS_SCHEDULER)
+    return frozenset(needs)
+
+
+# The technical state a card takes when it is dropped into a column of each kind (states-events.md, Board moves).
+# A work column keeps a card that is already in a work state where it is (see KIND_FOR_STATE).
+STATE_FOR_KIND = {
+    ColumnKind.WORK: ContentState.IN_PRODUCTION,
+    ColumnKind.CLIENT_APPROVAL: ContentState.CLIENT_REVIEW,
+    ColumnKind.ADJUSTMENT: ContentState.CHANGES_REQUESTED,
+    ColumnKind.APPROVED: ContentState.APPROVED,
+    ColumnKind.SCHEDULED: ContentState.SCHEDULED,
+    ColumnKind.PUBLISHED: ContentState.PUBLISHED,
+}

@@ -11,7 +11,8 @@ from apps.clients.models import Client
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Channel, ContentFormat, VersionData
+from apps.production.domain.content import ContentFormat, VersionData
+from apps.production.tests.post_data import PLANNED_FOR
 from apps.tasks.models import Task
 
 FIRST = timezone.make_aware(datetime(2030, 3, 10, 9, 0))
@@ -27,8 +28,10 @@ class TaskFollowsPlannedDateTests(TestCase):
         self.piece_id = self.service.create(
             actor_for(self.owner),
             client_id=self.client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Post de março",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )
@@ -71,8 +74,10 @@ class TaskFollowsPlannedDateTests(TestCase):
         other_piece = self.service.create(
             actor_for(self.owner),
             client_id=self.client_record.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Outro post",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )

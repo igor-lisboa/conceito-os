@@ -49,8 +49,14 @@ class ExpandableCardTests(TestCase):
         ClientAccess.objects.create(organization=self.agency, client=self.client_record, membership=self.owner)
         self.client.force_login(self.owner.user)
         self.client.post(reverse("content_create"), {
-            "client": self.client_record.pk, "title": "Post", "channel": "instagram",
-            "content_format": "feed", "owner": "", "caption": "Legenda", "media_url": "",
+            "client": self.client_record.pk,
+            "title": "Post",
+            "networks": ["instagram"],
+            "assignees": [self.owner.user.pk],
+            "planned_for": "2026-12-20T12:00",
+            "content_format": "static",
+            "caption": "Legenda",
+            "media_url": "",
         })
         self.item = ContentItem.objects.get(title="Post")
 

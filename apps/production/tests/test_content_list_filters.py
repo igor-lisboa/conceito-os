@@ -15,9 +15,10 @@ from apps.clients.models import Client, ClientAccess
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import ApprovalDecision, ApprovalStage, Channel, ContentFormat, VersionData
+from apps.production.domain.content import ApprovalDecision, ApprovalStage, ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import Approval, ContentItem, ContentVersion
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class ContentListFilterTests(TestCase):
@@ -43,8 +44,10 @@ class ContentListFilterTests(TestCase):
         content_id = self.service.create(
             actor_for(self.owner),
             client_id=client.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title=title,
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )
@@ -83,6 +86,8 @@ class ContentListFilterTests(TestCase):
 
     def test_filters_by_date_using_the_planned_date_when_nothing_is_scheduled(self):
         when = timezone.make_aware(dt.datetime(2026, 12, 20, 10, 0))
+        # Every piece gets the shared test date on creation; only the draft keeps a date here.
+        ContentItem.objects.exclude(pk=self.draft.pk).update(planned_for=None)
         ContentItem.objects.filter(pk=self.draft.pk).update(planned_for=when)
         self.assertEqual(self.titles({"date_from": "2026-12-20", "date_to": "2026-12-20"}), {"Rascunho"})
         self.assertEqual(self.titles({"date_from": "2026-12-21"}), set())

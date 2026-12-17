@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ object.title }} · {% trans "Edit post" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p><a href="{% url 'content_detail' object.pk %}">&larr; {% trans "Back to the post" %}</a></p>
+      <h1>{{ object.title }}</h1>
+      <p class="piece-meta">{{ object.client.name }} · {{ object.networks_display }} · {{ object.get_content_format_display }}</p>
+    </div>
+    <div class="page-actions"><span class="state-badge">{{ object.get_state_display }}</span></div>
+  </div>
+
+  {# Tabs are links, so they work without JavaScript and on phones (full-screen page). #}
+  <nav class="post-tabs" aria-label="{% trans 'Post sections' %}">
+    {% for name, url, label in tabs %}
+      <a class="post-tab" href="{{ url }}"{% if name == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if tab == 'information' %}
+    <section class="card piece-section" aria-labelledby="information-title">
+      <h2 id="information-title">{% trans "Information" %}</h2>
+      <p class="muted-text">{% trans "Client, title, networks, format, caption, CTA and script are shown to the client. Card text, art reference, campaign and people responsible are internal." %}</p>
+      {% if not can_edit %}
+        <p class="message message-error">{% trans "You can read this post but not change it." %}</p>
+      {% else %}
+      <form method="post" action="{% url 'content_edit' object.pk %}" class="crud-form">
+        {% csrf_token %}
+        <input type="hidden" name="tab" value="information">
+        {{ information_form.non_field_errors }}
+        <div class="form-grid">
+          {% include "components/field.html" with field=information_form.title %}
+          {% include "components/chips.html" with field=information_form.networks %}
+          {% include "components/chips.html" with field=information_form.content_format %}
+          {% include "components/people_picker.html" with field=information_form.assignees %}
+          {% include "components/field.html" with field=information_form.campaign %}
+          {% include "components/field.html" with field=information_form.card_text %}
+          {% include "components/field.html" with field=information_form.art_reference %}
+          {% include "components/field.html" with field=information_form.caption %}
+          {% include "components/field.html" with field=information_form.cta %}
+          {% include "components/field.html" with field=information_form.script %}
+        </div>
+        <p class="muted-text">{% trans "Changing a field the client sees saves a new version. Changing only internal fields does not." %}</p>
+        {% if client_approved_now %}
+          <p class="message message-error">
+            <label><input type="checkbox" name="confirmed" value="1"> {% trans "The client already approved this version. Confirm: the approval is removed and the piece goes back to internal review." %}</label>
+          </p>
+        {% endif %}
+        <div class="form-actions">
+          <button type="submit" class="button-primary">{% trans "Save" %}</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+
+  {% elif tab == 'media' %}
+    <section class="card piece-section" aria-labelledby="media-title">
+      <h2 id="media-title">{% trans "Media links" %}</h2>
+      <p class="muted-text">{% trans "The media link is shown to the client. Saving a new link makes a new version." %}</p>
+      {% if not can_edit %}
+        <p class="message message-error">{% trans "You can read this post but not change it." %}</p>
+      {% else %}
+      <form method="post" action="{% url 'content_edit' object.pk %}" class="crud-form">
+        {% csrf_token %}
+        <input type="hidden" name="tab" value="media">
+        <div class="form-grid">
+          {% include "components/field.html" with field=media_form.media_url %}
+        </div>
+        {% if client_approved_now %}
+          <p class="message message-error">
+            <label><input type="checkbox" name="confirmed" value="1"> {% trans "The client already approved this version. Confirm: the approval is removed and the piece goes back to internal review." %}</label>
+          </p>
+        {% endif %}
+        <div class="form-actions">
+          <button type="submit" class="button-primary">{% trans "Save link" %}</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+
+  {% elif tab == 'status' %}
+    <section class="card piece-section" aria-labelledby="status-title">
+      <h2 id="status-title">{% trans "Status" %}</h2>
+      <p>{% trans "Stage:" %} <span class="state-badge">{{ object.get_state_display }}</span>
+        {% if object.planned_for %} · {% trans "Planned date" %}: {{ object.planned_for|date:"d M, H:i" }}{% endif %}
+      </p>
+      <p class="muted-text">{% trans "Each move is kept in the history below. The same rules apply as a drop on the board." %}</p>
+      {% if can_edit and move_targets %}
+      <form method="post" action="{{ move_url }}" class="piece-subform" id="status-move">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ move_next }}">
+        <fieldset class="chip-group">
+          <legend>{% trans "Move to" %}</legend>
+          {% for target in move_targets %}
+            <label class="chip-option"><input type="radio" name="column" value="{{ target.pk }}"{% if forloop.first %} required{% endif %}> {{ target.label }}</label>
+          {% endfor %}
+        </fieldset>
+        <label for="status-reason">{% trans "Reason" %} <small class="muted-text">{% trans "Needed for Adjustment and Approved." %}</small></label>
+        <textarea id="status-reason" name="reason" rows="2"></textarea>
+        <label for="status-when">{% trans "Publish on" %} <small class="muted-text">{% trans "Needed for Scheduled." %}</small></label>
+        <input id="status-when" name="scheduled_for" type="datetime-local">
+        <label for="status-link">{% trans "Link to the published post" %} <small class="muted-text">{% trans "Needed for Published." %}</small></label>
+        <input id="status-link" name="link" type="url" maxlength="500">
+        {% if move_approvers %}
+        <fieldset>
+          <legend>{% trans "Approved by" %} <small class="muted-text">{% trans "Needed for Approved when the client approves the post." %}</small></legend>
+          {% for pk, email in move_approvers %}
+            <label><input type="checkbox" name="approvers" value="{{ pk }}"> {{ email }}</label>
+          {% endfor %}
+        </fieldset>
+        {% endif %}
+        <label><input type="checkbox" name="confirmed" value="1"> {% trans "Confirm when the client already approved this version: the approval is removed and the piece goes back to internal review." %}</label>
+        <div class="actions"><button class="button-secondary">{% trans "Move" %}</button></div>
+      </form>
+      {% endif %}
+
+      <h3>{% trans "Internal notes" %}</h3>
+      <p class="muted-text">{% trans "Internal notes are not visible to the client." %}</p>
+      {% for comment in internal_notes %}
+        <div class="comment">
+          <p><strong>{{ comment.author.email|default:"—" }}</strong> <small>{{ comment.created_at }}</small></p>
+          <p>{{ comment.body|linebreaksbr }}</p>
+        </div>
+      {% empty %}
+        <p class="muted-text">{% trans "No internal notes yet." %}</p>
+      {% endfor %}
+      {% if can_edit %}
+      <form method="post" action="{% url 'content_comment' object.pk %}" class="piece-subform">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ comments_next }}">
+        <label for="note-body">{% trans "Write an internal note (mention someone with @email)" %}</label>
+        <textarea name="body" id="note-body" rows="3" maxlength="2000" required></textarea>
+        <button>{% trans "Add note" %}</button>
+      </form>
+      {% endif %}
+
+      <h3>{% trans "Move history" %}</h3>
+      {% if history %}
+        <table class="data-table">
+          <thead><tr><th scope="col">{% trans "When" %}</th><th scope="col">{% trans "Who" %}</th><th scope="col">{% trans "What" %}</th><th scope="col">{% trans "Detail" %}</th></tr></thead>
+          <tbody>
+            {% for row in history %}
+              <tr><td>{{ row.at|date:"d M, H:i" }}</td><td>{{ row.actor|default:"—" }}</td><td>{{ row.label }}</td><td>{{ row.detail }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted-text">{% trans "Nothing in the history yet." %}</p>
+      {% endif %}
+    </section>
+
+  {% elif tab == 'feedbacks' %}
+    <section class="card piece-section" aria-labelledby="feedbacks-title">
+      <h2 id="feedbacks-title">{% trans "Feedbacks" %}</h2>
+      <p class="muted-text">{% trans "Messages from the client about this post. The full chat with the client is not built yet." %}</p>
+      {% for comment in client_feedbacks %}
+        <div class="comment">
+          <p><strong>{{ comment.author.email|default:"—" }}</strong> <small>{{ comment.created_at }}</small></p>
+          <p>{{ comment.body|linebreaksbr }}</p>
+        </div>
+      {% empty %}
+        <p class="muted-text">{% trans "No feedback from the client yet." %}</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endblock %}

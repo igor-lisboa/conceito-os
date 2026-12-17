@@ -1,6 +1,6 @@
 """The Django adapter: saving and loading the Content aggregate through real tables."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from django.test import TestCase
 from django.utils import timezone
@@ -9,7 +9,7 @@ from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.adapters.django_repository import DjangoContentRepository
-from apps.production.domain.content import Channel, Content, ContentFormat, VersionData
+from apps.production.domain.content import Content, ContentFormat, Network, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import Approval as ApprovalRow
 from apps.production.models import ContentItem, ContentVersion
@@ -26,9 +26,10 @@ class DjangoContentRepositoryTests(TestCase):
         return Content.create(
             organization_id=self.organization.pk,
             client_id=self.client_record.pk,
-            owner_id=self.owner.user_id,
+            assignee_ids=[self.owner.user_id],
             title="Carrossel de sexta",
-            channel=Channel.INSTAGRAM,
+            networks=[Network.INSTAGRAM],
+            planned_for=datetime(2026, 12, 20, 12, 0, tzinfo=UTC),
             content_format=ContentFormat.CAROUSEL,
             client_approval_required=True,
             first_version=VersionData(caption="Legenda", cta="Peça já", media_url="https://example.com/a.jpg"),
@@ -42,7 +43,7 @@ class DjangoContentRepositoryTests(TestCase):
         loaded = self.repository.get(self.organization.pk, content.id)
 
         self.assertEqual(loaded.title, "Carrossel de sexta")
-        self.assertEqual(loaded.channel, Channel.INSTAGRAM)
+        self.assertEqual(loaded.networks, [Network.INSTAGRAM])
         self.assertEqual(loaded.content_format, ContentFormat.CAROUSEL)
         self.assertEqual(loaded.state, ContentState.DRAFT)
         self.assertEqual(loaded.latest_version.data.cta, "Peça já")

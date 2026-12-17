@@ -8,10 +8,13 @@
     <div>
       <h1>{{ object.title }}</h1>
       <p class="piece-meta">
-        {{ object.client.name }}{% if object.campaign %} · {{ object.campaign.name }}{% endif %} · {{ object.get_channel_display }} · {{ object.get_content_format_display }}
+        {{ object.client.name }}{% if object.campaign %} · {{ object.campaign.name }}{% endif %} · {{ object.networks_display }} · {{ object.get_content_format_display }}
       </p>
     </div>
-    <div class="page-actions"><span class="state-badge">{{ object.get_state_display }}</span></div>
+    <div class="page-actions">
+      {% if can_edit %}<a class="button button-secondary" href="{% url 'content_edit' object.pk %}">{% trans "Edit post" %}</a>{% endif %}
+      <span class="state-badge">{{ object.get_state_display }}</span>
+    </div>
   </div>
 
   {% if object.state == 'failed' %}
@@ -24,11 +27,7 @@
   {# The step the piece is at: one place for the buttons that move it on. #}
   <section class="card piece-section" aria-labelledby="next-step-title">
     <h2 id="next-step-title">{% trans "Next step" %}</h2>
-    {% if approval_progress and object.state == 'client_review' %}
-      <p class="approval-progress">
-        {% blocktrans with approved=approval_progress.approved needed=approval_progress.needed %}Client approvals: {{ approved }} of {{ needed }} so far for this version.{% endblocktrans %}
-      </p>
-    {% endif %}
+    {% include "components/approval_panel.html" %}
 
     <div class="actions">
       {% if actions.plan %}

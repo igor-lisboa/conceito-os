@@ -26,25 +26,44 @@ class InvalidTransition(DomainError):
     """A state change the lifecycle does not allow."""
 
 
-# Every change of state that is allowed at all.
+# Every change of state that is allowed at all. The edges added for the board (free drag, PRO-034 to PRO-042,
+# states-events.md "Board moves") are marked; a drop that needs another step goes through these one by one.
 ALLOWED_TRANSITIONS = {
-    ContentState.DRAFT: {ContentState.PLANNED},
-    ContentState.PLANNED: {ContentState.IN_PRODUCTION},
-    ContentState.IN_PRODUCTION: {ContentState.INTERNAL_REVIEW},
+    ContentState.DRAFT: {
+        ContentState.PLANNED,
+        ContentState.INTERNAL_REVIEW,  # board: a drop into Aprovação records the internal approval (G-56)
+        ContentState.CHANGES_REQUESTED,  # board
+    },
+    ContentState.PLANNED: {
+        ContentState.IN_PRODUCTION,
+        ContentState.INTERNAL_REVIEW,  # board
+        ContentState.CHANGES_REQUESTED,  # board
+    },
+    ContentState.IN_PRODUCTION: {
+        ContentState.INTERNAL_REVIEW,
+        ContentState.CHANGES_REQUESTED,  # board
+    },
     ContentState.INTERNAL_REVIEW: {
         ContentState.IN_PRODUCTION,  # rejected internally
         ContentState.CLIENT_REVIEW,  # approved internally, client must approve
         ContentState.APPROVED,  # approved internally, client approval not required
+        ContentState.CHANGES_REQUESTED,  # board
     },
     ContentState.CLIENT_REVIEW: {
         ContentState.APPROVED,
         ContentState.CHANGES_REQUESTED,
         ContentState.INTERNAL_REVIEW,  # edited while the client was reviewing
+        ContentState.IN_PRODUCTION,  # board: moved back to work
     },
-    ContentState.CHANGES_REQUESTED: {ContentState.IN_PRODUCTION},
+    ContentState.CHANGES_REQUESTED: {
+        ContentState.IN_PRODUCTION,
+        ContentState.INTERNAL_REVIEW,  # board: sent to Aprovação or Aprovado
+    },
     ContentState.APPROVED: {
         ContentState.SCHEDULED,
         ContentState.INTERNAL_REVIEW,  # edited after approval
+        ContentState.IN_PRODUCTION,  # board: moved back to work
+        ContentState.CHANGES_REQUESTED,  # board: moved to Ajuste
     },
     ContentState.SCHEDULED: {
         ContentState.PUBLISHED,
@@ -54,6 +73,9 @@ ALLOWED_TRANSITIONS = {
     ContentState.FAILED: {
         ContentState.SCHEDULED,  # retry
         ContentState.INTERNAL_REVIEW,  # edited after the failure
+        ContentState.IN_PRODUCTION,  # board: moved back to work
+        ContentState.PUBLISHED,  # board: published by hand with the link (PRO-041)
+        ContentState.CHANGES_REQUESTED,  # board
     },
     ContentState.PUBLISHED: {ContentState.APPROVED},  # undo a publication recorded by mistake (PRO-025)
 }

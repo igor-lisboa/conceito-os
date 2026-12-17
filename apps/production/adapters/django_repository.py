@@ -7,32 +7,35 @@ Versions and approvals are append-only in the domain, so saving only inserts
 the rows that are new. That keeps the adapter small and easy to reason about.
 """
 
+from django.core.exceptions import ValidationError
+
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
 from apps.clients.models import Campaign, Client, ClientAccess
 from apps.production.board import column_id_for
 
+from ..domain.board import ColumnKind, ColumnRef
 from ..domain.content import (
     Approval,
     ApprovalDecision,
     ApprovalStage,
-    Channel,
     ClientApprovalPolicy,
     Content,
     ContentFormat,
+    Network,
     Version,
     VersionData,
 )
 from ..domain.states import ContentState
 from ..models import Approval as ApprovalRow
-from ..models import ContentItem, ContentVersion
+from ..models import ApprovalView, BoardColumn, ContentItem, ContentNetwork, ContentVersion
 
 
 class DjangoContentRepository:
     def get(self, organization_id, content_id):
         row = (
             ContentItem.objects.filter(organization_id=organization_id, pk=content_id)
-            .prefetch_related("versions", "approvals__version")
+            .prefetch_related("versions", "approvals__version", "networks", "assignees")
             .first()
         )
         return _to_domain(row) if row else None
@@ -42,16 +45,23 @@ class DjangoContentRepository:
             row = ContentItem(organization_id=content.organization_id)
         else:
             row = ContentItem.objects.get(pk=content.id)
+        previous_state = row.state
 
         row.client_id = content.client_id
-        row.owner_id = content.owner_id
         row.campaign_id = content.campaign_id
         row.title = content.title
-        row.channel = content.channel.value
         row.content_format = content.content_format.value
+        row.card_text = content.card_text
+        row.art_reference = content.art_reference
         row.state = content.state.value
-        # The card's board column follows its state (DLV-030). Moves between work states keep the column.
-        row.column_id = column_id_for(content.organization_id, content.state, row.column_id)
+        # The column: a drop sets it (DLV-034); otherwise it follows the state (DLV-030), and moves between
+        # work states keep it. An Unset card keeps Unset until its state changes.
+        if content.id is None:
+            row.column_id = column_id_for(content.organization_id, content.state)
+        elif content.column_id != row.column_id:
+            row.column_id = content.column_id
+        elif previous_state != content.state.value:
+            row.column_id = column_id_for(content.organization_id, content.state, row.column_id)
         row.client_approval_required = content.client_approval_required
         row.planned_for = content.planned_for
         row.scheduled_for = content.scheduled_for
@@ -62,6 +72,8 @@ class DjangoContentRepository:
         row.save()
         content.id = row.id
 
+        self._save_networks(row, content)
+        row.assignees.set(content.assignee_ids)
         self._insert_new_versions(row, content)
         self._insert_new_approvals(row, content)
 
@@ -107,6 +119,49 @@ class DjangoContentRepository:
             .exists()
         )
 
+    def record_view(self, organization_id, content_id, viewer_user_id):
+        row = ContentItem.objects.get(organization_id=organization_id, pk=content_id)
+        latest = row.versions.order_by("-number").first()
+        if latest is None:
+            return
+        ApprovalView.objects.create(
+            organization_id=organization_id, content=row, version=latest, viewer_id=viewer_user_id,
+        )
+
+    def board_column(self, organization_id, column_id):
+        try:
+            row = BoardColumn.objects.filter(organization_id=organization_id, pk=column_id).first()
+        except (ValueError, ValidationError):
+            return None
+        if row is None:
+            return None
+        return ColumnRef(
+            id=row.pk,
+            name=row.name or row.standard_key,
+            kind=ColumnKind(row.kind),
+            archived=row.archived_at is not None,
+        )
+
+    def client_people(self, organization_id, client_id):
+        user_ids = (
+            ClientAccess.objects.filter(
+                organization_id=organization_id,
+                client_id=client_id,
+                membership__role=Role.CLIENT.value,
+                membership__deleted_at__isnull=True,
+            )
+            .values_list("membership__user_id", flat=True)
+            .distinct()
+        )
+        return {str(user_id): user_id for user_id in user_ids}
+
+    def _save_networks(self, row, content):
+        wanted = {network.value for network in content.networks}
+        row.networks.exclude(network__in=wanted).delete()
+        present = set(row.networks.values_list("network", flat=True))
+        for network in sorted(wanted - present):
+            ContentNetwork.objects.create(organization_id=content.organization_id, content=row, network=network)
+
     def _insert_new_versions(self, row, content):
         already_saved = row.versions.count()
         for version in content.versions[already_saved:]:
@@ -118,6 +173,9 @@ class DjangoContentRepository:
                 cta=version.data.cta,
                 script=version.data.script,
                 media_url=version.data.media_url,
+                title=version.data.title,
+                content_format=version.data.content_format,
+                networks=",".join(version.data.networks),
                 created_by_id=version.created_by_user_id,
             )
 
@@ -132,6 +190,8 @@ class DjangoContentRepository:
                 decision=approval.decision.value,
                 comment=approval.comment,
                 actor_id=approval.actor_user_id,
+                method=approval.method,
+                recorded_by_id=approval.recorded_by_user_id,
             )
 
 
@@ -140,11 +200,13 @@ def _to_domain(row):
         id=row.id,
         organization_id=row.organization_id,
         client_id=row.client_id,
-        owner_id=row.owner_id,
+        assignee_ids=sorted(user.pk for user in row.assignees.all()),
         campaign_id=row.campaign_id,
         title=row.title,
-        channel=Channel(row.channel),
+        networks=[Network(network.network) for network in row.networks.all()],
         content_format=ContentFormat(row.content_format),
+        card_text=row.card_text,
+        art_reference=row.art_reference,
         client_approval_required=row.client_approval_required,
         state=ContentState(row.state),
         versions=[
@@ -155,6 +217,9 @@ def _to_domain(row):
                     cta=version.cta,
                     script=version.script,
                     media_url=version.media_url,
+                    title=version.title,
+                    content_format=version.content_format,
+                    networks=tuple(filter(None, version.networks.split(","))),
                 ),
                 created_by_user_id=version.created_by_id,
             )
@@ -167,9 +232,12 @@ def _to_domain(row):
                 decision=ApprovalDecision(approval.decision),
                 comment=approval.comment,
                 actor_user_id=approval.actor_id,
+                method=approval.method,
+                recorded_by_user_id=approval.recorded_by_id,
             )
             for approval in row.approvals.all()
         ],
+        column_id=row.column_id,
         planned_for=row.planned_for,
         scheduled_for=row.scheduled_for,
         published_at=row.published_at,

@@ -72,11 +72,11 @@ class AuditFilterTests(TestCase):
         loja = Client.objects.create(organization=self.agency, name="Loja")
         briefing = ClientBriefing.objects.create(organization=self.agency, client=padaria)
         piece = ContentItem.objects.create(
-            organization=self.agency, client=padaria, title="Post", channel="instagram",
-            content_format="feed", owner=None,
+            organization=self.agency, client=padaria, title="Post",
+            content_format="static",
         )
         loja_piece = ContentItem.objects.create(
-            organization=self.agency, client=loja, title="Outro", channel="instagram", content_format="feed",
+            organization=self.agency, client=loja, title="Outro", content_format="static",
         )
         AuditEvent.objects.create(organization=self.agency, actor=self.owner.user, action="client.updated",
                                   entity_type="Client", entity_id=padaria.pk, metadata={})

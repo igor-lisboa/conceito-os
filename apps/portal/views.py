@@ -54,6 +54,8 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
             content=self.object, stage=ApprovalStage.CLIENT.value
         ).select_related("version")
         context["decision_form"] = ClientDecisionForm()
+        # Opening the post is recorded for the team's "who saw" (POR-027). It is not an approval.
+        build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
         context["approval_progress"] = client_approval_progress(self.object, self.request.user.pk)
         # Only comments written by people with the client role: internal notes stay internal.
         context["client_comments"] = (

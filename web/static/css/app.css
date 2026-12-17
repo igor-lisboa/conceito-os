@@ -663,6 +663,15 @@ dialog form { padding: 28px; }
 .piece-section { margin-bottom: 16px; }
 .piece-section > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0 0 14px; font-size: 16px; }
 .piece-subform { display: grid; gap: 12px; margin-top: 14px; }
+/* Board moves (DLV-034): chips for the columns, the drop dialog, and the drop target highlight. */
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.chip-option { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--color-strong); border-radius: 999px; cursor: pointer; }
+.chip-option input { margin: 0; }
+.move-dialog { width: min(92vw, 32rem); border: 0; border-radius: 12px; padding: 20px; }
+.move-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+.move-field { display: grid; gap: 4px; margin: 0 0 12px; border: 0; padding: 0; }
+.move-field[hidden] { display: none; }
+.column.drop-ok { outline: 2px dashed var(--color-strong); outline-offset: 4px; }
 .piece-subform > .actions { margin: 0; }
 .piece-links { margin: 10px 0 0; font-size: 13px; }
 .piece-section .content-disclosure { margin-top: 14px; }

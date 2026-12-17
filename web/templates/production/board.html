@@ -14,52 +14,139 @@
     </form>
   </details>
 
-  <div class="board" data-next="{{ request.get_full_path }}" data-action-template="{% url 'content_action' '00000000-0000-0000-0000-000000000000' 'placeholder' %}">
+  <div class="board" data-next="{{ request.get_full_path }}" data-move-template="{{ move_form_url }}">
     {% csrf_token %}
-    {% for state, items in columns %}
-      <section class="column" data-state="{{ state.value }}" aria-labelledby="col-{{ state.value }}">
-        <h2 id="col-{{ state.value }}">{{ state.label }} <small>{% with n=items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></h2>
-        {% for item in items %}
-          <a class="card-link" href="{% url 'content_detail' item.pk %}"
-             {% if item.can_drag %}draggable="true" data-content-id="{{ item.pk }}" data-state="{{ item.state }}" data-title="{{ item.title }}"{% endif %}>
-            <span class="card board-card">
-              <span class="board-card-top">
-                <span class="board-channel">{{ item.get_channel_display }}</span>
-                {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% endif %}
-              </span>
-              <strong class="board-card-title">{{ item.title }}</strong>
-              <span class="board-card-foot">
-                <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
-                {% if item.owner %}<span class="owner-chip" title="{{ item.owner.email }}" aria-label="{% trans 'Responsible' %}: {{ item.owner.email }}">{{ item.owner.email|first|upper }}</span>{% user_birthday_marker item.owner %}{% endif %}
-              </span>
-            </span>
-          </a>
-        {% empty %}
-          <p><small>{% trans "Empty" %}</small></p>
-        {% endfor %}
+    {% for column in board_columns %}
+      <section class="column" data-column-id="{{ column.pk }}" data-kind="{{ column.kind }}" aria-labelledby="col-{{ column.pk }}">
+        <h2 id="col-{{ column.pk }}">{{ column.label }} <small>{% with n=column.items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></h2>
+        {% for item in column.items %}{% include "production/board_card.html" %}{% empty %}<p><small>{% trans "Empty" %}</small></p>{% endfor %}
       </section>
     {% endfor %}
+    {% if unset_items %}
+      <section class="column column-unset" data-column-id="" data-kind="" aria-labelledby="col-unset">
+        <h2 id="col-unset">{% trans "Unset" %} <small>{% blocktrans with count=unset_items|length %}{{ count }} pieces{% endblocktrans %}</small></h2>
+        {% for item in unset_items %}{% include "production/board_card.html" %}{% endfor %}
+      </section>
+    {% endif %}
   </div>
-  <p class="page-note"><small>{% trans "Drag a card to the next stage when the team can move it by hand. Approvals, scheduling and publishing are on the piece page. Each change is recorded." %}</small></p>
+  <p class="page-note"><small>{% trans "Drag a card to another column. Each move is recorded with who made it and when. Some columns ask for a reason, a date, a link or the client's approvers." %}</small></p>
 
-  {{ drag_moves|json_script:"board-drag-moves" }}
+  <dialog id="move-dialog" class="move-dialog" aria-labelledby="move-dialog-title">
+    <form method="post" id="move-form">
+      {% csrf_token %}
+      <h2 id="move-dialog-title">{% trans "Move card" %}</h2>
+      <p id="move-dialog-card"><strong></strong></p>
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="hidden" name="column" id="move-column" value="">
+      <div class="move-field" data-needs="reason">
+        <label for="move-reason">{% trans "Reason" %}</label>
+        <textarea id="move-reason" name="reason" rows="2"></textarea>
+      </div>
+      <div class="move-field" data-needs="scheduled_for">
+        <label for="move-when">{% trans "Publish on" %}</label>
+        <input id="move-when" name="scheduled_for" type="datetime-local">
+      </div>
+      <div class="move-field" data-needs="link">
+        <label for="move-link">{% trans "Link to the published post" %}</label>
+        <input id="move-link" name="link" type="url" maxlength="500">
+      </div>
+      <fieldset class="move-field" data-needs="approvers">
+        <legend>{% trans "Approved by" %}</legend>
+        <div id="move-approvers"></div>
+      </fieldset>
+      <div class="move-field" data-needs="confirmed">
+        <label><input type="checkbox" name="confirmed" value="1"> {% trans "Confirm: the client approval of this version is removed and the piece goes back to internal review." %}</label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="button button-secondary" data-move-cancel>{% trans "Cancel" %}</button>
+        <button class="button button-primary">{% trans "Move" %}</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     (function () {
       var board = document.querySelector('.board');
-      var dataNode = document.getElementById('board-drag-moves');
-      if (!board || !dataNode || !window.fetch) { return; }
-      var moves = JSON.parse(dataNode.textContent);
-      var template = board.dataset.actionTemplate;
+      var dialog = document.getElementById('move-dialog');
+      if (!board || !dialog) { return; }
+      var moveTemplate = board.dataset.moveTemplate;
       var next = board.dataset.next;
       var csrf = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      var form = document.getElementById('move-form');
       var dragged = null;
+      // What each kind of column asks for before the move (DLV-034, states-events.md Board moves).
+      var NEEDS = {
+        adjustment: ['reason'],
+        approved: ['reason', 'approvers'],
+        scheduled: ['scheduled_for'],
+        published: ['link']
+      };
+      // Moving an approved card out of approval asks for the confirmation (PRO-042).
+      var NO_CONFIRM = { approved: true, scheduled: true, published: true };
 
-      function actionFor(source, target) {
-        for (var i = 0; i < moves.length; i++) {
-          if (moves[i].source === source && moves[i].target === target) { return moves[i].action; }
-        }
-        return null;
+      function allowed(card, column) {
+        return card.dataset.dropTargets.split(' ').indexOf(column.dataset.columnId) !== -1;
       }
+
+      function needsFor(card, column) {
+        var kind = column.dataset.kind;
+        var needs = (NEEDS[kind] || []).slice();
+        if (card.dataset.approved === '1' && !NO_CONFIRM[kind]) { needs.push('confirmed'); }
+        if (kind === 'approved' && !JSON.parse(card.dataset.approvers || '[]').length) {
+          needs = needs.filter(function (name) { return name !== 'approvers'; });
+        }
+        return needs;
+      }
+
+      function addField(target, name, value) {
+        var field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = name;
+        field.value = value;
+        target.appendChild(field);
+      }
+
+      function submitPlain(card, column) {
+        var plain = document.createElement('form');
+        plain.method = 'post';
+        plain.action = moveTemplate.replace('00000000-0000-0000-0000-000000000000', card.dataset.contentId);
+        addField(plain, 'csrfmiddlewaretoken', csrf.value);
+        addField(plain, 'next', next);
+        addField(plain, 'column', column.dataset.columnId);
+        document.body.appendChild(plain);
+        plain.submit();
+      }
+
+      function openDialog(card, column) {
+        form.action = moveTemplate.replace('00000000-0000-0000-0000-000000000000', card.dataset.contentId);
+        form.reset();  // first: a reset would clear the column set below
+        document.getElementById('move-column').value = column.dataset.columnId;
+        dialog.querySelector('#move-dialog-card strong').textContent = card.dataset.title || '';
+        var needs = needsFor(card, column);
+        dialog.querySelectorAll('[data-needs]').forEach(function (block) {
+          var wanted = needs.indexOf(block.dataset.needs) !== -1;
+          block.hidden = !wanted;
+          block.querySelectorAll('input, textarea').forEach(function (input) {
+            if (input.name === 'confirmed') { input.checked = false; }
+            input.required = wanted && block.dataset.needs !== 'approvers' && block.dataset.needs !== 'confirmed';
+          });
+        });
+        var approvers = document.getElementById('move-approvers');
+        approvers.textContent = '';
+        JSON.parse(card.dataset.approvers || '[]').forEach(function (person) {
+          var label = document.createElement('label');
+          var box = document.createElement('input');
+          box.type = 'checkbox';
+          box.name = 'approvers';
+          box.value = person.id;
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(' ' + person.label));
+          approvers.appendChild(label);
+        });
+        if (typeof dialog.showModal === 'function') { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
+      }
+
+      dialog.querySelector('[data-move-cancel]').addEventListener('click', function () { dialog.close(); });
 
       board.querySelectorAll('a[draggable="true"]').forEach(function (card) {
         card.addEventListener('dragstart', function (event) {
@@ -69,29 +156,23 @@
         card.addEventListener('dragend', function () { dragged = null; });
       });
 
-      board.querySelectorAll('.column[data-state]').forEach(function (column) {
+      board.querySelectorAll('.column[data-column-id]').forEach(function (column) {
         column.addEventListener('dragover', function (event) {
-          if (dragged && actionFor(dragged.dataset.state, column.dataset.state)) {
+          if (dragged && column.dataset.columnId && allowed(dragged, column)) {
             event.preventDefault();
+            column.classList.add('drop-ok');
           }
         });
+        column.addEventListener('dragleave', function () { column.classList.remove('drop-ok'); });
         column.addEventListener('drop', function (event) {
-          var action = dragged && actionFor(dragged.dataset.state, column.dataset.state);
-          if (!action) { return; }
+          column.classList.remove('drop-ok');
+          if (!dragged || !column.dataset.columnId || !allowed(dragged, column)) { return; }
           event.preventDefault();
-          var form = document.createElement('form');
-          form.method = 'post';
-          form.action = template.replace('00000000-0000-0000-0000-000000000000', dragged.dataset.contentId)
-                                .replace('placeholder', action);
-          [['csrfmiddlewaretoken', csrf.value], ['next', next]].forEach(function (pair) {
-            var field = document.createElement('input');
-            field.type = 'hidden';
-            field.name = pair[0];
-            field.value = pair[1];
-            form.appendChild(field);
-          });
-          document.body.appendChild(form);
-          form.submit();
+          if (needsFor(dragged, column).length) {
+            openDialog(dragged, column);
+          } else {
+            submitPlain(dragged, column);
+          }
         });
       });
     })();

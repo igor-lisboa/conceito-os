@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from apps.accounts.roles import Role
 from apps.core.actor import Actor
 from apps.production.application.content_service import ContentService
-from apps.production.domain.content import Channel, ClientApprovalPolicy, ContentFormat
+from apps.production.domain.content import ClientApprovalPolicy, ContentFormat, Network
 
 NOW = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
 
@@ -18,6 +18,9 @@ class InMemoryContentRepository:
         self.rows = {}
         self.client_rules = {}  # (organization_id, client_id) -> approval required
         self.internal_members = set()  # (organization_id, user_id)
+        self.columns = {}  # (organization_id, column_id) -> ColumnRef
+        self.views = []
+        self.client_people_ids = []  # (organization_id, user_id) of the client's people
 
     def get(self, organization_id, content_id):
         content = self.rows.get(content_id)
@@ -40,6 +43,15 @@ class InMemoryContentRepository:
 
     def campaign_belongs_to_client(self, organization_id, client_id, campaign_id):
         return getattr(self, "campaigns", {}).get(campaign_id) == (organization_id, client_id)
+
+    def record_view(self, organization_id, content_id, viewer_user_id):
+        self.views.append((organization_id, content_id, viewer_user_id))
+
+    def board_column(self, organization_id, column_id):
+        return self.columns.get((organization_id, column_id))
+
+    def client_people(self, organization_id, client_id):
+        return {str(user): user for org, user in self.client_people_ids if org == organization_id}
 
     def is_internal_member(self, organization_id, user_id):
         return (organization_id, user_id) in self.internal_members
@@ -98,16 +110,20 @@ class Harness:
         )
         self.repository.client_rules[(self.ORGANIZATION_ID, self.CLIENT_ID)] = True
         self.repository.internal_members.add((self.ORGANIZATION_ID, 2))  # a team member
+        self.repository.internal_members.add((self.ORGANIZATION_ID, 1))  # the owner, who creates pieces
 
     def owner(self):
         return actor(Role.OWNER, 1, sees_all=True)
 
-    def create(self, creator, *, owner_id=None, client_id=CLIENT_ID):
+    def create(self, creator, *, assignee_id=None, client_id=CLIENT_ID):
+        # The creator is a team member of this organization (capability CREATE_CONTENT).
+        self.repository.internal_members.add((creator.organization_id, creator.user_id))
         return self.service.create(
             creator,
             client_id=client_id,
             title="Post",
-            channel=Channel.INSTAGRAM.value,
+            networks=[Network.INSTAGRAM.value],
             content_format=ContentFormat.FEED.value,
-            owner_id=owner_id,
+            assignee_ids=[assignee_id if assignee_id is not None else creator.user_id],
+            planned_for=NOW,
         )

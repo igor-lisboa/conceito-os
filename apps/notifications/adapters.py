@@ -30,7 +30,7 @@ REJECTION_KINDS = {"internal_rejected"}
 DEFAULT_EMAIL_LANGUAGE = "pt-br"
 
 
-def _recipient_memberships(kind, *, organization_id, client_id, owner_id, actor_user_id):
+def _recipient_memberships(kind, *, organization_id, client_id, assignee_ids, actor_user_id):
     """Memberships that must hear about this event, without the person who caused it."""
     if kind in CLIENT_KINDS:
         # The end client(s) with access to this brand.
@@ -39,9 +39,9 @@ def _recipient_memberships(kind, *, organization_id, client_id, owner_id, actor_
             role=Role.CLIENT.value,
             client_accesses__client_id=client_id,
         )
-    elif kind in REJECTION_KINDS and owner_id is not None:
-        # Sent back to the person who made the piece.
-        memberships = Membership.objects.filter(organization_id=organization_id, user_id=owner_id)
+    elif kind in REJECTION_KINDS and assignee_ids:
+        # Sent back to the people responsible for the post (PRO-049: all assignees are notified).
+        memberships = Membership.objects.filter(organization_id=organization_id, user_id__in=assignee_ids)
     else:
         # Owners see everything; account managers see the brands they were given.
         memberships = Membership.objects.filter(organization_id=organization_id).filter(
@@ -60,7 +60,7 @@ class DjangoNotifier:
         client_id,
         content_id,
         title,
-        owner_id,
+        assignee_ids,
         actor_user_id,
         event_key,
         extra=None,
@@ -79,7 +79,7 @@ class DjangoNotifier:
             kind,
             organization_id=organization_id,
             client_id=client_id,
-            owner_id=owner_id,
+            assignee_ids=assignee_ids,
             actor_user_id=actor_user_id,
         ):
             if membership.user_id in exclude_user_ids:

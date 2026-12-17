@@ -11,9 +11,10 @@ from apps.core.actors import actor_for
 from apps.core.exceptions import DomainError
 from apps.core.testing import make_organization, make_owner
 from apps.production.composition import build_content_service
-from apps.production.domain.content import PUBLISH_METHOD_MANUAL, Channel, ContentFormat, VersionData
+from apps.production.domain.content import PUBLISH_METHOD_MANUAL, ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
+from apps.production.tests.post_data import PLANNED_FOR
 
 
 class PublishMethodTests(TestCase):
@@ -25,8 +26,10 @@ class PublishMethodTests(TestCase):
         content_id = self.service.create(
             actor_for(self.owner),
             client_id=self.bakery.pk,
+            networks=["instagram"],
+            assignee_ids=[self.owner.user_id],
+            planned_for=PLANNED_FOR,
             title="Pão",
-            channel=Channel.INSTAGRAM.value,
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="x"),
         )

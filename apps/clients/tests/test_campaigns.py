@@ -26,7 +26,7 @@ class CampaignTests(TestCase):
     def new_piece(self, client_record, title, campaign=None):
         return ContentItem.objects.create(
             organization=self.agency, client=client_record, campaign=campaign, title=title,
-            channel="instagram", content_format="feed",
+            content_format="static",
         )
 
     def test_the_owner_creates_a_campaign_for_a_client(self):
@@ -67,7 +67,8 @@ class CampaignTests(TestCase):
             reverse("content_create"),
             {
                 "client": self.bakery.pk, "campaign": self.bakery_campaign.pk, "title": "Ovo de Pascoa",
-                "channel": "instagram", "content_format": "feed", "caption": "Legenda",
+                "networks": ["instagram"], "assignees": [self.owner.user.pk],
+                "planned_for": "2026-12-20T12:00", "content_format": "static", "caption": "Legenda",
             },
         )
         self.assertEqual(ContentItem.objects.get(title="Ovo de Pascoa").campaign_id, self.bakery_campaign.pk)
@@ -78,7 +79,8 @@ class CampaignTests(TestCase):
             reverse("content_create"),
             {
                 "client": self.bakery.pk, "campaign": self.shop_campaign.pk, "title": "Misturado",
-                "channel": "instagram", "content_format": "feed", "caption": "Legenda",
+                "networks": ["instagram"], "assignees": [self.owner.user.pk],
+                "planned_for": "2026-12-20T12:00", "content_format": "static", "caption": "Legenda",
             },
         )
         self.assertFalse(ContentItem.objects.filter(title="Misturado").exists())
