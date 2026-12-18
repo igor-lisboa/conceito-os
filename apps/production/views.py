@@ -16,19 +16,18 @@ from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
-from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
-from apps.accounts.roles import Role
 from apps.core.actors import actor_for
+from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.models import AuditEvent
 
 from .approval_progress import team_progress
 from .board import client_approver_choices, drop_targets
 from .board_settings import active_columns, column_label
-from .comments import add_comment, can_change_comment, delete_comment, update_comment
+from .comments import add_chat_message, add_comment, can_change_comment, chat_messages, delete_comment, update_comment
 from .composition import build_content_service
-from .domain.content import VersionData
+from .domain.content import ContentFormat, Network, VersionData
 from .domain.states import ContentState
 from .forms import (
     BoardMoveForm,
@@ -42,7 +41,7 @@ from .forms import (
     PostMediaForm,
     with_client_approval,
 )
-from .models import ContentItem
+from .models import CommentKind, ContentItem
 from .queries import client_approval_progress, visible_content
 
 
@@ -164,7 +163,18 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         return context
 
 
-COMPARED_FIELDS = ("caption", "cta", "script", "media_url")
+# Title, format and networks come first (G-51: every version keeps them). Format and networks show their labels.
+COMPARED_FIELDS = ("title", "content_format", "networks", "caption", "cta", "script", "media_url")
+
+
+def _compared_value(version, field):
+    value = getattr(version, field)
+    if field == "content_format":
+        return dict(translated_choices(ContentFormat)).get(value, value)
+    if field == "networks":
+        names = dict(translated_choices(Network))
+        return ", ".join(str(names.get(code, code)) for code in value.split(",") if code)
+    return value
 
 
 class ContentCompareView(CapabilityRequiredMixin, View):
@@ -188,6 +198,9 @@ class ContentCompareView(CapabilityRequiredMixin, View):
         left = self._version(request.GET.get("from"), by_number, versions[-2])
         right = self._version(request.GET.get("to"), by_number, versions[-1])
         labels = {
+            "title": gettext("Title"),
+            "content_format": gettext("Format"),
+            "networks": gettext("Networks"),
             "caption": gettext("Caption"),
             "cta": gettext("Call to action (CTA)"),
             "script": gettext("Script"),
@@ -198,8 +211,8 @@ class ContentCompareView(CapabilityRequiredMixin, View):
         context["rows"] = [
             {
                 "label": labels[field],
-                "left": getattr(left, field),
-                "right": getattr(right, field),
+                "left": _compared_value(left, field),
+                "right": _compared_value(right, field),
                 "changed": getattr(left, field) != getattr(right, field),
             }
             for field in COMPARED_FIELDS
@@ -438,14 +451,11 @@ class ContentEditView(CapabilityRequiredMixin, View):
             "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
             "comments_next": _edit_url(content.pk, tab),
         }
-        if tab in ("status", "feedbacks"):
-            client_user_ids = set(
-                Membership.objects.filter(organization_id=content.organization_id, role=Role.CLIENT.value)
-                .values_list("user_id", flat=True)
-            )
-            comments = list(content.comments.select_related("author"))
-            context["internal_notes"] = [c for c in comments if c.author_id not in client_user_ids]
-            context["client_feedbacks"] = [c for c in comments if c.author_id in client_user_ids]
+        if tab == "status":
+            # Internal notes only: they are never in the chat the client sees (D-63).
+            context["internal_notes"] = list(content.comments.filter(kind=CommentKind.NOTE).select_related("author"))
+        if tab == "feedbacks":
+            context["chat_messages"] = chat_messages(content)
         if tab == "status":
             actor_flags = {
                 "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
@@ -662,6 +672,37 @@ class ContentCommentView(CapabilityRequiredMixin, View):
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
         return redirect("content_detail", pk=pk)
+
+
+class ContentChatView(CapabilityRequiredMixin, View):
+    """A team message in the post chat (D-63, POR-024). The client sees it; it is not an internal note."""
+
+    required_capability = Capability.ACCESS_INTERNAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            add_chat_message(content, body, author=request.user)
+            messages.success(request, gettext("Message sent."))
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
+        return redirect(_edit_url(pk, "feedbacks"))
+
+
+class ContentChatThreadView(CapabilityRequiredMixin, View):
+    """The post chat as a fragment, read every few seconds by the browser (DLV-046, POR-026)."""
+
+    required_capability = Capability.ACCESS_INTERNAL
+    http_method_names = ["get"]
+
+    def get(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        return render(request, "components/chat_thread.html", {"thread_messages": chat_messages(content)})
 
 
 class CommentEditMixin(CapabilityRequiredMixin):

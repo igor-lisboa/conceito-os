@@ -12,6 +12,7 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
 from apps.core.http import run_action
+from apps.portal import links as approval_links
 from apps.production.queries import visible_content
 
 from . import services
@@ -130,7 +131,50 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
         context["contacts"] = approvers(self.object).select_related("user")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         context["can_manage_team"] = has_capability(self.request.membership, Capability.MANAGE_TEAM)
+        context["can_manage_links"] = has_capability(self.request.membership, Capability.MANAGE_APPROVAL_LINKS)
+        if context["can_manage_links"]:
+            context.update(self._approval_link_panel())
         return context
+
+    def _approval_link_panel(self):
+        """The approval link panel (DLV-040): the current link with its address, and every past link (POR-022)."""
+        history = approval_links.history(self.request.membership, self.object)
+        labels = {
+            approval_links.STATUS_ACTIVE: gettext("Active"),
+            approval_links.STATUS_EXPIRED: gettext("Expired"),
+            approval_links.STATUS_REVOKED: gettext("Revoked"),
+        }
+        current = next(((link, status) for link, status in history if link.revoked_at is None), None)
+        approval = None
+        if current is not None:
+            link, status = current
+            approval = {
+                "status": status,
+                "status_label": labels[status],
+                "expires": approval_links.expires_at(link, self.object),
+                "url": approval_links.link_url(link) if status == approval_links.STATUS_ACTIVE else "",
+            }
+        past = [
+            {
+                "created_at": link.created_at,
+                "created_by": link.created_by.email if link.created_by else "",
+                "status_label": labels[status],
+                "revoked_at": link.revoked_at,
+                "revoked_by": link.revoked_by.email if link.revoked_by else "",
+            }
+            for link, status in history
+        ]
+        accesses = [
+            {
+                "at": access.at,
+                "ip_address": access.ip_address,
+                "user_agent": access.user_agent,
+                "typed_name": access.typed_name,
+                "link_created_at": access.approval_link.created_at,
+            }
+            for access in approval_links.recent_accesses(self.request.membership, self.object)
+        ]
+        return {"approval": approval, "approval_history": past, "approval_accesses": accesses}
 
 
 class BriefingRedirectView(CapabilityRequiredMixin, View):

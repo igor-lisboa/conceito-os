@@ -6,37 +6,77 @@ is in client review).
 """
 
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views import View
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
-from apps.accounts.roles import Role
 from apps.core.actors import actor_for
-from apps.core.http import run_action
-from apps.production.comments import add_comment
+from apps.core.exceptions import DomainError
+from apps.core.http import run_action, translated_message
+from apps.production.comments import add_chat_message, chat_messages
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ApprovalStage
-from apps.production.domain.states import ContentState
 from apps.production.models import Approval
 from apps.production.queries import client_approval_progress, visible_content
 
+from . import review
 from .forms import ClientDecisionForm
 
+REVIEW_TEMPLATE = "portal/review.html"
 
-class PortalListView(CapabilityRequiredMixin, ListView):
+
+def _review_response(request, *, failed=None, status=200, tab=None, view=None, network=None):
+    """The review page for a signed-in client person (POR-013). `failed` keeps a refused decision's text."""
+    membership = request.membership
+    params = request.GET
+    page = review.review_page(
+        actor_for(membership),
+        membership.organization,
+        tab=tab or params.get("tab", review.TAB_WAITING),
+        view=view or params.get("view", review.VIEW_LIST),
+        network=network if network is not None else params.get("network", ""),
+        failed=failed,
+    )
+    context = {"page": page, "organization": membership.organization, "link_token": None}
+    return render(request, REVIEW_TEMPLATE, context, status=status)
+
+
+class PortalListView(CapabilityRequiredMixin, View):
+    """The review page: posts waiting for approval, and the approved ones (DLV-042, POR-013)."""
+
     required_capability = Capability.ACCESS_PORTAL
-    template_name = "portal/list.html"
-    context_object_name = "items"
 
-    def get_queryset(self):
-        return (
-            visible_content(actor_for(self.request.membership))
-            .filter(state=ContentState.CLIENT_REVIEW)
-            .select_related("client")
-        )
+    def get(self, request, *args, **kwargs):
+        return _review_response(request)
+
+
+class PortalReviewDecisionView(CapabilityRequiredMixin, View):
+    """A decision from the review page. A refused one shows the page again with what was typed (POR-028)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        form = ClientDecisionForm(request.POST)
+        comment = request.POST.get("comment", "")
+        if not form.is_valid():
+            failed = {"id": str(pk), "comment": comment, "message": gettext("Choose approve or request changes.")}
+            return _review_response(request, failed=failed, status=400)
+        approve = form.cleaned_data["decision"] == ClientDecisionForm.APPROVE
+        try:
+            review.decide(
+                actor_for(request.membership), content.pk, approve=approve, comment=comment, author=request.user,
+            )
+        except DomainError as error:
+            failed = {"id": str(pk), "comment": comment, "message": translated_message(error)}
+            return _review_response(request, failed=failed, status=400)
+        messages.success(request, gettext("Thank you! Your decision was recorded."))
+        return redirect("portal_list")
 
 
 class PortalDetailView(CapabilityRequiredMixin, DetailView):
@@ -57,15 +97,8 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
         # Opening the post is recorded for the team's "who saw" (POR-027). It is not an approval.
         build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
         context["approval_progress"] = client_approval_progress(self.object, self.request.user.pk)
-        # Only comments written by people with the client role: internal notes stay internal.
-        context["client_comments"] = (
-            self.object.comments.filter(
-                author__memberships__organization=self.object.organization,
-                author__memberships__role=Role.CLIENT.value,
-            )
-            .distinct()
-            .order_by("created_at")
-        )
+        # The post chat only. Internal notes never reach the portal (D-63, POR-024).
+        context["chat_messages"] = chat_messages(self.object)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -78,11 +111,12 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
         approve = form.cleaned_data["decision"] == ClientDecisionForm.APPROVE
         run_action(
             request,
-            lambda: build_content_service().decide_client(
+            lambda: review.decide(
                 actor_for(request.membership),
                 content.pk,
                 approve=approve,
                 comment=form.cleaned_data["comment"],
+                author=request.user,
             ),
             success_message="Thank you! Your decision was recorded.",
         )
@@ -90,7 +124,7 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
 
 
 class PortalCommentView(CapabilityRequiredMixin, View):
-    """A client's comment on a piece they can see. Visible to the team and to the client."""
+    """A client's message in the post chat (POR-024). Visible to the team and to the client."""
 
     required_capability = Capability.ACCESS_PORTAL
     http_method_names = ["post"]
@@ -101,6 +135,21 @@ class PortalCommentView(CapabilityRequiredMixin, View):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            add_comment(content, request.user, body)
+            add_chat_message(content, body, author=request.user)
             messages.success(request, gettext("Comment sent."))
+        # The review page sends "next" so the person stays on the list they were reading.
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
         return redirect("portal_detail", pk=pk)
+
+
+class PortalChatThreadView(CapabilityRequiredMixin, View):
+    """The post chat as a fragment, read every few seconds by the browser (DLV-046, POR-026)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["get"]
+
+    def get(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        return render(request, "components/chat_thread.html", {"thread_messages": chat_messages(content)})

@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.7
-updated: 2026-12-15
+version: 1.8
+updated: 2026-12-18
 ---
 
 # Roles and permissions
@@ -55,7 +55,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Drag a card into or out of a non-work column, e.g. into Aprovação to send it to the client (G-04, PRO-035) | Yes | Assigned | No | No | No | No |
 | Move a card by hand into Ajuste or Aprovado, with a written reason; a manual approval names the client approver(s) (D-55, G-03) | Yes | Assigned | No | No | No | No |
 | Drag into Programado or Publicado (G-05) | Yes | Assigned, with the schedule permission | No | No | No | No |
-| Approval link: copy, revoke, regenerate; see link history and access log (G-09, POR-019, POR-022) | Yes | Assigned | No | No | No | No |
+| Approval link: copy, revoke, regenerate; see link history and access log (G-09, POR-019, POR-022). Built 2026-12-18 (DLV-040, capability `MANAGE_APPROVAL_LINKS`); the access log is DLV-041 | Yes | Assigned | No | No | No | No |
 | Client approval settings: approval required, without login, rule, link expiry (D-61, D-62, G-30) | Yes | Assigned | No | No | No | No |
 | Approve or request an adjustment through the link (D-61, G-08) | — | — | — | — | Signs in instead when the client needs a login | Own link's client only, when "Allow approval without login" is ticked |
 | Post chat and client general chat: read and write (D-63, G-11) | Yes | Assigned | Assigned | Assigned posts only | Own client | Own link's client only |

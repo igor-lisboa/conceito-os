@@ -63,5 +63,20 @@ def record_failure(identifier, address):
         _bump(_key(kind, value), now)
 
 
+def is_over(kind, value, limit):
+    """True when `value` (for example a network address or a link token) has reached `limit` hits in the window.
+
+    Generic counter for other limits (SEC-022: link pages). The counts share the table of sign-in failures.
+    """
+    return _count(_key(kind, value), timezone.now()) >= limit
+
+
+def count_hit(kind, value):
+    """Count one hit for `value` (see `is_over`). Expired counts are removed first."""
+    now = timezone.now()
+    LoginFailure.objects.filter(expires_at__lte=now).delete()
+    _bump(_key(kind, value), now)
+
+
 def clear_failures(identifier):
     LoginFailure.objects.filter(key=_key("account", identifier)).delete()

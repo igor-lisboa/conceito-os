@@ -67,6 +67,14 @@ def is_known_zone(name):
     return any(zone_name == name for zone_name, _offset, _city in _zones())
 
 
+def company_zone(organization):
+    """The company's time zone, UTC when the stored name is unknown."""
+    try:
+        return ZoneInfo(organization.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
 def company_today(organization):
     """Today's date in the company's time zone. Date-only rules use it (G-40, AUTH-046).
 
@@ -74,8 +82,4 @@ def company_today(organization):
     """
     from django.utils import timezone
 
-    try:
-        zone = ZoneInfo(organization.timezone)
-    except (ZoneInfoNotFoundError, ValueError):
-        zone = ZoneInfo("UTC")
-    return timezone.now().astimezone(zone).date()
+    return timezone.now().astimezone(company_zone(organization)).date()

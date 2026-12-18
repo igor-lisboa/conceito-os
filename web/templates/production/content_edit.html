@@ -155,15 +155,17 @@
   {% elif tab == 'feedbacks' %}
     <section class="card piece-section" aria-labelledby="feedbacks-title">
       <h2 id="feedbacks-title">{% trans "Feedbacks" %}</h2>
-      <p class="muted-text">{% trans "Messages from the client about this post. The full chat with the client is not built yet." %}</p>
-      {% for comment in client_feedbacks %}
-        <div class="comment">
-          <p><strong>{{ comment.author.email|default:"—" }}</strong> <small>{{ comment.created_at }}</small></p>
-          <p>{{ comment.body|linebreaksbr }}</p>
-        </div>
-      {% empty %}
-        <p class="muted-text">{% trans "No feedback from the client yet." %}</p>
-      {% endfor %}
+      <p class="muted-text">{% trans "The post chat. The client sees these messages. Internal notes are on the Status tab." %}</p>
+      <div data-poll-url="{% url 'content_chat_thread' object.pk %}" data-thread>
+        {% include "components/chat_thread.html" with thread_messages=chat_messages %}
+      </div>
+      <form method="post" action="{% url 'content_chat' object.pk %}" class="piece-subform">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ comments_next }}">
+        <label for="chat-team-body">{% trans "Write a message for the client" %}</label>
+        <textarea name="body" id="chat-team-body" rows="3" maxlength="2000" required></textarea>
+        <button>{% trans "Send message" %}</button>
+      </form>
     </section>
   {% endif %}
 {% endblock %}

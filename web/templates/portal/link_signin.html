@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign in to review" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <section class="card link-state" aria-labelledby="link-state-title">
+    <h1 id="link-state-title">{% trans "Sign in to review your posts." %}</h1>
+    <p>{% trans "Your agency asked you to sign in to approve posts." %}</p>
+    <p><a class="button button-primary" href="{% url 'login' %}">{% trans "Sign in" %}</a></p>
+  </section>
+{% endblock %}

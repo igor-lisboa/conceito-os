@@ -1,0 +1,10 @@
+{% load i18n birthdays %}
+{% for message in thread_messages %}
+  <div class="comment chat-message" id="chat-{{ message.pk }}">
+    <p><strong>{% if message.author_id %}{{ message.author.get_full_name|default:message.author.email }}{% user_birthday_marker message.author %}{% else %}{{ message.typed_name }} <span class="muted-text">{% trans "via link" %}</span>{% endif %}</strong>
+      <small>{{ message.created_at|date:"d M, H:i" }}</small></p>
+    <p>{{ message.body|linebreaksbr }}</p>
+  </div>
+{% empty %}
+  <p class="muted-text">{% trans "No messages yet." %}</p>
+{% endfor %}

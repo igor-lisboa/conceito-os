@@ -24,7 +24,7 @@ class FlatNavigationTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(
             self.labels(response),
-            ["Home", "Clients", "CRM", "Team", "Agenda", "Brand X-ray", "Board", "Calendar", "Reports"],
+            ["Home", "Clients", "CRM", "Team", "Agenda", "Brand X-ray", "Board", "Approvals", "Calendar", "Reports"],
         )
         self.assertEqual(response.context["navigation_groups"][0]["label"], None)
 

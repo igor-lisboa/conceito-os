@@ -124,6 +124,7 @@ TEMPLATES = [
                 "apps.accounts.context_processors.organization_switcher",
                 "apps.accounts.context_processors.birthday_celebration",
                 "apps.accounts.context_processors.support_whatsapp",
+                "apps.accounts.context_processors.realtime_polling",
                 "apps.core.seo.site_meta",
                 "apps.core.navigation.navigation",
             ],
@@ -220,6 +221,12 @@ SITE_INDEXABLE = os.environ.get("SITE_INDEXABLE", "0").strip() == "1"
 
 # WhatsApp support button for team users (D-66, AUTH-042). Digits with country code; empty hides the button.
 SUPPORT_WHATSAPP_NUMBER = os.environ.get("SUPPORT_WHATSAPP_NUMBER", "")
+
+# Chats refresh by polling every N seconds (D-64, G-12). 0 turns polling off. A bad value falls back to 5.
+try:
+    REALTIME_POLL_SECONDS = max(0, int(os.environ.get("REALTIME_POLL_SECONDS", "5")))
+except ValueError:
+    REALTIME_POLL_SECONDS = 5
 
 # How long a password reset link stays valid, in seconds (one day).
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24

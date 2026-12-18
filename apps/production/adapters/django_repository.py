@@ -192,7 +192,31 @@ class DjangoContentRepository:
                 actor_id=approval.actor_user_id,
                 method=approval.method,
                 recorded_by_id=approval.recorded_by_user_id,
+                **_link_evidence_fields(approval.evidence),
             )
+
+
+def _link_evidence_fields(evidence):
+    """The columns of a link decision's evidence (POR-017); empty for every other decision."""
+    if not evidence:
+        return {}
+    return {
+        "approval_link_id": evidence.get("approval_link_id"),
+        "typed_name": evidence.get("typed_name", "")[:160],
+        "ip_address": evidence.get("ip_address", "")[:45],
+        "user_agent": evidence.get("user_agent", "")[:300],
+    }
+
+
+def _evidence_of(approval):
+    if approval.approval_link_id is None:
+        return None
+    return {
+        "approval_link_id": approval.approval_link_id,
+        "typed_name": approval.typed_name,
+        "ip_address": approval.ip_address,
+        "user_agent": approval.user_agent,
+    }
 
 
 def _to_domain(row):
@@ -234,6 +258,7 @@ def _to_domain(row):
                 actor_user_id=approval.actor_id,
                 method=approval.method,
                 recorded_by_user_id=approval.recorded_by_id,
+                evidence=_evidence_of(approval),
             )
             for approval in row.approvals.all()
         ],

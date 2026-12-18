@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Approvals" %}{% endblock %}
+
+{% block content %}
+  <section class="approvals-page" aria-labelledby="approvals-title">
+    <header class="page-head">
+      <h1 id="approvals-title">{% trans "Approvals" %}</h1>
+    </header>
+
+    <form method="get" class="filters card" aria-label="{% trans 'Filters' %}">
+      {% for field in filters %}
+        {% include "components/field.html" with field=field %}
+      {% endfor %}
+      <div class="filter-actions">
+        {% if filters_active %}<a class="button button-secondary" href="{% url 'team_approvals' %}">{% trans "Clear filters" %}</a>{% endif %}
+        <button class="button-primary">{% trans "Filter" %}</button>
+      </div>
+    </form>
+
+    <nav class="review-view" aria-label="{% trans 'View' %}">
+      <a href="?view=grid{% if base_query %}&amp;{{ base_query }}{% endif %}"{% if view_mode == "grid" %} aria-current="page"{% endif %}>{% trans "Grid" %}</a>
+      <a href="?view=list{% if base_query %}&amp;{{ base_query }}{% endif %}"{% if view_mode == "list" %} aria-current="page"{% endif %}>{% trans "List" %}</a>
+    </nav>
+
+    {% if view_mode == "grid" %}
+      <div class="approvals-columns">
+        {% for column in columns %}
+          <section class="approvals-column" aria-labelledby="column-{{ forloop.counter }}">
+            <h2 id="column-{{ forloop.counter }}">{{ column.label }} <small class="muted-text">{{ column.items|length }}</small></h2>
+            {% for item in column.items %}
+              {% include "production/approval_card.html" %}
+            {% empty %}
+              <p class="muted-text">{{ column.empty }}</p>
+            {% endfor %}
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% if any_items %}
+        <table class="data-table">
+          <thead><tr><th scope="col">{% trans "Post" %}</th><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Date" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td data-label="{% trans 'Post' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a>{% if item.adjustment %}<br><small>{% trans "Adjustment requested:" %} {{ item.adjustment }}</small>{% endif %}</td>
+                <td data-label="{% trans 'Client' %}">{{ item.client.name }}</td>
+                <td data-label="{% trans 'Date' %}">{{ item.day_label }}</td>
+                <td data-label="{% trans 'Status' %}">{{ item.status_label }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted-text">{% trans "No posts in these columns yet." %}</p>
+      {% endif %}
+    {% endif %}
+
+    {% if can_manage_links %}
+      <section class="card links-panel" aria-labelledby="links-title">
+        <h2 id="links-title">{% trans "Links for clients" %}</h2>
+        {% for row in link_rows %}
+          <div class="links-row">
+            <strong>{{ row.client.name }}</strong>
+            <span class="muted-text">{{ row.status_label }}</span>
+            {% if row.url %}
+              <button type="button" class="button button-secondary" data-copy-value="{{ row.url }}">{% trans "Copy link" %}</button>
+              <span role="status" class="muted-text" data-copied-message hidden>{% trans "Link copied" %}</span>
+            {% endif %}
+            <a href="{% url 'client_detail' row.client.pk %}">{% trans "Manage on the client record" %}</a>
+          </div>
+        {% empty %}
+          <p class="muted-text">{% trans "No client yet." %}</p>
+        {% endfor %}
+        <script>
+          (function () {
+            document.querySelectorAll('[data-copy-value]').forEach(function (button) {
+              button.addEventListener('click', function () {
+                var note = button.parentNode.querySelector('[data-copied-message]');
+                if (navigator.clipboard) { navigator.clipboard.writeText(button.dataset.copyValue); }
+                if (note) { note.hidden = false; }
+              });
+            });
+          })();
+        </script>
+      </section>
+    {% endif %}
+  </section>
+{% endblock %}

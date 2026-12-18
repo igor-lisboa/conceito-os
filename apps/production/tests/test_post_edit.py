@@ -11,10 +11,11 @@ from django.urls import reverse
 from apps.clients.models import Campaign, Client
 from apps.core.actors import actor_for
 from apps.core.testing import add_client_contact, make_organization, make_owner
+from apps.production.comments import add_chat_message
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
-from apps.production.models import Comment, ContentItem
+from apps.production.models import ContentItem
 from apps.production.tests.post_data import PLANNED_FOR
 
 
@@ -85,7 +86,7 @@ class TabsTests(PostEditBase):
             ("information", "Changing a field the client sees saves a new version"),
             ("media", "The media link is shown to the client"),
             ("status", "Move history"),
-            ("feedbacks", "Messages from the client about this post"),
+            ("feedbacks", "The post chat. The client sees these messages."),
         ):
             response = self.client.get(self.url(tab))
             self.assertEqual(response.status_code, 200, tab)
@@ -241,10 +242,8 @@ class StatusAndFeedbacksTests(PostEditBase):
         self.assertContains(response, "Stage changed")
 
     def test_client_messages_are_on_feedbacks_and_not_among_the_internal_notes(self):
-        Comment.objects.create(
-            organization=self.agency, content_id=self.piece_id, author=self.contact.user,
-            body="Gostei da legenda",
-        )
+        # A client message is a chat message (D-63), written the way the portal writes it.
+        add_chat_message(self.item(), "Gostei da legenda", author=self.contact.user)
         status = self.client.get(self.url("status"))
         feedbacks = self.client.get(self.url("feedbacks"))
         self.assertNotContains(status, "Gostei da legenda")

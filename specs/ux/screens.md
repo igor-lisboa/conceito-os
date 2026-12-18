@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.3
+version: 2.4
 updated: 2026-12-16
 ---
 
@@ -165,7 +165,7 @@ Four tabs with a fixed Save / Cancel footer: Information, Media links, Status (c
 - Recoverable error: a failed save keeps every tab's input and shows the error next to the field; a failed chat message stays in the box to send again.
 - Forbidden: a person who cannot edit the post sees it read-only; another client's post is not found.
 
-### Team approvals (SCR-046) · `/approvals` · [PRO-054, PRO-055](../modules/production-approval.md), [POR-019 to POR-022](../modules/client-portal.md)
+### Team approvals (SCR-046) · `/approvals` · [PRO-054, PRO-055](../modules/production-approval.md), [POR-019 to POR-022](../modules/client-portal.md) · *Built 2026-12-18 (DLV-048).*
 
 Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered by client, month and status; the "links for clients" panel (copy; revoke, regenerate, history and access log for the owner and the client's account managers).
 

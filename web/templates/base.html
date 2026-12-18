@@ -32,9 +32,10 @@
   <script src="{% static 'js/app.js' %}" defer></script>
   <script src="{% static 'js/timezone-field.js' %}" defer></script>
   <script src="{% static 'js/input-masks.js' %}" defer></script>
+  <script src="{% static 'js/thread-poll.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% if user.is_authenticated and request.membership and not public_page %}workspace{% else %}public-site{% endif %}">
+<body class="{% if user.is_authenticated and request.membership and not public_page %}workspace{% else %}public-site{% endif %}" data-poll-seconds="{{ realtime_poll_seconds }}">
   {% include 'components/icons.html' %}
   <a class="skip-link" href="#conteudo">{% trans "Skip to content" %}</a>
   {% if user.is_authenticated and request.membership and not public_page %}

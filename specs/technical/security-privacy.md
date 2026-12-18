@@ -2,8 +2,8 @@
 id: sec
 status: draft
 phase: all
-version: 1.6
-updated: 2026-12-15
+version: 1.8
+updated: 2026-12-18
 ---
 
 # Security, multi-tenancy and privacy (LGPD)
@@ -32,11 +32,11 @@ LGPD = Lei Geral de Proteção de Dados, Brazil's data protection law.
 
 ### Approval links without login (D-61, D-62)
 
-- **SEC-018** An approval link token MUST be random from a secure source (at least 128 bits, PROPOSAL) and MUST be looked up by its hash. So the team can copy the active link again (G-09), the token MUST also be kept encrypted at rest, with the same key handling as the authenticator secret (SEC-005, TD-S11); the plain token MUST NOT be stored or logged. (D-62; G-09, G-29 Claude's calls; pending Beatriz's confirmation.)
+- **SEC-018** An approval link token MUST be random from a secure source (at least 128 bits, PROPOSAL) and MUST be looked up by its hash. So the team can copy the active link again (G-09), the token MUST also be kept encrypted at rest, with the same key handling as the authenticator secret (SEC-005, TD-S11); the plain token MUST NOT be stored or logged. (D-62; G-09, G-29 Claude's calls; pending Beatriz's confirmation.) *Built 2026-12-18 (DLV-040): the lookup is by SHA-256 hash; the token is 256 random bits; it is stored with the Fernet field of the MFA secret (`apps/portal/models.py`, `apps/portal/links.py`); a test reads the raw row and finds neither the plain token nor a plain copy.*
 - **SEC-019** Every request with a link token MUST be checked on the backend: the link exists, is not revoked and has not expired ([POR-020](../modules/client-portal.md)). Revoking takes effect at once. An unknown, expired or revoked token gets the same "no longer valid" page, so nothing can be learned by guessing ([POR-021](../modules/client-portal.md)).
 - **SEC-020** A no-login link grants access to one client's review page only ([POR-018](../modules/client-portal.md)). It is not a sign-in and opens nothing else. Every post or message ID used through the link MUST be checked against the link's client (no IDOR, SEC-008). When the client needs a login, the link adds no rights: the signed-in person's own access decides (SEC-017). (G-10 Claude's call.)
-- **SEC-021** The evidence of a link decision (typed name, date and time, IP address, device and browser, link and version; [POR-017](../modules/client-portal.md)) and every link access (date and time, IP address, device and browser, typed name when given) MUST be recorded append-only, like audit events (SEC-016). Only the owner and the client's account managers may see them. They are personal data (SEC-024). (D-61, D-62.)
-- **SEC-022** Link pages and link actions SHOULD be rate limited per IP address and per link, and SHOULD be served with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, so the token does not leak and the page is not indexed. PROPOSAL.
+- **SEC-021** The evidence of a link decision (typed name, date and time, IP address, device and browser, link and version; [POR-017](../modules/client-portal.md)) and every link access (date and time, IP address, device and browser, typed name when given) MUST be recorded append-only, like audit events (SEC-016). Only the owner and the client's account managers may see them. They are personal data (SEC-024). (D-61, D-62.) *Built 2026-12-18 (DLV-041): every valid opening is one row in `approval_link_accesses`, and the model refuses to save a change to a row (`apps/portal/models.py`); the team sees them on the client record (G-73).*
+- **SEC-022** Link pages and link actions SHOULD be rate limited per IP address and per link, and SHOULD be served with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, so the token does not leak and the page is not indexed. PROPOSAL. *Built 2026-12-18 (DLV-041): the link page counts visits per address (60) and per link (300) in 15 minutes in the shared throttle table (`apps/accounts/throttle.py`, `apps/portal/link_views.py`, G-74); the three headers, and `Cache-Control: no-store` (G-75).*
 
 ### Accounts and personal data (D-80, D-76)
 

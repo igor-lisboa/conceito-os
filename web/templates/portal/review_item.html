@@ -1,0 +1,52 @@
+{% load i18n %}
+<article class="card review-card" id="post-{{ item.pk }}">
+  <header class="review-card-head">
+    <time>{{ item.day_label }}</time>
+    <span class="review-networks-of-post">{{ item.networks_display }}</span>
+    <span class="review-format">{{ item.get_content_format_display }}</span>
+  </header>
+  <h2 class="review-title">{{ item.title }}</h2>
+  {% if item.latest.caption %}<p class="review-caption">{{ item.latest.caption|linebreaksbr }}</p>{% endif %}
+  {% if item.latest.media_url %}<p><a href="{{ item.latest.media_url }}" target="_blank" rel="noopener noreferrer">{% trans "Open the media" %}</a></p>{% endif %}
+
+  {% if page.tab == "waiting" %}
+    {% if link_token %}
+      {% url 'approval_link_decide' link_token item.pk as action_url %}
+    {% else %}
+      {% url 'portal_review_decision' item.pk as action_url %}
+    {% endif %}
+    <form method="post" action="{{ action_url }}" class="review-decision">
+      {% csrf_token %}
+      {% if link_token %}
+        <label for="name-{{ item.pk }}">{% trans "Your name" %}</label>
+        <input id="name-{{ item.pk }}" class="review-name" name="typed_name" type="text" maxlength="160" required autocomplete="name"
+               value="{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.typed_name }}{% endif %}">
+      {% endif %}
+      <label for="comment-{{ item.pk }}">{% trans "Message (required when requesting an adjustment)" %}</label>
+      <textarea id="comment-{{ item.pk }}" name="comment" rows="3">{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.comment }}{% endif %}</textarea>
+      <div class="review-actions">
+        <button class="button button-large" name="decision" value="request_changes">{% trans "Request adjustment" %}</button>
+        <button class="button button-primary button-large" name="decision" value="approve" formnovalidate>{% trans "Approve" %}</button>
+      </div>
+    </form>
+  {% endif %}
+
+  <details class="review-thread" open>
+    <summary>{% trans "Chat" %} <small class="muted-text">{{ item.thread|length }}</small></summary>
+    <div data-poll-url="{% if link_token %}{% url 'approval_link_chat_thread' link_token item.pk %}{% else %}{% url 'portal_chat_thread' item.pk %}{% endif %}" data-thread>
+      {% include "components/chat_thread.html" with thread_messages=item.thread %}
+    </div>
+    <form method="post" action="{% if link_token %}{% url 'approval_link_chat' link_token item.pk %}{% else %}{% url 'portal_comment' item.pk %}{% endif %}" class="review-decision review-chat">
+      {% csrf_token %}
+      {% if not link_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+      {% if link_token %}
+        <label for="chat-name-{{ item.pk }}">{% trans "Your name" %}</label>
+        <input id="chat-name-{{ item.pk }}" class="review-name" name="typed_name" type="text" maxlength="160" required autocomplete="name"
+               value="{% if page.failed.chat_id == item.pk|stringformat:'s' %}{{ page.failed.chat_typed_name }}{% endif %}">
+      {% endif %}
+      <label for="chat-body-{{ item.pk }}">{% trans "Write a message" %}</label>
+      <textarea id="chat-body-{{ item.pk }}" name="body" rows="2" maxlength="2000" required>{% if page.failed.chat_id == item.pk|stringformat:'s' %}{{ page.failed.chat_body }}{% endif %}</textarea>
+      <div class="review-actions"><button class="button">{% trans "Send message" %}</button></div>
+    </form>
+  </details>
+</article>

@@ -43,6 +43,7 @@ def navigation(request):
         items += [agenda,
                   item("brand_xray", _("Brand X-ray"), "spark"),
                   item("content_board", _("Board"), "board"),
+                  item("team_approvals", _("Approvals"), "check"),
                   calendar,
                   item("report", _("Reports"), "chart")]
         groups = [{"label": None, "items": items}]

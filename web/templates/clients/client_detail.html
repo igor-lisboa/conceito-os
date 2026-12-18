@@ -71,5 +71,91 @@
   {% else %}
     <p class="card">{% trans "No content for this client yet." %}</p>
   {% endif %}
+  {% if can_manage_links %}
+  <section class="approval-link-panel" aria-labelledby="approval-link-title">
+    <h2 id="approval-link-title">{% trans "Approval link" %}</h2>
+    <p class="form-help">{% trans "Anyone with this link can review this client's posts without signing in, when the client's approval setting allows it. Keep it private." %}</p>
+    {% if approval and approval.status == "active" %}
+      <p><span class="approval-status is-on">{{ approval.status_label }}</span>
+        {% if approval.expires %}{% blocktrans with when=approval.expires|date:"DATETIME_FORMAT" %}Expires on {{ when }}.{% endblocktrans %}{% else %}{% trans "This link does not expire." %}{% endif %}</p>
+      <label for="approval-link-url">{% trans "Link" %}</label>
+      <input id="approval-link-url" type="text" readonly value="{{ approval.url }}" class="approval-link-field">
+      <div class="actions">
+        <button type="button" class="button button-secondary" data-copy-target="approval-link-url">{% trans "Copy link" %}</button>
+        <span role="status" class="form-help" data-copied-message hidden>{% trans "Copied." %}</span>
+      </div>
+      <div class="actions">
+        <form method="post" action="{% url 'client_approval_link' client.pk %}">{% csrf_token %}
+          <input type="hidden" name="action" value="regenerate">
+          <button class="button button-secondary">{% trans "Create a new link" %}</button>
+        </form>
+        <form method="post" action="{% url 'client_approval_link' client.pk %}">{% csrf_token %}
+          <input type="hidden" name="action" value="revoke">
+          <button class="button button-secondary">{% trans "Revoke link" %}</button>
+        </form>
+      </div>
+    {% elif approval %}
+      <p class="muted-text">{% trans "This link is no longer valid. Create a new one for the client." %}</p>
+      <form method="post" action="{% url 'client_approval_link' client.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <button class="button">{% trans "Create a new link" %}</button>
+      </form>
+    {% else %}
+      <p class="muted-text">{% trans "No approval link yet." %}</p>
+      <form method="post" action="{% url 'client_approval_link' client.pk %}">{% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <button class="button">{% trans "Create approval link" %}</button>
+      </form>
+    {% endif %}
+    {% if approval_history %}
+      <h3>{% trans "Past links" %}</h3>
+      <div class="table-shell"><table class="data-table">
+        <thead><tr><th>{% trans "Created" %}</th><th>{% trans "By" %}</th><th>{% trans "Status" %}</th><th>{% trans "Revoked" %}</th></tr></thead>
+        <tbody>
+          {% for item in approval_history %}
+            <tr>
+              <td data-label="{% trans 'Created' %}">{{ item.created_at|date:"DATETIME_FORMAT" }}</td>
+              <td data-label="{% trans 'By' %}">{{ item.created_by|default:"N/D" }}</td>
+              <td data-label="{% trans 'Status' %}">{{ item.status_label }}</td>
+              <td data-label="{% trans 'Revoked' %}">{% if item.revoked_at %}{{ item.revoked_at|date:"DATETIME_FORMAT" }}{% if item.revoked_by %} · {{ item.revoked_by }}{% endif %}{% else %}N/D{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% endif %}
+    {% if approval_accesses %}
+      <h3>{% trans "Access log" %}</h3>
+      <p class="form-help">{% trans "Each opening of an approval link: when, from which address and browser, and the name typed on the page, when one was given." %}</p>
+      <div class="table-shell"><table class="data-table">
+        <thead><tr><th>{% trans "Date and time" %}</th><th>{% trans "IP address" %}</th><th>{% trans "Device and browser" %}</th><th>{% trans "Typed name" %}</th></tr></thead>
+        <tbody>
+          {% for access in approval_accesses %}
+            <tr>
+              <td data-label="{% trans 'Date and time' %}">{{ access.at|date:"DATETIME_FORMAT" }}</td>
+              <td data-label="{% trans 'IP address' %}">{{ access.ip_address|default:"N/D" }}</td>
+              <td data-label="{% trans 'Device and browser' %}">{{ access.user_agent|default:"N/D" }}</td>
+              <td data-label="{% trans 'Typed name' %}">{{ access.typed_name|default:"N/D" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <p class="muted-text">{% trans "No one has opened a link yet." %}</p>
+    {% endif %}
+    <script>
+      (function () {
+        document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var field = document.getElementById(button.dataset.copyTarget);
+            var note = button.parentNode.querySelector('[data-copied-message]');
+            field.select();
+            if (navigator.clipboard) { navigator.clipboard.writeText(field.value); } else { document.execCommand('copy'); }
+            if (note) { note.hidden = false; }
+          });
+        });
+      })();
+    </script>
+  </section>
+  {% endif %}
   </div>
 {% endblock %}

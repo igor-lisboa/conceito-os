@@ -14,7 +14,7 @@ from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
 from apps.notifications.adapters import DjangoNotifier
 
-from .models import Comment
+from .models import Comment, CommentKind
 from .queries import visible_content
 
 MENTION = re.compile(r"@([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")
@@ -58,13 +58,14 @@ def _notify_mentions(content, author_id, author_name, emails, event_key):
     )
 
 
-def add_comment(content, author, body):
-    """Save the comment and notify each mentioned member who can see the piece."""
+def add_comment(content, author, body, *, kind=CommentKind.NOTE):
+    """Save an internal note (the default) and notify each mentioned member who can see the piece."""
     comment = Comment.objects.create(
         organization=content.organization,
         content=content,
         author=author,
         body=body.strip(),
+        kind=kind,
     )
     _notify_mentions(
         content,
@@ -74,6 +75,40 @@ def add_comment(content, author, body):
         event_key=f"mention:{comment.pk}",
     )
     return comment
+
+
+def add_chat_message(content, body, *, author=None, typed_name="", approval_link=None):
+    """A message in the post chat (D-63, POR-024). Written by a signed-in person, or through an approval link.
+
+    A link message has no account: it keeps the typed name and the link (POR-025). Mentions notify the
+    members who can see the piece, as for a note.
+    """
+    comment = Comment.objects.create(
+        organization=content.organization,
+        content=content,
+        author=author,
+        body=body.strip(),
+        kind=CommentKind.CHAT,
+        typed_name=(typed_name or "").strip(),
+        approval_link=approval_link,
+    )
+    if author is not None:
+        author_name = author.get_full_name() or author.email
+        author_id = author.pk
+    else:
+        author_name = comment.typed_name
+        author_id = None
+    _notify_mentions(content, author_id, author_name, mentioned_emails(body), event_key=f"mention:{comment.pk}")
+    return comment
+
+
+def chat_messages(content):
+    """The post chat in the order it was written. Internal notes are never in it (D-63)."""
+    return (
+        Comment.objects.filter(content=content, kind=CommentKind.CHAT)
+        .select_related("author")
+        .order_by("created_at", "id")
+    )
 
 
 def can_change_comment(comment, user):

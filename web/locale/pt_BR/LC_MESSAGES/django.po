@@ -3542,3 +3542,286 @@ msgstr "Aprovação registrada."
 
 msgid "Write where the approval came from, for example WhatsApp."
 msgstr "Escreva de onde veio a aprovação, por exemplo WhatsApp."
+
+msgid "Enter a month as YYYY-MM."
+msgstr "Informe o mês como AAAA-MM."
+
+msgid "Approval link created."
+msgstr "Link de aprovação criado."
+
+msgid "A new approval link was created. The old one no longer works."
+msgstr "Um novo link de aprovação foi criado. O anterior deixou de funcionar."
+
+msgid "Approval link revoked."
+msgstr "Link de aprovação revogado."
+
+msgid "Expired"
+msgstr "Expirado"
+
+msgid "Revoked"
+msgstr "Revogado"
+
+msgid ""
+"Anyone with this link can review this client's posts without signing in, "
+"when the client's approval setting allows it. Keep it private."
+msgstr ""
+"Qualquer pessoa com este link pode revisar as publicações deste cliente sem "
+"entrar, quando a configuração de aprovação do cliente permitir. Mantenha-o "
+"em sigilo."
+
+msgid "Copy link"
+msgstr "Copiar link"
+
+msgid "Copied."
+msgstr "Copiado."
+
+msgid "Expires on %(when)s."
+msgstr "Expira em %(when)s."
+
+msgid "This link does not expire."
+msgstr "Este link não expira."
+
+msgid "This link is no longer valid. Create a new one for the client."
+msgstr "Este link não vale mais. Crie um novo para o cliente."
+
+msgid "Create a new link"
+msgstr "Criar novo link"
+
+msgid "Revoke link"
+msgstr "Revogar link"
+
+msgid "No approval link yet."
+msgstr "Ainda não há link de aprovação."
+
+msgid "Create approval link"
+msgstr "Criar link de aprovação"
+
+msgid "Past links"
+msgstr "Links anteriores"
+
+msgid "By"
+msgstr "Por"
+
+msgid ""
+"This client already has an active link. Copy it, or create a new one to "
+"replace it."
+msgstr ""
+"Este cliente já tem um link de aprovação ativo. Copie-o ou crie um novo para"
+" substituí-lo."
+
+msgid "This client has no link to revoke."
+msgstr "Este cliente não tem link para revogar."
+
+msgid "Link no longer valid"
+msgstr "Link não é mais válido"
+
+msgid "This link is no longer valid."
+msgstr "Este link não é mais válido."
+
+msgid "Please ask your agency for a new one."
+msgstr "Peça à sua agência um novo link."
+
+msgid "Too many visits"
+msgstr "Muitos acessos"
+
+msgid "Too many visits."
+msgstr "Muitos acessos."
+
+msgid "Try again in a few minutes."
+msgstr "Tente novamente em alguns minutos."
+
+msgid "Your review page is being prepared."
+msgstr "Sua página de revisão está sendo preparada."
+
+msgid "Your agency will send you a new link when it is ready."
+msgstr "Sua agência enviará um novo link quando ela estiver pronta."
+
+msgid "Access log"
+msgstr "Registro de acessos"
+
+msgid ""
+"Each opening of an approval link: when, from which address and browser, and "
+"the name typed on the page, when one was given."
+msgstr ""
+"Cada abertura de um link de aprovação: quando, de qual endereço e navegador,"
+" e o nome digitado na página, quando foi informado."
+
+msgid "Date and time"
+msgstr "Data e hora"
+
+msgid "IP address"
+msgstr "Endereço IP"
+
+msgid "Device and browser"
+msgstr "Dispositivo e navegador"
+
+msgid "Typed name"
+msgstr "Nome digitado"
+
+msgid "No one has opened a link yet."
+msgstr "Ninguém abriu um link ainda."
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+msgid "Type your name to record the decision."
+msgstr "Digite seu nome para registrar a decisão."
+
+msgid "No post is waiting for you. New posts will appear here."
+msgstr "Nenhuma publicação aguarda você. As novas aparecerão aqui."
+
+msgid "No approved posts yet."
+msgstr "Nenhuma publicação aprovada ainda."
+
+msgid "Waiting"
+msgstr "Aguardando"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Posts"
+msgstr "Publicações"
+
+msgid "View"
+msgstr "Visualização"
+
+msgid "All networks"
+msgstr "Todas as redes"
+
+msgid "Open the media"
+msgstr "Abrir a mídia"
+
+msgid "Message (required when requesting an adjustment)"
+msgstr "Mensagem (obrigatória ao pedir ajuste)"
+
+msgid "Request adjustment"
+msgstr "Pedir ajuste"
+
+msgid "Sign in to review your posts."
+msgstr "Entre para revisar suas publicações."
+
+msgid "Your agency asked you to sign in to approve posts."
+msgstr "Sua agência pediu que você entrasse para aprovar publicações."
+
+msgid "This post is not available."
+msgstr "Esta publicação não está disponível."
+
+msgid "Type your name and choose approve or request changes."
+msgstr "Digite seu nome e escolha aprovar ou pedir ajustes."
+
+msgid "1 post is waiting for you."
+msgstr "1 publicação aguarda você."
+
+msgid "%(count)s posts are waiting for you."
+msgstr "%(count)s publicações aguardam você."
+
+#: web/templates:0
+msgid "Chat"
+msgstr "Conversa"
+
+#: web/templates:0
+msgid "Write a message"
+msgstr "Escreva uma mensagem"
+
+#: web/templates:0
+msgid "Send message"
+msgstr "Enviar mensagem"
+
+#: web/templates:0
+msgid "No messages yet."
+msgstr "Ainda não há mensagens."
+
+#: web/templates:0
+msgid "via link"
+msgstr "pelo link"
+
+#: web/templates:0
+msgid "Write a message for the team"
+msgstr "Escreva uma mensagem para a equipe"
+
+#: web/templates:0
+msgid "Write a message for the client"
+msgstr "Escreva uma mensagem para o cliente"
+
+#: web/templates:0
+msgid ""
+"The post chat. The client sees these messages. Internal notes are on the "
+"Status tab."
+msgstr ""
+"Conversa da peça. O cliente vê estas mensagens. As notas internas ficam na "
+"aba Status."
+
+#: web/templates:0
+msgid "Type your name to send a message."
+msgstr "Digite seu nome para enviar a mensagem."
+
+#: web/templates:0
+msgid "Message sent."
+msgstr "Mensagem enviada."
+
+#: web/templates:0
+msgid "Grid"
+msgstr "Grade"
+
+#: web/templates:0
+msgid "Post"
+msgstr "Post"
+
+#: web/templates:0
+msgid "Waiting for the client"
+msgstr "Aprovação"
+
+#: web/templates:0
+msgid "Adjustment requested"
+msgstr "Ajuste solicitado"
+
+#: web/templates:0
+msgid "Adjustment requested:"
+msgstr "Ajuste solicitado:"
+
+#: web/templates:0
+msgid "No post is waiting for the client."
+msgstr "Nenhum post aguarda o cliente."
+
+#: web/templates:0
+msgid "No adjustment has been requested."
+msgstr "Nenhum ajuste foi solicitado."
+
+#: web/templates:0
+msgid "No approved post yet."
+msgstr "Ainda não há posts aprovados."
+
+#: web/templates:0
+msgid "No posts in these columns yet."
+msgstr "Ainda não há posts nestas colunas."
+
+#: web/templates:0
+msgid "Links for clients"
+msgstr "Links para clientes"
+
+#: web/templates:0
+msgid "Link copied"
+msgstr "Link copiado"
+
+#: web/templates:0
+msgid "No link"
+msgstr "Sem link"
+
+#: web/templates:0
+msgid "Link active"
+msgstr "Link ativo"
+
+#: web/templates:0
+msgid "Link expired"
+msgstr "Link expirado"
+
+#: web/templates:0
+msgid "Manage on the client record"
+msgstr "Gerenciar na ficha do cliente"
+
+#: web/templates:0
+msgid "No client yet."
+msgstr "Nenhum cliente ainda."

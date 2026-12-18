@@ -18,6 +18,8 @@ urlpatterns = [
     path("<uuid:pk>/approve-by-hand/", views.ContentManualApprovalView.as_view(), name="content_manual_approval"),
     path("<uuid:pk>/planned-date/", views.ContentRescheduleView.as_view(), name="content_reschedule"),
     path("<uuid:pk>/comment/", views.ContentCommentView.as_view(), name="content_comment"),
+    path("<uuid:pk>/chat/", views.ContentChatView.as_view(), name="content_chat"),
+    path("<uuid:pk>/chat/thread/", views.ContentChatThreadView.as_view(), name="content_chat_thread"),
     path("<uuid:pk>/comment/<uuid:comment_pk>/edit/", views.ContentCommentEditView.as_view(),
          name="content_comment_edit"),
     path("<uuid:pk>/comment/<uuid:comment_pk>/delete/", views.ContentCommentDeleteView.as_view(),

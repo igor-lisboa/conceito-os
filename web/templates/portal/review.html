@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Review" %} · {{ organization.name }}{% endblock %}
+
+{% block content %}
+  <section class="review-page" aria-labelledby="review-title">
+    <header class="review-head">
+      <h1 id="review-title">{{ organization.name }}</h1>
+      <p>{% if page.waiting_count == 1 %}{% trans "1 post is waiting for you." %}{% else %}{% blocktrans with count=page.waiting_count %}{{ count }} posts are waiting for you.{% endblocktrans %}{% endif %}</p>
+    </header>
+
+    {% if page.failed.message %}<p class="message message-error" role="alert">{{ page.failed.message }}</p>{% endif %}
+
+    <nav class="review-tabs" aria-label="{% trans 'Posts' %}">
+      <a href="?tab=waiting&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "waiting" %} aria-current="page"{% endif %}>{% trans "Waiting" %} ({{ page.waiting_count }})</a>
+      <a href="?tab=approved&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "approved" %} aria-current="page"{% endif %}>{% trans "Approved" %}</a>
+    </nav>
+
+    <div class="review-tools">
+      <nav class="review-view" aria-label="{% trans 'View' %}">
+        <a href="?tab={{ page.tab }}&amp;view=list{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.view == "list" %} aria-current="page"{% endif %}>{% trans "List" %}</a>
+        <a href="?tab={{ page.tab }}&amp;view=calendar{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.view == "calendar" %} aria-current="page"{% endif %}>{% trans "Calendar" %}</a>
+      </nav>
+      <nav class="review-networks" aria-label="{% trans 'Network' %}">
+        <a class="chip{% if not page.network %} is-active{% endif %}" href="?tab={{ page.tab }}&amp;view={{ page.view }}">{% trans "All networks" %}</a>
+        {% for n in page.networks %}
+          <a class="chip{% if n.active %} is-active{% endif %}" href="?tab={{ page.tab }}&amp;view={{ page.view }}&amp;network={{ n.value }}">{{ n.label }}</a>
+        {% endfor %}
+        {% if page.network %}<a class="button button-secondary" href="?tab={{ page.tab }}&amp;view={{ page.view }}">{% trans "Clear filters" %}</a>{% endif %}
+      </nav>
+    </div>
+
+    {% if page.view == "calendar" %}
+      {% for label, items in page.groups %}
+        <h2 class="review-day">{{ label }}</h2>
+        {% for item in items %}{% include "portal/review_item.html" %}{% endfor %}
+      {% empty %}
+        {% include "portal/review_empty.html" %}
+      {% endfor %}
+    {% else %}
+      {% for item in page.items %}{% include "portal/review_item.html" %}{% empty %}{% include "portal/review_empty.html" %}{% endfor %}
+    {% endif %}
+  </section>
+  <script>
+    (function () {
+      // POR-016: the browser remembers the name typed on a link page.
+      var inputs = document.querySelectorAll('.review-name');
+      if (!inputs.length) { return; }
+      var key = 'approval-link-name';
+      inputs.forEach(function (input) {
+        if (!input.value) { input.value = localStorage.getItem(key) || ''; }
+        input.form.addEventListener('submit', function () {
+          if (input.value) { localStorage.setItem(key, input.value); }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

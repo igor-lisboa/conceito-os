@@ -1,0 +1,6 @@
+{% load i18n %}
+{% if page.tab == "waiting" %}
+  <p class="card review-empty">{% trans "No post is waiting for you. New posts will appear here." %}</p>
+{% else %}
+  <p class="card review-empty">{% trans "No approved posts yet." %}</p>
+{% endif %}

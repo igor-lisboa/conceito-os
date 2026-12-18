@@ -102,6 +102,8 @@ class Approval:
     actor_user_id: int | None
     method: str = ApprovalMethod.PORTAL.value
     recorded_by_user_id: object = None  # the team member, for a manual approval
+    # Who decided through an approval link (POR-017): typed name, address, browser and the link. None otherwise.
+    evidence: object = None
 
 
 # How many client approvals a version needs (PRO-007, CLI-010). "any": one person of the client
@@ -490,13 +492,16 @@ class Content:
         """
         number = self.latest_version.number
         counting = set()
-        for approval in self.approvals:
+        for index, approval in enumerate(self.approvals):
             if approval.stage != ApprovalStage.CLIENT or approval.version_number != number:
                 continue
             if approval.decision == ApprovalDecision.APPROVAL_REMOVED:
                 counting = set()
             elif approval.decision == ApprovalDecision.APPROVED and approval.actor_user_id is not None:
                 counting.add(approval.actor_user_id)
+            elif approval.decision == ApprovalDecision.APPROVED and approval.method == ApprovalMethod.LINK.value:
+                # An approval through a link has no account; each one counts once, by its place in the history.
+                counting.add(("link", index))
         return counting
 
     def remove_client_approval(self, *, reason, actor_user_id):
@@ -516,24 +521,30 @@ class Content:
         if self.state in (ContentState.APPROVED, ContentState.CLIENT_REVIEW, ContentState.FAILED):
             self._change_state(ContentState.INTERNAL_REVIEW, comment=reason.strip())
 
-    def decide_client(self, *, approve, comment, actor_user_id, policy=None):
+    def decide_client(self, *, approve, comment, actor_user_id, policy=None, evidence=None):
         """One person of the client approves or asks for changes.
 
         A request for changes from anyone sends the piece back to production at once. An approval
         counts once per person; the piece is approved when enough people have approved the current
-        version (the policy), and waits for the others until then.
+        version (the policy), and waits for the others until then. A decision through an approval
+        link (`evidence` given, POR-015 to POR-017) has no account and is recorded as method `link`.
         """
         if self.state != ContentState.CLIENT_REVIEW:
             raise DomainError("This content is not waiting for your approval.")
+        method = ApprovalMethod.LINK.value if evidence is not None else ApprovalMethod.PORTAL.value
         if not approve:
             _require_text(comment, "Explain the changes you need.")
-            self._record_approval(ApprovalStage.CLIENT, approve, comment, actor_user_id)
+            self._record_approval(
+                ApprovalStage.CLIENT, approve, comment, actor_user_id, method=method, evidence=evidence
+            )
             self._change_state(ContentState.CHANGES_REQUESTED, comment=comment)
             return
 
         if actor_user_id is not None and actor_user_id in self.client_approvers():
             raise DomainError("You already approved this version.")
-        self._record_approval(ApprovalStage.CLIENT, approve, comment, actor_user_id)
+        self._record_approval(
+            ApprovalStage.CLIENT, approve, comment, actor_user_id, method=method, evidence=evidence
+        )
         policy = policy or ClientApprovalPolicy()
         approvers = len(self.client_approvers())
         needed = policy.approvals_needed()
@@ -634,7 +645,8 @@ class Content:
         )
 
     def _record_approval(
-        self, stage, approve, comment, actor_user_id, *, method=ApprovalMethod.PORTAL.value, recorded_by_user_id=None
+        self, stage, approve, comment, actor_user_id, *, method=ApprovalMethod.PORTAL.value,
+        recorded_by_user_id=None, evidence=None,
     ):
         decision = ApprovalDecision.APPROVED if approve else ApprovalDecision.CHANGES_REQUESTED
         approval = Approval(
@@ -645,6 +657,7 @@ class Content:
             actor_user_id=actor_user_id,
             method=method,
             recorded_by_user_id=recorded_by_user_id,
+            evidence=evidence,
         )
         self.approvals.append(approval)
         self._emit(

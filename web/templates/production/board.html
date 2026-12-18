@@ -19,7 +19,16 @@
     {% for column in board_columns %}
       <section class="column" data-column-id="{{ column.pk }}" data-kind="{{ column.kind }}" aria-labelledby="col-{{ column.pk }}">
         <h2 id="col-{{ column.pk }}">{{ column.label }} <small>{% with n=column.items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></h2>
-        {% for item in column.items %}{% include "production/board_card.html" %}{% empty %}<p><small>{% trans "Empty" %}</small></p>{% endfor %}
+        {% if column.folders is not None %}
+          {% for folder in column.folders %}
+            <details class="month-folder"{% if folder.open %} open{% endif %}>
+              <summary>{% if folder.month %}{{ folder.month|date:"F Y" }}{% else %}{% trans "N/D" %}{% endif %} <small>{% with n=folder.items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></summary>
+              {% for item in folder.items %}{% include "production/board_card.html" %}{% endfor %}
+            </details>
+          {% empty %}<p><small>{% trans "Empty" %}</small></p>{% endfor %}
+        {% else %}
+          {% for item in column.items %}{% include "production/board_card.html" %}{% empty %}<p><small>{% trans "Empty" %}</small></p>{% endfor %}
+        {% endif %}
       </section>
     {% endfor %}
     {% if unset_items %}

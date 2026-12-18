@@ -26,7 +26,7 @@ from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
-from apps.core.timezones import company_today
+from apps.core.timezones import company_today, company_zone
 from apps.tasks.queries import visible_tasks
 
 from .board import client_approver_choices, drop_targets
@@ -103,8 +103,12 @@ class PlanningFilterForm(forms.Form):
     assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False)
     state = forms.ChoiceField(label=_("State"), choices=[], required=False)
     campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False)
+    # The board filters by the month of the post date (PRO-033, DLV-036); the calendar has its own month.
+    month = forms.CharField(
+        label=_("Month"), required=False, max_length=7, widget=forms.TextInput(attrs={"type": "month"})
+    )
 
-    def __init__(self, *args, membership, show_state=False, **kwargs):
+    def __init__(self, *args, membership, show_state=False, show_month=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = visible_clients(membership)
         from apps.production.forms import _visible_campaigns
@@ -119,16 +123,33 @@ class PlanningFilterForm(forms.Form):
             self.fields["state"].choices = [("", _("All"))] + translated_choices(ContentState)
         else:
             del self.fields["state"]
+        if not show_month:
+            del self.fields["month"]
+        self.company_zone = company_zone(membership.organization)
 
     @property
     def active(self):
         """True when any filter is set, so the filter panel opens (NAV-014)."""
         return any(self.data.get(name) for name in self.fields)
 
+    def clean_month(self):
+        text = self.cleaned_data.get("month", "")
+        if not text:
+            return None
+        month = _month_start(text)
+        if month is None:
+            raise forms.ValidationError(_("Enter a month as YYYY-MM."))
+        return month
+
     def apply(self, queryset):
         if not self.is_valid():
             return queryset
         values = self.cleaned_data
+        if values.get("month"):
+            month = values["month"]
+            start = dt.datetime.combine(month, dt.time.min, tzinfo=self.company_zone)
+            end = dt.datetime.combine(_shift_month(month, 1), dt.time.min, tzinfo=self.company_zone)
+            queryset = queryset.filter(planned_for__gte=start, planned_for__lt=end)
         if values.get("client"):
             queryset = queryset.filter(client=values["client"])
         if values.get("network"):
@@ -256,6 +277,35 @@ APPROVED_LIKE_STATES = {ContentState.APPROVED.value, ContentState.SCHEDULED.valu
                         ContentState.PUBLISHED.value}
 
 
+# Columns whose cards are grouped in month folders by their date (PRO-032).
+FOLDED_BY_MONTH = {ColumnKind.SCHEDULED: "scheduled_for", ColumnKind.PUBLISHED: "published_at"}
+
+
+def _month_folders(items, kind, organization, today):
+    """Group a Programado or Publicado column by month of its scheduled or publication date (PRO-032).
+
+    Returns None for every other column. The current month and later months open; older months close
+    (Claude's call G-67, PRO-032 says only "older months are closed"). A card with no date goes to a
+    folder with month None, shown as N/D, and stays open.
+    """
+    field = FOLDED_BY_MONTH.get(kind)
+    if field is None:
+        return None
+    zone = company_zone(organization)
+    buckets = defaultdict(list)
+    for item in items:
+        moment = getattr(item, field)
+        key = moment.astimezone(zone).date().replace(day=1) if moment else None
+        buckets[key].append(item)
+    current = today.replace(day=1)
+    dated = sorted(key for key in buckets if key is not None)
+    keys = dated + ([None] if None in buckets else [])
+    return [
+        {"month": key, "items": buckets[key], "open": key is None or key >= current}
+        for key in keys
+    ]
+
+
 class ContentBoardView(CapabilityRequiredMixin, TemplateView):
     """The production board: one column per board column (DLV-034), cards in each. Cards drag between columns."""
 
@@ -266,7 +316,7 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
         actor = actor_for(membership)
-        filters = PlanningFilterForm(self.request.GET or None, membership=membership)
+        filters = PlanningFilterForm(self.request.GET or None, membership=membership, show_month=True)
         items = list(filters.apply(
             visible_content(actor).select_related("client").prefetch_related("assignees", "networks")
         ))
@@ -305,10 +355,12 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
                 placed[item.column_id].append(item)
             else:
                 unset.append(item)
+        today = company_today(membership.organization)
         context["filters"] = filters
         context["board_columns"] = [
             {"pk": column.pk, "label": column_label(column), "kind": kinds[column.pk].value,
-             "items": placed[column.pk]}
+             "items": placed[column.pk],
+             "folders": _month_folders(placed[column.pk], kinds[column.pk], membership.organization, today)}
             for column in columns
         ]
         context["unset_items"] = unset

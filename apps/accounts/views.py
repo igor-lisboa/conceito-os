@@ -19,7 +19,7 @@ from django.views.i18n import set_language
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.core.exceptions import DomainError
-from apps.core.http import run_action
+from apps.core.http import client_address, run_action
 
 from . import activation, emails, mfa_views, team, throttle
 from .admin_view import (
@@ -71,9 +71,7 @@ class ThrottledLoginView(auth_views.LoginView):
 
 
 def _client_address(request):
-    # Behind Vercel the first address in X-Forwarded-For is the client's.
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+    return client_address(request)
 
 
 class TeamListView(CapabilityRequiredMixin, ListView):

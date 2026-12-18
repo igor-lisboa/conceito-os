@@ -1,0 +1,9 @@
+{% load i18n %}
+<article class="card approval-card">
+  <header class="approval-card-head">
+    <time>{{ item.day_label }}</time>
+    <span>{{ item.client.name }}</span>
+  </header>
+  <h3 class="approval-card-title"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></h3>
+  {% if item.adjustment %}<p class="approval-adjustment"><strong>{% trans "Adjustment requested:" %}</strong> {{ item.adjustment|linebreaksbr }}</p>{% endif %}
+</article>

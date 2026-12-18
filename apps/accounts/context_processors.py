@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.utils import timezone
 
 from apps.accounts.roles import Role
@@ -44,3 +45,8 @@ def support_whatsapp(request):
     if membership is None or membership.role == Role.CLIENT or not digits:
         return {"support_whatsapp_url": ""}
     return {"support_whatsapp_url": f"https://wa.me/{digits}"}
+
+
+def realtime_polling(request):
+    """The refresh interval for the chats, in seconds; 0 means no polling (DLV-046, G-12)."""
+    return {"realtime_poll_seconds": settings.REALTIME_POLL_SECONDS}

@@ -6,7 +6,7 @@ from django.urls import reverse
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.testing import make_membership, make_organization, make_owner
-from apps.production.models import ContentItem
+from apps.production.models import ContentItem, ContentVersion
 
 
 class VersionCompareTests(TestCase):
@@ -100,3 +100,26 @@ class VersionCompareTests(TestCase):
         self.client.force_login(self.owner.user)
 
         self.assertContains(self.client.get(reverse("content_detail", args=[self.piece.pk])), "Compare versions")
+
+    def test_title_format_and_networks_are_compared_with_their_labels(self):
+        # DLV-037: versions keep title, format and networks (G-51), so the compare page shows them too.
+        for number, title, content_format, networks in (
+            (2, "Post da semana", "static", "instagram"),
+            (3, "Título novo", "reels", "instagram,tiktok"),
+        ):
+            ContentVersion.objects.create(
+                organization=self.agency, content=self.piece, number=number, title=title,
+                content_format=content_format, networks=networks, caption="Legenda 1",
+            )
+
+        response = self.client.get(reverse("content_compare", args=[self.piece.pk]))
+
+        rows = {row["label"]: row for row in response.context["rows"]}
+        self.assertTrue(rows["Title"]["changed"])
+        self.assertTrue(rows["Format"]["changed"])
+        self.assertTrue(rows["Networks"]["changed"])
+        self.assertFalse(rows["Caption"]["changed"])
+        self.assertEqual(rows["Format"]["left"], "Static")
+        self.assertEqual(rows["Format"]["right"], "Reels")
+        self.assertEqual(rows["Networks"]["left"], "Instagram")
+        self.assertEqual(rows["Networks"]["right"], "Instagram, TikTok")

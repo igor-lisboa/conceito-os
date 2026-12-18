@@ -36,3 +36,12 @@ def run_action(request, action, success_message=None):
     if success_message:
         messages.success(request, gettext(success_message))
     return True
+
+
+def client_address(request):
+    """The network address of the person making the request.
+
+    Behind Vercel the first address in X-Forwarded-For is the client's (SEC-008, SEC-022).
+    """
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")

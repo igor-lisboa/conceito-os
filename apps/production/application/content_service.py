@@ -250,11 +250,22 @@ class ContentService:
             ),
         )
 
-    def decide_client(self, actor, content_id, *, approve, comment=""):
+    def decide_client(self, actor, content_id, *, approve, comment="", evidence=None):
+        """A client's decision. `evidence` is given only for a decision through an approval link (POR-015 to POR-017).
+
+        A link decision needs the typed name, and counts as the one approval the link allows: the rule is
+        fixed at one approval when approval without login is on (D-61), so the client's own rule is not read.
+        """
         require_capability(actor, Capability.CLIENT_APPROVE)
         content = self._load(actor, content_id)
-        # The rule and the number of people who can approve are read now, at the decision (PRO-007).
-        policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
+        if evidence is not None:
+            if not (evidence.get("typed_name") or "").strip():
+                raise DomainError("Type your name to record the decision.")
+            policy = ClientApprovalPolicy()
+        else:
+            # The rule and the number of people who can approve are read now, at the decision (PRO-007).
+            policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
+            policy = policy or ClientApprovalPolicy()
         return self._change(
             actor,
             content_id,
@@ -262,7 +273,8 @@ class ContentService:
                 approve=approve,
                 comment=comment,
                 actor_user_id=actor.user_id,
-                policy=policy or ClientApprovalPolicy(),
+                policy=policy,
+                evidence=evidence,
             ),
         )
 

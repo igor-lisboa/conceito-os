@@ -147,6 +147,13 @@ class Approval(UUIDModel):
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # Evidence of a decision through an approval link (POR-017, SEC-021). Kept with the approval.
+    approval_link = models.ForeignKey(
+        "portal.ApprovalLink", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    typed_name = models.CharField(max_length=160, blank=True, default="")
+    ip_address = models.CharField(max_length=45, blank=True, default="")
+    user_agent = models.CharField(max_length=300, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -172,6 +179,13 @@ class ApprovalView(UUIDModel):
         ordering = ["created_at", "id"]
 
 
+class CommentKind(models.TextChoices):
+    # Internal notes: team only, never in the portal or on the link (D-63, PRO-050).
+    NOTE = "note", "Internal note"
+    # The post chat (D-63, POR-024): client and team both write; the client sees it.
+    CHAT = "chat", "Chat"
+
+
 class Comment(SoftDeleteModel):
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     content = models.ForeignKey("production.ContentItem", on_delete=models.CASCADE, related_name="comments")
@@ -180,6 +194,13 @@ class Comment(SoftDeleteModel):
     created_at = models.DateTimeField(auto_now_add=True)
     # Set when the author edits the comment, so readers can see it changed (TD-S13, PROPOSAL).
     edited_at = models.DateTimeField(null=True, blank=True)
+    kind = models.CharField(max_length=10, choices=CommentKind.choices, default=CommentKind.NOTE)
+    # A chat message written through an approval link has no account: the typed name and the link are kept
+    # instead, and it is shown with the label "via link" (POR-025).
+    typed_name = models.CharField(max_length=160, blank=True, default="")
+    approval_link = models.ForeignKey(
+        "portal.ApprovalLink", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+    )
 
     class Meta:
         ordering = ["created_at", "id"]

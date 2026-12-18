@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.accounts.views import set_website_language
+from apps.portal.link_views import LinkChatThreadView, LinkChatView, LinkDecideView, LinkReviewView
+from apps.production.approvals_page import ApprovalsView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -11,7 +13,14 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("clients/", include("apps.clients.urls")),
     path("content/", include("apps.production.urls")),
+    path("approvals/", ApprovalsView.as_view(), name="team_approvals"),
     path("portal/", include("apps.portal.urls")),
+    # The approval link page: no sign-in, the token is the access (POR-018, DLV-041).
+    path("review/<str:token>/", LinkReviewView.as_view(), name="approval_link_page"),
+    path("review/<str:token>/decide/<uuid:pk>/", LinkDecideView.as_view(), name="approval_link_decide"),
+    path("review/<str:token>/chat/<uuid:pk>/", LinkChatView.as_view(), name="approval_link_chat"),
+    path("review/<str:token>/chat/<uuid:pk>/thread/", LinkChatThreadView.as_view(),
+         name="approval_link_chat_thread"),
     path("notifications/", include("apps.notifications.urls")),
     path("crm/", include("apps.crm.urls")),
     path("reports/", include("apps.reports.urls")),
