@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "New task" %} · MídiaOS{% endblock %}
+{% block title %}{% if object %}{% trans "Edit task" %}{% else %}{% trans "New task" %}{% endif %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header form-page-header"><div><h1>{% trans "New task" %}</h1></div></div>
+  <div class="page-header form-page-header"><div><h1>{% if object %}{% trans "Edit task" %}{% else %}{% trans "New task" %}{% endif %}</h1></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
     {{ form.as_p }}

@@ -7,10 +7,13 @@ never tells someone about a piece they cannot open. An address that is not a mem
 
 import re
 
+from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
+from apps.accounts.roles import Role
 from apps.core.actors import actor_for
 from apps.notifications.adapters import DjangoNotifier
 
@@ -99,7 +102,89 @@ def add_chat_message(content, body, *, author=None, typed_name="", approval_link
         author_name = comment.typed_name
         author_id = None
     _notify_mentions(content, author_id, author_name, mentioned_emails(body), event_key=f"mention:{comment.pk}")
+    _notify_chat(content, author, body, comment)
     return comment
+
+
+def _chat_recipients(content, author, emails):
+    """Who hears about a new post-chat message (NTF-014).
+
+    A client person's message goes to the post's assignees and the client's account managers. A team
+    member's message goes to the client people with access to the brand. The author and anyone already
+    told by a mention in the same message are left out; only people who can open the post get it (NTF-004).
+    """
+    author_membership = Membership.objects.filter(organization_id=content.organization_id, user=author).first()
+    if author_membership is None:
+        return [], None
+    if author_membership.role == Role.CLIENT.value:
+        candidates = Membership.objects.filter(
+            Q(user_id__in=content.assignees.values("pk"))
+            | Q(role=Role.ACCOUNT_MANAGER.value, client_accesses__client_id=content.client_id),
+            organization_id=content.organization_id,
+        )
+        url_name = "content_detail"
+    else:
+        candidates = Membership.objects.filter(
+            organization_id=content.organization_id,
+            role=Role.CLIENT.value,
+            client_accesses__client_id=content.client_id,
+        )
+        url_name = "portal_detail"
+    recipients = [
+        membership.user
+        for membership in candidates.select_related("user").distinct()
+        if membership.user_id != author.pk
+        and (membership.user.email or "").lower() not in emails
+        and visible_content(actor_for(membership)).filter(pk=content.pk).exists()
+    ]
+    return recipients, url_name
+
+
+def _notify_chat(content, author, body, comment):
+    """Tell the other side about the message (NTF-014). Chat email is limited by the notifier (NTF-015).
+
+    A message written through an approval link has no account and notifies nobody (it is seen on the link page).
+    """
+    if author is None:
+        return
+    recipients, url_name = _chat_recipients(content, author, mentioned_emails(body))
+    if not recipients:
+        return
+    DjangoNotifier().notify_users(
+        users=recipients,
+        kind="chat_message",
+        organization_id=content.organization_id,
+        content_id=content.pk,
+        url=reverse(url_name, args=[content.pk]),
+        title=content.title,
+        actor_user_id=author.pk,
+        event_key=f"chat:{comment.pk}",
+        extra={
+            "author": author.get_full_name() or author.email,
+            "client": content.client.name,
+        },
+        thread_key=f"chat:{content.pk}",
+    )
+
+
+def mark_post_messages(messages, user, content, side="portal"):
+    """Give each post-chat message its author's own controls on this side (POR-024).
+
+    The portal and the team's Feedbacks tab each have their own routes; both allow only the author.
+    """
+    from django.urls import reverse
+
+    edit_name, delete_name = (
+        ("content_comment_edit", "content_comment_delete") if side == "team"
+        else ("portal_chat_edit", "portal_chat_delete")
+    )
+    marked = list(messages)
+    for message in marked:
+        message.can_manage = bool(user.is_authenticated and message.author_id and message.author_id == user.pk)
+        if message.can_manage:
+            message.edit_url = reverse(edit_name, args=[content.pk, message.pk])
+            message.delete_url = reverse(delete_name, args=[content.pk, message.pk])
+    return marked
 
 
 def chat_messages(content):

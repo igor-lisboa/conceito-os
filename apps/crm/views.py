@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
@@ -6,12 +7,15 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
-from apps.accounts.permissions import Capability
-from apps.core.http import run_action
+from apps.accounts.permissions import Capability, has_capability
+from apps.core.exceptions import DomainError
+from apps.core.http import run_action, translated_message
 
 from .anonymize import anonymize_lead
+from .conversion import convert_lead
 from .forms import LeadForm, ProposalForm
-from .models import Lead, LeadStage, Proposal, ProposalStatus
+from .models import Lead, LeadMove, LeadStage, Proposal, ProposalStatus
+from .moves import move_lead
 
 
 class LeadBoardView(CapabilityRequiredMixin, ListView):
@@ -31,6 +35,7 @@ class LeadBoardView(CapabilityRequiredMixin, ListView):
             (stage, [lead for lead in leads if lead.stage == stage.value]) for stage in LeadStage
         ]
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
+        context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         return context
 
 
@@ -59,7 +64,29 @@ class LeadDetailView(CapabilityRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
+        context["moves"] = self.object.moves.select_related("moved_by")
+        context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         return context
+
+
+class LeadConvertView(CapabilityRequiredMixin, View):
+    """Create a client from a lead in the Contract signed column, and start its onboarding (CRM-008)."""
+
+    required_capability = Capability.MANAGE_CRM
+
+    def post(self, request, pk):
+        membership = request.membership
+        lead = Lead.objects.filter(organization=membership.organization, pk=pk).first()
+        if lead is None:
+            raise Http404("Not found.")
+        result = {}
+
+        def action():
+            result["client"] = convert_lead(membership, lead)
+
+        if run_action(request, action, "Client created from the lead."):
+            return redirect(reverse("client_detail", args=[result["client"].pk]))
+        return redirect(reverse("lead_detail", args=[lead.pk]))
 
 
 class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
@@ -85,8 +112,19 @@ class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
         return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
+        previous = form.initial.get("stage")
+        response = super().form_valid(form)
+        if previous and previous != self.object.stage:
+            # A stage change made in the form is a move too (CRM-016).
+            LeadMove.objects.create(
+                organization_id=self.object.organization_id,
+                lead=self.object,
+                from_stage=previous,
+                to_stage=self.object.stage,
+                moved_by=self.request.user,
+            )
         messages.success(self.request, gettext("Lead saved."))
-        return super().form_valid(form)
+        return response
 
     def get_success_url(self):
         return reverse("lead_detail", args=[self.object.pk])
@@ -109,18 +147,25 @@ class LeadAnonymizeView(CapabilityRequiredMixin, View):
 
 
 class LeadStageView(CapabilityRequiredMixin, View):
+    """Move a lead to another column (CRM-015, CRM-016). The board's drag sends JSON; the form works without it."""
+
     required_capability = Capability.MANAGE_CRM
     http_method_names = ["post"]
 
     def post(self, request, pk):
         lead = get_object_or_404(Lead, pk=pk, organization=request.membership.organization)
         stage = request.POST.get("stage", "")
-        if stage not in LeadStage.values():
-            messages.error(request, gettext("Unknown stage."))
-        else:
-            lead.stage = stage
-            lead.save(update_fields=["stage", "updated_at"])
-            messages.success(request, gettext("Stage updated."))
+        wants_json = request.headers.get("X-Requested-With") == "fetch"
+        try:
+            move_lead(request.membership, lead, stage)
+        except DomainError as error:
+            if wants_json:
+                return JsonResponse({"ok": False, "message": translated_message(error)}, status=400)
+            messages.error(request, translated_message(error))
+            return redirect("lead_board")
+        if wants_json:
+            return JsonResponse({"ok": True, "stage": lead.stage, "message": gettext("Lead moved.")})
+        messages.success(request, gettext("Stage updated."))
         return redirect("lead_board")
 
 

@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if approval_progress %}
+  <p class="approval-progress">
+    {% blocktrans with approved=approval_progress.approved needed=approval_progress.needed %}{{ approved }} of {{ needed }} approvals so far for this version.{% endblocktrans %}
+    {% if approval_progress.mine %}{% trans "You already approved this version." %}{% endif %}
+  </p>
+{% endif %}

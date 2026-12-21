@@ -645,6 +645,313 @@ NEW.update({
 })
 
 
+# Calendar views, day pop-up and filters (DLV-051, DLV-052, CAL-014 to CAL-019)
+NEW.update({
+    "Periods": "Períodos",
+    "Week": "Semana",
+    "Five days": "Cinco dias",
+    "More filters": "Mais filtros",
+    "Nothing scheduled.": "Nada agendado.",
+    "Nothing scheduled in this period.": "Nada agendado neste período.",
+    "Posts of the day": "Posts do dia",
+    "Close": "Fechar",
+    "+%(count)s more": "+%(count)s a mais",
+    "The calendar shows pieces with a planned or scheduled date. Each entry shows its status.": "O calendário mostra posts com data planejada ou programada. Cada item mostra o seu status.",
+    "Scheduled and planned content, days view": "Conteúdo programado e planejado, visão de dias",
+})
+
+
+# Accessible names for data tables (TD-36, DLV-082)
+NEW.update({
+    "Team members": "Membros da equipe",
+    "Removed people": "Pessoas removidas",
+    "Campaigns": "Campanhas",
+    "People who approve": "Pessoas que aprovam",
+    "Past approval links": "Links de aprovação anteriores",
+    "Approval link access log": "Registro de acesso ao link de aprovação",
+    "Audit log events": "Eventos do log de auditoria",
+    "Proposals": "Propostas",
+    "Notification settings": "Configurações de notificação",
+    "Results of the client": "Resultados do cliente",
+    "Approvals in this column": "Aprovações nesta coluna",
+    "Board columns": "Colunas do quadro",
+    "Removed columns": "Colunas removidas",
+    "Move history": "Histórico de movimentos",
+    "Content": "Conteúdo",
+    "Monthly report results": "Resultados do relatório mensal",
+})
+
+
+# Sign-in page for the review link (DLV-042)
+NEW.update({
+    "Sign in to review": "Entre para revisar",
+})
+
+
+# Today-first dashboard (SCR-040, DLV-053)
+NEW.update({
+    "Hello, %(name)s": "Olá, %(name)s",
+    "Today's posts": "Posts de hoje",
+    "Waiting for the client": "Aguardando o cliente",
+    "Scheduled or published this month": "Programados ou publicados neste mês",
+    "Open post": "Abrir post",
+    "No post planned for today.": "Nenhum post planejado para hoje.",
+    "My tasks today": "Minhas tarefas de hoje",
+    "No tasks due today.": "Nenhuma tarefa para hoje.",
+    "Overdue": "Atrasadas",
+    "Birthdays today": "Aniversários de hoje",
+})
+
+
+# Team agenda (DLV-050, CAL-021 to CAL-030)
+NEW.update({
+    "Edit task": "Editar tarefa",
+    "Give these tasks a date to see them in the agenda.": "Dê uma data a estas tarefas para vê-las na pauta.",
+    "No one": "Ninguém",
+    "No tasks this month": "Nenhuma tarefa neste mês",
+    "Person": "Pessoa",
+    "Tags": "Etiquetas",
+    "Tasks by person and day": "Tarefas por pessoa e dia",
+    "Tasks, month view": "Tarefas, visão mensal",
+    "By person": "Por pessoa",
+    "Everyone": "Todas",
+    "Tag": "Etiqueta",
+    "No tag": "Sem etiqueta",
+    "Notes": "Notas",
+    "Date": "Data",
+    "Task saved.": "Tarefa salva.",
+    "Done": "Feita",
+    "No date": "Sem data",
+    "Planning": "Planejamento",
+    "Art": "Arte",
+    "Capture": "Captação",
+    "Editing": "Edição",
+    "Approval": "Aprovação",
+    "Scheduling": "Programação",
+})
+
+NEW.update({
+    "{author} wrote on “{title}” for {client}.": "{author} escreveu em “{title}” para {client}.",
+    "New message in a post chat": "Nova mensagem no chat de uma peça",
+    "You were added to “{title}” for {client}.": "Você foi incluído(a) na peça “{title}”, de {client}.",
+    "I was added to a piece": "Incluído(a) em uma peça",
+    "Recorded by {by}, manual.": "Registrado por {by}, manual.",
+    "{by}, via approval link.": "{by}, pelo link de aprovação.",
+})
+
+NEW.update({
+    "General chat": "Chat geral",
+    "Send": "Enviar",
+    "The team and the client's people write here together. Internal notes are never shown.":
+        "A equipe e as pessoas do cliente escrevem aqui juntas. Notas internas nunca aparecem.",
+    "{author} wrote in the general chat for {client}.": "{author} escreveu no chat geral de {client}.",
+    "New message in a client's general chat": "Nova mensagem no chat geral de um cliente",
+    "Edit or delete": "Editar ou apagar",
+    "Edit your message": "Editar sua mensagem",
+})
+
+NEW.update({
+    "Hello! Here are the posts from %(name)s for you to review.":
+        "Olá! Estas são as peças de %(name)s para você revisar.",
+})
+
+NEW.update({
+    "Drag a card to another column, or choose a stage on the card and press Move.":
+        "Arraste um cartão para outra coluna, ou escolha uma etapa no cartão e clique em Mover.",
+    "Moved by": "Movido por",
+    "No": "Não",
+    "No moves yet.": "Nenhuma movimentação ainda.",
+    "No prospects": "Nenhum prospect",
+    "Opted out": "Optou por não receber contato",
+    "The move did not save. The card is back in its column.":
+        "A movimentação não foi salva. O cartão voltou para a coluna.",
+    "Yes. No new contact.": "Sim. Sem novo contato.",
+    "Lead moved.": "Lead movido.",
+    "Opted out (no new contact)": "Optou por não receber contato (sem novo contato)",
+    "To contact": "Entrar em contato",
+    "Cold": "Frio",
+    "Warm": "Morno",
+    "Hot": "Quente",
+    "Contract signed": "Contrato fechado",
+    "Declined": "Declinou",
+})
+
+NEW.update({
+    "Client": "Cliente",
+    "Choose a client": "Escolha um cliente",
+    "Show": "Mostrar",
+    "Checklist type": "Tipo de checklist",
+    "Onboarding": "Onboarding",
+    "Offboarding": "Offboarding",
+    "Choose a client to see its checklist.": "Escolha um cliente para ver o checklist.",
+    "The offboarding has not started for this client.": "O offboarding ainda não começou para este cliente.",
+    "The onboarding has not started for this client.": "O onboarding ainda não começou para este cliente.",
+    "Only the owner can start the offboarding.": "Somente o dono pode iniciar o offboarding.",
+    "Start offboarding": "Iniciar offboarding",
+    "Start onboarding": "Iniciar onboarding",
+    "No checklist yet.": "Ainda não há checklist.",
+    "Progress": "Progresso",
+    "N/D": "N/D",
+    "of": "de",
+    "steps": "etapas",
+    "Checklist progress": "Progresso do checklist",
+    "Show hidden steps": "Mostrar etapas ocultas",
+    "Hide hidden steps": "Ocultar etapas ocultas",
+    "hidden": "oculta",
+    "Tick": "Marcar",
+    "Untick": "Desmarcar",
+    "Done": "Feito",
+    "To do": "A fazer",
+    "Done by": "Feito por",
+    "Note": "Observação",
+    "Save note": "Salvar observação",
+    "Show this step": "Mostrar esta etapa",
+    "Hide this step": "Ocultar esta etapa",
+    "Delete step": "Excluir etapa",
+    "Delete this step? It is removed from this client only.": "Excluir esta etapa? Ela é removida somente deste cliente.",
+    "No steps in this area.": "Nenhuma etapa nesta área.",
+    "New step": "Nova etapa",
+    "Add step": "Adicionar etapa",
+    "Checklist started.": "Checklist iniciado.",
+    "Note saved.": "Observação salva.",
+    "Step hidden.": "Etapa ocultada.",
+    "Step shown.": "Etapa exibida.",
+    "Step deleted.": "Etapa excluída.",
+    "Step added.": "Etapa adicionada.",
+    "This checklist has already started.": "Este checklist já foi iniciado.",
+    "Show the step before changing it.": "Mostre a etapa antes de alterá-la.",
+    "A default step is hidden, not deleted.": "Uma etapa padrão é ocultada, não excluída.",
+    "Only default steps can be hidden.": "Só é possível ocultar etapas padrão.",
+    "The note is too long.": "A observação é longa demais.",
+    "Enter a name for the step.": "Informe um nome para a etapa.",
+    "The name is too long.": "O nome é longo demais.",
+    "Unknown area.": "Área desconhecida.",
+    "Administrative": "Administrativo",
+    "Financial": "Financeiro",
+    "Client service": "Atendimento",
+    "Operational": "Operacional",
+    "Briefing received": "Briefing recebido",
+    "Client registered": "Cliente cadastrado",
+    "Invoice (NF) data collected": "Dados da nota fiscal (NF) coletados",
+    "Fee entered in finance": "Honorário lançado no financeiro",
+    "First payment set up": "Primeiro pagamento configurado",
+    "Kickoff meeting": "Reunião de kickoff",
+    "WhatsApp group created": "Grupo de WhatsApp criado",
+    "Social network access requested": "Acesso às redes sociais solicitado",
+    "Meta Business Suite access requested": "Acesso ao Meta Business Suite solicitado",
+    "First content plan created": "Primeiro plano de conteúdo criado",
+    "Visual identity mapped": "Identidade visual mapeada",
+    "Accesses granted": "Acessos concedidos",
+    "Termination signed": "Rescisão assinada",
+    "End date set": "Data de encerramento definida",
+    "Financial items settled": "Pendências financeiras quitadas",
+    "Last invoice issued": "Última nota emitida",
+    "Closing meeting held": "Reunião de encerramento realizada",
+    "Final feedback collected": "Feedback final coletado",
+    "Social network access returned or removed": "Acesso às redes sociais devolvido ou removido",
+    "Files delivered to the client": "Arquivos entregues ao cliente",
+    "Accesses removed": "Acessos removidos",
+})
+
+NEW.update({
+    "Create client and start onboarding": "Criar cliente e iniciar onboarding",
+    "This lead is signed. Create its client to start the onboarding.": "Este lead fechou contrato. Crie o cliente para iniciar o onboarding.",
+    "Client created from the lead.": "Cliente criado a partir do lead.",
+    "Move the lead to Contract signed first.": "Mova o lead para Contrato fechado antes.",
+    "This lead already has a client.": "Este lead já tem um cliente.",
+    "An anonymized lead cannot be converted.": "Um lead anonimizado não pode ser convertido.",
+})
+
+NEW.update({
+    "Finance categories": "Categorias financeiras",
+    "Only the owner sees finance. An archived category stays on old entries and in totals.": "Só o dono vê o financeiro. Uma categoria arquivada continua nos lançamentos antigos e nos totais.",
+    "Archived": "Arquivada",
+    "Rename": "Renomear",
+    "Archive": "Arquivar",
+    "No categories yet.": "Ainda não há categorias.",
+    "Add category": "Adicionar categoria",
+    "Expense": "Despesa",
+    "Type": "Tipo",
+    "Category added.": "Categoria adicionada.",
+    "Category renamed.": "Categoria renomeada.",
+    "Category archived.": "Categoria arquivada.",
+    "Enter a name for the category.": "Informe um nome para a categoria.",
+    "Unknown category type.": "Tipo de categoria desconhecido.",
+    "A category with this name already exists.": "Já existe uma categoria com este nome.",
+    "The category does not match the type of the entry.": "A categoria não corresponde ao tipo do lançamento.",
+    "This category is archived and cannot be used for new entries.": "Esta categoria está arquivada e não pode ser usada em novos lançamentos.",
+    "Receita recorrente": "Receita recorrente",
+})
+
+NEW.update({
+    "Finance": "Financeiro",
+    "Only the owner sees finance. Amounts are in reais.": "Só o dono vê o financeiro. Valores em reais.",
+    "Categories": "Categorias",
+    "New entry": "Novo lançamento",
+    "Previous month": "Mês anterior",
+    "Next month": "Próximo mês",
+    "Totals": "Totais",
+    "Realized and forecast totals of the month": "Totais realizado e previsto do mês",
+    "Income": "Receita",
+    "Expenses": "Despesas",
+    "Profit": "Lucro",
+    "Realized": "Realizado",
+    "Forecast": "Previsto",
+    "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included.": "Realizado conta só os lançamentos pagos. Previsto conta os pagos e os pendentes, inclusive os atrasados.",
+    "Pending": "Pendente",
+    "Paid": "Paga",
+    "Entries of the month": "Lançamentos do mês",
+    "Description": "Descrição",
+    "Category": "Categoria",
+    "Amount (R$)": "Valor (R$)",
+    "Actions": "Ações",
+    "Save status": "Salvar situação",
+    "No client": "Sem cliente",
+    "Delete this entry? It stays in the records as deleted.": "Excluir este lançamento? Ele continua registrado como excluído.",
+    "No entries this month": "Nenhum lançamento neste mês",
+    "Edit entry": "Editar lançamento",
+    "Save entry": "Salvar lançamento",
+    "Paid on": "Pago em",
+    "Leave empty to use today": "Deixe vazio para usar hoje",
+    "For example 1.234,56": "Por exemplo 1.234,56",
+    "Month": "Mês",
+    "Entry saved.": "Lançamento salvo.",
+    "Entry deleted.": "Lançamento excluído.",
+    "Status saved.": "Situação salva.",
+    "Enter a description.": "Informe uma descrição.",
+    "The description is too long.": "A descrição é longa demais.",
+    "The notes are too long.": "As observações são longas demais.",
+    "Enter the due date.": "Informe a data limite.",
+    "Choose a client of this agency.": "Escolha um cliente desta agência.",
+    "Enter the amount.": "Informe o valor.",
+    "Enter an amount like 1.234,56.": "Informe um valor como 1.234,56.",
+    "The amount must be above zero.": "O valor deve ser maior que zero.",
+    "The amount is too large.": "O valor é alto demais.",
+})
+
+NEW.update({
+    "Repeats?": "Repete?",
+    "Day of the month": "Dia do mês",
+    "Leave empty to use the due date's day": "Deixe vazio para usar o dia da data limite",
+    "Frequency": "Frequência",
+    "Apply the change to": "Aplicar a alteração a",
+    "This entry only": "Somente este lançamento",
+    "This entry and the future pending ones": "Este lançamento e os próximos pendentes",
+    "Choose how often it repeats.": "Escolha com que frequência se repete.",
+    "A repeating entry starts pending.": "Um lançamento que se repete começa pendente.",
+    "Repeats stopped.": "Repetição interrompida.",
+    "Stop repeating": "Interromper repetição",
+    "Stop repeating? The future pending entries of this series are deleted. Paid entries stay.": "Interromper a repetição? Os próximos lançamentos pendentes desta série são excluídos. Os pagos permanecem.",
+    "Repeats": "Repete",
+    "Monthly": "Mensal",
+    "Quarterly": "Trimestral",
+    "Yearly": "Anual",
+    "Unknown frequency.": "Frequência desconhecida.",
+    "Enter a day between 1 and 31.": "Informe um dia entre 1 e 31.",
+    "This entry does not repeat.": "Este lançamento não se repete.",
+})
+
+
 if __name__ == "__main__":
     sys.exit(main())
 

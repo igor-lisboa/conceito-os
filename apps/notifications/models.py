@@ -19,6 +19,9 @@ KIND_MESSAGES = {
     "mention": "{author} mentioned you on “{title}”.",
     "task_assigned": "You were assigned the task “{title}”.",
     "task_due_soon": "The task “{title}” is due on {due}.",
+    "chat_message": "{author} wrote on “{title}” for {client}.",
+    "piece_assigned": "You were added to “{title}” for {client}.",
+    "general_chat_message": "{author} wrote in the general chat for {client}.",
 }
 
 # The name of each kind on the email settings page (NTF-005).
@@ -33,6 +36,16 @@ KIND_LABELS = {
     "mention": gettext_lazy("Someone mentioned me"),
     "task_assigned": gettext_lazy("A task was assigned to me"),
     "task_due_soon": gettext_lazy("A task of mine is due soon"),
+    "chat_message": gettext_lazy("New message in a post chat"),
+    "piece_assigned": gettext_lazy("I was added to a piece"),
+    "general_chat_message": gettext_lazy("New message in a client's general chat"),
+}
+
+
+# How a client decision was given, shown after the message (NTF-016). A portal decision adds nothing.
+HOW_MESSAGES = {
+    "manual": "Recorded by {by}, manual.",
+    "link": "{by}, via approval link.",
 }
 
 
@@ -46,6 +59,9 @@ class Notification(UUIDModel):
     url = models.CharField(max_length=300)
     # Same event + same person = one notification, even if the event is processed twice.
     event_key = models.CharField(max_length=200)
+    # The chat this message belongs to (NTF-015). Chat email is limited per chat per person per hour.
+    thread_key = models.CharField(max_length=120, blank=True, default="")
+    emailed_at = models.DateTimeField(null=True, blank=True)
     read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -60,7 +76,11 @@ class Notification(UUIDModel):
 
     @property
     def message(self):
-        return gettext(KIND_MESSAGES[self.kind]).format(**self.params)
+        text = gettext(KIND_MESSAGES[self.kind]).format(**self.params)
+        how = self.params.get("how")
+        if how in HOW_MESSAGES:
+            text = f"{text} {gettext(HOW_MESSAGES[how]).format(by=self.params.get('by', ''))}"
+        return text
 
     @property
     def is_unread(self):

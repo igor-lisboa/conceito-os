@@ -60,9 +60,14 @@ class InMemoryContentRepository:
 class RecordingNotifier:
     def __init__(self):
         self.calls = []
+        self.assigned = []
 
     def notify(self, **call):
         self.calls.append(call)
+        return []
+
+    def notify_assigned(self, **call):
+        self.assigned.append(call)
         return []
 
     def kinds(self):

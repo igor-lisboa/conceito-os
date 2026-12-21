@@ -34,6 +34,7 @@ class Capability:
     ENTER_METRICS = "enter_metrics"  # manual metric entry for reports
     EDIT_CLIENT_ADMIN = "edit_client_admin"  # Administrative tab of a client: owner only (CLI-017)
     EDIT_BOARD_COLUMNS = "edit_board_columns"  # column settings of the board: owner only (PRO-028)
+    MANAGE_FINANCE = "manage_finance"  # agency finance: owner only (FIN-007, PRM-015)
     MANAGE_APPROVAL_LINKS = "manage_approval_links"  # copy, revoke, regenerate a client's link (POR-019, G-09)
 
 
@@ -55,6 +56,7 @@ ROLE_CAPABILITIES = {
         Capability.EDIT_CLIENT_ADMIN,
         Capability.EDIT_BOARD_COLUMNS,
         Capability.MANAGE_APPROVAL_LINKS,
+        Capability.MANAGE_FINANCE,
     },
     Role.ACCOUNT_MANAGER: {
         Capability.ACCESS_INTERNAL,

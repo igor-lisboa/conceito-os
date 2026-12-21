@@ -22,7 +22,7 @@ class LeadTests(TestCase):
         self.client.force_login(self.owner.user)
         self.client.post(
             reverse("lead_create"),
-            {"name": "Clínica Sorriso", "source": "referral", "stage": "new", "notes": "Indicação da Padaria"},
+            {"name": "Clínica Sorriso", "source": "referral", "stage": "to_contact", "notes": "Indicação da Padaria"},
         )
         lead = Lead.objects.get(name="Clínica Sorriso")
         self.assertEqual(lead.organization, self.agency)
@@ -32,20 +32,20 @@ class LeadTests(TestCase):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("lead_board"))
         self.assertEqual(len(response.context["columns"]), len(LeadStage))
-        new_column = next(leads for stage, leads in response.context["columns"] if stage == LeadStage.NEW)
+        new_column = next(leads for stage, leads in response.context["columns"] if stage == LeadStage.TO_CONTACT)
         self.assertEqual(new_column, [self.lead])
 
     def test_moving_a_lead_to_another_stage(self):
         self.client.force_login(self.manager.user)
-        self.client.post(reverse("lead_stage", args=[self.lead.pk]), {"stage": "meeting"})
+        self.client.post(reverse("lead_stage", args=[self.lead.pk]), {"stage": "warm"})
         self.lead.refresh_from_db()
-        self.assertEqual(self.lead.stage, LeadStage.MEETING.value)
+        self.assertEqual(self.lead.stage, LeadStage.WARM.value)
 
     def test_an_unknown_stage_is_refused(self):
         self.client.force_login(self.owner.user)
         self.client.post(reverse("lead_stage", args=[self.lead.pk]), {"stage": "dragons"})
         self.lead.refresh_from_db()
-        self.assertEqual(self.lead.stage, LeadStage.NEW.value)
+        self.assertEqual(self.lead.stage, LeadStage.TO_CONTACT.value)
 
     def test_creatives_cannot_see_the_sales_pipeline(self):
         creative = make_membership(self.agency, Role.CREATIVE)
@@ -55,10 +55,10 @@ class LeadTests(TestCase):
     def test_leads_of_another_organization_cannot_be_moved(self):
         other = make_owner(make_organization("Outra"))
         self.client.force_login(other.user)
-        self.client.post(reverse("lead_stage", args=[self.lead.pk]), {"stage": "won"})
+        self.client.post(reverse("lead_stage", args=[self.lead.pk]), {"stage": "closed"})
         self.assertEqual(self.client.get(reverse("lead_board")).status_code, 200)
         self.lead.refresh_from_db()
-        self.assertEqual(self.lead.stage, LeadStage.NEW.value)
+        self.assertEqual(self.lead.stage, LeadStage.TO_CONTACT.value)
 
 
 class ProposalTests(TestCase):

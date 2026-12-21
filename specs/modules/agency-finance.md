@@ -2,8 +2,8 @@
 id: fin
 status: draft
 phase: MVP (entries, cash flow, annual view) / P2 (contracts, hours, margin) / P3 (Pulse)
-version: 1.3
-updated: 2026-12-15
+version: 1.6
+updated: 2026-12-21
 ---
 
 # Agency finance
@@ -26,12 +26,12 @@ Owner only (D-38; [PRM-015](../product/01-roles-permissions.md)). A platform adm
 - **FIN-011** An entry has: description, type (income or expense), category (of that type, FIN-018), amount, due date, status (pending or paid), client (optional, any client of the organization) and notes (optional). PROPOSAL: description, type, category, amount and due date are required; amount is above zero.
 - **FIN-012** Status is set by hand to pending or paid, in the form or directly in the table row. Marking an entry paid records the paid date (PROPOSAL: today by default, editable). Setting it back to pending clears the paid date.
 - **FIN-013** "Overdue" ("Atrasado") is computed, never set by hand: a pending entry whose due date is before today in the agency's timezone (G-17 Claude's call). It shows as a status badge and as a status filter.
-- **FIN-014** The entry form has "Repeats?". When ticked, it asks for the day of the month and the frequency, then creates the entries of the next 12 months, linked to one recurring series (D-68). PROPOSAL: frequency options monthly, quarterly and yearly; a day after the month's last day falls on the last day.
-- **FIN-015** Every entry of a series can be edited or deleted on its own; the others do not change. PROPOSAL: "Stop repeating" deletes the series' future pending entries; paid entries are never deleted.
+- **FIN-014** *Built 2026-12-21 (DLV-072): monthly, quarterly and yearly; the window is the 12 months from the first due date, so monthly gives 12 entries, quarterly 4 and yearly 1 (Claude's call); a day past the month's end falls on the last day.* The entry form has "Repeats?". When ticked, it asks for the day of the month and the frequency, then creates the entries of the next 12 months, linked to one recurring series (D-68). PROPOSAL: frequency options monthly, quarterly and yearly; a day after the month's last day falls on the last day.
+- **FIN-015** *Built 2026-12-21 (DLV-072): the edit form has "This entry only" or "This entry and the future pending ones" (paid entries never change); "Stop repeating" deletes the future pending entries after the chosen one.* Every entry of a series can be edited or deleted on its own; the others do not change. PROPOSAL: "Stop repeating" deletes the series' future pending entries; paid entries are never deleted.
 - **FIN-016** A client's monthly fee, start date and due day (fields owned by [clients-briefing](clients-briefing.md), CLI-019) MUST create a monthly income entry in the category "Receita recorrente", linked to the client, and keep the entries 12 months ahead (D-67; G-16 Claude's call).
 - **FIN-017** When the fee changes, the owner chooses the month from which the future pending entries take the new amount. Paid entries never change. PROPOSAL: a pending entry already edited by hand is left as it is, and the owner is told how many were left (G-16).
 - **FIN-018** When a client is set inactive, the owner is asked whether to remove the client's future pending fee entries. Paid entries are never deleted (G-16). Non-payment never deletes data.
-- **FIN-019** Categories are split by type and the owner can add, rename and archive them (D-70). A category in use MUST be archived, never deleted; an archived category is not offered for new entries but stays on old ones and in totals. Default list (G-18 Claude's call, PROPOSAL):
+- **FIN-019** Categories are split by type and the owner can add, rename and archive them (D-70). *Built 2026-12-21 (DLV-070): the owner's categories page, the default list, and archive instead of delete; there is no delete action at all.* A category in use MUST be archived, never deleted; an archived category is not offered for new entries but stays on old ones and in totals. Default list (G-18 Claude's call, PROPOSAL):
   - Income: Receita recorrente, Caixa, Outras receitas.
   - Expense: Despesas operacionais, Despesas variáveis, Despesas administrativas, Impostos, Investimentos, Despesas outros.
 - **FIN-020** Each month has an opening balance, shown on the Entries and Cash flow tabs and labelled "not counted as income". It is carried over from the previous month's **realized** closing balance (paid entries only). The owner types it by hand only for the first month or to correct a month; a typed value overrides that month, and later months chain from it (D-71; G-19 Claude's call).
@@ -90,14 +90,14 @@ P2: `contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
 
 ## Acceptance criteria
 
-- [ ] An account manager, creative, freelancer or client person gets the forbidden state on every finance route and form (FIN-007).
-- [ ] A pending entry past its due date shows as overdue; a paid one never does (FIN-013).
-- [ ] "Repeats?" creates the next 12 months, each editable on its own (FIN-014, FIN-015).
+- [x] An account manager, creative, freelancer or client person gets the forbidden state on every finance route and form (FIN-007). *Built 2026-12-21 (DLV-071 and DLV-070): tested on the entries, the forms and the categories.*
+- [x] A pending entry past its due date shows as overdue; a paid one never does (FIN-013). *Built 2026-12-21 (DLV-071); the date is the company's.*
+- [x] "Repeats?" creates the next 12 months, each editable on its own (FIN-014, FIN-015). *Built 2026-12-21 (DLV-072); tested for short months and leap years.*
 - [ ] Saving a client's fee creates 12 months of "Receita recorrente"; a fee change never touches paid entries (FIN-016, FIN-017).
 - [ ] The opening balance carries over the previous realized closing balance; a typed value overrides it and is audited; no value means N/D (FIN-020 to FIN-022).
-- [ ] Realized and Forecast totals match the paid and paid-plus-pending entries (FIN-023).
-- [ ] A category in use cannot be deleted, only archived (FIN-019).
-- [ ] Amounts show as R$ 1.234,56 (FIN-027).
+- [x] Realized and Forecast totals match the paid and paid-plus-pending entries (FIN-023). *Built 2026-12-21 (DLV-071) for the month of the entries; the opening balance is not built yet (DLV-074).*
+- [x] A category in use cannot be deleted, only archived (FIN-019). *Built 2026-12-21 (DLV-070): no delete rule exists; archive keeps the row.*
+- [x] Amounts show as R$ 1.234,56 (FIN-027). *Built 2026-12-21 (DLV-071): typed in pt-BR, stored as a decimal, never a float.*
 
 ## Out of scope
 
@@ -110,4 +110,7 @@ P2: `contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
 
 ## Evidence
 
-— (nothing built yet)
+- Categories, default list, owner-only access, archive, type and name rules (FIN-007, FIN-019; FIN-011 type check for entries): `apps/finance/tests/test_categories.py` (20 tests). Code: `apps/finance/models.py`, `apps/finance/services.py` (`category_for_entry` is the check the entries will use), `apps/finance/views.py`, `apps/finance/urls.py`, `web/templates/finance/categories.html`, capability `MANAGE_FINANCE` in `apps/accounts/permissions.py` (owner only).
+- Entries (DLV-071): FIN-011 to FIN-013, FIN-023, FIN-024 (without the opening balance), FIN-027, FIN-028, FIN-029 states on the Entries page: `apps/finance/tests/test_entries.py` (34 tests), `apps/finance/money.py` (money rules), `apps/finance/entries.py` (rules, totals, overdue), `apps/finance/forms.py`, `apps/finance/views.py`, `web/templates/finance/entries.html`, `entry_form.html`, migration `finance/0002_finance_entries`.
+- Recurring (DLV-072): FIN-014, FIN-015: `apps/finance/tests/test_recurring.py` (19 tests), `apps/finance/recurring.py`, `RecurringSeries` in `apps/finance/models.py`, migration `finance/0003_recurring_entries`.
+- Not built yet: the opening balance (FIN-020 to FIN-022) and the Cash flow and Annual view tabs (DLV-074, DLV-075); the client fee (FIN-016 to FIN-018; DLV-073). The Entries tab shows no opening balance yet, so FIN-024 is only partly built.

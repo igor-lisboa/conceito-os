@@ -17,7 +17,7 @@
     </ul>
   </section>
 
-  <div class="table-shell"><table class="data-table">
+  <div class="table-shell"><table aria-label="{% trans "Team members" %}" class="data-table">
     <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th></th></tr></thead>
     <tbody>
       {% for member in members %}
@@ -69,7 +69,7 @@
     <h2>{% trans "Removed people" %}</h2>
     <p>{% trans "Their access is off. Their records stay. Anonymizing replaces their name and email; this cannot be undone." %}</p>
     {% if removed_members %}
-      <div class="table-shell"><table class="data-table">
+      <div class="table-shell"><table aria-label="{% trans "Removed people" %}" class="data-table">
         <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Removed on" %}</th><th></th></tr></thead>
         <tbody>
           {% for member, anonymized in removed_members %}

@@ -7,7 +7,7 @@
   <div class="page-header">
     <div>
       <h1>{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</h1>
-      <p><span class="state-badge">{{ lead.get_stage_display }}</span></p>
+      <p><span class="state-badge">{{ lead.get_stage_display }}</span>{% if lead.opted_out %} <span class="state-badge">{% trans "Opted out" %}</span>{% endif %}</p>
     </div>
     <div class="page-actions">
       <a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Back to leads" %}</a>
@@ -26,8 +26,19 @@
       <dt>{% trans "Next action" %}</dt><dd>{{ lead.next_action|default:"—" }}{% if lead.next_action_date %} · {{ lead.next_action_date|date:"Y-m-d" }}{% endif %}</dd>
       <dt>{% trans "Notes" %}</dt><dd>{{ lead.notes|linebreaksbr|default:"—" }}</dd>
       <dt>{% trans "Created" %}</dt><dd>{{ lead.created_at|date:"Y-m-d H:i" }}</dd>
+      <dt>{% trans "Opted out" %}</dt><dd>{% if lead.opted_out %}{% trans "Yes. No new contact." %}{% else %}{% trans "No" %}{% endif %}</dd>
     </dl>
   </section>
+
+  {% if lead.client_id %}
+    <section class="card"><p>{% trans "Client" %}: <a href="{% url 'client_detail' lead.client_id %}">{{ lead.client.name }}</a></p></section>
+  {% elif can_convert and lead.stage == 'closed' and not lead.is_anonymized %}
+    <section class="card">
+      <h2>{% trans "Client" %}</h2>
+      <p class="muted-text">{% trans "This lead is signed. Create its client to start the onboarding." %}</p>
+      <form method="post" action="{% url 'lead_convert' lead.pk %}">{% csrf_token %}<button class="button-primary">{% trans "Create client and start onboarding" %}</button></form>
+    </section>
+  {% endif %}
 
   {% if not lead.is_anonymized %}
     <section class="card">
@@ -42,6 +53,27 @@
         </select>
         <button class="button-secondary">{% trans "Move" %}</button>
       </form>
+    </section>
+
+    <section class="card" aria-labelledby="moves-title">
+      <h2 id="moves-title">{% trans "Move history" %}</h2>
+      {% if moves %}
+        <table aria-label="{% trans 'Move history' %}" class="data-table">
+          <thead><tr><th scope="col">{% trans "When" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col">{% trans "Moved by" %}</th></tr></thead>
+          <tbody>
+            {% for move in moves %}
+              <tr>
+                <td><time datetime="{{ move.moved_at|date:'c' }}">{{ move.moved_at|date:"Y-m-d H:i" }}</time></td>
+                <td>{{ move.get_from_stage_display }}</td>
+                <td>{{ move.get_to_stage_display }}</td>
+                <td>{{ move.moved_by.get_full_name|default:move.moved_by.email|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted-text">{% trans "No moves yet." %}</p>
+      {% endif %}
     </section>
 
     <section class="card">

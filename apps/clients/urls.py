@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import approval_link_views, campaign_views, views
+from . import approval_link_views, campaign_views, chat_views, views
 
 urlpatterns = [
     path("", views.ClientListView.as_view(), name="client_list"),
@@ -16,5 +16,10 @@ urlpatterns = [
     path("xray/items/<uuid:pk>/delete/", views.XrayItemDeleteView.as_view(), name="xray_item_delete"),
     path("<uuid:pk>/library/new/", views.AssetCreateView.as_view(), name="client_asset_create"),
     path("<uuid:pk>/campaigns/", campaign_views.ClientCampaignsView.as_view(), name="client_campaigns"),
+    path("<uuid:pk>/chat/", chat_views.ClientChatView.as_view(), name="client_chat"),
+    path("<uuid:pk>/chat/thread/", chat_views.ClientChatThreadView.as_view(), name="client_chat_thread"),
+    path("<uuid:pk>/chat/<uuid:message_pk>/edit/", chat_views.ClientChatEditView.as_view(), name="client_chat_edit"),
+    path("<uuid:pk>/chat/<uuid:message_pk>/delete/", chat_views.ClientChatDeleteView.as_view(),
+         name="client_chat_delete"),
     path("<uuid:pk>/approval-link/", approval_link_views.ClientApprovalLinkView.as_view(), name="client_approval_link"),
 ]

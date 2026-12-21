@@ -2,8 +2,8 @@
 id: cal
 status: draft
 phase: MVP (content calendar and team agenda) / P2 (seasonal and assisted generation)
-version: 1.13
-updated: 2026-12-16
+version: 1.15
+updated: 2026-12-21
 ---
 
 # Editorial calendar, team agenda and seasonality
@@ -63,31 +63,47 @@ Decided by D-72 (answer 21A by Igor Lisboa, 2026-12-15) and G-20 (Claude's call)
 
 ## Acceptance criteria
 
-- [ ] Calendar creates and filters content by client, and by network, assignee and campaign under "More filters"; there is no stage filter (CAL-019).
-- [ ] Desktop shows month, week (Sunday to Saturday) and five-day views; a phone shows a daily agenda (CAL-002, CAL-014, CAL-017, CAL-018).
-- [ ] A day with more posts than fit shows "+N more"; the day pop-up lists them all with a read-only preview (CAL-014, CAL-016).
+- [x] Calendar creates and filters content by client, and by network, assignee and campaign under "More filters"; there is no stage filter (CAL-019). *Built 2026-12-21 (DLV-051).*
+- [x] Desktop shows month, week (Sunday to Saturday) and five-day views; a phone shows a daily agenda (CAL-002, CAL-014, CAL-017, CAL-018). *Built 2026-12-21 (DLV-052); the phone layout is not checked in a browser yet.*
+- [x] A day with more posts than fit shows "+N more"; the day pop-up lists them all with a read-only preview (CAL-014, CAL-016). *Built 2026-12-21 (DLV-051).*
 - [ ] Chip colours match the board, and the legend explains them (CAL-015).
-- [ ] No task appears on the content calendar (CAL-020).
+- [x] No task appears on the content calendar (CAL-020). *Built 2026-12-21 (DLV-051).*
 - [ ] A date change by drag always asks for a reason (CAL-003).
-- [ ] A new agenda task needs a title and a date; the person defaults to its creator (CAL-021, CAL-022).
-- [ ] The agenda shows people × days and month views, filtered by person and client, within the client wall (CAL-024 to CAL-026).
-- [ ] Existing tasks without a tag still show and can be ticked; reminders still go out (CAL-028, CAL-029).
+- [x] A new agenda task needs a title and a date; the person defaults to its creator (CAL-021, CAL-022). *Built 2026-12-21 (DLV-050): the date is required on create and edit (G-105); the person defaults to the creator (G-106).*
+- [x] The agenda shows people × days and month views, filtered by person and client, within the client wall (CAL-024 to CAL-026). *Built 2026-12-21 (DLV-050); the phone layout and a browser check are not done yet.*
+- [x] Existing tasks without a tag still show and can be ticked; reminders still go out (CAL-028, CAL-029). *Built 2026-12-21 (DLV-050, tests in `apps/tasks/tests/test_agenda.py`).*
 - [ ] Each seasonal date shows source and year.
 - [ ] A generated calendar is never used without a recorded human approval.
 
 ## Open decisions
 
+- Claude's calls made while building the team agenda (DLV-050, 2026-12-21, auto mode), pending Beatriz's confirmation:
+  - **G-105** A task needs a date on create and on edit (CAL-021). Older tasks without a date stay, under "No date" (CAL-028), until someone gives them one.
+  - **G-106** The person defaults to whoever creates the task (CAL-022), and the edit page exists (`task_edit`) with the same rules. A task may have no person.
+  - **G-107** The agenda opens on "By person" (people × days); "Month" is the second view. Both keep the person and client filters in the URL (CAL-026). `?mine=1` still means the signed-in person's tasks.
+  - **G-108** PROPOSAL: a "No one" row holds tasks without a person, and the "No one" filter shows only those.
+  - **G-109** The done tick returns to the same agenda view (`next`); only a link to this site is followed (CAL-027).
+  - **G-110** Tag colours reuse the stage tokens of DSG-017: Planning = planned, Art = review, Capture = production, Editing = draft, Approval = client, Scheduling = scheduled. The tag's name is always shown as text.
 - SocialMind simplification decided 2026-12-15: D-72 and D-73, with Claude's calls G-20 and G-21 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation.
+- Claude's calls made while building DLV-051 and DLV-052 (2026-12-21, auto mode), pending Beatriz's confirmation:
+  - **G-95** PROPOSAL: a month cell shows up to three posts, then "+N more" (CAL-014). The number is a placeholder.
+  - **G-96** The day pop-up opens from the day number and from "+N more". In the week and five-day views every post is listed in its day column, so no pop-up is needed there.
+  - **G-97** Filters stay in the URL when the view or the period changes ("Previous", "Next", "Today" and the view switch keep them). Only the client filter is visible; network, assignee and campaign sit under "More filters" (CAL-019).
+  - **G-98** Day boundaries use the company's time zone in every view (CAL-011, D-89). The month grid used the viewer's zone before, which this corrects. Times still show in the viewer's zone.
+  - **G-99** The five-day view moves by five days and the week by seven. Drag to reschedule is enabled in every view, through the same validated dialog (CAL-003); not yet checked in a browser.
 - D-26 Whether a date change after client approval requires re-approval. Superseded 2026-12-10 by D-51 (a change asks for confirmation and removes the approval; PRO-024).
 
 ## Evidence
 
-The calendar evidence below covers the behaviour before D-73 (2026-12-15).
+The calendar evidence below covers the behaviour before D-73 (2026-12-15), and the rows marked with a date after that. The tests for CAL-014 to CAL-020 are in `apps/production/tests/test_calendar_views.py` and `apps/production/tests/test_calendar_tasks.py`.
 
 - Filters by client, channel, owner and state on the calendar and board (CAL-001): `apps/production/tests/test_planning_filters.py`
 - Tasks follow the planned date (CAL-003): `apps/production/tests/test_task_follows_planned_date.py`
 - Calendar views, planned pieces and drag (CAL-001, CAL-003): `apps/production/tests/test_planned_date.py`, `apps/production/tests/test_comments_and_planning.py`
-- Tasks and statuses on the calendar (CAL-012, old behaviour; to remove per D-73): `apps/production/tests/test_calendar_tasks.py`
+- Tasks and statuses on the calendar (CAL-012, reversed by D-73): tests now assert tasks are not listed (CAL-020), `apps/production/tests/test_calendar_tasks.py`
 - Status icons, colours, legend and full label for screen readers (CAL-013): `apps/production/tests/test_calendar_status_icons.py`
+- Calendar views, the "+N more" pop-up, the preview, the state filter removed and the filter placement (CAL-014, CAL-016, CAL-017 to CAL-019), and the time-zone day boundary (CAL-011): `apps/production/tests/test_calendar_views.py`, `apps/production/tests/test_planning_filters.py` (`test_calendar_filters_by_channel_and_has_no_state_filter`)
+- Tasks are not on the calendar (CAL-020): `apps/production/tests/test_calendar_tasks.py`
+- Team agenda (CAL-021 to CAL-030): `apps/tasks/tests/test_agenda.py` and `apps/tasks/tests/test_tasks.py`; the date rule is also in `apps/notifications/tests/test_task_and_email_settings.py`
 
-New calendar rules and the team agenda (CAL-014 to CAL-030): nothing built yet.
+The team agenda (CAL-021 to CAL-030, DLV-050) is not built yet.

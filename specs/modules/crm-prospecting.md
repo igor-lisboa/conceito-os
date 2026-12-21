@@ -2,8 +2,8 @@
 id: crm
 status: draft
 phase: MVP board (D-52, D-74) / P2 research and AI drafts
-version: 1.4
-updated: 2026-12-15
+version: 1.6
+updated: 2026-12-21
 ---
 
 # CRM and prospecting
@@ -64,11 +64,11 @@ Source unavailable; duplicate lead; contact who opted out; draft generation fail
 
 ## Acceptance criteria
 
-- [ ] The board shows the six columns in order, each with its count, and "No prospects" when empty (CRM-001, CRM-014).
-- [ ] A lead can be dragged from any column to any other, and the move log records who, when, from and to (CRM-015, CRM-016).
-- [ ] A person without the CRM permission cannot move a lead, even by calling the server directly (CRM-015).
-- [ ] Moving to Contrato fechado offers "Create client and start onboarding"; accepting creates the client and starts onboarding (CRM-008).
-- [ ] A recorded opt-out blocks new outreach (CRM-007).
+- [x] The board shows the six columns in order, each with its count, and "No prospects" when empty (CRM-001, CRM-014). *Built 2026-12-21 (DLV-060).*
+- [x] A lead can be dragged from any column to any other, and the move log records who, when, from and to (CRM-015, CRM-016). The keyboard path is the stage menu on each card. *Built 2026-12-21 (DLV-060); the drag itself is not yet tried in a browser.*
+- [x] A person without the CRM permission cannot move a lead, even by calling the server directly (CRM-015). *Built 2026-12-21 (DLV-060).*
+- [x] Moving to Contrato fechado offers "Create client and start onboarding"; accepting creates the client and starts onboarding (CRM-008). *Built 2026-12-21 (DLV-061): the offer is on the board card and the lead page, for people who can create clients (PROPOSAL); declining leaves the lead in its column.*
+- [ ] A recorded opt-out blocks new outreach (CRM-007). *The flag and the badge are built 2026-12-21 (`opted_out_at`). The block cannot be tested yet: there is no outreach feature (interactions, CRM-006) to block.*
 - [ ] Every researched fact shows source and date (CRM-009).
 - [ ] An AI draft cannot be sent without a recorded human approval (CRM-004, P2).
 
@@ -85,3 +85,5 @@ Automatic message sending; scraping that violates platform terms.
 ## Evidence
 
 - Lead detail, edit and anonymized state (CRM-012, CRM-013): `apps/crm/tests/test_lead_detail_edit.py`
+- Six columns, counts and "No prospects" (CRM-001, CRM-014), move log and move rules (CRM-015 to CRM-017), opt-out flag and badge (CRM-007, partly), stage migration (G-22): `apps/crm/tests/test_board_moves.py` (20 tests). Board script: `web/static/js/lead-board.js`.
+- Conversion of a signed lead into a client, the link on the lead, the offer and its permissions (CRM-008): `apps/crm/tests/test_lead_conversion.py` (16 tests). Code: `apps/crm/conversion.py` (`convert_lead`), `LeadConvertView`, migration `crm/0004_lead_client`.

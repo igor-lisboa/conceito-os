@@ -84,6 +84,8 @@ INSTALLED_APPS = [
     "apps.portal",
     "apps.notifications",
     "apps.crm",
+    "apps.onboarding",
+    "apps.finance",
     "apps.reports",
     "apps.tasks",
     "apps.core",

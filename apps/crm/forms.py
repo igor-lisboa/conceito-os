@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.clients.queries import visible_clients
@@ -9,7 +10,10 @@ from .models import Lead, LeadSource, LeadStage, Proposal, ProposalStatus
 
 class LeadForm(forms.ModelForm):
     source = forms.ChoiceField(label=_("Source"), choices=translated_choices(LeadSource))
-    stage = forms.ChoiceField(label=_("Stage"), choices=translated_choices(LeadStage), initial=LeadStage.NEW.value)
+    stage = forms.ChoiceField(
+        label=_("Stage"), choices=translated_choices(LeadStage), initial=LeadStage.TO_CONTACT.value
+    )
+    opted_out = forms.BooleanField(required=False, label=_("Opted out (no new contact)"))
 
     class Meta:
         model = Lead
@@ -25,6 +29,21 @@ class LeadForm(forms.ModelForm):
             "next_action_date": forms.DateInput(attrs={"type": "date"}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["opted_out"].initial = self.instance.opted_out
+
+    def save(self, commit=True):
+        """The checkbox records the time of the opt-out, and keeps the first time if it was already set."""
+        lead = super().save(commit=False)
+        if self.cleaned_data.get("opted_out"):
+            lead.opted_out_at = lead.opted_out_at or timezone.now()
+        else:
+            lead.opted_out_at = None
+        if commit:
+            lead.save()
+        return lead
 
 
 class ProposalForm(forms.ModelForm):

@@ -8,7 +8,7 @@
   {% for block in blocks %}
     <section class="card">
       <h2>{{ block.client.name }}</h2>
-      <table>
+      <table aria-label="{% trans "Results of the client" %}">
         <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th></tr></thead>
         <tbody>
           {% for row in block.rows %}

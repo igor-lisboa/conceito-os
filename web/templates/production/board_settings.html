@@ -12,7 +12,7 @@
   <section class="card" aria-labelledby="columns-title">
     <h2 id="columns-title">{% trans "Columns" %}</h2>
     <p class="form-help">{% trans "Rule columns (Client approval, Adjustment, Approved, Scheduled) can be renamed and moved, not removed. Publicado cannot be changed." %}</p>
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Board columns" %}" class="data-table">
       <thead><tr><th>{% trans "Column" %}</th><th>{% trans "Kind" %}</th><th>{% trans "Cards" %}</th><th>{% trans "Change" %}</th></tr></thead>
       <tbody>
         {% for column in columns %}

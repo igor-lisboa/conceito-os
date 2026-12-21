@@ -8,6 +8,7 @@ urlpatterns = [
     path("leads/<uuid:pk>/", views.LeadDetailView.as_view(), name="lead_detail"),
     path("leads/<uuid:pk>/edit/", views.LeadUpdateView.as_view(), name="lead_edit"),
     path("leads/<uuid:pk>/stage/", views.LeadStageView.as_view(), name="lead_stage"),
+    path("leads/<uuid:pk>/convert/", views.LeadConvertView.as_view(), name="lead_convert"),
     path("leads/<uuid:pk>/anonymize/", views.LeadAnonymizeView.as_view(), name="lead_anonymize"),
     path("proposals/", views.ProposalListView.as_view(), name="proposal_list"),
     path("proposals/new/", views.ProposalCreateView.as_view(), name="proposal_create"),

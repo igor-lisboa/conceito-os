@@ -23,7 +23,7 @@
   </form>
 
   {% if client %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Monthly report results" %}" class="data-table">
       <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}

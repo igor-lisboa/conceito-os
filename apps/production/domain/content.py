@@ -439,7 +439,12 @@ class Content:
         approvers = len(self.client_approvers())
         needed = policy.approvals_needed()
         if approvers >= needed:
-            self._change_state(ContentState.APPROVED, comment=reason.strip())
+            self._change_state(
+                ContentState.APPROVED,
+                comment=reason.strip(),
+                via=ApprovalMethod.MANUAL.value,
+                by_user_id=recorded_by_user_id,
+            )
         else:
             self._emit(
                 "content.client_approval_recorded",
@@ -537,7 +542,13 @@ class Content:
             self._record_approval(
                 ApprovalStage.CLIENT, approve, comment, actor_user_id, method=method, evidence=evidence
             )
-            self._change_state(ContentState.CHANGES_REQUESTED, comment=comment)
+            self._change_state(
+                ContentState.CHANGES_REQUESTED,
+                comment=comment,
+                via=method,
+                by_user_id=actor_user_id,
+                typed_name=(evidence or {}).get("typed_name"),
+            )
             return
 
         if actor_user_id is not None and actor_user_id in self.client_approvers():
@@ -549,7 +560,13 @@ class Content:
         approvers = len(self.client_approvers())
         needed = policy.approvals_needed()
         if approvers >= needed:
-            self._change_state(ContentState.APPROVED, comment=comment)
+            self._change_state(
+                ContentState.APPROVED,
+                comment=comment,
+                via=method,
+                by_user_id=actor_user_id,
+                typed_name=(evidence or {}).get("typed_name"),
+            )
         else:
             self._emit(
                 "content.client_approval_recorded",
@@ -633,16 +650,18 @@ class Content:
 
     # --- internals ---------------------------------------------------------
 
-    def _change_state(self, target, *, comment="", **fields):
+    def _change_state(self, target, *, comment="", via=None, by_user_id=None, typed_name=None, **fields):
+        """`via` says how a client decision was given (portal, link or manual), for NTF-016."""
         ensure_transition(self.state, target)
         previous = self.state
         self.state = target
         for name, value in fields.items():
             setattr(self, name, value)
-        self._emit(
-            "content.state_changed",
-            {"from": previous.value, "to": target.value, "comment": comment},
-        )
+        data = {"from": previous.value, "to": target.value, "comment": comment}
+        if via is not None:
+            by = str(by_user_id) if by_user_id is not None else None  # the audit trail stores JSON
+            data.update({"via": via, "by_user_id": by, "typed_name": typed_name or ""})
+        self._emit("content.state_changed", data)
 
     def _record_approval(
         self, stage, approve, comment, actor_user_id, *, method=ApprovalMethod.PORTAL.value,

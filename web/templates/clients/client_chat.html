@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "General chat" %} · {{ client.name }}{% endblock %}
+
+{% block content %}
+  <section class="card" aria-labelledby="client-chat-title">
+    <p><a href="{% url 'client_detail' client.pk %}">{{ client.name }}</a></p>
+    <h1 id="client-chat-title">{% trans "General chat" %}</h1>
+    <p class="muted-text">{% trans "The team and the client's people write here together. Internal notes are never shown." %}</p>
+    <div data-poll-url="{% url 'client_chat_thread' client.pk %}" data-thread>
+      {% include "components/chat_thread.html" with thread_messages=thread_messages %}
+    </div>
+    <form method="post" action="{% url 'client_chat' client.pk %}">
+      {% csrf_token %}
+      <label for="client-chat-body">{% trans "Write a message" %}</label>
+      <textarea id="client-chat-body" name="body" rows="3" maxlength="2000" required></textarea>
+      <div class="actions"><button type="submit" class="button">{% trans "Send" %}</button></div>
+    </form>
+  </section>
+{% endblock %}

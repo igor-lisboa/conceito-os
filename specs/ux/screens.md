@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 2.4
-updated: 2026-12-16
+version: 2.6
+updated: 2026-12-21
 ---
 
 # Screen inventory and behavior
@@ -112,7 +112,7 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 | My tasks today | The signed-in person's agenda tasks dated today, with the done tick, plus "N overdue" linking to their overdue tasks | Agenda rules: [CAL-021 to CAL-029](../modules/calendar-seasonal.md). |
 | Birthdays today | Team members' birthdays and birthdays of client people of clients the person can see (G-24) | Day and month only ([AUTH](../modules/auth-organization.md)). Hidden when there is none (PROPOSAL). |
 
-- **SCR-040** The dashboard is today first (D-65, G-13): greeting, five counters, today's posts with a quick preview, my tasks today with the overdue count, today's birthdays. Old blocks are removed (DLV-053). Pending: the built dashboard is still the earlier version.
+- **SCR-040** The dashboard is today first (D-65, G-13): greeting, five counters, today's posts with a quick preview, my tasks today with the overdue count, today's birthdays. Old blocks are removed (DLV-053). *Built 2026-12-21 (auto mode, calls G-100 to G-104): `apps/core/dashboard.py`, `web/templates/core/dashboard.html`, tests in `apps/core/tests/test_dashboard_today.py`. Claude's calls: G-100 the counters count the states the labels name (Waiting for the client = Client review, Approved, Asked for changes), each linking to the filtered content list; G-101 a post is today's when its scheduled date is today, or its planned date while it has no schedule; G-102 "Scheduled or published this month" uses the company's month on the scheduled or published date; G-103 the tick on a task goes to the task list (`task_toggle`); G-104 birthdays show the full name with a Team or Client label, and the block is hidden when empty (PROPOSAL). Productivity, Clients that need attention, Content performance and Mia Insights are removed from the dashboard; productivity returns with DLV-212. Not checked in a browser yet.*
 - **SCR-043** Every dashboard block MUST count and list only clients the person can see (client wall, [SEC-017](../technical/security-privacy.md); G-13). A client person never reaches the dashboard (redirect to the portal, unchanged).
 
 SCR-041 and SCR-042 below still apply. The table that follows is the earlier mockup layout, kept as history: *built in part; to change per D-65.*
@@ -209,7 +209,9 @@ Three tabs: Entries, Cash flow, Annual view; Realized and Forecast side by side;
 - Recoverable error: a failed save keeps the form; a failed row status change puts the old status back and says so.
 - Forbidden: every other role gets the forbidden page on every finance route (FIN-007, PRM-015).
 
-### Team agenda (SCR-051) · `/tasks/` · [CAL-021 to CAL-029](../modules/calendar-seasonal.md)
+### Team agenda (SCR-051) · `/tasks/` · [CAL-021 to CAL-030](../modules/calendar-seasonal.md)
+
+*Built 2026-12-21 (DLV-050, auto mode; calls G-105 to G-110 in CAL Open decisions): "By person" and "Month" views, filters, the "No date" section, edit page at `/tasks/<id>/edit/`.*
 
 Two views: people × days and month; filters by person and client; six coloured tags with labels ([DSG-017](design-system.md)); one-click done tick. Today at `/tasks/`.
 
@@ -236,6 +238,8 @@ Six columns with counts, free drag with a move log, "make a client and start onb
 ### Onboarding and offboarding (SCR-054) · `/onboarding` · [ONB-011 to ONB-017](../modules/proposals-contracts-onboarding.md)
 
 Client selector, Onboarding / Offboarding toggle, four areas with counters, steps with a tick and a note, custom steps inline, progress bar and "X of Y steps".
+
+*Built 2026-12-21 (DLV-062): `apps/onboarding/views.py`, `web/templates/onboarding/onboarding.html`. Route `/onboarding/`. Empty state, counters and forbidden states are tested; the browser and phone-width check is not done yet.*
 
 - Empty: "Choose a client" until one is picked; "Offboarding has not started." with "Start offboarding" for the owner.
 - Loading: placeholder areas.

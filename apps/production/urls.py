@@ -10,6 +10,7 @@ urlpatterns = [
     path("settings/board/", board_views.BoardSettingsView.as_view(), name="board_settings"),
     path("settings/board/columns/", board_views.BoardColumnActionView.as_view(), name="board_column_action"),
     path("<uuid:pk>/", views.ContentDetailView.as_view(), name="content_detail"),
+    path("<uuid:pk>/approval-progress/", views.ContentApprovalProgressView.as_view(), name="content_approval_progress"),
     path("<uuid:pk>/version/", views.ContentVersionView.as_view(), name="content_version"),
     path("<uuid:pk>/edit/", views.ContentEditView.as_view(), name="content_edit"),
     path("<uuid:pk>/compare/", views.ContentCompareView.as_view(), name="content_compare"),

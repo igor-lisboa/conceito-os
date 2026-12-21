@@ -28,7 +28,8 @@ class TaskAssignedTests(TestCase):
         self.client.force_login(self.owner.user)
 
     def create_task(self, **data):
-        payload = {"title": "Revisar legenda", "client": "", "owner": "", "due_date": ""}
+        # A date is required (CAL-021).
+        payload = {"title": "Revisar legenda", "client": "", "owner": "", "due_date": "2030-12-01"}
         payload.update(data)
         return self.client.post(reverse("task_create"), payload)
 

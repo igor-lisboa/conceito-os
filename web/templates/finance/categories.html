@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Finance categories" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Finance categories" %}</h1><p class="muted-text">{% trans "Only the owner sees finance. An archived category stays on old entries and in totals." %}</p></div></div>
+
+  {% for type_value, type_label, categories in groups %}
+    <section class="card" aria-labelledby="type-{{ type_value }}">
+      <h2 id="type-{{ type_value }}">{{ type_label }}</h2>
+      <ul class="finance-categories">
+        {% for category in categories %}
+          <li{% if category.is_archived %} class="is-archived"{% endif %}>
+            {% if category.is_archived %}
+              <span>{{ category.name }} <small class="state-badge">{% trans "Archived" %}</small></span>
+            {% else %}
+              <form method="post" action="{% url 'finance_category_rename' category.pk %}" class="inline-editor">
+                {% csrf_token %}
+                <label class="visually-hidden" for="rename-{{ category.pk }}">{% trans "Name" %}</label>
+                <input id="rename-{{ category.pk }}" name="name" type="text" value="{{ category.name }}" maxlength="80" required>
+                <button class="button-secondary button-small">{% trans "Rename" %}</button>
+              </form>
+              <form method="post" action="{% url 'finance_category_archive' category.pk %}">
+                {% csrf_token %}
+                <button class="link-button">{% trans "Archive" %} <span class="visually-hidden">{{ category.name }}</span></button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="muted-text">{% trans "No categories yet." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  <section class="card" aria-labelledby="new-category-title">
+    <h2 id="new-category-title">{% trans "Add category" %}</h2>
+    <form method="post" action="{% url 'finance_category_create' %}" class="inline-editor">
+      {% csrf_token %}
+      <label for="new-category-type">{% trans "Type" %}</label>
+      <select id="new-category-type" name="type">
+        {% for value, label in type_choices %}
+          <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <label for="new-category-name">{% trans "Name" %}</label>
+      <input id="new-category-name" name="name" type="text" maxlength="80" required>
+      <button class="button-primary">{% trans "Add category" %}</button>
+    </form>
+  </section>
+{% endblock %}

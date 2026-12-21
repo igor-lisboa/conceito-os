@@ -99,6 +99,15 @@ class ContentService:
         with self.transaction():
             self.repository.save(content)
             self._audit(actor, content)
+        if content.assignee_ids and self.notifier is not None:
+            self.notifier.notify_assigned(
+                organization_id=content.organization_id,
+                client_id=content.client_id,
+                content_id=content.id,
+                title=content.title,
+                user_ids=list(content.assignee_ids),
+                actor_user_id=actor.user_id,
+            )
         return content.id
 
     # --- editing and manual moves -----------------------------------------
@@ -118,12 +127,13 @@ class ContentService:
         for user_id in assignee_ids or []:
             if not self.repository.is_internal_member(actor.organization_id, user_id):
                 raise DomainError("Each person responsible must be a member of the same organization.")
+        previous_assignees = set(content.assignee_ids)
         # A campaign of another client is "not found" (SEC-017), as on create.
         if campaign_id is not None and not self.repository.campaign_belongs_to_client(
             actor.organization_id, content.client_id, campaign_id
         ):
             raise NotFound("Campaign not found.")
-        return self._change(
+        result = self._change(
             actor,
             content_id,
             lambda c: c.update_internal(
@@ -133,6 +143,17 @@ class ContentService:
                 art_reference=art_reference,
             ),
         )
+        added = sorted(set(assignee_ids or []) - previous_assignees)
+        if added and self.notifier is not None:
+            self.notifier.notify_assigned(
+                organization_id=content.organization_id,
+                client_id=content.client_id,
+                content_id=content.id,
+                title=content.title,
+                user_ids=added,
+                actor_user_id=actor.user_id,
+            )
+        return result
 
     def move_to(self, actor, content_id, target):
         require_capability(actor, Capability.EDIT_CONTENT)
@@ -362,6 +383,13 @@ class ContentService:
         # One notification per event: the same change of the same version is never sent twice.
         event_key = f"{kind}:{content.id}:{len(content.versions)}:{len(content.approvals)}"
         extra = {"reason": change["comment"]} if kind == "publish_failed" else None
+        if kind in ("approved_by_client", "changes_requested") and change.get("via") in ("manual", "link"):
+            # NTF-016: name how the decision was given. A portal decision needs no note.
+            extra = {"how": change["via"]}
+            if change["via"] == "link":
+                extra["by"] = change.get("typed_name", "")
+            else:
+                extra["by_user_id"] = change.get("by_user_id")
         self.notifier.notify(
             kind=kind,
             organization_id=content.organization_id,

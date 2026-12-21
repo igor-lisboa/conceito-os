@@ -1,0 +1,13 @@
+{% load i18n %}
+<form method="post" action="{% url 'task_toggle' task.pk %}" class="task-chip tag-{% firstof task.tag 'none' %}{% if task.is_done %} done{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next_path }}">
+  <button class="task-toggle" aria-label="{% if task.is_done %}{% trans 'Reopen' %}{% else %}{% trans 'Mark as done' %}{% endif %}: {{ task.title }}">
+    {% if task.is_done %}{% include 'components/icon.html' with name='check' %}{% else %}{% include 'components/icon.html' with name='box' %}{% endif %}
+  </button>
+  <span class="task-chip-copy">
+    <a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a>
+    {% if task.tag %}<small class="task-tag">{{ task.get_tag_display }}</small>{% endif %}
+    {% if task.is_done %}<small>{% trans "Done" %}</small>{% endif %}
+  </span>
+</form>

@@ -8,7 +8,7 @@
   <h1>{% trans "Campaigns" %}</h1>
 
   {% if campaigns %}
-    <table>
+    <table aria-label="{% trans "Campaigns" %}">
       <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Starts on" %}</th><th scope="col">{% trans "Ends on" %}</th></tr></thead>
       <tbody>
         {% for campaign in campaigns %}

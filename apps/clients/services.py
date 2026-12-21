@@ -5,6 +5,7 @@ from apps.accounts.admin_view import is_saved_membership
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError, NotFound
+from apps.onboarding.services import start_onboarding_for_new_client
 from apps.production.domain.content import (
     CLIENT_APPROVAL_ANY,
     CLIENT_APPROVAL_MINIMUM,
@@ -221,6 +222,7 @@ def create_client(
         entity=client,
         metadata={"name": name},
     )
+    start_onboarding_for_new_client(membership, client)  # ONB-017: a new client starts its onboarding checklist
     return client
 
 

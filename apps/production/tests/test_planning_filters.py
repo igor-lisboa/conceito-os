@@ -67,7 +67,8 @@ class PlanningFilterTests(TestCase):
         self.assertIn(self.ana.user.pk, choices)
         self.assertNotIn(outsider.user.pk, choices)
 
-    def test_calendar_filters_by_state_and_channel(self):
+    def test_calendar_filters_by_channel_and_has_no_state_filter(self):
+        # D-73 and CAL-019: the calendar has no stage filter; stage shows as colour and in the legend.
         self.client.force_login(self.owner.user)
         month = self.in_month.strftime("%Y-%m")
         ContentItem.objects.filter(pk=self.instagram_by_owner.pk).update(
@@ -82,7 +83,8 @@ class PlanningFilterTests(TestCase):
         )
         by_channel = self.client.get(reverse("content_calendar"), {"month": month, "network": Network.TIKTOK.value})
 
-        self.assertEqual(self.calendar_titles(by_state), {"Post A"})
+        self.assertNotIn("state", by_state.context["filters"].fields)
+        self.assertEqual(self.calendar_titles(by_state), {"Post A", "Post B"})
         self.assertEqual(self.calendar_titles(by_channel), {"Post B"})
 
     def calendar_titles(self, response):

@@ -124,4 +124,4 @@ class InternalFlowTests(TestCase):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("counts", response.context)
+        self.assertIn("counters", response.context)

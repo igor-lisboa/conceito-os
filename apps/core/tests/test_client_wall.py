@@ -118,8 +118,9 @@ class ClientWallTests(TestCase):
     def test_dashboard_counts_only_visible_pieces(self):
         self.sign_in_as_ana()
         response = self.client.get(reverse("home"))
-        self.assertEqual(response.context["counts"]["internal_review"], 0)
-        self.assertEqual(response.context["counts"]["client_review"], 0)
+        counters = {c["label"]: c["value"] for c in response.context["counters"]}
+        self.assertEqual(counters["Waiting for the client"], 0)
+        self.assertEqual(counters["Asked for changes"], 0)
 
     def test_report_for_another_client_shows_no_values(self):
         self.sign_in_as_ana()

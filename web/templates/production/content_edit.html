@@ -139,7 +139,7 @@
 
       <h3>{% trans "Move history" %}</h3>
       {% if history %}
-        <table class="data-table">
+        <table aria-label="{% trans "Move history" %}" class="data-table">
           <thead><tr><th scope="col">{% trans "When" %}</th><th scope="col">{% trans "Who" %}</th><th scope="col">{% trans "What" %}</th><th scope="col">{% trans "Detail" %}</th></tr></thead>
           <tbody>
             {% for row in history %}

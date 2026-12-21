@@ -2,8 +2,8 @@
 id: onb
 status: draft
 phase: MVP basic / P2 (see D-01)
-version: 1.4
-updated: 2026-12-15
+version: 1.5
+updated: 2026-12-21
 ---
 
 # Proposals, contracts, briefing and onboarding
@@ -85,11 +85,11 @@ Acceptance with incomplete commercial data; OAuth authorization denied or expire
 - [ ] A proposal produces a versioned PDF and records acceptance with date/actor.
 - [ ] No field or flow collects a social network password.
 - [ ] ~~Onboarding only advances once mandatory checklist items are done.~~ Dropped 2026-12-15 by D-75: the MVP checklists have no mandatory or blocking steps (G-36 Claude's call); progress is shown as % (ONB-016).
-- [ ] A new client gets an onboarding checklist with the default steps in four areas (ONB-013, ONB-017).
-- [ ] Hiding a default step on one client is audited, leaves the progress count and can be undone; other clients are unchanged (ONB-014).
-- [ ] Ticking a step records who and when, and the progress percentage updates (ONB-015, ONB-016).
-- [ ] A custom step added to one client does not appear for another client (ONB-014).
-- [ ] No checklist step or note field asks for a password (ONB-007).
+- [x] A new client gets an onboarding checklist with the default steps in four areas (ONB-013, ONB-017).
+- [x] Hiding a default step on one client is audited, leaves the progress count and can be undone; other clients are unchanged (ONB-014).
+- [x] Ticking a step records who and when, and the progress percentage updates (ONB-015, ONB-016).
+- [x] A custom step added to one client does not appear for another client (ONB-014).
+- [x] No checklist step or note field asks for a password (ONB-007).
 
 ## Open decisions
 
@@ -98,4 +98,4 @@ Acceptance with incomplete commercial data; OAuth authorization denied or expire
 
 ## Evidence
 
-—
+Built 2026-12-21 (DLV-062). Code: `apps/onboarding/` (models, services with the rules, views, urls, migration `0001_initial`); `apps/clients/services.py` (`create_client` starts the onboarding, ONB-017). Tests: `apps/onboarding/tests/test_onboarding.py` (35 tests: default steps in four areas, offboarding steps, counters and rounding, hide and show audited and undoable, custom steps per client, tick with who and when, note audited without its text, 403 for a creative, 404 outside the client scope, no password field). Full suite: 1241 tests OK on SQLite and on PostgreSQL.

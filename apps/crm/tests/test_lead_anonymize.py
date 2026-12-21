@@ -16,7 +16,7 @@ class LeadAnonymizeTests(TestCase):
         self.owner = make_owner(self.agency)
         self.lead = Lead.objects.create(
             organization=self.agency, name="Ana Souza", contact="ana@example.com",
-            notes="Quer fazer 3 posts", next_action="Ligar", stage="meeting",
+            notes="Quer fazer 3 posts", next_action="Ligar", stage="warm",
         )
 
     def test_the_personal_fields_are_replaced_and_the_stage_stays(self):
@@ -27,7 +27,7 @@ class LeadAnonymizeTests(TestCase):
         self.assertEqual(self.lead.contact, "")
         self.assertEqual(self.lead.notes, "")
         self.assertEqual(self.lead.next_action, "")
-        self.assertEqual(self.lead.stage, "meeting")
+        self.assertEqual(self.lead.stage, "warm")
 
     def test_it_is_audited_without_the_personal_data(self):
         anonymize_lead(self.owner, self.lead)
@@ -73,7 +73,7 @@ class LeadAnonymizeConfirmTests(TestCase):
         self.agency = make_organization()
         self.owner = make_owner(self.agency)
         self.lead = Lead.objects.create(
-            organization=self.agency, name="Ana Souza", contact="ana@example.com", stage="meeting"
+            organization=self.agency, name="Ana Souza", contact="ana@example.com", stage="warm"
         )
         self.client.force_login(self.owner.user)
 

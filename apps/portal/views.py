@@ -6,6 +6,7 @@ is in client review).
 """
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
@@ -17,14 +18,23 @@ from apps.accounts.permissions import Capability
 from apps.core.actors import actor_for
 from apps.core.exceptions import DomainError
 from apps.core.http import run_action, translated_message
-from apps.production.comments import add_chat_message, chat_messages
+from apps.production.comments import add_chat_message, chat_messages, delete_comment, mark_post_messages, update_comment
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ApprovalStage
-from apps.production.models import Approval
+from apps.production.models import Approval, Comment, CommentKind
 from apps.production.queries import client_approval_progress, visible_content
 
 from . import review
 from .forms import ClientDecisionForm
+from .general_chat import (
+    add_general_message,
+    client_chats_for,
+    delete_general_message,
+    general_messages,
+    mark_general_messages,
+    update_general_message,
+)
+from .models import ClientChatMessage
 
 REVIEW_TEMPLATE = "portal/review.html"
 
@@ -40,6 +50,7 @@ def _review_response(request, *, failed=None, status=200, tab=None, view=None, n
         view=view or params.get("view", review.VIEW_LIST),
         network=network if network is not None else params.get("network", ""),
         failed=failed,
+        viewer=request.user,
     )
     context = {"page": page, "organization": membership.organization, "link_token": None}
     return render(request, REVIEW_TEMPLATE, context, status=status)
@@ -52,6 +63,116 @@ class PortalListView(CapabilityRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         return _review_response(request)
+
+
+def _chat_client(request, pk):
+    """The client whose general chat this signed-in person may use; any other is "not found" (SEC-017)."""
+    clients = client_chats_for(actor_for(request.membership), request.membership.organization)
+    return get_object_or_404(clients, pk=pk)
+
+
+class PortalGeneralCommentView(CapabilityRequiredMixin, View):
+    """A message in a client's general chat (POR-024, DLV-045). Only the clients this person can see."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        client = _chat_client(request, pk)
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            add_general_message(client, body, author=request.user)
+            messages.success(request, gettext("Message sent."))
+        return redirect("portal_list")
+
+
+class PortalGeneralChatThreadView(CapabilityRequiredMixin, View):
+    """A client's general chat as a fragment, read every few seconds (DLV-046, POR-026)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["get"]
+
+    def get(self, request, pk):
+        client = _chat_client(request, pk)
+        thread = mark_general_messages(general_messages(client), request.user, "portal")
+        return render(request, "components/chat_thread.html", {"thread_messages": thread})
+
+
+def _own_general_message(request, pk, message_pk):
+    client = _chat_client(request, pk)
+    message = get_object_or_404(ClientChatMessage, pk=message_pk, client=client)
+    if message.author_id != request.user.pk:
+        raise PermissionDenied
+    return message
+
+
+class PortalGeneralEditView(CapabilityRequiredMixin, View):
+    """The author edits their own general-chat message (POR-024). POST only."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk, message_pk):
+        message = _own_general_message(request, pk, message_pk)
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            update_general_message(message, body)
+            messages.success(request, gettext("Comment updated."))
+        return redirect("portal_list")
+
+
+class PortalGeneralDeleteView(CapabilityRequiredMixin, View):
+    """The author removes their own general-chat message (POR-024). POST only."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk, message_pk):
+        delete_general_message(_own_general_message(request, pk, message_pk))
+        messages.success(request, gettext("Comment removed."))
+        return redirect("portal_list")
+
+
+def _own_post_message(request, pk, comment_pk):
+    content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+    comment = get_object_or_404(Comment, pk=comment_pk, content=content, kind=CommentKind.CHAT)
+    if comment.author_id != request.user.pk:
+        raise PermissionDenied
+    return content, comment
+
+
+class PortalChatEditView(CapabilityRequiredMixin, View):
+    """The author edits their own post-chat message on the portal (POR-024). POST only."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk, comment_pk):
+        content, comment = _own_post_message(request, pk, comment_pk)
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            update_comment(comment, body)
+            messages.success(request, gettext("Comment updated."))
+        return redirect("portal_detail", pk=content.pk)
+
+
+class PortalChatDeleteView(CapabilityRequiredMixin, View):
+    """The author removes their own post-chat message on the portal (POR-024). POST only."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk, comment_pk):
+        content, comment = _own_post_message(request, pk, comment_pk)
+        delete_comment(comment)
+        messages.success(request, gettext("Comment removed."))
+        return redirect("portal_detail", pk=content.pk)
 
 
 class PortalReviewDecisionView(CapabilityRequiredMixin, View):
@@ -98,7 +219,7 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
         build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
         context["approval_progress"] = client_approval_progress(self.object, self.request.user.pk)
         # The post chat only. Internal notes never reach the portal (D-63, POR-024).
-        context["chat_messages"] = chat_messages(self.object)
+        context["chat_messages"] = mark_post_messages(chat_messages(self.object), self.request.user, self.object)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -152,4 +273,20 @@ class PortalChatThreadView(CapabilityRequiredMixin, View):
 
     def get(self, request, pk):
         content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
-        return render(request, "components/chat_thread.html", {"thread_messages": chat_messages(content)})
+        thread = mark_post_messages(chat_messages(content), request.user, content)
+        return render(request, "components/chat_thread.html", {"thread_messages": thread})
+
+
+class PortalApprovalProgressView(CapabilityRequiredMixin, View):
+    """The client's approval progress as a fragment, read by the browser while the post waits (DLV-046).
+
+    Read-only: the decision form stays on the page, outside the polled part.
+    """
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["get"]
+
+    def get(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        progress = client_approval_progress(content, request.user.pk) if content.state == "client_review" else None
+        return render(request, "portal/_approval_progress.html", {"approval_progress": progress})

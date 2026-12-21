@@ -1,5 +1,6 @@
 """Leads and proposals, typed in by the team. No research, no automation (PD-02)."""
 
+from django.conf import settings
 from django.db import models
 
 from apps.core.choices import translated_choices
@@ -11,11 +12,14 @@ ANONYMIZED_NAME = "Anonymized lead"
 
 
 class LeadStage(LabeledEnum):
-    NEW = ("new", "New")
-    CONTACTED = ("contacted", "Contacted")
-    MEETING = ("meeting", "Meeting")
-    WON = ("won", "Won")
-    LOST = ("lost", "Lost")
+    """The six columns of the CRM board, in order (CRM-001, D-74)."""
+
+    TO_CONTACT = ("to_contact", "To contact")
+    COLD = ("cold", "Cold")
+    WARM = ("warm", "Warm")
+    HOT = ("hot", "Hot")
+    CLOSED = ("closed", "Contract signed")
+    DECLINED = ("declined", "Declined")
 
 
 class LeadSource(LabeledEnum):
@@ -36,13 +40,19 @@ class Lead(UUIDModel):
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     name = models.CharField(max_length=120)
     source = models.CharField(max_length=20, choices=translated_choices(LeadSource), default=LeadSource.OTHER.value)
-    stage = models.CharField(max_length=20, choices=translated_choices(LeadStage), default=LeadStage.NEW.value)
+    stage = models.CharField(max_length=20, choices=translated_choices(LeadStage), default=LeadStage.TO_CONTACT.value)
+    # Opt-out or objection (CRM-007, states-events): set when recorded, cleared when undone. Blocks new outreach.
+    opted_out_at = models.DateTimeField(null=True, blank=True, editable=False)
     contact = models.CharField(max_length=160, blank=True)
     next_action = models.CharField(max_length=160, blank=True)
     next_action_date = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
     # Set when the personal data was anonymized (DAT-011, D-17). Anonymized leads are read-only.
     anonymized_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # The client made from this lead when it was converted (CRM-008). Empty until then.
+    client = models.ForeignKey(
+        "clients.Client", null=True, blank=True, on_delete=models.SET_NULL, related_name="leads"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -55,6 +65,26 @@ class Lead(UUIDModel):
     @property
     def is_anonymized(self):
         return self.anonymized_at is not None
+
+    @property
+    def opted_out(self):
+        return self.opted_out_at is not None
+
+
+class LeadMove(UUIDModel):
+    """One move of a lead between columns: who, when, from and to (CRM-016). Never edited."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="moves")
+    from_stage = models.CharField(max_length=20, choices=translated_choices(LeadStage))
+    to_stage = models.CharField(max_length=20, choices=translated_choices(LeadStage))
+    moved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    moved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-moved_at", "-id"]
 
 
 class Proposal(UUIDModel):

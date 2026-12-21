@@ -2,8 +2,23 @@
 {% for message in thread_messages %}
   <div class="comment chat-message" id="chat-{{ message.pk }}">
     <p><strong>{% if message.author_id %}{{ message.author.get_full_name|default:message.author.email }}{% user_birthday_marker message.author %}{% else %}{{ message.typed_name }} <span class="muted-text">{% trans "via link" %}</span>{% endif %}</strong>
-      <small>{{ message.created_at|date:"d M, H:i" }}</small></p>
+      <small>{{ message.created_at|date:"d M, H:i" }}</small>{% if message.edited_at %} <small class="muted-text">{% trans "edited" %}</small>{% endif %}</p>
     <p>{{ message.body|linebreaksbr }}</p>
+    {% if message.can_manage %}
+    <details class="chat-own">
+      <summary>{% trans "Edit or delete" %}</summary>
+      <form method="post" action="{{ message.edit_url }}">
+        {% csrf_token %}
+        <label for="edit-chat-{{ message.pk }}">{% trans "Edit your message" %}</label>
+        <textarea id="edit-chat-{{ message.pk }}" name="body" rows="2" maxlength="2000" required>{{ message.body }}</textarea>
+        <button type="submit" class="button button-secondary">{% trans "Save" %}</button>
+      </form>
+      <form method="post" action="{{ message.delete_url }}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit" class="button button-secondary">{% trans "Delete" %}</button>
+      </form>
+    </details>
+    {% endif %}
   </div>
 {% empty %}
   <p class="muted-text">{% trans "No messages yet." %}</p>

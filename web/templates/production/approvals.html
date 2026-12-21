@@ -39,7 +39,7 @@
       </div>
     {% else %}
       {% if any_items %}
-        <table class="data-table">
+        <table aria-label="{% trans "Approvals in this column" %}" class="data-table">
           <thead><tr><th scope="col">{% trans "Post" %}</th><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Date" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>
           <tbody>
             {% for item in items %}

@@ -19,7 +19,7 @@
   </details>
 
   {% if items %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Content" %}" class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Client" %}</th><th>{% trans "Stage" %}</th><th>{% trans "Date" %}</th><th>{% trans "Client approval" %}</th></tr></thead>
       <tbody>
         {% for item in items %}

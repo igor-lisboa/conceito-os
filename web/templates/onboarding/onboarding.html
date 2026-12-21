@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Onboarding" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Onboarding" %}</h1></div></div>
+
+
+  <form method="get" action="{% url 'onboarding' %}" class="inline-editor">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <label for="onboarding-client">{% trans "Client" %}</label>
+    <select name="client" id="onboarding-client">
+      <option value="">{% trans "Choose a client" %}</option>
+      {% for option in clients %}
+        <option value="{{ option.pk }}"{% if client and option.pk == client.pk %} selected{% endif %}>{{ option.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="button-secondary button-small">{% trans "Show" %}</button>
+  </form>
+
+  <nav class="segmented" aria-label="{% trans 'Checklist type' %}">
+    <a href="{% url 'onboarding' %}?client={{ client.pk|default_if_none:'' }}&amp;kind=onboarding"{% if kind == 'onboarding' %} aria-current="page"{% endif %}>{% trans "Onboarding" %}</a>
+    <a href="{% url 'onboarding' %}?client={{ client.pk|default_if_none:'' }}&amp;kind=offboarding"{% if kind == 'offboarding' %} aria-current="page"{% endif %}>{% trans "Offboarding" %}</a>
+  </nav>
+
+  {% if not client %}
+    <div class="empty-state">
+      <p>{% trans "Choose a client to see its checklist." %}</p>
+    </div>
+  {% elif not checklist %}
+    <div class="empty-state">
+      <h2>{% if kind == 'offboarding' %}{% trans "The offboarding has not started for this client." %}{% else %}{% trans "The onboarding has not started for this client." %}{% endif %}</h2>
+      {% if kind == 'offboarding' and not can_start_offboarding %}
+        <p class="muted-text">{% trans "Only the owner can start the offboarding." %}</p>
+      {% elif can_manage or can_start_offboarding %}
+        <form method="post" action="{% url 'onboarding_start' %}">
+          {% csrf_token %}
+          <input type="hidden" name="client" value="{{ client.pk }}">
+          <input type="hidden" name="kind" value="{{ kind }}">
+          <button class="button-primary">{% if kind == 'offboarding' %}{% trans "Start offboarding" %}{% else %}{% trans "Start onboarding" %}{% endif %}</button>
+        </form>
+      {% else %}
+        <p class="muted-text">{% trans "No checklist yet." %}</p>
+      {% endif %}
+    </div>
+  {% else %}
+    <section class="checklist-summary" aria-labelledby="checklist-progress-title">
+      <h2 id="checklist-progress-title">{% trans "Progress" %}</h2>
+      {% if overall.percent is None %}
+        <p>{% trans "N/D" %}</p>
+      {% else %}
+        <p><strong>{{ overall.percent }}%</strong> · {{ overall.done }} {% trans "of" %} {{ overall.total }} {% trans "steps" %}</p>
+        <progress value="{{ overall.done }}" max="{{ overall.total }}" aria-label="{% trans 'Checklist progress' %}">{{ overall.percent }}%</progress>
+      {% endif %}
+      <p class="muted-text">
+        {% if hidden_count %}
+          <a href="{% url 'onboarding' %}?client={{ client.pk }}&amp;kind={{ kind }}&amp;show_hidden={% if show_hidden %}0{% else %}1{% endif %}">
+            {% if show_hidden %}{% trans "Hide hidden steps" %}{% else %}{% trans "Show hidden steps" %}{% endif %} ({{ hidden_count }})
+          </a>
+        {% endif %}
+      </p>
+    </section>
+
+    {% for area in areas %}
+      <section class="checklist-area" aria-labelledby="area-{{ forloop.counter }}">
+        <h2 id="area-{{ forloop.counter }}">{{ area.label }} <small class="column-count">{% if area.counter.percent is None %}{% trans "N/D" %}{% else %}{{ area.counter.done }}/{{ area.counter.total }}{% endif %}</small></h2>
+        <ul class="checklist-steps">
+          {% for item in area.steps %}
+            {% with step=item.step %}
+            <li class="checklist-step{% if step.hidden_at %} is-hidden{% endif %}">
+              <div class="checklist-step-main">
+                {% if can_manage and not step.hidden_at %}
+                  <form method="post" action="{% url 'onboarding_step_tick' step.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="done" value="{% if step.done_at %}0{% else %}1{% endif %}">
+                    <button class="button-secondary button-small" aria-pressed="{% if step.done_at %}true{% else %}false{% endif %}">
+                      {% if step.done_at %}{% trans "Untick" %}{% else %}{% trans "Tick" %}{% endif %}
+                      <span class="visually-hidden">{{ item.label }}</span>
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="state-badge">{% if step.done_at %}{% trans "Done" %}{% else %}{% trans "To do" %}{% endif %}</span>
+                {% endif %}
+                <span class="checklist-step-title">{{ item.label }}{% if step.hidden_at %} <small>({% trans "hidden" %})</small>{% endif %}</span>
+              </div>
+              {% if step.done_at %}
+                <p class="muted-text"><small>{% trans "Done by" %} {{ step.done_by.get_full_name|default:step.done_by.username|default:"" }} · <time datetime="{{ step.done_at|date:'c' }}">{{ step.done_at|date:"d/m/Y H:i" }}</time></small></p>
+              {% endif %}
+              {% if can_manage %}
+                <details>
+                  <summary>{% trans "Note" %}</summary>
+                  <form method="post" action="{% url 'onboarding_step_note' step.pk %}" class="inline-editor">
+                    {% csrf_token %}
+                    <label class="visually-hidden" for="note-{{ step.pk }}">{% trans "Note" %}</label>
+                    <textarea id="note-{{ step.pk }}" name="note" rows="2" maxlength="1000">{{ step.note }}</textarea>
+                    <button class="button-secondary button-small">{% trans "Save note" %}</button>
+                  </form>
+                </details>
+              {% elif step.note %}
+                <p class="muted-text"><small>{% trans "Note" %}: {{ step.note }}</small></p>
+              {% endif %}
+              {% if can_manage %}
+                {% if step.is_default %}
+                  <form method="post" action="{% url 'onboarding_step_hide' step.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="hidden" value="{% if step.hidden_at %}0{% else %}1{% endif %}">
+                    <button class="link-button">{% if step.hidden_at %}{% trans "Show this step" %}{% else %}{% trans "Hide this step" %}{% endif %}</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{% url 'onboarding_step_delete' step.pk %}" data-confirm="{% trans 'Delete this step? It is removed from this client only.' %}">
+                    {% csrf_token %}
+                    <button class="link-button danger-link">{% trans "Delete step" %}</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </li>
+            {% endwith %}
+          {% empty %}
+            <li class="muted-text">{% trans "No steps in this area." %}</li>
+          {% endfor %}
+        </ul>
+        {% if can_manage %}
+          <form method="post" action="{% url 'onboarding_step_add' checklist.pk %}" class="inline-editor">
+            {% csrf_token %}
+            <input type="hidden" name="area" value="{{ area.value }}">
+            <label class="visually-hidden" for="new-step-{{ forloop.counter }}">{% trans "New step" %}</label>
+            <input id="new-step-{{ forloop.counter }}" name="title" type="text" maxlength="200" placeholder="{% trans 'New step' %}">
+            <button class="button-secondary button-small">{% trans "Add step" %}</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

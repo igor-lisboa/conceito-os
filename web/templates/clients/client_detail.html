@@ -22,13 +22,14 @@
   <div class="actions">
     {% if can_edit %}<a class="button button-secondary" href="{% url 'client_edit' client.pk %}">{% trans "Edit client" %}</a>{% endif %}
     <a class="button button-secondary" href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a>
+    <a class="button button-secondary" href="{% url 'client_chat' client.pk %}">{% trans "General chat" %}</a>
     <a class="button" href="{% url 'content_create' %}">{% trans "New content" %}</a>
   </div>
 
   <h2>{% trans "People who approve" %}</h2>
   <p class="form-help">{% trans "The people of this client who can approve or ask for changes to its content. They sign in to the client portal." %}</p>
   {% if contacts %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "People who approve" %}" class="data-table">
       <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Email" %}</th></tr></thead>
       <tbody>
         {% for contact in contacts %}
@@ -57,7 +58,7 @@
 
   <h2>{% trans "Content" %}</h2>
   {% if content_items %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Content" %}" class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Stage" %}</th></tr></thead>
       <tbody>
         {% for item in content_items %}
@@ -109,7 +110,7 @@
     {% endif %}
     {% if approval_history %}
       <h3>{% trans "Past links" %}</h3>
-      <div class="table-shell"><table class="data-table">
+      <div class="table-shell"><table aria-label="{% trans "Past approval links" %}" class="data-table">
         <thead><tr><th>{% trans "Created" %}</th><th>{% trans "By" %}</th><th>{% trans "Status" %}</th><th>{% trans "Revoked" %}</th></tr></thead>
         <tbody>
           {% for item in approval_history %}
@@ -126,7 +127,7 @@
     {% if approval_accesses %}
       <h3>{% trans "Access log" %}</h3>
       <p class="form-help">{% trans "Each opening of an approval link: when, from which address and browser, and the name typed on the page, when one was given." %}</p>
-      <div class="table-shell"><table class="data-table">
+      <div class="table-shell"><table aria-label="{% trans "Approval link access log" %}" class="data-table">
         <thead><tr><th>{% trans "Date and time" %}</th><th>{% trans "IP address" %}</th><th>{% trans "Device and browser" %}</th><th>{% trans "Typed name" %}</th></tr></thead>
         <tbody>
           {% for access in approval_accesses %}

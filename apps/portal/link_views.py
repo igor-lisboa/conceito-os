@@ -23,6 +23,7 @@ from apps.production.queries import visible_content
 
 from . import links, review
 from .forms import LinkDecisionForm
+from .general_chat import add_general_message, general_messages
 
 # Visits and actions per network address and per link, in one 15-minute window (SEC-022).
 # PROPOSAL: the numbers are to check with the load test (NFR-032).
@@ -181,3 +182,57 @@ class LinkChatThreadView(View):
             return _secured(render(request, PAGE_INVALID, status=404))
         return _secured(render(request, "components/chat_thread.html",
                                {"thread_messages": chat_messages(content)}))
+
+
+class LinkGeneralChatView(View):
+    """A message in the client's general chat through the link (POR-024, POR-025). It needs the typed name."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, token, pk):
+        address = client_address(request)
+        if _is_limited(address, token):
+            return _secured(render(request, PAGE_LIMITED, status=429))
+        _count(address, token)
+        link = links.find_valid_link(token)
+        if link is None:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        if not link.client.approval_without_login:
+            return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
+        if pk != link.client_id:
+            # Another client's general chat is "not found" for this link (SEC-017).
+            return _secured(render(request, PAGE_INVALID, status=404))
+
+        body = request.POST.get("body", "").strip()
+        typed_name = request.POST.get("typed_name", "").strip()
+        if not typed_name:
+            error = gettext("Type your name to send a message.")
+        elif not body or len(body) > 2000:
+            error = gettext("Write a comment of up to 2000 characters.")
+        else:
+            add_general_message(link.client, body, typed_name=typed_name, approval_link=link)
+            messages.success(request, gettext("Message sent."))
+            return _secured(redirect(reverse("approval_link_page", args=[token])))
+        failed = {"general_id": str(pk), "general_body": body, "general_typed_name": typed_name, "message": error}
+        return _secured(render(request, PAGE_REVIEW, _review_context(request, link, token, failed=failed),
+                               status=400))
+
+
+class LinkGeneralChatThreadView(View):
+    """The general chat as a fragment, read every few seconds. Reading does not count as a visit (G-84)."""
+
+    http_method_names = ["get"]
+
+    def get(self, request, token, pk):
+        address = client_address(request)
+        if _is_limited(address, token):
+            return _secured(render(request, PAGE_LIMITED, status=429))
+        link = links.find_valid_link(token)
+        if link is None:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        if not link.client.approval_without_login:
+            return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
+        if pk != link.client_id:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        return _secured(render(request, "components/chat_thread.html",
+                               {"thread_messages": general_messages(link.client)}))

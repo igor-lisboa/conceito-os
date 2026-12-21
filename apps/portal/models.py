@@ -10,7 +10,7 @@ from django.db import models
 from django.db.models import Q
 
 from apps.accounts.fields import EncryptedSecretField
-from apps.core.models import UUIDModel
+from apps.core.models import SoftDeleteModel, UUIDModel
 
 
 class ApprovalLink(UUIDModel):
@@ -65,3 +65,29 @@ class ApprovalLinkAccess(UUIDModel):
         if not self._state.adding:
             raise RuntimeError("Link access rows are append-only.")
         super().save(*args, **kwargs)
+
+
+class ClientChatMessage(SoftDeleteModel):
+    """The client's general chat (POR-024, DLV-045, G-11). Text only; never internal notes.
+
+    Stored in the `chat_messages` table of the data model. A post chat stays in `comments` (G-82).
+    A message through the approval link has no account: the typed name and the link are kept.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="general_chat")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    typed_name = models.CharField(max_length=160, blank=True, default="")
+    approval_link = models.ForeignKey(
+        ApprovalLink, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+    )
+
+    class Meta:
+        db_table = "chat_messages"
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"General chat of {self.client_id}"

@@ -15,7 +15,7 @@ from apps.accounts.roles import Role
 from apps.core.actor import Actor
 from apps.core.choices import translated_choices
 from apps.core.timezones import company_today, company_zone
-from apps.production.comments import add_chat_message
+from apps.production.comments import add_chat_message, mark_post_messages
 from apps.production.composition import build_content_service
 from apps.production.domain.content import Network
 from apps.production.domain.states import ContentState
@@ -63,6 +63,7 @@ class ReviewPage:
     groups: list
     networks: list
     failed: dict = field(default_factory=dict)
+    general_chats: list = field(default_factory=list)
 
 
 def _latest(item):
@@ -70,7 +71,7 @@ def _latest(item):
     return max(versions, key=lambda version: version.number) if versions else None
 
 
-def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None):
+def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None, viewer=None):
     """The review page data for this visitor (POR-013). Unknown tab, view or network fall back to the default."""
     tab = tab if tab in (TAB_WAITING, TAB_APPROVED) else TAB_WAITING
     view = view if view in (VIEW_LIST, VIEW_CALENDAR) else VIEW_LIST
@@ -94,7 +95,7 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
     items = []
     for item in queryset.order_by("planned_for", "created_at"):
         item.latest = _latest(item)
-        item.thread = item.chat_messages
+        item.thread = mark_post_messages(item.chat_messages, viewer, item) if viewer is not None else item.chat_messages
         when = item.planned_for.astimezone(zone).date() if item.planned_for else None
         item.day = when
         item.day_label = friendly_day(when, today)
@@ -118,7 +119,21 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
     return ReviewPage(
         tab=tab, view=view, network=network, waiting_count=waiting_count,
         items=items, groups=groups, networks=networks, failed=failed or {},
+        general_chats=general_chats(actor, organization, viewer),
     )
+
+
+def general_chats(actor, organization, viewer=None):
+    """One general chat per client this visitor can see (POR-024), with its messages."""
+    from apps.portal.general_chat import client_chats_for, general_messages, mark_general_messages
+
+    chats = []
+    for client in client_chats_for(actor, organization).order_by("name"):
+        thread = list(general_messages(client))
+        if viewer is not None:
+            thread = mark_general_messages(thread, viewer, "portal")
+        chats.append({"client": client, "messages": thread})
+    return chats
 
 
 def decide(actor, content_id, *, approve, comment, author=None, link=None, typed_name="", ip_address="",

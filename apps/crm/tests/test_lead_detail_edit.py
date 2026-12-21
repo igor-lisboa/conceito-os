@@ -15,7 +15,7 @@ class LeadDetailAndEditTests(TestCase):
         self.owner = make_owner(self.agency)
         self.lead = Lead.objects.create(
             organization=self.agency, name="Ana Souza", contact="ana@example.com",
-            notes="Quer fazer 3 posts", next_action="Ligar", stage="meeting",
+            notes="Quer fazer 3 posts", next_action="Ligar", stage="warm",
         )
         self.client.force_login(self.owner.user)
 
@@ -34,13 +34,13 @@ class LeadDetailAndEditTests(TestCase):
 
     def test_the_lead_can_be_edited(self):
         response = self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Ana S. Souza", "source": "referral", "stage": "won", "contact": "11 99999-0000",
+            "name": "Ana S. Souza", "source": "referral", "stage": "closed", "contact": "11 99999-0000",
             "next_action": "", "next_action_date": "", "notes": "Fechou",
         })
 
         self.assertRedirects(response, reverse("lead_detail", args=[self.lead.pk]))
         self.lead.refresh_from_db()
-        self.assertEqual((self.lead.name, self.lead.stage, self.lead.notes), ("Ana S. Souza", "won", "Fechou"))
+        self.assertEqual((self.lead.name, self.lead.stage, self.lead.notes), ("Ana S. Souza", "closed", "Fechou"))
 
     def test_the_edit_form_is_not_offered_to_an_account_manager_without_crm_access(self):
         manager = make_membership(self.agency, Role.ACCOUNT_MANAGER)
@@ -72,7 +72,7 @@ class AnonymizedLeadTests(TestCase):
 
     def test_an_anonymized_lead_cannot_be_edited(self):
         response = self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Voltou", "source": "other", "stage": "new",
+            "name": "Voltou", "source": "other", "stage": "to_contact",
         })
 
         self.assertRedirects(response, reverse("lead_detail", args=[self.lead.pk]), fetch_redirect_response=False)

@@ -275,3 +275,26 @@ class ClientNeverSeesInternalFieldsTests(PostEditBase):
         self.assertNotContains(response, "CARD-SECRETO")
         self.assertNotContains(response, "ARTE-SECRETA")
         self.assertContains(response, "Título público")
+
+
+
+class TeamFeedbacksOwnMessageTests(PostEditBase):
+    """The team author edits or deletes their own chat message on the Feedbacks tab (DLV-033, POR-024)."""
+
+    def setUp(self):
+        super().setUp()
+        self.content = self.item()
+        self.comment = add_chat_message(self.content, "Mensagem do time", author=self.owner.user)
+
+    def test_the_author_sees_the_edit_and_delete_controls_on_the_feedbacks_tab(self):
+        response = self.client.get(self.url("feedbacks"))
+
+        self.assertContains(response, reverse("content_comment_edit", args=[self.content.pk, self.comment.pk]))
+        self.assertContains(response, reverse("content_comment_delete", args=[self.content.pk, self.comment.pk]))
+
+    def test_the_author_edits_the_message_through_the_team_route(self):
+        self.client.post(reverse("content_comment_edit", args=[self.content.pk, self.comment.pk]),
+                         {"body": "Texto corrigido"})
+
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.body, "Texto corrigido")

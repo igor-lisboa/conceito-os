@@ -1,0 +1,10 @@
+{% load i18n %}
+<dl class="post-preview">
+<dt>{% trans "Status" %}</dt><dd><span class="state-badge">{{ item.status_label }}</span></dd>
+<dt>{% trans "Column" %}</dt><dd>{% if item.column_name %}{{ item.column_name }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Networks" %}</dt><dd>{% if item.networks_display %}{{ item.networks_display }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Format" %}</dt><dd>{{ item.get_content_format_display }}</dd>
+<dt>{% trans "Client" %}</dt><dd>{{ item.client.name }}</dd>
+<dt>{% trans "Media link" %}</dt><dd>{% if item.latest_version.media_url %}<a href="{{ item.latest_version.media_url }}" rel="noopener noreferrer" target="_blank">{{ item.latest_version.media_url }}</a>{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Caption" %}</dt><dd>{% if item.latest_version.caption %}{{ item.latest_version.caption|linebreaksbr }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+</dl>

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Finance" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Finance" %}</h1>
+      <p class="muted-text">{% trans "Only the owner sees finance. Amounts are in reais." %}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button button-secondary" href="{% url 'finance_categories' %}">{% trans "Categories" %}</a>
+      <a class="button button-primary" href="{% url 'finance_entry_create' %}">{% trans "New entry" %}</a>
+    </div>
+  </div>
+
+  <nav class="month-nav" aria-label="{% trans 'Month' %}">
+    <a class="button button-secondary button-small" href="?month={{ previous_month }}&amp;status={{ status_filter }}">{% trans "Previous month" %}</a>
+    <h2 class="month-title">{{ month_first|date:"F Y" }}</h2>
+    <a class="button button-secondary button-small" href="?month={{ next_month }}&amp;status={{ status_filter }}">{% trans "Next month" %}</a>
+  </nav>
+
+  <section class="card" aria-labelledby="totals-title">
+    <h2 id="totals-title">{% trans "Totals" %}</h2>
+    <table>
+      <caption class="visually-hidden">{% trans "Realized and forecast totals of the month" %}</caption>
+      <thead><tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th></tr></thead>
+      <tbody>
+        {% for row in totals %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td>{{ row.income }}</td>
+            <td>{{ row.expense }}</td>
+            <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted-text"><small>{% trans "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included." %}</small></p>
+  </section>
+
+  <nav class="segmented" aria-label="{% trans 'Status' %}">
+    {% for value, label in status_filters %}
+      <a href="?month={{ month_key }}&amp;status={{ value }}"{% if value == status_filter %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">{% trans "Entries of the month" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Description" %}</th>
+            <th scope="col">{% trans "Type" %}</th>
+            <th scope="col">{% trans "Category" %}</th>
+            <th scope="col">{% trans "Amount (R$)" %}</th>
+            <th scope="col">{% trans "Due date" %}</th>
+            <th scope="col">{% trans "Status" %}</th>
+            <th scope="col">{% trans "Client" %}</th>
+            <th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+            <tr>
+              <td><a href="{% url 'finance_entry_edit' entry.pk %}">{{ entry.description }}</a>{% if entry.series_id %} <small class="state-badge">{% trans "Repeats" %}</small>{% endif %}</td>
+              <td>{{ entry.get_type_display }}</td>
+              <td>{{ entry.category.name }}{% if entry.category.is_archived %} <small class="state-badge">{% trans "Archived" %}</small>{% endif %}</td>
+              <td>{{ entry.amount_display }}</td>
+              <td><time datetime="{{ entry.due_date|date:'Y-m-d' }}">{{ entry.due_date|date:"d/m/Y" }}</time></td>
+              <td>
+                {% if entry.overdue %}<span class="state-badge">{% trans "Overdue" %}</span>
+                {% else %}{{ entry.get_status_display }}{% endif %}
+                <form method="post" action="{% url 'finance_entry_status' entry.pk %}" class="inline-editor">
+                  {% csrf_token %}
+                  <label class="visually-hidden" for="status-{{ entry.pk }}">{% trans "Status" %}</label>
+                  <select id="status-{{ entry.pk }}" name="status">
+                    {% for value, label in status_choices %}
+                      <option value="{{ value }}"{% if value == entry.status %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="button-secondary button-small">{% trans "Save status" %}</button>
+                </form>
+              </td>
+              <td>{% if entry.client %}{{ entry.client.name }}{% else %}{% trans "No client" %}{% endif %}</td>
+              <td>
+                <a href="{% url 'finance_entry_edit' entry.pk %}">{% trans "Edit" %}</a>
+                {% if entry.series_id %}
+                  <form method="post" action="{% url 'finance_entry_stop' entry.pk %}" data-confirm="{% trans 'Stop repeating? The future pending entries of this series are deleted. Paid entries stay.' %}">
+                    {% csrf_token %}
+                    <button class="link-button">{% trans "Stop repeating" %}</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'finance_entry_delete' entry.pk %}" data-confirm="{% trans 'Delete this entry? It stays in the records as deleted.' %}">
+                  {% csrf_token %}
+                  <button class="link-button danger-link">{% trans "Delete" %}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>{% trans "No entries this month" %}</h2>
+      <a class="button button-primary" href="{% url 'finance_entry_create' %}">{% trans "New entry" %}</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -25,7 +25,15 @@ from apps.core.models import AuditEvent
 from .approval_progress import team_progress
 from .board import client_approver_choices, drop_targets
 from .board_settings import active_columns, column_label
-from .comments import add_chat_message, add_comment, can_change_comment, chat_messages, delete_comment, update_comment
+from .comments import (
+    add_chat_message,
+    add_comment,
+    can_change_comment,
+    chat_messages,
+    delete_comment,
+    mark_post_messages,
+    update_comment,
+)
 from .composition import build_content_service
 from .domain.content import ContentFormat, Network, VersionData
 from .domain.states import ContentState
@@ -240,7 +248,9 @@ class ContentVersionView(CapabilityRequiredMixin, View):
         if not form.is_valid():
             messages.error(request, gettext("Check the version fields."))
         else:
-            previous = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
+            previous = ContentItem.objects.filter(
+                pk=pk, organization=request.membership.organization
+            ).values_list("state", flat=True).first()
             run_action(
                 request,
                 lambda: build_content_service().add_version(
@@ -254,7 +264,9 @@ class ContentVersionView(CapabilityRequiredMixin, View):
             # PRO-013: a change after client review or approval sends the piece back to internal review,
             # and the client approval no longer applies to the new version. Say so, so nobody is surprised.
             if previous in (ContentState.APPROVED.value, ContentState.CLIENT_REVIEW.value):
-                current = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
+                current = ContentItem.objects.filter(
+                    pk=pk, organization=request.membership.organization
+                ).values_list("state", flat=True).first()
                 if current == ContentState.INTERNAL_REVIEW.value:
                     messages.warning(
                         request,
@@ -455,7 +467,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
             # Internal notes only: they are never in the chat the client sees (D-63).
             context["internal_notes"] = list(content.comments.filter(kind=CommentKind.NOTE).select_related("author"))
         if tab == "feedbacks":
-            context["chat_messages"] = chat_messages(content)
+            context["chat_messages"] = mark_post_messages(chat_messages(content), request.user, content, "team")
         if tab == "status":
             actor_flags = {
                 "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
@@ -508,7 +520,9 @@ def _history_detail(event):
 def _warn_if_approval_removed(request, previous_state, pk):
     """PRO-013: a change after client review or approval sends the piece back to internal review."""
     if previous_state in (ContentState.APPROVED, ContentState.CLIENT_REVIEW):
-        current = ContentItem.objects.filter(pk=pk).values_list("state", flat=True).first()
+        current = ContentItem.objects.filter(
+            pk=pk, organization=request.membership.organization
+        ).values_list("state", flat=True).first()
         if current == ContentState.INTERNAL_REVIEW.value:
             messages.warning(
                 request,
@@ -702,7 +716,8 @@ class ContentChatThreadView(CapabilityRequiredMixin, View):
 
     def get(self, request, pk):
         content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
-        return render(request, "components/chat_thread.html", {"thread_messages": chat_messages(content)})
+        thread = mark_post_messages(chat_messages(content), request.user, content, "team")
+        return render(request, "components/chat_thread.html", {"thread_messages": thread})
 
 
 class CommentEditMixin(CapabilityRequiredMixin):
@@ -750,3 +765,23 @@ class ContentCommentDeleteView(CommentEditMixin, View):
         delete_comment(comment)
         messages.success(request, gettext("Comment removed."))
         return redirect("content_detail", pk=pk)
+
+
+class ContentApprovalProgressView(CapabilityRequiredMixin, DetailView):
+    """The read-only approval picture of one piece, refreshed by polling (DLV-046, PRO-044, PRO-045).
+
+    Same visibility as the piece page: another organization's piece or a piece the person cannot see is 404.
+    The manual-approval form is not part of it, so a half-typed reason is never replaced.
+    """
+
+    required_capability = Capability.ACCESS_INTERNAL
+    template_name = "components/approval_progress.html"
+
+    def get_queryset(self):
+        return visible_content(actor_for(self.request.membership))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["team_progress"] = team_progress(self.object, self.object.state)
+        return context
+

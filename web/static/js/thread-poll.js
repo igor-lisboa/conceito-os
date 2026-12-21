@@ -10,6 +10,10 @@
   }
 
   function refresh(thread) {
+    // An author is editing a message in this thread: keep it, the next tick tries again (POR-024).
+    if (thread.querySelector("details.chat-own[open]")) {
+      return;
+    }
     fetch(thread.getAttribute("data-poll-url"), {
       credentials: "same-origin",
       headers: { "X-Requested-With": "fetch" }

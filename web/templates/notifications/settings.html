@@ -13,7 +13,7 @@
 
   <form method="post" class="card crud-form">
     {% csrf_token %}
-    <div class="table-shell notification-settings-table"><table class="data-table">
+    <div class="table-shell notification-settings-table"><table aria-label="{% trans "Notification settings" %}" class="data-table">
       <thead><tr><th>{% trans "Notification" %}</th><th>{% trans "Inbox" %}</th><th>{% trans "Email" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}

@@ -2,8 +2,7 @@ from urllib.parse import quote, urlencode
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import F, Q
-from django.db.models.functions import TruncDate
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 from django.views import View
@@ -13,14 +12,9 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Role
 from apps.accounts.permissions import Capability
 from apps.clients.models import ClientBriefing
-from apps.clients.queries import visible_clients
-from apps.core.timezones import company_today
-from apps.production.domain.states import ContentState
+from apps.core import dashboard
 from apps.production.models import ContentItem
-from apps.production.queries import visible_content
-from apps.tasks.queries import visible_tasks
 
-from .actors import actor_for
 from .forms import AuditFilterForm, ContactForm
 from .models import AuditEvent
 
@@ -68,37 +62,7 @@ class HomeView(LoginRequiredMixin, View):
         if membership.role == Role.CLIENT:
             return redirect("portal_list")
 
-        content = visible_content(actor_for(membership))
-        today = company_today(membership.organization)
-        counts = {
-            "internal_review": content.filter(state=ContentState.INTERNAL_REVIEW).count(),
-            "client_review": content.filter(state=ContentState.CLIENT_REVIEW).count(),
-            "scheduled": content.filter(state=ContentState.SCHEDULED).count(),
-            "failed": content.filter(state=ContentState.FAILED).count(),
-        }
-        # Productivity (D-37, 8b): of the pieces published with a planned date, the share
-        # published on that planned day. Nothing to measure yet means no data, never a made-up figure.
-        planned = content.filter(planned_for__isnull=False, published_at__isnull=False)
-        planned_total = planned.count()
-        published_on_time = planned.annotate(
-            published_day=TruncDate("published_at"), planned_day=TruncDate("planned_for"),
-        ).filter(published_day=F("planned_day")).count()
-        kpis = {
-            "active_clients": visible_clients(membership).count(),
-            "pending_approvals": counts["internal_review"] + counts["client_review"],
-            "scheduled": counts["scheduled"],
-            "productivity": round(100 * published_on_time / planned_total) if planned_total else None,
-        }
-        my_day = visible_tasks(membership).filter(
-            owner=request.user, done_at__isnull=True, due_date__lte=today,
-        ).order_by("due_date", "id")[:5]
-        operations = {
-            "publications_today": content.filter(planned_for__date=today).count(),
-            "in_production": content.filter(state=ContentState.IN_PRODUCTION).count(),
-        }
-        return render(request, "core/dashboard.html", {
-            "counts": counts, "kpis": kpis, "my_day": my_day, "operations": operations,
-        })
+        return render(request, "core/dashboard.html", dashboard.build(membership, request.user))
 
 
 def _client_events_q(organization, client):

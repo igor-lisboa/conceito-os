@@ -2,8 +2,8 @@
 id: ntf
 status: partially-implemented
 phase: MVP (basic) / P3 (digests and intelligence alerts)
-version: 1.9
-updated: 2026-12-15
+version: 1.13
+updated: 2026-12-21
 ---
 
 # Notifications
@@ -22,11 +22,11 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - **NTF-008** (P3) Critical intelligence alerts per event; daily/weekly digests for Updates and Trends.
 - **NTF-009** Notifications to end clients only go through the apps/portal/email and never include internal data. *Note 2026-12-15 (D-60, D-63): chat notifications to client people never include internal notes, card text, art reference, moves or assignees.*
 - **NTF-011** While a version needs more client approvals (PRO-022), each client person who has not approved yet is told the count so far. One message per new count, never the same count twice; the people who approved are not told. Built 2026-12-09; pending Beatriz's confirmation (D-48). *Note 2026-12-15 (D-61, G-03): manual approvals count toward the new count. With approval without login the rule is one approval, so no progress message is sent.*
-- **NTF-012** A person added as an assignee of a post MUST be notified, once per post (D-57).
-- **NTF-013** Every event sent today to a piece's responsible person, and every client decision on a piece (approved, changes requested, from the portal, the link or recorded by hand), MUST notify all of the piece's assignees, as well as today's recipients. The person who caused the event is not notified, and an assignee who cannot see the client is not notified (NTF-004). (D-57: "all of them are notified"; Claude's reading, pending Beatriz's confirmation.)
-- **NTF-014** A new chat message MUST create an in-app notification for the other side (G-11): a message from a client person (signed in or through the link) notifies the post's assignees and the client's account managers (the general chat has no post: account managers only); a message from a team member notifies the client people with a login and access to that client. The author is never notified. People writing through the link have no account and get no notification; they see replies on the link page. A new kind `chat_message` appears on the settings page (NTF-005).
-- **NTF-015** Chat email MUST go out at most once per chat (one post chat, or the client's general chat) per person per hour, whatever the number of messages; the in-app notification is created for each message. Email follows the person's choice (NTF-005). (G-11.)
-- **NTF-016** A decision recorded by hand or through the link uses the same notification kinds as a portal decision; the message names how it was given ("recorded by Ana, manual" or "Maria, via link"). A view of a post (POR-027) notifies nobody (PROPOSAL). The platform never sends the approval link to the client; the team copies it (G-09). (D-55, D-61, G-03.)
+- **NTF-012** (built 2026-12-21: kind `piece_assigned`, on create and when assignees change, once per post) A person added as an assignee of a post MUST be notified, once per post (D-57).
+- **NTF-013** (built 2026-12-21: the assignees who can open the piece are added to every content event's recipients) Every event sent today to a piece's responsible person, and every client decision on a piece (approved, changes requested, from the portal, the link or recorded by hand), MUST notify all of the piece's assignees, as well as today's recipients. The person who caused the event is not notified, and an assignee who cannot see the client is not notified (NTF-004). (D-57: "all of them are notified"; Claude's reading, pending Beatriz's confirmation.)
+- **NTF-014** (built 2026-12-21: post chat and, from DLV-045, the general chat) A new chat message MUST create an in-app notification for the other side (G-11): a message from a client person (signed in or through the link) notifies the post's assignees and the client's account managers (the general chat has no post: account managers only); a message from a team member notifies the client people with a login and access to that client. The author is never notified. People writing through the link have no account and get no notification; they see replies on the link page. A new kind `chat_message` appears on the settings page (NTF-005).
+- **NTF-015** (built 2026-12-21, post chat) Chat email MUST go out at most once per chat (one post chat, or the client's general chat) per person per hour, whatever the number of messages; the in-app notification is created for each message. Email follows the person's choice (NTF-005). (G-11.)
+- **NTF-016** (built 2026-12-21: the message ends with "Recorded by X, manual." or "X, via approval link."; a portal decision has no note) A decision recorded by hand or through the link uses the same notification kinds as a portal decision; the message names how it was given ("recorded by Ana, manual" or "Maria, via link"). A view of a post (POR-027) notifies nobody (PROPOSAL). The platform never sends the approval link to the client; the team copies it (G-09). (D-55, D-61, G-03.)
 - **NTF-010** The emails a person receives are written in the language they chose, English or pt-BR. Since 2026-12-09 that is the website language: the one language control in the header sets both, and there is no second control on the account page. When nothing was chosen, emails use pt-BR. Confirmed: the pt-BR default matches the welcome and invitation emails. *Changed 2026-12-09 from a separate choice on the account page, at the product team's request. Decided 2026-12-09 (answer 1A, Igor Lisboa); pending Beatriz's confirmation.*
 
 ## Data
@@ -50,6 +50,10 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - Task assigned, due soon, and per-person inbox and email choices (NTF-005, NTF-007): `apps/notifications/tests/test_task_and_email_settings.py`
 - Inbox, open and mark-read: `apps/notifications/tests/test_views.py`
 - Which content events notify: `apps/production/tests/application/test_notifications_events.py`
+- General chat notifications (NTF-014, NTF-015; DLV-045): `apps/portal/tests/test_general_chat.py` (notification tests)
+- How a decision was given (NTF-016): `apps/notifications/tests/test_decision_notifications.py`
+- Assignees on events and when added (NTF-012, NTF-013): `apps/notifications/tests/test_assignee_notifications.py`
+- Post-chat notifications and the hourly chat email limit (NTF-014, NTF-015): `apps/notifications/tests/test_chat_notifications.py`
 - Email language per person (NTF-010): `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_website_language.py`
 
-Not built yet: NTF-012 to NTF-016 (decided 2026-12-15); the daily run of the due-date reminders and integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).
+Not built yet: the daily run of the due-date reminders and integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).

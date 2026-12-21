@@ -68,7 +68,7 @@ stages: `internal`, `client`.
 
 Source: `apps/crm/models.py`.
 
-- Lead stage: `new`, `contacted`, `meeting`, `won`, `lost`.
+- Lead stage: `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (CRM-001; the board order).
 - Proposal status: `draft`, `sent`, `accepted`, `rejected`.
 - Lead source: `referral`, `instagram`, `website`, `other`.
 
@@ -107,13 +107,16 @@ Triggered by a state change (`NOTIFICATION_KINDS` in
 
 | Kind | Triggered by | Recipients |
 | --- | --- | --- |
-| `internal_review` | `in_production` → `internal_review` | Owners and account managers with access to the client, except the actor |
+| `internal_review` | `in_production` → `internal_review` | Owners and account managers with access to the client, plus the piece's assignees who can open it (NTF-013), except the actor |
 | `client_review` | `internal_review` → `client_review` | Client members with access to the brand |
 | `client_approval_progress` | A client person approves, but more approvals are needed (PRO-022) | Client members with access to the brand who have not approved this version yet; one message per new count |
-| `changes_requested` | `client_review` → `changes_requested` | Owners and account managers with access to the client, except the actor |
-| `approved_by_client` | `client_review` → `approved` | Owners and account managers with access to the client, except the actor |
+| `changes_requested` | `client_review` → `changes_requested` | Owners and account managers with access to the client, plus the piece's assignees who can open it (NTF-013), except the actor. A decision through the link names the typed name (NTF-016) |
+| `approved_by_client` | `client_review` → `approved` | Owners and account managers with access to the client, plus the piece's assignees who can open it (NTF-013), except the actor. A decision by hand or through the link ends with who gave it (NTF-016) |
 | `internal_rejected` | `internal_review` → `in_production` | The piece's owner, if it has one; otherwise owners and account managers |
 | `publish_failed` | `scheduled` → `failed` | Owners and account managers with access to the client; carries the failure reason |
 | `mention` | A comment that mentions a person | Internal members whose email is mentioned and who can open the piece, except the author (NTF-006, D-31). |
 | `task_assigned` | A new task is saved with a responsible person (NTF-007) | The responsible person only, if they can see the task (its client); not when they assign it to themselves |
+| `piece_assigned` | A person is added as an assignee of a post, on create or when the assignees change (NTF-012) | That person only, if a team member who can open the post; once per post; not the actor |
+| `general_chat_message` | A new message in a client's general chat (NTF-014, DLV-045): a client person's message notifies the client's account managers; a team member's message notifies the client people with a login | Not the author; a link message names the typed name. Chat email at most once per chat per person per hour (NTF-015) |
+| `chat_message` | A new post-chat message (NTF-014): a client person's message notifies the assignees and the client's account managers; a team member's message notifies the client people with access to the brand | Not the author, not anyone the same message mentions by email (they get `mention`); only people who can open the post. Chat email at most once per chat per person per hour (NTF-015) |
 | `task_due_soon` | `python manage.py send_due_reminders` (run once a day): an open task with a responsible person is due within the company's reminder days (default 3) | The responsible person only, if they can see the task; once per task and due date |

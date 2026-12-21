@@ -7,7 +7,7 @@
   <div class="page-header"><div><h1>{% trans "Proposals" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Leads" %}</a><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
   {% if proposals %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Proposals" %}" class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Amount (BRL)" %}</th><th>{% trans "Status" %}</th><th>{% trans "Update" %}</th></tr></thead>
       <tbody>
         {% for proposal in proposals %}

@@ -1,0 +1,18 @@
+{% load i18n %}
+<section class="card review-general-chat" aria-labelledby="general-chat-{{ chat.client.pk }}">
+  <h2 id="general-chat-{{ chat.client.pk }}">{% trans "General chat" %}: {{ chat.client.name }}</h2>
+  <div data-poll-url="{% if link_token %}{% url 'approval_link_general_chat_thread' link_token chat.client.pk %}{% else %}{% url 'portal_general_chat_thread' chat.client.pk %}{% endif %}" data-thread>
+    {% include "components/chat_thread.html" with thread_messages=chat.messages %}
+  </div>
+  <form method="post" action="{% if link_token %}{% url 'approval_link_general_chat' link_token chat.client.pk %}{% else %}{% url 'portal_general_comment' chat.client.pk %}{% endif %}" class="review-decision review-chat">
+    {% csrf_token %}
+    {% if link_token %}
+      <label for="general-name-{{ chat.client.pk }}">{% trans "Your name" %}</label>
+      <input id="general-name-{{ chat.client.pk }}" class="review-name" name="typed_name" type="text" maxlength="160" required autocomplete="name"
+             value="{% if page.failed.general_id == chat.client.pk|stringformat:'s' %}{{ page.failed.general_typed_name }}{% endif %}">
+    {% endif %}
+    <label for="general-body-{{ chat.client.pk }}">{% trans "Write a message" %}</label>
+    <textarea id="general-body-{{ chat.client.pk }}" name="body" rows="2" maxlength="2000" required>{% if page.failed.general_id == chat.client.pk|stringformat:'s' %}{{ page.failed.general_body }}{% endif %}</textarea>
+    <div class="actions"><button type="submit" class="button button-secondary">{% trans "Send" %}</button></div>
+  </form>
+</section>

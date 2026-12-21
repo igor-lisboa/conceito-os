@@ -429,6 +429,27 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .task-copy small { color: var(--color-muted); font-size: 11px; }
 .task-card.done { opacity: .68; background: var(--color-background); }
 .task-card.done .task-copy strong { text-decoration: line-through; }
+/* Team agenda (DLV-050, CAL-023, DSG-017): one colour per tag, always with its name. */
+.agenda-shell { overflow-x: auto; }
+.agenda-people th[scope="row"] { min-width: 120px; text-align: left; font-size: 12px; }
+.agenda-people td { min-width: 120px; }
+.task-chip { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding: 4px 6px; border-left: 3px solid var(--tag, var(--color-border)); border-radius: 6px; background: var(--color-surface); font-size: 12px; }
+.task-chip .task-toggle { width: 28px; height: 28px; min-height: 28px; }
+.task-chip .task-toggle .icon { width: 16px; height: 16px; }
+.task-chip-copy { min-width: 0; overflow-wrap: anywhere; }
+.task-chip-copy a { color: var(--color-text); text-decoration: none; }
+.task-chip-copy a:hover { text-decoration: underline; }
+.task-chip .task-tag { display: block; color: var(--color-muted); font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; }
+.task-chip.done { opacity: .65; }
+.task-chip.done .task-chip-copy a { text-decoration: line-through; }
+.task-chip.tag-planning, .legend-item.tag-planning { --tag: var(--status-planned); }
+.task-chip.tag-art, .legend-item.tag-art { --tag: var(--status-review); }
+.task-chip.tag-capture, .legend-item.tag-capture { --tag: var(--status-production); }
+.task-chip.tag-editing, .legend-item.tag-editing { --tag: var(--status-draft); }
+.task-chip.tag-approval, .legend-item.tag-approval { --tag: var(--status-client); }
+.task-chip.tag-scheduling, .legend-item.tag-scheduling { --tag: var(--status-scheduled); }
+.legend-item.tag-planning, .legend-item.tag-art, .legend-item.tag-capture, .legend-item.tag-editing, .legend-item.tag-approval, .legend-item.tag-scheduling { border-left: 3px solid var(--tag); }
+.agenda-undated .task-list { display: block; }
 
 .lead-board, .board {
   display: grid;
@@ -472,6 +493,19 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .calendar-grid td.muted { background: color-mix(in srgb, var(--color-background) 78%, var(--color-surface)); opacity: .72; }
 .calendar-grid .event { margin-bottom: 4px; padding: 5px 7px; overflow: hidden; border-radius: 7px; background: var(--color-soft); color: var(--color-link); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .calendar-grid .event.planned { border-left-width: 2px; background: var(--color-background); }
+/* Calendar views (DLV-051, DLV-052): today's cell, the "+N more" and day buttons, the day pop-up preview. */
+.calendar-grid td.today { background: color-mix(in srgb, var(--color-link) 6%, var(--color-surface)); }
+.calendar-grid th.today { color: var(--color-link); }
+.calendar-days td { height: auto; min-height: 180px; }
+.calendar-grid .day-open, .calendar-grid .more-link { padding: 0; border: 0; background: none; color: var(--color-link); font: inherit; font-size: 11px; font-weight: 650; text-decoration: underline; cursor: pointer; }
+.more-filters { margin-top: 8px; }
+.day-dialog { width: min(560px, calc(100% - 32px)); }
+.day-posts { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.day-post { padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; }
+.day-post p { margin: 0 0 8px; }
+.post-preview { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 13px; }
+.post-preview dt { color: var(--color-muted); font-weight: 650; }
+.post-preview dd { margin: 0; overflow-wrap: anywhere; }
 .agenda { display: none; }
 dialog { width: min(520px, calc(100% - 32px)); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface); color: var(--color-text); box-shadow: 0 24px 80px rgba(0, 0, 0, .25); }
 dialog::backdrop { background: rgba(14, 47, 54, .55); backdrop-filter: blur(3px); }

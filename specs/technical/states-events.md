@@ -110,7 +110,7 @@ Changed 2026-12-15 by D-74 (answer 23A, Igor Lisboa; reverses CRM-001 answer 13A
 
 - Free drag between any two stages; every move is logged (`lead.moved`: from, to, who, when).
 - `closed` offers "make a client and start onboarding" ([CRM-008](../modules/crm-prospecting.md)).
-- Opt-out (`opted_out_at`) still blocks contact ([CRM-007](../modules/crm-prospecting.md)).
+- Opt-out (`opted_out_at`) still blocks contact ([CRM-007](../modules/crm-prospecting.md)). Built 2026-12-21 as the timestamp `opted_out_at` (blocking waits for outreach).
 
 | Built stage (today) | New stage (G-22) |
 | --- | --- |

@@ -7,6 +7,7 @@
   <section class="review-page" aria-labelledby="review-title">
     <header class="review-head">
       <h1 id="review-title">{{ organization.name }}</h1>
+      <p class="review-greeting">{% blocktrans with name=organization.name %}Hello! Here are the posts from {{ name }} for you to review.{% endblocktrans %}</p>
       <p>{% if page.waiting_count == 1 %}{% trans "1 post is waiting for you." %}{% else %}{% blocktrans with count=page.waiting_count %}{{ count }} posts are waiting for you.{% endblocktrans %}{% endif %}</p>
     </header>
 
@@ -41,6 +42,8 @@
     {% else %}
       {% for item in page.items %}{% include "portal/review_item.html" %}{% empty %}{% include "portal/review_empty.html" %}{% endfor %}
     {% endif %}
+
+    {% for chat in page.general_chats %}{% include "portal/general_chat.html" %}{% endfor %}
   </section>
   <script>
     (function () {

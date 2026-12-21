@@ -8,12 +8,13 @@ import calendar
 import datetime as dt
 import json
 from collections import defaultdict
+from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -27,7 +28,6 @@ from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.timezones import company_today, company_zone
-from apps.tasks.queries import visible_tasks
 
 from .board import client_approver_choices, drop_targets
 from .board_settings import active_columns, column_label
@@ -36,6 +36,7 @@ from .domain.board import ColumnKind
 from .domain.content import Network, VersionData
 from .domain.states import ContentState
 from .forms import with_client_approval
+from .models import ContentVersion
 from .queries import visible_content
 
 
@@ -69,8 +70,6 @@ CONTENT_STATUS_ICONS = {
     ContentState.FAILED: ("⚠️", "failed"),
 }
 
-TASK_STATUS_ICONS = {"open": ("🔲", "open"), "done": ("✔️", "done"), "overdue": ("🔴", "overdue")}
-
 
 def _set_content_status(item):
     state = ContentState(item.state)
@@ -80,18 +79,12 @@ def _set_content_status(item):
 
 
 def calendar_legend():
-    """What each calendar icon and colour means, in the person's language."""
+    """What each calendar icon and colour means, in the person's language. Tasks are not on the calendar (CAL-020)."""
     labels = dict(translated_choices(ContentState))
-    content = [
+    return [
         {"icon": icon, "key": key, "label": labels[state.value]}
         for state, (icon, key) in CONTENT_STATUS_ICONS.items()
     ]
-    tasks = [
-        {"icon": TASK_STATUS_ICONS["open"][0], "key": "open", "label": gettext("Open task")},
-        {"icon": TASK_STATUS_ICONS["done"][0], "key": "done", "label": gettext("Done")},
-        {"icon": TASK_STATUS_ICONS["overdue"][0], "key": "overdue", "label": gettext("Overdue")},
-    ]
-    return content, tasks
 
 
 class PlanningFilterForm(forms.Form):
@@ -163,42 +156,97 @@ class PlanningFilterForm(forms.Form):
         return queryset
 
 
-def _calendar_tasks(membership, filters, month):
-    """Tasks due in the month, shown on the calendar with their status (open, done or overdue).
+CHIPS_PER_DAY = 3  # PROPOSAL: posts a month cell shows before "+N more" (CAL-014).
+CALENDAR_VIEWS = ("month", "week", "five")
+FIVE_DAY_RADIUS = 2  # two days before today, today and two days after (CAL-018).
+FIVE_DAY_STEP = 5  # PROPOSAL: previous and next move the five-day window by five days (CAL-018).
 
-    Tasks have no channel, stage or campaign, so those filters leave them out. Client and owner
-    filters apply to them.
+
+def _anchor_day(text):
+    try:
+        return dt.date.fromisoformat(text)
+    except (ValueError, TypeError):
+        return None
+
+
+def _day_range(view, month, anchor):
+    """First and last day shown, inclusive. The week runs Sunday to Saturday (CAL-017)."""
+    if view == "week":
+        first = anchor - dt.timedelta(days=(anchor.weekday() + 1) % 7)
+        return first, first + dt.timedelta(days=6)
+    if view == "five":
+        return anchor - dt.timedelta(days=FIVE_DAY_RADIUS), anchor + dt.timedelta(days=FIVE_DAY_RADIUS)
+    return month, _shift_month(month, 1) - dt.timedelta(days=1)
+
+
+def _calendar_url(query, **changes):
+    """The current URL with some parameters changed. Filters stay in the URL (CAL-019)."""
+    updated = query.copy()
+    updated.pop("month", None)
+    updated.pop("date", None)
+    for name, value in changes.items():
+        updated[name] = value
+    return "?" + updated.urlencode()
+
+
+def _place(item, when, zone, *, is_planned, can_move, by_day):
+    """Put a piece on its day. The day is the company's; the template shows the time in the viewer's zone (D-89)."""
+    local = when.astimezone(zone)
+    item.display_at = when
+    item.sort_time = local.time()
+    item.is_planned = is_planned
+    item.can_move = can_move
+    versions = list(item.versions.all())
+    item.latest_version = versions[0] if versions else None
+    item.column_name = column_label(item.column) if item.column else ""
+    _set_content_status(item)
+    by_day[local.date()].append(item)
+
+
+def _calendar_entries(membership, filters, first, last):
+    """Pieces by day for the days from first to last, inclusive (CAL-011, D-89).
+
+    Day boundaries are the company's time zone, so "a day" is the organization's day.
     """
-    values = filters.cleaned_data if filters.is_valid() else {}
-    if any(values.get(name) for name in ("network", "state", "campaign")):
-        return []
-    queryset = visible_tasks(membership).filter(
-        due_date__gte=month, due_date__lt=_shift_month(month, 1)
-    ).select_related("client", "owner")
-    if values.get("client"):
-        queryset = queryset.filter(client=values["client"])
-    if values.get("assignee"):
-        queryset = queryset.filter(owner=values["assignee"])
+    zone = company_zone(membership.organization)
+    actor = actor_for(membership)
+    start = dt.datetime.combine(first, dt.time.min, tzinfo=zone)
+    end = dt.datetime.combine(last + dt.timedelta(days=1), dt.time.min, tzinfo=zone)
+    scheduled = visible_content(actor).filter(scheduled_for__gte=start, scheduled_for__lt=end)
+    # Planned pieces without a schedule yet (PRO-015). Published pieces keep their schedule, so they are excluded.
+    planned = visible_content(actor).filter(planned_for__gte=start, planned_for__lt=end, scheduled_for__isnull=True)
+    scheduled = filters.apply(scheduled)
+    planned = with_client_approval(filters.apply(planned))
+    # Newest version first, so the day preview shows the latest caption and media link.
+    newest_first = Prefetch("versions", queryset=ContentVersion.objects.order_by("-number"))
+    by_day = defaultdict(list)
+    for item in scheduled.select_related("client", "column").prefetch_related("networks", newest_first):
+        _place(item, item.scheduled_for, zone, is_planned=False, can_move=False, by_day=by_day)
+    for item in planned.select_related("client", "column").prefetch_related("networks", newest_first):
+        # A move that would remove a client approval goes through the piece page, where it is confirmed.
+        can_move = item.state not in (ContentState.SCHEDULED, ContentState.PUBLISHED) and not item.client_approved
+        _place(item, item.planned_for, zone, is_planned=True, can_move=can_move, by_day=by_day)
+    for day_items in by_day.values():
+        day_items.sort(key=lambda item: item.sort_time)
+    return by_day
 
-    today = company_today(membership.organization)
-    tasks = list(queryset)
-    for task in tasks:
-        task.kind = "task"
-        task.sort_time = dt.time.min
-        task.is_planned = False
-        task.can_move = False
-        if task.done_at is not None:
-            task.status_label, task.status_key = gettext("Done"), "done"
-        elif task.due_date < today:
-            task.status_label, task.status_key = gettext("Overdue"), "overdue"
-        else:
-            task.status_label, task.status_key = gettext("Open"), "open"
-        task.status_icon = TASK_STATUS_ICONS[task.status_key][0]
-    return tasks
+
+def _cell(day, items, today, in_month=True, limit=CHIPS_PER_DAY):
+    return {
+        "date": day,
+        "items": items,
+        "shown": items if limit is None else items[:limit],
+        "more": 0 if limit is None else max(0, len(items) - limit),
+        "in_month": in_month,
+        "is_today": day == today,
+    }
 
 
 class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
-    """Scheduled pieces by day. A grid for wide screens and an agenda list for phones."""
+    """Scheduled pieces by day: month grid, Sunday-to-Saturday week or five-day window (CAL-014, CAL-017, CAL-018).
+
+    On phones the page shows the daily agenda instead of the grids.
+    """
 
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "production/calendar.html"
@@ -206,61 +254,64 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
-        actor = actor_for(membership)
-        filters = PlanningFilterForm(self.request.GET or None, membership=membership, show_state=True)
+        query = self.request.GET
+        view = query.get("view") if query.get("view") in CALENDAR_VIEWS else "month"
+        filters = PlanningFilterForm(query or None, membership=membership)
         today = company_today(membership.organization)
-        month = _month_start(self.request.GET.get("month", "")) or today.replace(day=1)
+        requested_month = _month_start(query.get("month", ""))
+        month = requested_month or today.replace(day=1)
+        anchor = _anchor_day(query.get("date", "")) or (requested_month or today)
+        first, last = _day_range(view, month, anchor)
+        by_day = _calendar_entries(membership, filters, first, last)
 
-        # Local time boundaries, so "a day" means the organization's day.
-        start = timezone.make_aware(dt.datetime.combine(month, dt.time.min))
-        end = timezone.make_aware(dt.datetime.combine(_shift_month(month, 1), dt.time.min))
-        scheduled = visible_content(actor).filter(scheduled_for__gte=start, scheduled_for__lt=end)
-        # Planned pieces without a schedule yet (PRO-015). Published pieces keep their schedule, so they are excluded.
-        planned = visible_content(actor).filter(
-            planned_for__gte=start, planned_for__lt=end, scheduled_for__isnull=True
-        )
-        scheduled = filters.apply(scheduled)
-        planned = with_client_approval(filters.apply(planned))
+        if view == "month":
+            previous = {"view": "month", "month": _shift_month(month, -1).strftime("%Y-%m")}
+            following = {"view": "month", "month": _shift_month(month, 1).strftime("%Y-%m")}
+            today_target = {"view": "month", "month": today.strftime("%Y-%m")}
+            hidden = [("view", "month"), ("month", month.strftime("%Y-%m"))]
+        else:
+            step = dt.timedelta(days=7 if view == "week" else FIVE_DAY_STEP)
+            previous = {"view": view, "date": (anchor - step).isoformat()}
+            following = {"view": view, "date": (anchor + step).isoformat()}
+            today_target = {"view": view, "date": today.isoformat()}
+            hidden = [("view", view), ("date", anchor.isoformat())]
 
-        by_day = defaultdict(list)
-        for item in scheduled.select_related("client"):
-            item.kind = "content"
-            item.display_at = item.scheduled_for
-            item.sort_time = timezone.localtime(item.display_at).time()
-            item.is_planned = False
-            item.can_move = False
-            _set_content_status(item)
-            by_day[timezone.localdate(item.display_at)].append(item)
-        for item in planned.select_related("client"):
-            item.kind = "content"
-            item.display_at = item.planned_for
-            item.sort_time = timezone.localtime(item.display_at).time()
-            item.is_planned = True
-            # A move that would remove a client approval goes through the piece page, where it is confirmed.
-            item.can_move = (
-                item.state not in (ContentState.SCHEDULED, ContentState.PUBLISHED) and not item.client_approved
-            )
-            _set_content_status(item)
-            by_day[timezone.localdate(item.display_at)].append(item)
-        for task in _calendar_tasks(membership, filters, month):
-            by_day[task.due_date].append(task)
-        for day_items in by_day.values():
-            day_items.sort(key=lambda item: item.sort_time)
+        def switch(target):
+            if target == "month":
+                return {"view": "month", "month": (month if view == "month" else anchor).strftime("%Y-%m")}
+            return {"view": target, "date": anchor.isoformat()}
 
+        view_options = [
+            {"key": key, "label": label, "url": _calendar_url(query, **switch(key)), "current": key == view}
+            for key, label in (("month", _("Month")), ("week", _("Week")), ("five", _("Five days")))
+        ]
         weeks = [
-            [{"date": day, "items": by_day.get(day, []), "in_month": day.month == month.month} for day in week]
+            [_cell(day, by_day.get(day, []), today, in_month=day.month == month.month) for day in week]
             for week in calendar.Calendar(firstweekday=0).monthdatescalendar(month.year, month.month)
         ]
-        legend_content, legend_tasks = calendar_legend()
+        # Week and five-day views list every piece of the day; only the month grid collapses them.
+        days = [
+            _cell(first + dt.timedelta(days=index), by_day.get(first + dt.timedelta(days=index), []), today, limit=None)
+            for index in range((last - first).days + 1)
+        ]
         context.update(
             {
                 "filters": filters,
+                "view": view,
+                "view_options": view_options,
                 "month": month,
-                "legend_content": legend_content,
-                "legend_tasks": legend_tasks,
-                "previous_month": _shift_month(month, -1).strftime("%Y-%m"),
-                "next_month": _shift_month(month, 1).strftime("%Y-%m"),
+                "first": first,
+                "last": last,
+                "today": today,
+                "hidden_params": hidden,
+                "clear_url": "?" + urlencode(hidden),
+                "previous_url": _calendar_url(query, **previous),
+                "next_url": _calendar_url(query, **following),
+                "today_url": _calendar_url(query, **today_target),
+                "legend_content": calendar_legend(),
                 "weeks": weeks,
+                "days": days,
+                "dialog_days": [cell for week in weeks for cell in week if cell["items"]],
                 "agenda": [(day, by_day[day]) for day in sorted(by_day)],
                 "weekday_names": [gettext(name) for name in _weekday_names()],
             }

@@ -3825,3 +3825,696 @@ msgstr "Gerenciar na ficha do cliente"
 #: web/templates:0
 msgid "No client yet."
 msgstr "Nenhum cliente ainda."
+
+msgid "Periods"
+msgstr "Períodos"
+
+msgid "Week"
+msgstr "Semana"
+
+msgid "Five days"
+msgstr "Cinco dias"
+
+msgid "More filters"
+msgstr "Mais filtros"
+
+msgid "Nothing scheduled."
+msgstr "Nada agendado."
+
+msgid "Nothing scheduled in this period."
+msgstr "Nada agendado neste período."
+
+msgid "Posts of the day"
+msgstr "Posts do dia"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "+%(count)s more"
+msgstr "+%(count)s a mais"
+
+msgid ""
+"The calendar shows pieces with a planned or scheduled date. Each entry shows"
+" its status."
+msgstr ""
+"O calendário mostra posts com data planejada ou programada. Cada item mostra"
+" o seu status."
+
+msgid "Scheduled and planned content, days view"
+msgstr "Conteúdo programado e planejado, visão de dias"
+
+msgid "Team members"
+msgstr "Membros da equipe"
+
+msgid "Past approval links"
+msgstr "Links de aprovação anteriores"
+
+msgid "Approval link access log"
+msgstr "Registro de acesso ao link de aprovação"
+
+msgid "Audit log events"
+msgstr "Eventos do log de auditoria"
+
+msgid "Results of the client"
+msgstr "Resultados do cliente"
+
+msgid "Approvals in this column"
+msgstr "Aprovações nesta coluna"
+
+msgid "Monthly report results"
+msgstr "Resultados do relatório mensal"
+
+msgid "Sign in to review"
+msgstr "Entre para revisar"
+
+msgid "Hello, %(name)s"
+msgstr "Olá, %(name)s"
+
+msgid "Today's posts"
+msgstr "Posts de hoje"
+
+msgid "Scheduled or published this month"
+msgstr "Programados ou publicados neste mês"
+
+msgid "Open post"
+msgstr "Abrir post"
+
+msgid "No post planned for today."
+msgstr "Nenhum post planejado para hoje."
+
+msgid "My tasks today"
+msgstr "Minhas tarefas de hoje"
+
+msgid "No tasks due today."
+msgstr "Nenhuma tarefa para hoje."
+
+msgid "Birthdays today"
+msgstr "Aniversários de hoje"
+
+msgid "Edit task"
+msgstr "Editar tarefa"
+
+msgid "Give these tasks a date to see them in the agenda."
+msgstr "Dê uma data a estas tarefas para vê-las na pauta."
+
+msgid "No one"
+msgstr "Ninguém"
+
+msgid "No tasks this month"
+msgstr "Nenhuma tarefa neste mês"
+
+msgid "Person"
+msgstr "Pessoa"
+
+msgid "Tags"
+msgstr "Etiquetas"
+
+msgid "Tasks by person and day"
+msgstr "Tarefas por pessoa e dia"
+
+msgid "Tasks, month view"
+msgstr "Tarefas, visão mensal"
+
+msgid "By person"
+msgstr "Por pessoa"
+
+msgid "Tag"
+msgstr "Etiqueta"
+
+msgid "No tag"
+msgstr "Sem etiqueta"
+
+msgid "Task saved."
+msgstr "Tarefa salva."
+
+msgid "Art"
+msgstr "Arte"
+
+msgid "Capture"
+msgstr "Captação"
+
+msgid "Scheduling"
+msgstr "Programação"
+
+msgid "{author} wrote on “{title}” for {client}."
+msgstr "{author} escreveu em “{title}” para {client}."
+
+msgid "New message in a post chat"
+msgstr "Nova mensagem no chat de uma peça"
+
+msgid "You were added to “{title}” for {client}."
+msgstr "Você foi incluído(a) na peça “{title}”, de {client}."
+
+msgid "I was added to a piece"
+msgstr "Incluído(a) em uma peça"
+
+msgid "Recorded by {by}, manual."
+msgstr "Registrado por {by}, manual."
+
+msgid "{by}, via approval link."
+msgstr "{by}, pelo link de aprovação."
+
+msgid "General chat"
+msgstr "Chat geral"
+
+msgid "Send"
+msgstr "Enviar"
+
+msgid ""
+"The team and the client's people write here together. Internal notes are "
+"never shown."
+msgstr ""
+"A equipe e as pessoas do cliente escrevem aqui juntas. Notas internas nunca "
+"aparecem."
+
+msgid "{author} wrote in the general chat for {client}."
+msgstr "{author} escreveu no chat geral de {client}."
+
+msgid "New message in a client's general chat"
+msgstr "Nova mensagem no chat geral de um cliente"
+
+msgid "Edit or delete"
+msgstr "Editar ou apagar"
+
+msgid "Edit your message"
+msgstr "Editar sua mensagem"
+
+msgid "Hello! Here are the posts from %(name)s for you to review."
+msgstr "Olá! Estas são as peças de %(name)s para você revisar."
+
+msgid ""
+"Drag a card to another column, or choose a stage on the card and press Move."
+msgstr ""
+"Arraste um cartão para outra coluna, ou escolha uma etapa no cartão e clique"
+" em Mover."
+
+msgid "Moved by"
+msgstr "Movido por"
+
+msgid "No"
+msgstr "Não"
+
+msgid "No moves yet."
+msgstr "Nenhuma movimentação ainda."
+
+msgid "No prospects"
+msgstr "Nenhum prospect"
+
+msgid "Opted out"
+msgstr "Optou por não receber contato"
+
+msgid "The move did not save. The card is back in its column."
+msgstr "A movimentação não foi salva. O cartão voltou para a coluna."
+
+msgid "Yes. No new contact."
+msgstr "Sim. Sem novo contato."
+
+msgid "Lead moved."
+msgstr "Lead movido."
+
+msgid "Opted out (no new contact)"
+msgstr "Optou por não receber contato (sem novo contato)"
+
+msgid "To contact"
+msgstr "Entrar em contato"
+
+msgid "Cold"
+msgstr "Frio"
+
+msgid "Warm"
+msgstr "Morno"
+
+msgid "Hot"
+msgstr "Quente"
+
+msgid "Contract signed"
+msgstr "Contrato fechado"
+
+msgid "Declined"
+msgstr "Declinou"
+
+msgid "Checklist type"
+msgstr "Tipo de checklist"
+
+msgid "Onboarding"
+msgstr "Onboarding"
+
+msgid "Offboarding"
+msgstr "Offboarding"
+
+msgid "Choose a client to see its checklist."
+msgstr "Escolha um cliente para ver o checklist."
+
+msgid "The offboarding has not started for this client."
+msgstr "O offboarding ainda não começou para este cliente."
+
+msgid "The onboarding has not started for this client."
+msgstr "O onboarding ainda não começou para este cliente."
+
+msgid "Only the owner can start the offboarding."
+msgstr "Somente o dono pode iniciar o offboarding."
+
+msgid "Start offboarding"
+msgstr "Iniciar offboarding"
+
+msgid "Start onboarding"
+msgstr "Iniciar onboarding"
+
+msgid "No checklist yet."
+msgstr "Ainda não há checklist."
+
+msgid "Progress"
+msgstr "Progresso"
+
+msgid "of"
+msgstr "de"
+
+msgid "steps"
+msgstr "etapas"
+
+msgid "Checklist progress"
+msgstr "Progresso do checklist"
+
+msgid "Show hidden steps"
+msgstr "Mostrar etapas ocultas"
+
+msgid "Hide hidden steps"
+msgstr "Ocultar etapas ocultas"
+
+msgid "hidden"
+msgstr "oculta"
+
+msgid "Tick"
+msgstr "Marcar"
+
+msgid "Untick"
+msgstr "Desmarcar"
+
+msgid "Done by"
+msgstr "Feito por"
+
+msgid "Note"
+msgstr "Observação"
+
+msgid "Save note"
+msgstr "Salvar observação"
+
+msgid "Show this step"
+msgstr "Mostrar esta etapa"
+
+msgid "Hide this step"
+msgstr "Ocultar esta etapa"
+
+msgid "Delete step"
+msgstr "Excluir etapa"
+
+msgid "Delete this step? It is removed from this client only."
+msgstr "Excluir esta etapa? Ela é removida somente deste cliente."
+
+msgid "No steps in this area."
+msgstr "Nenhuma etapa nesta área."
+
+msgid "New step"
+msgstr "Nova etapa"
+
+msgid "Add step"
+msgstr "Adicionar etapa"
+
+msgid "Checklist started."
+msgstr "Checklist iniciado."
+
+msgid "Note saved."
+msgstr "Observação salva."
+
+msgid "Step hidden."
+msgstr "Etapa ocultada."
+
+msgid "Step shown."
+msgstr "Etapa exibida."
+
+msgid "Step deleted."
+msgstr "Etapa excluída."
+
+msgid "Step added."
+msgstr "Etapa adicionada."
+
+msgid "This checklist has already started."
+msgstr "Este checklist já foi iniciado."
+
+msgid "Show the step before changing it."
+msgstr "Mostre a etapa antes de alterá-la."
+
+msgid "A default step is hidden, not deleted."
+msgstr "Uma etapa padrão é ocultada, não excluída."
+
+msgid "Only default steps can be hidden."
+msgstr "Só é possível ocultar etapas padrão."
+
+msgid "The note is too long."
+msgstr "A observação é longa demais."
+
+msgid "Enter a name for the step."
+msgstr "Informe um nome para a etapa."
+
+msgid "The name is too long."
+msgstr "O nome é longo demais."
+
+msgid "Unknown area."
+msgstr "Área desconhecida."
+
+msgid "Financial"
+msgstr "Financeiro"
+
+msgid "Client service"
+msgstr "Atendimento"
+
+msgid "Operational"
+msgstr "Operacional"
+
+msgid "Briefing received"
+msgstr "Briefing recebido"
+
+msgid "Client registered"
+msgstr "Cliente cadastrado"
+
+msgid "Invoice (NF) data collected"
+msgstr "Dados da nota fiscal (NF) coletados"
+
+msgid "Fee entered in finance"
+msgstr "Honorário lançado no financeiro"
+
+msgid "First payment set up"
+msgstr "Primeiro pagamento configurado"
+
+msgid "Kickoff meeting"
+msgstr "Reunião de kickoff"
+
+msgid "WhatsApp group created"
+msgstr "Grupo de WhatsApp criado"
+
+msgid "Social network access requested"
+msgstr "Acesso às redes sociais solicitado"
+
+msgid "Meta Business Suite access requested"
+msgstr "Acesso ao Meta Business Suite solicitado"
+
+msgid "First content plan created"
+msgstr "Primeiro plano de conteúdo criado"
+
+msgid "Visual identity mapped"
+msgstr "Identidade visual mapeada"
+
+msgid "Accesses granted"
+msgstr "Acessos concedidos"
+
+msgid "Termination signed"
+msgstr "Rescisão assinada"
+
+msgid "End date set"
+msgstr "Data de encerramento definida"
+
+msgid "Financial items settled"
+msgstr "Pendências financeiras quitadas"
+
+msgid "Last invoice issued"
+msgstr "Última nota emitida"
+
+msgid "Closing meeting held"
+msgstr "Reunião de encerramento realizada"
+
+msgid "Final feedback collected"
+msgstr "Feedback final coletado"
+
+msgid "Social network access returned or removed"
+msgstr "Acesso às redes sociais devolvido ou removido"
+
+msgid "Files delivered to the client"
+msgstr "Arquivos entregues ao cliente"
+
+msgid "Accesses removed"
+msgstr "Acessos removidos"
+
+msgid "Create client and start onboarding"
+msgstr "Criar cliente e iniciar onboarding"
+
+msgid "This lead is signed. Create its client to start the onboarding."
+msgstr "Este lead fechou contrato. Crie o cliente para iniciar o onboarding."
+
+msgid "Client created from the lead."
+msgstr "Cliente criado a partir do lead."
+
+msgid "Move the lead to Contract signed first."
+msgstr "Mova o lead para Contrato fechado antes."
+
+msgid "This lead already has a client."
+msgstr "Este lead já tem um cliente."
+
+msgid "An anonymized lead cannot be converted."
+msgstr "Um lead anonimizado não pode ser convertido."
+
+msgid "Finance categories"
+msgstr "Categorias financeiras"
+
+msgid ""
+"Only the owner sees finance. An archived category stays on old entries and "
+"in totals."
+msgstr ""
+"Só o dono vê o financeiro. Uma categoria arquivada continua nos lançamentos "
+"antigos e nos totais."
+
+msgid "Archived"
+msgstr "Arquivada"
+
+msgid "Archive"
+msgstr "Arquivar"
+
+msgid "No categories yet."
+msgstr "Ainda não há categorias."
+
+msgid "Add category"
+msgstr "Adicionar categoria"
+
+msgid "Expense"
+msgstr "Despesa"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Category added."
+msgstr "Categoria adicionada."
+
+msgid "Category renamed."
+msgstr "Categoria renomeada."
+
+msgid "Category archived."
+msgstr "Categoria arquivada."
+
+msgid "Enter a name for the category."
+msgstr "Informe um nome para a categoria."
+
+msgid "Unknown category type."
+msgstr "Tipo de categoria desconhecido."
+
+msgid "A category with this name already exists."
+msgstr "Já existe uma categoria com este nome."
+
+msgid "The category does not match the type of the entry."
+msgstr "A categoria não corresponde ao tipo do lançamento."
+
+msgid "This category is archived and cannot be used for new entries."
+msgstr ""
+"Esta categoria está arquivada e não pode ser usada em novos lançamentos."
+
+msgid "Receita recorrente"
+msgstr "Receita recorrente"
+
+msgid "Finance"
+msgstr "Financeiro"
+
+msgid "Only the owner sees finance. Amounts are in reais."
+msgstr "Só o dono vê o financeiro. Valores em reais."
+
+msgid "Categories"
+msgstr "Categorias"
+
+msgid "New entry"
+msgstr "Novo lançamento"
+
+msgid "Previous month"
+msgstr "Mês anterior"
+
+msgid "Next month"
+msgstr "Próximo mês"
+
+msgid "Totals"
+msgstr "Totais"
+
+msgid "Realized and forecast totals of the month"
+msgstr "Totais realizado e previsto do mês"
+
+msgid "Income"
+msgstr "Receita"
+
+msgid "Expenses"
+msgstr "Despesas"
+
+msgid "Profit"
+msgstr "Lucro"
+
+msgid "Realized"
+msgstr "Realizado"
+
+msgid "Forecast"
+msgstr "Previsto"
+
+msgid ""
+"Realized counts paid entries only. Forecast counts paid and pending entries,"
+" overdue included."
+msgstr ""
+"Realizado conta só os lançamentos pagos. Previsto conta os pagos e os "
+"pendentes, inclusive os atrasados."
+
+msgid "Pending"
+msgstr "Pendente"
+
+msgid "Paid"
+msgstr "Paga"
+
+msgid "Entries of the month"
+msgstr "Lançamentos do mês"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Amount (R$)"
+msgstr "Valor (R$)"
+
+msgid "Actions"
+msgstr "Ações"
+
+msgid "Save status"
+msgstr "Salvar situação"
+
+msgid "No client"
+msgstr "Sem cliente"
+
+msgid "Delete this entry? It stays in the records as deleted."
+msgstr "Excluir este lançamento? Ele continua registrado como excluído."
+
+msgid "No entries this month"
+msgstr "Nenhum lançamento neste mês"
+
+msgid "Edit entry"
+msgstr "Editar lançamento"
+
+msgid "Save entry"
+msgstr "Salvar lançamento"
+
+msgid "Paid on"
+msgstr "Pago em"
+
+msgid "Leave empty to use today"
+msgstr "Deixe vazio para usar hoje"
+
+msgid "For example 1.234,56"
+msgstr "Por exemplo 1.234,56"
+
+msgid "Entry saved."
+msgstr "Lançamento salvo."
+
+msgid "Entry deleted."
+msgstr "Lançamento excluído."
+
+msgid "Status saved."
+msgstr "Situação salva."
+
+msgid "Enter a description."
+msgstr "Informe uma descrição."
+
+msgid "The description is too long."
+msgstr "A descrição é longa demais."
+
+msgid "The notes are too long."
+msgstr "As observações são longas demais."
+
+msgid "Enter the due date."
+msgstr "Informe a data limite."
+
+msgid "Choose a client of this agency."
+msgstr "Escolha um cliente desta agência."
+
+msgid "Enter the amount."
+msgstr "Informe o valor."
+
+msgid "Enter an amount like 1.234,56."
+msgstr "Informe um valor como 1.234,56."
+
+msgid "The amount must be above zero."
+msgstr "O valor deve ser maior que zero."
+
+msgid "The amount is too large."
+msgstr "O valor é alto demais."
+
+msgid "Repeats?"
+msgstr "Repete?"
+
+msgid "Day of the month"
+msgstr "Dia do mês"
+
+msgid "Leave empty to use the due date's day"
+msgstr "Deixe vazio para usar o dia da data limite"
+
+msgid "Frequency"
+msgstr "Frequência"
+
+msgid "Apply the change to"
+msgstr "Aplicar a alteração a"
+
+msgid "This entry only"
+msgstr "Somente este lançamento"
+
+msgid "This entry and the future pending ones"
+msgstr "Este lançamento e os próximos pendentes"
+
+msgid "Choose how often it repeats."
+msgstr "Escolha com que frequência se repete."
+
+msgid "A repeating entry starts pending."
+msgstr "Um lançamento que se repete começa pendente."
+
+msgid "Repeats stopped."
+msgstr "Repetição interrompida."
+
+msgid "Stop repeating"
+msgstr "Interromper repetição"
+
+msgid ""
+"Stop repeating? The future pending entries of this series are deleted. Paid "
+"entries stay."
+msgstr ""
+"Interromper a repetição? Os próximos lançamentos pendentes desta série são "
+"excluídos. Os pagos permanecem."
+
+msgid "Repeats"
+msgstr "Repete"
+
+msgid "Monthly"
+msgstr "Mensal"
+
+msgid "Quarterly"
+msgstr "Trimestral"
+
+msgid "Yearly"
+msgstr "Anual"
+
+msgid "Unknown frequency."
+msgstr "Frequência desconhecida."
+
+msgid "Enter a day between 1 and 31."
+msgstr "Informe um dia entre 1 e 31."
+
+msgid "This entry does not repeat."
+msgstr "Este lançamento não se repete."

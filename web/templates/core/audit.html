@@ -36,7 +36,7 @@
   </form>
 
   {% if events %}
-    <div class="table-shell"><table class="data-table">
+    <div class="table-shell"><table aria-label="{% trans "Audit log events" %}" class="data-table">
       <thead><tr><th>{% trans "When" %}</th><th>{% trans "Who" %}</th><th>{% trans "Action" %}</th><th>{% trans "Item" %}</th></tr></thead>
       <tbody>
         {% for event in events %}
