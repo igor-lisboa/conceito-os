@@ -18,12 +18,24 @@ from django.views import View
 from apps.accounts import throttle
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import client_address, translated_message
-from apps.production.comments import add_chat_message, chat_messages
+from apps.production.comments import add_chat_message, chat_messages, delete_comment, update_comment
+from apps.production.models import Comment, CommentKind
 from apps.production.queries import visible_content
 
-from . import links, review
+from . import link_ownership, links, review
 from .forms import LinkDecisionForm
-from .general_chat import add_general_message, general_messages
+from .general_chat import (
+    add_general_message,
+    delete_general_message,
+    general_messages,
+    update_general_message,
+)
+from .models import ClientChatMessage
+
+_POST_EDIT = "approval_link_comment_edit"
+_POST_DELETE = "approval_link_comment_delete"
+_GENERAL_EDIT = "approval_link_general_edit"
+_GENERAL_DELETE = "approval_link_general_delete"
 
 # Visits and actions per network address and per link, in one 15-minute window (SEC-022).
 # PROPOSAL: the numbers are to check with the load test (NFR-032).
@@ -64,7 +76,20 @@ def _review_context(request, link, token, *, failed=None):
         network=request.GET.get("network", ""),
         failed=failed,
     )
+    _mark_own_messages(request, page, token)
     return {"page": page, "organization": link.organization, "link_token": token}
+
+
+def _mark_own_messages(request, page, token):
+    """The review page shows the edit and delete controls only on the messages this browser wrote (DLV-044)."""
+    for item in page.items:
+        item.thread = link_ownership.mark(
+            request, item.thread, "post", token, _POST_EDIT, _POST_DELETE,
+        )
+    for chat in page.general_chats:
+        chat["messages"] = link_ownership.mark(
+            request, chat["messages"], "general", token, _GENERAL_EDIT, _GENERAL_DELETE,
+        )
 
 
 class LinkReviewView(View):
@@ -155,7 +180,8 @@ class LinkChatView(View):
             # A post the link's client cannot see is "not found" (SEC-017, POR-018).
             error = gettext("This post is not available.")
         else:
-            add_chat_message(content, body, typed_name=typed_name, approval_link=link)
+            comment = add_chat_message(content, body, typed_name=typed_name, approval_link=link)
+            link_ownership.remember(request, "post", comment.pk)
             messages.success(request, gettext("Message sent."))
             return _secured(redirect(reverse("approval_link_page", args=[token])))
         failed = {"chat_id": str(pk), "chat_body": body, "chat_typed_name": typed_name, "message": error}
@@ -180,8 +206,8 @@ class LinkChatThreadView(View):
         content = visible_content(review.link_actor(link)).filter(pk=pk).first()
         if content is None:
             return _secured(render(request, PAGE_INVALID, status=404))
-        return _secured(render(request, "components/chat_thread.html",
-                               {"thread_messages": chat_messages(content)}))
+        thread = link_ownership.mark(request, chat_messages(content), "post", token, _POST_EDIT, _POST_DELETE)
+        return _secured(render(request, "components/chat_thread.html", {"thread_messages": thread}))
 
 
 class LinkGeneralChatView(View):
@@ -210,7 +236,8 @@ class LinkGeneralChatView(View):
         elif not body or len(body) > 2000:
             error = gettext("Write a comment of up to 2000 characters.")
         else:
-            add_general_message(link.client, body, typed_name=typed_name, approval_link=link)
+            message = add_general_message(link.client, body, typed_name=typed_name, approval_link=link)
+            link_ownership.remember(request, "general", message.pk)
             messages.success(request, gettext("Message sent."))
             return _secured(redirect(reverse("approval_link_page", args=[token])))
         failed = {"general_id": str(pk), "general_body": body, "general_typed_name": typed_name, "message": error}
@@ -234,5 +261,97 @@ class LinkGeneralChatThreadView(View):
             return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
         if pk != link.client_id:
             return _secured(render(request, PAGE_INVALID, status=404))
-        return _secured(render(request, "components/chat_thread.html",
-                               {"thread_messages": general_messages(link.client)}))
+        thread = link_ownership.mark(
+            request, general_messages(link.client), "general", token, _GENERAL_EDIT, _GENERAL_DELETE,
+        )
+        return _secured(render(request, "components/chat_thread.html", {"thread_messages": thread}))
+
+
+class _OwnLinkMessageView(View):
+    """Edit or delete a message this browser wrote through the link (DLV-044, D-118). POST only.
+
+    Anything else, including another browser's message, another client's message or a team message,
+    is "not found" (SEC-017).
+    """
+
+    http_method_names = ["post"]
+    kind = ""
+
+    def post(self, request, token, pk):
+        link = links.find_valid_link(token)
+        if link is None:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        if not link.client.approval_without_login:
+            return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
+        message = self.find(link, pk) if link_ownership.owns(request, self.kind, pk) else None
+        if message is None:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        return self.act(request, token, message)
+
+    def find(self, link, pk):
+        raise NotImplementedError
+
+    def act(self, request, token, message):
+        raise NotImplementedError
+
+
+class LinkCommentEditView(_OwnLinkMessageView):
+    kind = "post"
+
+    def find(self, link, pk):
+        comment = Comment.objects.filter(pk=pk, kind=CommentKind.CHAT, approval_link=link).first()
+        if comment is None or not visible_content(review.link_actor(link)).filter(pk=comment.content_id).exists():
+            return None
+        return comment
+
+    def act(self, request, token, comment):
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            update_comment(comment, body)
+            messages.success(request, gettext("Comment updated."))
+        return _secured(redirect(reverse("approval_link_page", args=[token])))
+
+
+class LinkCommentDeleteView(_OwnLinkMessageView):
+    kind = "post"
+
+    def find(self, link, pk):
+        comment = Comment.objects.filter(pk=pk, kind=CommentKind.CHAT, approval_link=link).first()
+        if comment is None or not visible_content(review.link_actor(link)).filter(pk=comment.content_id).exists():
+            return None
+        return comment
+
+    def act(self, request, token, comment):
+        delete_comment(comment)
+        messages.success(request, gettext("Comment removed."))
+        return _secured(redirect(reverse("approval_link_page", args=[token])))
+
+
+class LinkGeneralEditView(_OwnLinkMessageView):
+    kind = "general"
+
+    def find(self, link, pk):
+        return ClientChatMessage.objects.filter(pk=pk, client=link.client, approval_link=link).first()
+
+    def act(self, request, token, message):
+        body = request.POST.get("body", "").strip()
+        if not body or len(body) > 2000:
+            messages.error(request, gettext("Write a comment of up to 2000 characters."))
+        else:
+            update_general_message(message, body)
+            messages.success(request, gettext("Comment updated."))
+        return _secured(redirect(reverse("approval_link_page", args=[token])))
+
+
+class LinkGeneralDeleteView(_OwnLinkMessageView):
+    kind = "general"
+
+    def find(self, link, pk):
+        return ClientChatMessage.objects.filter(pk=pk, client=link.client, approval_link=link).first()
+
+    def act(self, request, token, message):
+        delete_general_message(message)
+        messages.success(request, gettext("Comment removed."))
+        return _secured(redirect(reverse("approval_link_page", args=[token])))

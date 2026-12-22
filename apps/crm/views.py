@@ -45,6 +45,11 @@ class LeadCreateView(CapabilityRequiredMixin, CreateView):
     form_class = LeadForm
     success_url = reverse_lazy("lead_board")
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["membership"] = self.request.membership
+        return kwargs
+
     def form_valid(self, form):
         form.instance.organization = self.request.membership.organization
         messages.success(self.request, gettext("Lead saved."))
@@ -98,6 +103,11 @@ class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
 
     def get_queryset(self):
         return Lead.objects.filter(organization=self.request.membership.organization)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["membership"] = self.request.membership
+        return kwargs
 
     def get(self, request, *args, **kwargs):
         if self.get_object().is_anonymized:

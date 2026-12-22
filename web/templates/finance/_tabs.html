@@ -1,0 +1,6 @@
+{% load i18n %}
+<nav class="segmented" aria-label="{% trans 'Finance tabs' %}">
+  <a href="{% url 'finance_entries' %}"{% if tab == 'entries' %} aria-current="page"{% endif %}>{% trans "Entries" %}</a>
+  <a href="{% url 'finance_cash_flow' %}"{% if tab == 'cash_flow' %} aria-current="page"{% endif %}>{% trans "Cash flow" %}</a>
+  <a href="{% url 'finance_annual' %}"{% if tab == 'annual' %} aria-current="page"{% endif %}>{% trans "Annual view" %}</a>
+</nav>

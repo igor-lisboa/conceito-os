@@ -15,6 +15,7 @@ class EmailSignInTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("ana", email="ana@conceito.com.br", password="Senha-Forte-2026!")
 
+    # AUTH-001: sign-in uses the email address only; a username does not sign in.
     def test_signs_in_with_the_email_address(self):
         self.assertTrue(self.client.login(username="ana@conceito.com.br", password="Senha-Forte-2026!"))
 

@@ -126,6 +126,7 @@ class TeamMemberEditTests(TestCase):
 
         self.assertEqual(self.visible(), {"Loja"})
 
+    # AUTH-027: the owner changes role and CRM access; each change is audited.
     def test_the_owner_can_change_the_role_and_the_crm_access(self):
         self.edit(role=Role.CREATIVE.value, crm_access="")
 
@@ -145,6 +146,7 @@ class TeamMemberEditTests(TestCase):
         self.assertEqual(event.metadata["clients_added"], [str(self.loja.pk)])
         self.assertEqual(event.metadata["clients_removed"], [str(self.padaria.pk)])
 
+    # AUTH-027: the owner cannot change their own role.
     def test_an_owner_cannot_change_their_own_role(self):
         self.client.post(reverse("team_edit", args=[self.owner.pk]), {"role": Role.CREATIVE.value, "clients": []})
 

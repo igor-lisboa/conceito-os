@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Annual view" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Finance" %}</h1>
+      <p class="muted-text">{% trans "Only the owner sees finance. Amounts are in reais." %}</p>
+    </div>
+  </div>
+
+  {% include "finance/_tabs.html" %}
+
+  <nav class="month-nav" aria-label="{% trans 'Year' %}">
+    <a class="button button-secondary button-small" href="?year={{ previous_year }}">{% trans "Previous year" %}</a>
+    <h2 class="month-title">{{ year }}</h2>
+    <a class="button button-secondary button-small" href="?year={{ next_year }}">{% trans "Next year" %}</a>
+  </nav>
+
+  <section class="card" aria-labelledby="chart-title">
+    <h2 id="chart-title">{% trans "Income and expenses per month (Realized)" %}</h2>
+    <div class="bar-chart" aria-hidden="true">
+      {% for month in months %}
+        <div class="bar-chart-month">
+          <div class="bar-chart-bars">
+            <span class="bar bar-income" style="height: {{ month.income_pct }}%"></span>
+            <span class="bar bar-expense" style="height: {{ month.expense_pct }}%"></span>
+          </div>
+          <span class="bar-chart-label">{{ month.month_date|date:"M" }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="chart-legend"><span class="legend-swatch bar-income"></span> {% trans "Income" %} <span class="legend-swatch bar-expense"></span> {% trans "Expenses" %}</p>
+    <p class="muted-text"><small>{% trans "The chart is drawn from the table below, which has the same figures as text." %}</small></p>
+  </section>
+
+  <section class="card" aria-labelledby="year-title">
+    <h2 id="year-title">{% trans "Year totals" %}</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">{% trans "Yearly totals, Realized and Forecast" %}</caption>
+        <thead>
+          <tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th><th scope="col">{% trans "Closing balance" %}</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{% trans "Realized" %}</th>
+            <td>{{ year_totals.realized.income }}</td>
+            <td>{{ year_totals.realized.expense }}</td>
+            <td>{{ year_totals.realized.profit }}</td>
+            <td>{{ year_totals.realized.closing }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "Forecast" %}</th>
+            <td>{{ year_totals.forecast.income }}</td>
+            <td>{{ year_totals.forecast.expense }}</td>
+            <td>{{ year_totals.forecast.profit }}</td>
+            <td>{{ year_totals.forecast.closing }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="months-title">
+    <h2 id="months-title">{% trans "Month by month" %}</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">{% trans "The twelve months of the year, Realized and Forecast" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Month" %}</th>
+            <th scope="col">{% trans "Basis" %}</th>
+            <th scope="col">{% trans "Income" %}</th>
+            <th scope="col">{% trans "Expenses" %}</th>
+            <th scope="col">{% trans "Profit" %}</th>
+            <th scope="col">{% trans "Closing balance" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for month in months %}
+            <tr>
+              <th scope="row" rowspan="2">{{ month.month_date|date:"F" }}</th>
+              <td>{% trans "Realized" %}</td>
+              <td>{{ month.cells.realized.income }}</td>
+              <td>{{ month.cells.realized.expense }}</td>
+              <td>{% if month.cells.realized.profit_negative %}<span class="state-badge">{{ month.cells.realized.profit }}</span>{% else %}{{ month.cells.realized.profit }}{% endif %}</td>
+              <td>{{ month.cells.realized.closing }}</td>
+            </tr>
+            <tr>
+              <td>{% trans "Forecast" %}</td>
+              <td>{{ month.cells.forecast.income }}</td>
+              <td>{{ month.cells.forecast.expense }}</td>
+              <td>{% if month.cells.forecast.profit_negative %}<span class="state-badge">{{ month.cells.forecast.profit }}</span>{% else %}{{ month.cells.forecast.profit }}{% endif %}</td>
+              <td>{{ month.cells.forecast.closing }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

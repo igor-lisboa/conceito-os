@@ -112,6 +112,8 @@ class PostInformationForm(forms.Form):
     """The Information tab of a post (PRO-050). Client-visible fields and internal fields in one form;
     the view saves them separately, because only client-visible changes make a version (PRO-051)."""
 
+    # PRO-011 (D-122, 2A): the version the person opened. A save made from an older version is refused.
+    base_version = forms.IntegerField(required=False, widget=forms.HiddenInput)
     title = forms.CharField(label=_("Title"), max_length=160)
     networks = forms.MultipleChoiceField(
         label=_("Networks"),

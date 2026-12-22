@@ -36,6 +36,7 @@ class Capability:
     EDIT_BOARD_COLUMNS = "edit_board_columns"  # column settings of the board: owner only (PRO-028)
     MANAGE_FINANCE = "manage_finance"  # agency finance: owner only (FIN-007, PRM-015)
     MANAGE_APPROVAL_LINKS = "manage_approval_links"  # copy, revoke, regenerate a client's link (POR-019, G-09)
+    MANAGE_BOOSTS = "manage_boosts"  # paid boosts ledger, for the clients the person can see (BST-009, G-25)
 
 
 ROLE_CAPABILITIES = {
@@ -57,6 +58,7 @@ ROLE_CAPABILITIES = {
         Capability.EDIT_BOARD_COLUMNS,
         Capability.MANAGE_APPROVAL_LINKS,
         Capability.MANAGE_FINANCE,
+        Capability.MANAGE_BOOSTS,
     },
     Role.ACCOUNT_MANAGER: {
         Capability.ACCESS_INTERNAL,
@@ -70,6 +72,7 @@ ROLE_CAPABILITIES = {
         Capability.MANAGE_CRM,
         Capability.ENTER_METRICS,
         Capability.MANAGE_APPROVAL_LINKS,
+        Capability.MANAGE_BOOSTS,
     },
     Role.CREATIVE: {
         Capability.ACCESS_INTERNAL,

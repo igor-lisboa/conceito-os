@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Scope:
+    """What one actor may see: their organization, and the clients they can see."""
     organization_id: int
     user_id: int
     sees_all_clients: bool
@@ -19,6 +20,7 @@ class Scope:
 
     @classmethod
     def of(cls, actor):
+        """Build the scope of an actor."""
         return cls(
             organization_id=actor.organization_id,
             user_id=actor.user_id,
@@ -48,8 +50,10 @@ class Scope:
 
 
 def can_see_client(actor, client_id):
+    """True when the actor can see this client (the client wall)."""
     return actor.sees_all_clients or client_id in actor.client_ids
 
 
 def can_access(actor, content):
+    """True when the actor can open this content piece."""
     return Scope.of(actor).allows(content.organization_id, content.client_id, content.assignee_ids)

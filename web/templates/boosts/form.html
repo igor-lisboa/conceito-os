@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if is_new %}{% trans "New boost" %}{% else %}{% trans "Edit boost" %}{% endif %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header">
+    <div><h1>{% if is_new %}{% trans "New boost" %}{% else %}{% trans "Edit boost" %}{% endif %}</h1></div>
+  </div>
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+    {% endfor %}
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'boosts_list' %}">{% trans "Cancel" %}</a>
+      <button type="submit" class="button-primary">{% trans "Save boost" %}</button>
+    </div>
+  </form>
+{% endblock %}

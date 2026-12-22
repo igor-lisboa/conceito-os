@@ -36,6 +36,14 @@ class ProposalStatus(LabeledEnum):
     REJECTED = ("rejected", "Rejected")
 
 
+class LeadFit(LabeledEnum):
+    """How well a lead fits the agency (CRM-003). PROPOSAL values, decided 2026-12-22 (D-123)."""
+
+    LOW = ("low", "Low")
+    MEDIUM = ("medium", "Medium")
+    HIGH = ("high", "High")
+
+
 class Lead(UUIDModel):
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     name = models.CharField(max_length=120)
@@ -47,6 +55,13 @@ class Lead(UUIDModel):
     next_action = models.CharField(max_length=160, blank=True)
     next_action_date = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
+    # CRM-003 (D-123): the lookup date, fit, owner and rationale. Empty on leads made before them: shown as N/D.
+    lookup_date = models.DateField(null=True, blank=True)
+    fit = models.CharField(max_length=10, choices=translated_choices(LeadFit), blank=True, default="")
+    owner = models.ForeignKey(
+        "accounts.Membership", null=True, blank=True, on_delete=models.SET_NULL, related_name="owned_leads",
+    )
+    rationale = models.TextField(blank=True)
     # Set when the personal data was anonymized (DAT-011, D-17). Anonymized leads are read-only.
     anonymized_at = models.DateTimeField(null=True, blank=True, editable=False)
     # The client made from this lead when it was converted (CRM-008). Empty until then.

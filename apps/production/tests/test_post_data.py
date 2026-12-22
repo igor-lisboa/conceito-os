@@ -1,6 +1,7 @@
 """Post data (DLV-032): networks, one format, assignees, card text and art reference, planned date at creation.
 
-Cites PRO-015 (planned date), PRO-046 (networks), PRO-047 (format, G-06), PRO-048 (card text, art reference),
+Cites PRO-002 (post fields), PRO-015 (planned date), PRO-046 (networks),
+PRO-047 (format, G-06), PRO-048 (card text, art reference),
 PRO-049 (assignees), PRO-052 (what the client sees), D-56 to D-60.
 """
 

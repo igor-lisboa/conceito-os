@@ -18,6 +18,7 @@ from apps.reports.models import Metric, MetricEntry, Platform
 from apps.tasks.models import Task
 
 
+# PRM-003: changing an id in the URL never exposes another client's data (no IDOR).
 class ClientWallTests(TestCase):
     def setUp(self):
         self.agency = make_organization("Agência A")

@@ -2,10 +2,18 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.accounts.models import Membership
+from apps.accounts.permissions import Capability, has_capability
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.timezones import company_today
 
-from .models import Lead, LeadSource, LeadStage, Proposal, ProposalStatus
+from .models import Lead, LeadFit, LeadSource, LeadStage, Proposal, ProposalStatus
+
+
+class _OwnerChoice(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.user.get_full_name() or obj.user.email
 
 
 class LeadForm(forms.ModelForm):
@@ -14,25 +22,45 @@ class LeadForm(forms.ModelForm):
         label=_("Stage"), choices=translated_choices(LeadStage), initial=LeadStage.TO_CONTACT.value
     )
     opted_out = forms.BooleanField(required=False, label=_("Opted out (no new contact)"))
+    fit = forms.ChoiceField(label=_("Fit assessment"), choices=translated_choices(LeadFit))
+    owner = _OwnerChoice(label=_("Owner"), queryset=None)
 
     class Meta:
         model = Lead
-        fields = ["name", "source", "stage", "contact", "next_action", "next_action_date", "notes"]
+        fields = [
+            "name", "source", "stage", "contact", "next_action", "next_action_date", "notes",
+            "lookup_date", "fit", "owner", "rationale",
+        ]
         labels = {
             "name": _("Name"),
             "contact": _("Contact"),
             "next_action": _("Next action"),
             "next_action_date": _("Next action date"),
             "notes": _("Notes"),
+            "lookup_date": _("Lookup date"),
+            "rationale": _("Rationale"),
         }
         widgets = {
             "next_action_date": forms.DateInput(attrs={"type": "date"}),
+            "lookup_date": forms.DateInput(attrs={"type": "date"}),
+            "rationale": forms.Textarea(attrs={"rows": 3}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["opted_out"].initial = self.instance.opted_out
+        organization = membership.organization
+        # D-123, option 2A: the owner is one person who can see the CRM (D-16).
+        people = [
+            m.pk for m in Membership.objects.filter(organization=organization).select_related("user")
+            if has_capability(m, Capability.MANAGE_CRM)
+        ]
+        self.fields["owner"].queryset = Membership.objects.filter(pk__in=people).select_related("user")
+        if self.instance._state.adding:
+            # New leads start with today's date and the person who is adding them (D-123, 3A).
+            self.initial["lookup_date"] = company_today(organization)
+            self.initial["owner"] = membership.pk
 
     def save(self, commit=True):
         """The checkbox records the time of the opt-out, and keeps the first time if it was already set."""

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Cash flow" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Finance" %}</h1>
+      <p class="muted-text">{% trans "Only the owner sees finance. Amounts are in reais." %}</p>
+    </div>
+  </div>
+
+  {% include "finance/_tabs.html" %}
+
+  <nav class="month-nav" aria-label="{% trans 'Month' %}">
+    <a class="button button-secondary button-small" href="?month={{ previous_month }}">{% trans "Previous month" %}</a>
+    <h2 class="month-title">{{ month_first|date:"F Y" }}</h2>
+    <a class="button button-secondary button-small" href="?month={{ next_month }}">{% trans "Next month" %}</a>
+  </nav>
+
+  <section class="card" aria-labelledby="opening-title">
+    <h2 id="opening-title">{% trans "Opening balance" %}</h2>
+    <p>{% trans "Opening balance (not counted as income)" %}: <strong>{{ opening_display }}</strong>
+      {% if opening_source == "carried" %}<small class="muted-text">{% trans "Carried over from the previous month's realized closing balance." %}</small>{% endif %}
+      {% if opening_source == "typed" %}<small class="muted-text">{% trans "Typed for this month." %}</small>{% endif %}
+    </p>
+    {% if opening_display == "N/D" %}
+      <p class="form-help">{% trans "There is no opening balance to carry yet. Type the opening balance of this month." %}</p>
+    {% endif %}
+    <form method="post" action="{% url 'finance_opening_balance' %}" class="inline-editor">
+      {% csrf_token %}
+      <input type="hidden" name="month" value="{{ month_key }}">
+      <label for="opening-amount">{% trans "Opening balance (R$)" %}</label>
+      <input id="opening-amount" name="amount" inputmode="decimal" value="{{ opening_value }}" placeholder="{% trans 'Ex: 1.500,00 or -200,00' %}">
+      <button class="button-secondary button-small">{% trans "Save opening balance" %}</button>
+    </form>
+    <p class="muted-text"><small>{% trans "Every change is recorded in the audit log." %}</small></p>
+  </section>
+
+  <section class="card" aria-labelledby="cash-title">
+    <h2 id="cash-title">{% trans "Cash flow" %}</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">{% trans "Realized and forecast cash flow of the month" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Totals" %}</th>
+            <th scope="col">{% trans "Opening balance" %}</th>
+            <th scope="col">{% trans "Income" %}</th>
+            <th scope="col">{% trans "Expenses" %}</th>
+            <th scope="col">{% trans "Profit" %}</th>
+            <th scope="col">{% trans "Closing balance" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in cash_rows %}
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ row.opening }}</td>
+              <td>{{ row.income }}</td>
+              <td>{{ row.expense }}</td>
+              <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+              <td>{% if row.closing_negative %}<span class="state-badge">{{ row.closing }}</span>{% else %}{{ row.closing }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted-text"><small>{% trans "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included." %}</small></p>
+  </section>
+
+  <section class="card" aria-labelledby="category-title">
+    <h2 id="category-title">{% trans "By category" %}</h2>
+    {% if categories %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">{% trans "Income and expenses by category of the month" %}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{% trans "Type" %}</th>
+              <th scope="col">{% trans "Category" %}</th>
+              <th scope="col">{% trans "Realized" %}</th>
+              <th scope="col">{% trans "Forecast" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in categories %}
+              <tr>
+                <td>{{ item.type_label }}</td>
+                <th scope="row">{{ item.name }}</th>
+                <td>{{ item.realized }}</td>
+                <td>{{ item.forecast }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>{% trans "No entries this month" %}</h3>
+        <a class="button button-primary" href="{% url 'finance_entry_create' %}">{% trans "New entry" %}</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

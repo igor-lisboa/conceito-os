@@ -53,6 +53,7 @@ class WebsiteLanguageTests(TestCase):
 
 
 class SignedInLoginPageTests(TestCase):
+    # AUTH-026: a signed-in person opening the sign-in page goes to the dashboard.
     def test_a_signed_in_person_is_not_shown_the_sign_in_page_again(self):
         membership = make_membership(make_organization(), Role.OWNER)
         self.client.force_login(membership.user)

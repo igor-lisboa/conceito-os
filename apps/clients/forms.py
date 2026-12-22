@@ -207,11 +207,31 @@ class ClientAdministrativeForm(forms.Form):
         help_text=_("A link to the contract, or a short description."),
     )
     admin_notes = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}), label=_("Notes"))
+    fee_effective_month = forms.DateField(
+        required=False,
+        input_formats=["%Y-%m", "%Y-%m-%d"],
+        label=_("Fee changes from (month)"),
+        widget=forms.DateInput(attrs={"type": "month"}),
+        help_text=_("Needed when the fee or the due day changes. Pending entries from this month take the new values."),
+    )
     active = forms.BooleanField(
         required=False,
         initial=True,
         label=_("Active"),
         help_text=_("Turning this off archives the client. Nothing is deleted, and it can be turned back on."),
+    )
+    fee_on_inactive = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", _("Choose when the client is set inactive")),
+            ("keep", _("Keep the future fee entries")),
+            ("remove", _("Remove the future pending fee entries")),
+        ],
+        label=_("Future fee entries"),
+        help_text=_(
+            "Asked when the client is set inactive and has future pending fee entries. "
+            "Paid entries are never removed."
+        ),
     )
 
     def clean_monthly_fee(self):

@@ -16,7 +16,7 @@ _GROUPED = re.compile(r"\d{1,3}(\.\d{3})+")
 _DIGITS = re.compile(r"\d+")
 
 
-def parse_amount(text):
+def parse_amount(text, allow_zero=False):
     """Return the amount as a Decimal with two places. Raises DomainError with a message identifier."""
     value = (text or "").strip().replace("R$", "").replace(" ", "").replace("\u00a0", "")
     if not value:
@@ -37,11 +37,21 @@ def parse_amount(text):
         amount = Decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)
     except InvalidOperation:
         raise DomainError("Enter an amount like 1.234,56.") from None
-    if amount <= 0:
+    if amount < 0 or (amount == 0 and not allow_zero):
         raise DomainError("The amount must be above zero.")
     if amount > MAX_AMOUNT:
         raise DomainError("The amount is too large.")
     return amount
+
+
+def parse_balance(text):
+    """An opening balance: like parse_amount, but zero and a leading minus sign (a negative balance) are allowed."""
+    value = (text or "").strip()
+    negative = value.startswith("-")
+    if negative:
+        value = value[1:].strip()
+    amount = parse_amount(value, allow_zero=True)
+    return -amount if negative else amount
 
 
 def format_brl(amount):

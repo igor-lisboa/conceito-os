@@ -4518,3 +4518,297 @@ msgstr "Informe um dia entre 1 e 31."
 
 msgid "This entry does not repeat."
 msgstr "Este lançamento não se repete."
+
+msgid "Fee changes from (month)"
+msgstr "Valor muda a partir de (mês)"
+
+msgid ""
+"Needed when the fee or the due day changes. Pending entries from this month "
+"take the new values."
+msgstr ""
+"Necessário quando o valor ou o dia de vencimento mudar. Lançamentos "
+"pendentes a partir deste mês assumem os novos valores."
+
+msgid "Choose when the client is set inactive"
+msgstr "Escolha ao desativar o cliente"
+
+msgid "Keep the future fee entries"
+msgstr "Manter os lançamentos futuros da mensalidade"
+
+msgid "Remove the future pending fee entries"
+msgstr "Remover os lançamentos futuros pendentes da mensalidade"
+
+msgid "Future fee entries"
+msgstr "Lançamentos futuros da mensalidade"
+
+msgid ""
+"Asked when the client is set inactive and has future pending fee entries. "
+msgstr ""
+"Perguntado ao desativar o cliente que tem lançamentos futuros pendentes da "
+"mensalidade. "
+
+msgid "Paid entries are never removed."
+msgstr "Lançamentos pagos nunca são removidos."
+
+msgid "Choose the month from which the new fee applies."
+msgstr "Escolha o mês a partir do qual o novo valor vale."
+
+msgid "The month from which the fee changes cannot be in the past."
+msgstr "O mês a partir do qual o valor muda não pode estar no passado."
+
+msgid "Unarchive the category Receita recorrente to receive client fees."
+msgstr ""
+"Desarquive a categoria Receita recorrente para receber mensalidades de "
+"clientes."
+
+msgid "Choose whether to remove the client's future fee entries."
+msgstr ""
+"Escolha se os lançamentos futuros da mensalidade do cliente devem ser "
+"removidos."
+
+msgid "Entries"
+msgstr "Lançamentos"
+
+msgid "Cash flow"
+msgstr "Fluxo de caixa"
+
+msgid "Finance tabs"
+msgstr "Abas de finanças"
+
+msgid "Opening balance"
+msgstr "Saldo inicial"
+
+msgid "Opening balance (R$)"
+msgstr "Saldo inicial (R$)"
+
+msgid "Opening balance (not counted as income)"
+msgstr "Saldo inicial (não conta como receita)"
+
+msgid "Carried over from the previous month's realized closing balance."
+msgstr "Herdado do saldo final realizado do mês anterior."
+
+msgid "Typed for this month."
+msgstr "Digitado para este mês."
+
+msgid ""
+"There is no opening balance to carry yet. Type the opening balance of this "
+"month."
+msgstr ""
+"Ainda não há saldo inicial para herdar. Digite o saldo inicial deste mês."
+
+msgid "Ex: 1.500,00 or -200,00"
+msgstr "Ex.: 1.500,00 ou -200,00"
+
+msgid "Save opening balance"
+msgstr "Salvar saldo inicial"
+
+msgid "Every change is recorded in the audit log."
+msgstr "Cada alteração fica registrada no log de auditoria."
+
+msgid "Realized and forecast cash flow of the month"
+msgstr "Fluxo de caixa realizado e previsto do mês"
+
+msgid "By category"
+msgstr "Por categoria"
+
+msgid "Income and expenses by category of the month"
+msgstr "Receitas e despesas por categoria do mês"
+
+msgid "Closing balance"
+msgstr "Saldo final"
+
+msgid "Opening balance saved."
+msgstr "Saldo inicial salvo."
+
+msgid "Annual view"
+msgstr "Visão anual"
+
+msgid "Basis"
+msgstr "Base"
+
+msgid "Income and expenses per month (Realized)"
+msgstr "Receitas e despesas por mês (realizado)"
+
+msgid "Month by month"
+msgstr "Mês a mês"
+
+msgid "Next year"
+msgstr "Ano seguinte"
+
+msgid "Previous year"
+msgstr "Ano anterior"
+
+msgid ""
+"The chart is drawn from the table below, which has the same figures as text."
+msgstr ""
+"O gráfico é desenhado a partir da tabela abaixo, que traz os mesmos valores "
+"em texto."
+
+msgid "The twelve months of the year, Realized and Forecast"
+msgstr "Os doze meses do ano, realizado e previsto"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "Year totals"
+msgstr "Totais do ano"
+
+msgid "Yearly totals, Realized and Forecast"
+msgstr "Totais do ano, realizado e previsto"
+
+msgid "Boosts"
+msgstr "Impulsionamentos"
+
+msgid "Boosts of the month"
+msgstr "Impulsionamentos do mês"
+
+msgid ""
+"Paid boosts typed by hand. Nothing is read from or bought on an ad platform."
+msgstr ""
+"Impulsionamentos pagos digitados à mão. Nada é lido nem comprado em "
+"plataformas de anúncios."
+
+msgid "New boost"
+msgstr "Novo impulsionamento"
+
+msgid "Edit boost"
+msgstr "Editar impulsionamento"
+
+msgid "Save boost"
+msgstr "Salvar impulsionamento"
+
+msgid "Boost saved."
+msgstr "Impulsionamento salvo."
+
+msgid "Boost deleted."
+msgstr "Impulsionamento excluído."
+
+msgid "Boost not found."
+msgstr "Impulsionamento não encontrado."
+
+msgid "No boosts this month"
+msgstr "Nenhum impulsionamento neste mês"
+
+msgid "Delete this boost? It stays in the records as deleted."
+msgstr "Excluir este impulsionamento? Ele continua no registro como excluído."
+
+msgid ""
+"N/D means the value is not known yet. Rows with N/D are left out of the sums"
+" they lack."
+msgstr ""
+"N/D significa que o valor ainda não é conhecido. Linhas com N/D ficam fora "
+"das somas que não as incluem."
+
+msgid "Budget (R$)"
+msgstr "Orçamento (R$)"
+
+msgid "Total spent (R$)"
+msgstr "Total gasto (R$)"
+
+msgid "Cost per result (R$)"
+msgstr "Custo por resultado (R$)"
+
+msgid "New results"
+msgstr "Novos resultados"
+
+msgid "Phase"
+msgstr "Fase"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Content link"
+msgstr "Link do conteúdo"
+
+msgid "Duration (days)"
+msgstr "Duração (dias)"
+
+msgid "Before"
+msgstr "Antes"
+
+msgid "After"
+msgstr "Depois"
+
+msgid "Ex: 300,00"
+msgstr "Ex.: 300,00"
+
+msgid "Enter a whole number, zero or more."
+msgstr "Digite um número inteiro igual ou maior que 0."
+
+msgid "Enter the date."
+msgstr "Digite a data."
+
+msgid "Choose the client."
+msgstr "Escolha o cliente."
+
+msgid "Choose a client you can see."
+msgstr "Escolha um cliente que você pode ver."
+
+msgid "Choose the metric."
+msgstr "Escolha a métrica."
+
+msgid "Choose the status."
+msgstr "Escolha o status."
+
+msgid "Choose a phase from the list."
+msgstr "Escolha uma fase da lista."
+
+msgid "Choose a result from the list."
+msgstr "Escolha um resultado da lista."
+
+msgid "Messages"
+msgstr "Mensagens"
+
+msgid "Clicks"
+msgstr "Cliques"
+
+msgid "Analysis"
+msgstr "Análise"
+
+msgid "Finished"
+msgstr "Finalizado"
+
+msgid "Validation"
+msgstr "Validação"
+
+msgid "Movement"
+msgstr "Movimento"
+
+msgid "Scale"
+msgstr "Escala"
+
+msgid "Post swap"
+msgstr "Troca de post"
+
+msgid "rows left out"
+msgstr "linhas deixadas de fora"
+
+msgid "Lookup date"
+msgstr "Data da busca"
+
+msgid "Fit assessment"
+msgstr "Avaliação de encaixe"
+
+msgid "Rationale"
+msgstr "Justificativa"
+
+msgid "Low"
+msgstr "Baixo"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "High"
+msgstr "Alto"
+
+msgid ""
+"Someone saved this post after you opened it, so your changes were not saved."
+" Your text is still in the form: copy it, reload the page to see the newer "
+"version, then add your change again."
+msgstr ""
+"Outra pessoa salvou esta publicação depois que você a abriu, então suas "
+"alterações não foram salvas. Seu texto continua no formulário: copie-o, "
+"recarregue a página para ver a versão mais nova e refaça a alteração."

@@ -13,6 +13,8 @@ from apps.portal.tests.test_review_page import ReviewTestBase
 from apps.production.composition import build_content_service
 
 
+# NTF-002: a decision notice says what happened, which client and who. The link to the item is checked
+# in test_chat_notifications.py.
 class DecisionNotificationTests(ReviewTestBase):
     def setUp(self):
         super().setUp()

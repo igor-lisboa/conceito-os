@@ -34,7 +34,8 @@ class LeadDetailAndEditTests(TestCase):
 
     def test_the_lead_can_be_edited(self):
         response = self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Ana S. Souza", "source": "referral", "stage": "closed", "contact": "11 99999-0000",
+            "name": "Ana S. Souza", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "referral", "stage": "closed", "contact": "11 99999-0000",
             "next_action": "", "next_action_date": "", "notes": "Fechou",
         })
 
@@ -72,7 +73,8 @@ class AnonymizedLeadTests(TestCase):
 
     def test_an_anonymized_lead_cannot_be_edited(self):
         response = self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Voltou", "source": "other", "stage": "to_contact",
+            "name": "Voltou", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact",
         })
 
         self.assertRedirects(response, reverse("lead_detail", args=[self.lead.pk]), fetch_redirect_response=False)

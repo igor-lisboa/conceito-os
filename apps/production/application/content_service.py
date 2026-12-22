@@ -39,6 +39,7 @@ NOTIFICATION_KINDS = {
 
 
 class ContentService:
+    """Application use cases for content. Each one checks the actor's capability, then calls the domain rules."""
     def __init__(self, *, repository, audit, clock, transaction, notifier=None, tasks=None):
         self.repository = repository
         self.audit = audit
@@ -64,6 +65,7 @@ class ContentService:
         version=None,
         campaign_id=None,
     ):
+        """Create a content piece for a client the actor can see."""
         require_capability(actor, Capability.CREATE_CONTENT)
         if not can_see_client(actor, client_id):
             raise NotFound("Client not found.")
@@ -113,6 +115,7 @@ class ContentService:
     # --- editing and manual moves -----------------------------------------
 
     def add_version(self, actor, content_id, version, *, confirmed=False):
+        """Add a version. Replacing an approved version needs `confirmed`: the approval is removed (PRO-024)."""
         require_capability(actor, Capability.EDIT_CONTENT)
         return self._change(
             actor,
@@ -156,6 +159,7 @@ class ContentService:
         return result
 
     def move_to(self, actor, content_id, target):
+        """Move a piece to another board column, if the state rules allow the move by hand."""
         require_capability(actor, Capability.EDIT_CONTENT)
         return self._change(actor, content_id, lambda c: c.move_to(ContentState(target)))
 
@@ -260,6 +264,7 @@ class ContentService:
     # --- approvals ---------------------------------------------------------
 
     def decide_internal(self, actor, content_id, *, approve, comment=""):
+        """Record the internal review decision: approve, or ask for changes with a comment."""
         require_capability(actor, Capability.APPROVE_INTERNAL)
         content = self._load(actor, content_id)
         policy = self.repository.client_approval_policy(actor.organization_id, content.client_id)
@@ -302,14 +307,17 @@ class ContentService:
     # --- scheduling and publishing ----------------------------------------
 
     def schedule(self, actor, content_id, *, when):
+        """Schedule an approved piece for a date."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.schedule(when, now=self.clock()))
 
     def unschedule(self, actor, content_id):
+        """Take a scheduled piece back to approved."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.unschedule())
 
     def mark_published(self, actor, content_id, *, url=""):
+        """Record that a piece was published, with its link if there is one."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.mark_published(now=self.clock(), url=url))
 
@@ -319,6 +327,7 @@ class ContentService:
         return self._change(actor, content_id, lambda c: c.undo_publish(reason=reason))
 
     def mark_failed(self, actor, content_id, *, reason):
+        """Record a failed publication with its reason. The piece is kept, not deleted (D-85)."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.mark_failed(reason))
 

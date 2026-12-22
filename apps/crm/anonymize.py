@@ -1,6 +1,6 @@
 """Anonymize a lead on request (DAT-011, D-17): the record stays, the personal fields go.
 
-A lead is a prospect, so its name, contact details and notes are personal data. They are
+A lead is a prospect, so its name, contact details, notes and rationale are personal data. They are
 replaced by a marker; the stage, source and dates stay, so the pipeline history is kept.
 """
 
@@ -29,10 +29,12 @@ def anonymize_lead(membership, lead):
     lead.notes = ""
     lead.next_action = ""
     lead.next_action_date = None
+    lead.rationale = ""
     lead.anonymized_at = timezone.now()
     lead.save(
         update_fields=[
-            "name", "contact", "notes", "next_action", "next_action_date", "anonymized_at", "updated_at",
+            "name", "contact", "notes", "next_action", "next_action_date", "rationale", "anonymized_at",
+            "updated_at",
         ]
     )
     record_event(

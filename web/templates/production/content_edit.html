@@ -31,6 +31,7 @@
         {% csrf_token %}
         <input type="hidden" name="tab" value="information">
         {{ information_form.non_field_errors }}
+        {{ information_form.base_version }}
         <div class="form-grid">
           {% include "components/field.html" with field=information_form.title %}
           {% include "components/chips.html" with field=information_form.networks %}

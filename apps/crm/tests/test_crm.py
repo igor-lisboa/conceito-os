@@ -22,7 +22,8 @@ class LeadTests(TestCase):
         self.client.force_login(self.owner.user)
         self.client.post(
             reverse("lead_create"),
-            {"name": "Clínica Sorriso", "source": "referral", "stage": "to_contact", "notes": "Indicação da Padaria"},
+            {"name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "referral", "stage": "to_contact", "notes": "Indicação da Padaria"},
         )
         lead = Lead.objects.get(name="Clínica Sorriso")
         self.assertEqual(lead.organization, self.agency)

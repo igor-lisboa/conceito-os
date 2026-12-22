@@ -47,6 +47,7 @@ class PlanningFilterTests(TestCase):
         response = self.client.get(reverse("content_board"), params)
         return {item.title for item in board_items(response)}
 
+    # NAV-010: the filters are read from the URL query string, so a filtered board can be shared or reloaded.
     def test_board_filters_by_channel(self):
         self.assertEqual(self.titles_on_board({"network": Network.TIKTOK.value}), {"Post B"})
 

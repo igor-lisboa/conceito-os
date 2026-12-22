@@ -343,6 +343,19 @@ class ContentEditView(CapabilityRequiredMixin, View):
 
         data = form.cleaned_data
         latest = content.versions.order_by("-number").first()
+        base = data.get("base_version")
+        if base is not None and base != latest.number:
+            # PRO-011 (D-122, 2A): someone saved after this form was opened. Nothing is saved, the typed text stays
+            # in the form, and the base is not moved on, so a second save is refused until the page is reloaded.
+            messages.error(
+                request,
+                gettext(
+                    "Someone saved this post after you opened it, so your changes were not saved. "
+                    "Your text is still in the form: copy it, reload the page to see the newer version, "
+                    "then add your change again."
+                ),
+            )
+            return self.render_tab(request, content, "information", information_form=form, status=409)
         visible = (
             data["title"] != content.title
             or sorted(data["networks"]) != sorted(n.network for n in content.networks.all())
@@ -441,6 +454,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                     "title": content.title,
                     "networks": [n.network for n in content.networks.all()],
                     "content_format": content.content_format,
+                    "base_version": latest.number,
                     "caption": latest.caption,
                     "cta": latest.cta,
                     "script": latest.script,

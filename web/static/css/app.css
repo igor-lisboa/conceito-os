@@ -1121,3 +1121,16 @@ dialog form { padding: 28px; }
 .review-thread > summary { cursor: pointer; font-weight: 600; }
 .review-chat { margin-top: 8px; }
 .chat-message { margin: 8px 0; }
+
+/* Annual view bar chart (DLV-075, FIN-026). The table beside it carries the same figures as text. */
+.bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 12rem; padding: 0.5rem 0; }
+.bar-chart-month { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.bar-chart-bars { flex: 1; display: flex; align-items: flex-end; gap: 2px; width: 100%; }
+.bar-chart-bars .bar { flex: 1; min-height: 1px; border-radius: 3px 3px 0 0; }
+.bar-chart-bars .bar-income { background: var(--color-primary); }
+.bar-chart-bars .bar-expense { background: var(--color-danger); }
+.bar-chart-label { font-size: 0.75rem; margin-top: 0.25rem; }
+.chart-legend { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-size: 0.85rem; }
+.legend-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; }
+.legend-swatch.bar-income { background: var(--color-primary); }
+.legend-swatch.bar-expense { background: var(--color-danger); }

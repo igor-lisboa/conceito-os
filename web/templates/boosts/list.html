@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Boosts" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Boosts" %}</h1>
+      <p class="muted-text">{% trans "Paid boosts typed by hand. Nothing is read from or bought on an ad platform." %}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button button-primary" href="{% url 'boosts_create' %}">{% trans "New boost" %}</a>
+    </div>
+  </div>
+
+  <nav class="month-nav" aria-label="{% trans 'Month' %}">
+    <a class="button button-secondary button-small" href="?month={{ previous_month }}&amp;client={{ client_pk }}">{% trans "Previous month" %}</a>
+    <h2 class="month-title">{{ month_first|date:"F Y" }}</h2>
+    <a class="button button-secondary button-small" href="?month={{ next_month }}&amp;client={{ client_pk }}">{% trans "Next month" %}</a>
+  </nav>
+
+  <form method="get" class="filters card">
+    <input type="hidden" name="month" value="{{ month_key }}">
+    <label for="client-filter">{% trans "Client" %}</label>
+    <select id="client-filter" name="client">
+      <option value="">{% trans "All clients" %}</option>
+      {% for client in clients %}
+        <option value="{{ client.pk }}"{% if client_pk == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="button-secondary button-small">{% trans "Filter" %}</button>
+  </form>
+
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">{% trans "Boosts of the month" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Date" %}</th>
+            <th scope="col">{% trans "Client" %}</th>
+            <th scope="col">{% trans "Metric" %}</th>
+            <th scope="col">{% trans "Budget (R$)" %}</th>
+            <th scope="col">{% trans "Total spent (R$)" %}</th>
+            <th scope="col">{% trans "New results" %}</th>
+            <th scope="col">{% trans "Cost per result (R$)" %}</th>
+            <th scope="col">{% trans "Status" %}</th>
+            <th scope="col">{% trans "Phase" %}</th>
+            <th scope="col">{% trans "Result" %}</th>
+            <th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"d/m/Y" }}</time></td>
+              <td>{{ row.client }}</td>
+              <td>{{ row.metric }}</td>
+              <td>{{ row.budget }}</td>
+              <td>{{ row.spent }}</td>
+              <td>{{ row.new_results }}</td>
+              <td>{{ row.cost_per_result }}</td>
+              <td>{{ row.status }}</td>
+              <td>{{ row.phase }}</td>
+              <td>{{ row.result }}</td>
+              <td>
+                <a href="{% url 'boosts_edit' row.boost.pk %}">{% trans "Edit" %}</a>
+                <form method="post" action="{% url 'boosts_delete' row.boost.pk %}" data-confirm="{% trans 'Delete this boost? It stays in the records as deleted.' %}">
+                  {% csrf_token %}
+                  <button class="link-button danger-link">{% trans "Delete" %}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{% trans "Totals" %}</th>
+            <td colspan="2"></td>
+            <td>{{ totals.budget }}{% if totals.budget_missing %} <small>({% trans "rows left out" %}: {{ totals.budget_missing }})</small>{% endif %}</td>
+            <td>{{ totals.spent }}{% if totals.spent_missing %} <small>({% trans "rows left out" %}: {{ totals.spent_missing }})</small>{% endif %}</td>
+            <td>{{ totals.new_results }}{% if totals.new_results_missing %} <small>({% trans "rows left out" %}: {{ totals.new_results_missing }})</small>{% endif %}</td>
+            <td>{{ totals.cost_per_result }}</td>
+            <td colspan="4"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="muted-text"><small>{% trans "N/D means the value is not known yet. Rows with N/D are left out of the sums they lack." %}</small></p>
+  {% else %}
+    <div class="empty-state">
+      <h2>{% trans "No boosts this month" %}</h2>
+      <a class="button button-primary" href="{% url 'boosts_create' %}">{% trans "New boost" %}</a>
+    </div>
+  {% endif %}
+{% endblock %}

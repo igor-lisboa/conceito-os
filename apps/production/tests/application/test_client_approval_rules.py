@@ -51,6 +51,8 @@ class SendingToClientTests(TestCase):
         self.assertEqual(stored.state, ContentState.CLIENT_REVIEW)
 
 
+# NTF-011: while more client approvals are needed, each person who has not approved is told the count;
+# each new count is one message, and the people who approved are not told.
 class ClientProgressNotificationTests(TestCase):
     def setUp(self):
         self.h = Harness()

@@ -492,6 +492,8 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
                 self.request.membership,
                 self.client_record,
                 active=data["active"],
+                fee_effective_month=data.get("fee_effective_month"),
+                fee_on_inactive=data.get("fee_on_inactive") or None,
                 **{name: data.get(name) for name in services.ADMIN_FIELDS},
             ),
             success_message="Client saved.",

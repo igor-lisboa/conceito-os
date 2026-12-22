@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     "apps.crm",
     "apps.onboarding",
     "apps.finance",
+    "apps.boosts",
     "apps.reports",
     "apps.tasks",
     "apps.core",
@@ -111,6 +112,9 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
+
+# Form field errors are rendered from web/templates, so they can carry role="alert" (a11y, DLV-082).
+FORM_RENDERER = "apps.core.forms_renderer.ProjectFormRenderer"
 
 TEMPLATES = [
     {

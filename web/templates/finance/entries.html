@@ -15,6 +15,8 @@
     </div>
   </div>
 
+  {% include "finance/_tabs.html" %}
+
   <nav class="month-nav" aria-label="{% trans 'Month' %}">
     <a class="button button-secondary button-small" href="?month={{ previous_month }}&amp;status={{ status_filter }}">{% trans "Previous month" %}</a>
     <h2 class="month-title">{{ month_first|date:"F Y" }}</h2>
@@ -37,6 +39,7 @@
         {% endfor %}
       </tbody>
     </table>
+    <p>{% trans "Opening balance (not counted as income)" %}: <strong>{{ opening_display }}</strong></p>
     <p class="muted-text"><small>{% trans "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included." %}</small></p>
   </section>
 

@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 2.6
-updated: 2026-12-21
+version: 2.7
+updated: 2026-12-22
 ---
 
 # Screen inventory and behavior
@@ -166,6 +166,8 @@ Four tabs with a fixed Save / Cancel footer: Information, Media links, Status (c
 - Forbidden: a person who cannot edit the post sees it read-only; another client's post is not found.
 
 ### Team approvals (SCR-046) · `/approvals` · [PRO-054, PRO-055](../modules/production-approval.md), [POR-019 to POR-022](../modules/client-portal.md) · *Built 2026-12-18 (DLV-048).*
+
+- **SCR-046** The team approvals screen shows a links panel per client, filters by client, month and status, a grid or list view, and each client's adjustment message on the card (D-62, D-55; DLV-048). *Built 2026-12-18.*
 
 Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered by client, month and status; the "links for clients" panel (copy; revoke, regenerate, history and access log for the owner and the client's account managers).
 

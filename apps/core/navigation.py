@@ -38,14 +38,19 @@ def navigation(request):
         items = [home, clients]
         if has_capability(membership, Capability.MANAGE_CRM):
             items.append(item("lead_board", _("CRM"), "trend", "/crm/"))
+        # NAV-021 order: Finance after CRM; Boosts before Reports. Shown only to people the backend lets in.
+        if has_capability(membership, Capability.MANAGE_FINANCE):
+            items.append(item("finance_entries", _("Finance"), "chart", "/finance/"))
         if has_capability(membership, Capability.MANAGE_TEAM):
             items.append(item("team_list", _("Team"), "users", "/accounts/team/"))
         items += [agenda,
                   item("brand_xray", _("Brand X-ray"), "spark"),
                   item("content_board", _("Board"), "board"),
                   item("team_approvals", _("Approvals"), "check"),
-                  calendar,
-                  item("report", _("Reports"), "chart")]
+                  calendar]
+        if has_capability(membership, Capability.MANAGE_BOOSTS):
+            items.append(item("boosts_list", _("Boosts"), "chart", "/boosts/"))
+        items.append(item("report", _("Reports"), "chart"))
         groups = [{"label": None, "items": items}]
         # NAV-022: settings and the audit log sit in the person menu, not in the list.
         if has_capability(membership, Capability.MANAGE_TEAM):

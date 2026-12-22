@@ -339,15 +339,8 @@ def update_client_networks(membership, client, handles):
     return client
 
 
-@transaction.atomic
-def update_client_admin(membership, client, *, active=True, **fields):
-    """Save the Administrative tab (CLI-017): owner only, checked here as well as in the page.
-
-    `active` False archives the client and True restores it; nothing is deleted (CLI-005, G-31).
-    """
-    require_capability(membership, Capability.EDIT_CLIENT_ADMIN)
-    if not visible_clients(membership, include_archived=True).filter(pk=client.pk).exists():
-        raise NotFound("Client not found.")
+def _validate_admin_fields(fields):
+    """The administrative values the service accepts (CLI-017). Raises DomainError with the first problem."""
     unknown = set(fields) - set(ADMIN_FIELDS)
     if unknown:
         raise DomainError("Unknown administrative field.")
@@ -361,22 +354,29 @@ def update_client_admin(membership, client, *, active=True, **fields):
     if monthly_fee is not None and monthly_fee < 0:
         raise DomainError("The monthly fee cannot be negative.")
 
-    text_fields = {"plan", "contract", "admin_notes"}
-    new_values = {name: ((value or "").strip() if name in text_fields else value) for name, value in fields.items()}
-    changes = {
-        name: {"from": str(getattr(client, name)), "to": str(value)}
-        for name, value in new_values.items()
-        if getattr(client, name) != value
-    }
-    was_active = client.archived_at is None
-    if was_active != bool(active):
-        changes["active"] = {"from": was_active, "to": bool(active)}
 
-    if not changes:
-        return client
-    for name, value in new_values.items():
-        setattr(client, name, value)
-    client.save(update_fields=list(new_values))
+def _sync_finance(membership, client, *, was_active, active, old_fee, old_due_day, fee_effective_month,
+                  fee_on_inactive):
+    """Send the fee rule to Finance and answer the deactivation question (CLI-019, FIN-016 to FIN-018)."""
+    from apps.finance import client_fee  # Finance reads the client; imported here to avoid a cycle
+
+    if was_active and not active and client_fee.future_fee_entries(membership, client).exists():
+        client_fee.decide_future_fee_entries(membership, client, fee_on_inactive)
+    if active:
+        client_fee.apply_client_fee(
+            membership,
+            client,
+            old_fee=old_fee,
+            old_due_day=old_due_day,
+            new_fee=client.monthly_fee,
+            new_starts_on=client.starts_on,
+            new_due_day=client.due_day,
+            effective_month=fee_effective_month,
+        )
+
+
+def _set_archived(membership, client, *, was_active, active):
+    """Archive a client when it is turned off, and restore it when it is turned back on (CLI-005, G-31)."""
     if was_active and not active:
         archive_client(membership, client)
     elif not was_active and active:
@@ -389,6 +389,44 @@ def update_client_admin(membership, client, *, active=True, **fields):
             entity=client,
             metadata={},
         )
+
+
+@transaction.atomic
+def update_client_admin(membership, client, *, active=True, fee_effective_month=None, fee_on_inactive=None,
+                        **fields):
+    """Save the Administrative tab (CLI-017): owner only, checked here as well as in the page.
+
+    `active` False archives the client and True restores it; nothing is deleted (CLI-005, G-31).
+    The fee rule goes to Finance (CLI-019, FIN-016 to FIN-018). `fee_effective_month` is the month from which a
+    changed fee applies; `fee_on_inactive` ("keep" or "remove") is required when the client has future fee entries.
+    """
+    require_capability(membership, Capability.EDIT_CLIENT_ADMIN)
+    if not visible_clients(membership, include_archived=True).filter(pk=client.pk).exists():
+        raise NotFound("Client not found.")
+    _validate_admin_fields(fields)
+
+    text_fields = {"plan", "contract", "admin_notes"}
+    new_values = {name: ((value or "").strip() if name in text_fields else value) for name, value in fields.items()}
+    changes = {
+        name: {"from": str(getattr(client, name)), "to": str(value)}
+        for name, value in new_values.items()
+        if getattr(client, name) != value
+    }
+    was_active = client.archived_at is None
+    if was_active != bool(active):
+        changes["active"] = {"from": was_active, "to": bool(active)}
+    if not changes:
+        return client
+
+    old_fee, old_due_day = client.monthly_fee, client.due_day
+    for name, value in new_values.items():
+        setattr(client, name, value)
+    client.save(update_fields=list(new_values))
+    _sync_finance(
+        membership, client, was_active=was_active, active=active, old_fee=old_fee, old_due_day=old_due_day,
+        fee_effective_month=fee_effective_month, fee_on_inactive=fee_on_inactive,
+    )
+    _set_archived(membership, client, was_active=was_active, active=active)
     if any(name != "active" for name in changes):
         record_event(
             organization=membership.organization,

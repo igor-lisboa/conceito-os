@@ -10,6 +10,7 @@ from apps.core.exceptions import DomainError
 
 
 class ContentState(LabeledEnum):
+    """The states of a content piece."""
     DRAFT = ("draft", "Draft")
     PLANNED = ("planned", "Planned")
     IN_PRODUCTION = ("in_production", "In production")
@@ -98,6 +99,7 @@ RETURNS_TO_INTERNAL_REVIEW_ON_EDIT = {
 
 
 def ensure_transition(current, target):
+    """Raise InvalidTransition unless the change of state is allowed."""
     if target not in ALLOWED_TRANSITIONS[current]:
         raise InvalidTransition(
             "Cannot change from '{source}' to '{target}'.",
@@ -107,6 +109,7 @@ def ensure_transition(current, target):
 
 
 def ensure_manual_move(current, target):
+    """Raise InvalidTransition unless a person may move a piece from one state to another by hand."""
     if (current, target) not in MANUAL_MOVES:
         raise InvalidTransition(
             "Cannot move from '{source}' to '{target}' by hand.",

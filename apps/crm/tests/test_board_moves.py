@@ -100,7 +100,8 @@ class MoveLogTests(BoardTestBase):
 
     def test_an_edit_that_changes_the_stage_is_logged_as_a_move(self):
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Clínica Sorriso", "source": "other", "stage": "declined", "contact": "", "next_action": "",
+            "name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "declined", "contact": "", "next_action": "",
             "notes": "",
         })
 
@@ -108,7 +109,8 @@ class MoveLogTests(BoardTestBase):
 
     def test_an_edit_that_keeps_the_stage_logs_nothing(self):
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Clínica Sorriso Novo", "source": "other", "stage": "to_contact", "contact": "",
+            "name": "Clínica Sorriso Novo", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact", "contact": "",
             "next_action": "", "notes": "",
         })
 
@@ -167,7 +169,8 @@ class OptOutTests(BoardTestBase):
 
     def test_the_lead_form_records_the_opt_out_time_and_undoing_clears_it(self):
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Clínica Sorriso", "source": "other", "stage": "to_contact", "contact": "",
+            "name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact", "contact": "",
             "next_action": "", "notes": "", "opted_out": "on",
         })
         self.lead.refresh_from_db()
@@ -175,14 +178,16 @@ class OptOutTests(BoardTestBase):
         self.assertIsNotNone(first)
 
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Clínica Sorriso", "source": "other", "stage": "to_contact", "contact": "",
+            "name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact", "contact": "",
             "next_action": "", "notes": "", "opted_out": "on",
         })
         self.lead.refresh_from_db()
         self.assertEqual(self.lead.opted_out_at, first)  # keeps the first time
 
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
-            "name": "Clínica Sorriso", "source": "other", "stage": "to_contact", "contact": "",
+            "name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
+            "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact", "contact": "",
             "next_action": "", "notes": "",
         })
         self.lead.refresh_from_db()

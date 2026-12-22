@@ -16,6 +16,7 @@ from .states import ContentState
 
 
 class ColumnKind(LabeledEnum):
+    """The kind of a board column. Rules check the kind, not the column's name (PRO-026)."""
     WORK = ("work", "Work")
     CLIENT_APPROVAL = ("client_approval", "Client approval")
     ADJUSTMENT = ("adjustment", "Adjustment")

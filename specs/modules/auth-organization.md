@@ -137,3 +137,4 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Owner edits a person's role, CRM access and clients (AUTH-027): `apps/accounts/tests/test_account_profile.py`
 - Audit log filters by who, client, period and action (AUTH-020): `apps/core/tests/test_audit_filters.py`
 - Switching organization, only own memberships, not-found for others (AUTH-013): `apps/accounts/tests/test_organization_switch.py`; stored id compared as text: `apps/accounts/tests/test_middleware.py`
+- Traceability (DLV-084, 2026-12-22): AUTH-001, AUTH-010, AUTH-014, AUTH-026, AUTH-027, AUTH-029, AUTH-041 are cited in their tests. Not cited, and why: AUTH-005 (landing by role after activation is not tested yet), AUTH-021 and AUTH-022 (integrations and webhooks are not built; P2), AUTH-023 (no confirmation test for admin actions yet), AUTH-040 (a legal gate, waived by D-91; no code to test).

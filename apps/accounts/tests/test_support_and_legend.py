@@ -9,6 +9,8 @@ from apps.core.testing import make_membership, make_organization, make_owner
 PASSWORD = "senha-de-teste-123"
 
 
+# NAV-025: the WhatsApp button is for team users only, opens wa.me in a new tab with rel="noopener",
+# and its number comes from settings. Its bottom-right placement is CSS and is not checked here.
 class SupportButtonTests(TestCase):
     def setUp(self):
         self.agency = make_organization()
@@ -53,6 +55,7 @@ class SupportButtonTests(TestCase):
 
 
 class RoleLegendTests(TestCase):
+    # AUTH-041: the access screen shows a short legend, one line per role.
     def test_the_team_page_shows_one_line_per_role(self):
         agency = make_organization()
         owner = make_owner(agency)

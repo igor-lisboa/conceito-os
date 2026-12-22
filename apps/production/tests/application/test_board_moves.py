@@ -59,6 +59,7 @@ class BoardMoveTestCase(TestCase):
         return self.h.repository.rows[piece].state
 
 
+# PRM-014: creatives move cards between work columns and back from Ajuste; the server refuses any other move.
 class WhoMayDropWhereTests(BoardMoveTestCase):
     def test_a_creative_moves_a_card_between_work_columns_and_the_move_is_logged(self):
         piece = self.h.create(self.owner)

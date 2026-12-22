@@ -39,6 +39,7 @@ class ClientViewsTests(TestCase):
         response = self.client.get(reverse("client_list"))
         self.assertEqual(response.status_code, 403)
 
+    # CLI-001: a client is created with its brand, plan, channels, status and owners.
     def test_owner_creates_client_through_form(self):
         self.client.force_login(self.owner.user)
         response = self.client.post(

@@ -124,14 +124,16 @@ def set_crm_access(membership, target, *, allowed):
         raise DomainError("This person has no access to the organization.")
     if target.crm_access == allowed:
         return target
+    previous = target.crm_access
     target.crm_access = allowed
     target.save(update_fields=["crm_access"])
+    # PRM-010: the audit keeps before and after.
     record_event(
         organization=membership.organization,
         actor=membership.user,
         action=MEMBER_CRM_ACCESS_CHANGED,
         entity=target,
-        metadata={"crm_access": allowed},
+        metadata={"crm_access_from": previous, "crm_access_to": allowed},
     )
     return target
 

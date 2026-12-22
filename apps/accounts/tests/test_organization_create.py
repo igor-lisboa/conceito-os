@@ -28,6 +28,7 @@ class OrganizationCreateTests(TestCase):
             "owner_email": "Bruno@Example.com",
         }
 
+    # AUTH-010, AUTH-029: a company is created by a platform administrator, with its owner invited by email.
     def test_superuser_creates_company_with_owner_invited_by_email(self):
         self.client.force_login(self.platform_admin)
 

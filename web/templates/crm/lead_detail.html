@@ -24,6 +24,10 @@
       <dt>{% trans "Source" %}</dt><dd>{{ lead.get_source_display }}</dd>
       <dt>{% trans "Contact" %}</dt><dd>{{ lead.contact|default:"—" }}</dd>
       <dt>{% trans "Next action" %}</dt><dd>{{ lead.next_action|default:"—" }}{% if lead.next_action_date %} · {{ lead.next_action_date|date:"Y-m-d" }}{% endif %}</dd>
+      <dt>{% trans "Lookup date" %}</dt><dd>{% if lead.lookup_date %}{{ lead.lookup_date|date:"Y-m-d" }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+      <dt>{% trans "Fit assessment" %}</dt><dd>{% if lead.fit %}{{ lead.get_fit_display }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+      <dt>{% trans "Owner" %}</dt><dd>{% if lead.owner_id %}{{ lead.owner.user.get_full_name|default:lead.owner.user.email }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+      <dt>{% trans "Rationale" %}</dt><dd>{{ lead.rationale|linebreaksbr|default:"—" }}</dd>
       <dt>{% trans "Notes" %}</dt><dd>{{ lead.notes|linebreaksbr|default:"—" }}</dd>
       <dt>{% trans "Created" %}</dt><dd>{{ lead.created_at|date:"Y-m-d H:i" }}</dd>
       <dt>{% trans "Opted out" %}</dt><dd>{% if lead.opted_out %}{% trans "Yes. No new contact." %}{% else %}{% trans "No" %}{% endif %}</dd>

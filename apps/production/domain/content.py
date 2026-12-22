@@ -50,6 +50,7 @@ class ContentFormat(LabeledEnum):
 
 
 class ApprovalStage(LabeledEnum):
+    """Which approval stage a piece is in: the team's internal review, or the client's."""
     INTERNAL = ("internal", "Internal review")
     CLIENT = ("client", "Client")
 
@@ -63,6 +64,7 @@ class ApprovalMethod(LabeledEnum):
 
 
 class ApprovalDecision(LabeledEnum):
+    """A decision on a version: approved, changes requested, or an approval removed."""
     APPROVED = ("approved", "Approved")
     CHANGES_REQUESTED = ("changes_requested", "Changes requested")
     # Recorded when the team confirms a change after client approval: earlier client approvals of
@@ -86,6 +88,7 @@ class VersionData:
 
 @dataclass(frozen=True)
 class Version:
+    """One version of a piece: its number, its data, and who created it."""
     number: int
     data: VersionData
     created_by_user_id: int | None
@@ -127,6 +130,7 @@ class ClientApprovalPolicy:
     contacts: int = 1
 
     def approvals_needed(self):
+        """How many client approvals the piece needs, from its approval mode and the number of contacts."""
         if self.mode == CLIENT_APPROVAL_ALL:
             return max(1, self.contacts)
         if self.mode == CLIENT_APPROVAL_MINIMUM:
@@ -151,6 +155,7 @@ class BoardDrop:
 
 @dataclass(frozen=True)
 class DomainEvent:
+    """A fact that happened to a piece, with its name and data. The application writes it to the audit log."""
     name: str
     data: dict
 
@@ -205,6 +210,7 @@ def _unique_ids(ids):
 
 @dataclass
 class Content:
+    """A content piece with its versions, state and approvals. Its rules live here, not in the views."""
     organization_id: int
     client_id: int
     title: str
@@ -253,6 +259,7 @@ class Content:
 
     @property
     def latest_version(self):
+        """The newest version of the piece."""
         return self.versions[-1]
 
     def pull_events(self):
@@ -303,6 +310,7 @@ class Content:
             "art_reference": art_reference,
         }
         def differs(name, value):
+            """True when this field's value changes. Assignees are compared as sets."""
             if name == "assignee_ids":
                 return sorted(getattr(self, name)) != sorted(value)
             return getattr(self, name) != value
@@ -473,6 +481,7 @@ class Content:
     # --- approvals ---------------------------------------------------------
 
     def decide_internal(self, *, approve, comment, actor_user_id, policy=None):
+        """Apply an internal review decision. Only allowed in internal review; a policy may refuse the actor."""
         if self.state != ContentState.INTERNAL_REVIEW:
             raise DomainError("This content is not in internal review.")
 
@@ -576,6 +585,7 @@ class Content:
     # --- scheduling and publishing ----------------------------------------
 
     def schedule(self, when, *, now):
+        """Schedule the piece for `when`, which must be set. `now` is the current time."""
         if when is None:
             raise DomainError("Enter the publishing date.")
         if when <= now:
@@ -583,6 +593,7 @@ class Content:
         self._change_state(ContentState.SCHEDULED, scheduled_for=when, failure_reason="")
 
     def unschedule(self):
+        """Take a scheduled piece back to approved."""
         self._change_state(ContentState.APPROVED, scheduled_for=None)
 
     # --- planning ----------------------------------------------------------

@@ -10,6 +10,7 @@ from apps.core.testing import make_organization, make_owner
 
 
 @override_settings(SESSION_IDLE_TIMEOUT_SECONDS=600)
+# SEC-001 (idle sign-out clause only). The other parts of SEC-001 are not covered by this class.
 class IdleTimeoutTests(TestCase):
     def setUp(self):
         self.owner = make_owner(make_organization())

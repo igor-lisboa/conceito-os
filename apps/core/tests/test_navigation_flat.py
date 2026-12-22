@@ -24,10 +24,14 @@ class FlatNavigationTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(
             self.labels(response),
-            ["Home", "Clients", "CRM", "Team", "Agenda", "Brand X-ray", "Board", "Approvals", "Calendar", "Reports"],
+            [
+                "Home", "Clients", "CRM", "Finance", "Team", "Agenda", "Brand X-ray", "Board",
+                "Approvals", "Calendar", "Boosts", "Reports",
+            ],
         )
         self.assertEqual(response.context["navigation_groups"][0]["label"], None)
 
+    # NAV-019: the sidebar lists only the items this person may open.
     def test_creative_sees_no_crm_or_team(self):
         creative = make_membership(self.organization, Role.CREATIVE)
         self.client.force_login(creative.user)
@@ -53,6 +57,7 @@ class FlatNavigationTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["person_links"], [])
 
+    # NAV-023: the phone bar is Home, Clients, Calendar, Agenda, More. The 1024 px breakpoint is CSS, not tested here.
     def test_phone_bar_is_home_clients_calendar_agenda_then_more(self):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("home"))

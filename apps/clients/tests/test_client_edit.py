@@ -45,6 +45,7 @@ class ClientEditTests(TestCase):
 
         self.assertIs(response.context["form"]["client_approval_required"].value(), False)
 
+    # CLI-011: name, contact and approval changes are audited with before and after values.
     def test_the_change_is_audited_with_the_old_and_new_value(self):
         self.save(client_approval_required="")
 
@@ -53,6 +54,7 @@ class ClientEditTests(TestCase):
             event.metadata["changes"]["client_approval_required"], {"from": True, "to": False}
         )
 
+    # CLI-011: a client's name is unique within its organization.
     def test_a_name_already_used_in_the_organization_is_refused(self):
         Client.objects.create(organization=self.agency, name="Loja")
 

@@ -2,8 +2,8 @@
 id: crm
 status: draft
 phase: MVP board (D-52, D-74) / P2 research and AI drafts
-version: 1.6
-updated: 2026-12-21
+version: 1.8
+updated: 2026-12-22
 ---
 
 # CRM and prospecting
@@ -20,7 +20,7 @@ Owner (yes); account manager only if an owner grants the CRM flag (D-16); others
 
 - **CRM-001** The CRM board MUST have six columns, in this order: Entrar em contato (`to_contact`), Frio (`cold`), Morno (`warm`), Quente (`hot`), Contrato fechado (`closed`), Declinou (`declined`). English UI labels (PROPOSAL): To contact, Cold, Warm, Hot, Contract signed, Declined. Existing leads map new → Entrar em contato, contacted → Frio, meeting → Morno, won → Contrato fechado, lost → Declinou; Quente starts empty (G-22 Claude's call). Technical values in [states-events](../technical/states-events.md#lead). *Changed 2026-12-15 by D-74 (answer 23A by Igor Lisboa): supersedes answer 13A of 2026-11-16 (five stages: new, contacted, meeting, won, lost) and the older nine-stage text (researched → qualified → approach approved → contacted → meeting → proposal → negotiation → won/lost). Built with the five stages of 13A; to change per D-74.*
 - **CRM-002** Search potential clients by niche, region and digital-presence signals, **only through allowed sources and methods** (D-13). P2.
-- **CRM-003** Each lead records the information source, lookup date, fit assessment, rationale and owner.
+- **CRM-003** Each lead records the information source, lookup date, fit assessment, rationale and owner. *Built 2026-12-22 (D-123): the source; the lookup date (today by default, editable); the fit assessment (Low, Medium or High, required); the owner (one person who can see the CRM, required); and the rationale (optional). Leads from before these fields show N/D. Evidence: `apps/crm/tests/test_lead_research_fields.py` (9 tests).*
 - **CRM-004** The system MAY generate personalized DM/email drafts from evidence; it MUST require human review before anything is sent. *Changed 2026-12-15 by D-74: this approved-approach rule applies only to these AI drafts, in a later phase (P2). Moving a lead on the board needs no approved approach.*
 - **CRM-005** The system MUST NOT send bulk campaigns/spam.
 - **CRM-006** Interaction history, reminders and next steps per lead.

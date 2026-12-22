@@ -47,10 +47,22 @@ class RecurringFrequency(LabeledEnum):
     YEARLY = ("yearly", "Yearly")
 
 
+class SeriesKind(LabeledEnum):
+    MANUAL = ("manual", "Manual")
+    CLIENT_FEE = ("client_fee", "Client fee")
+
+
 class RecurringSeries(UUIDModel):
-    """The series of a repeating entry: how often and on which day (D-68, FIN-014). Entries link to it."""
+    """The series of a repeating entry: how often and on which day (D-68, FIN-014). Entries link to it.
+
+    A client fee series (CLI-019, FIN-016) has kind CLIENT_FEE and one client; its entries follow the fee.
+    """
 
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=12, choices=translated_choices(SeriesKind), default=SeriesKind.MANUAL.value)
+    client = models.ForeignKey(
+        "clients.Client", null=True, blank=True, on_delete=models.SET_NULL, related_name="fee_series"
+    )
     frequency = models.CharField(max_length=10, choices=translated_choices(RecurringFrequency))
     day_of_month = models.PositiveSmallIntegerField()
     starts_on = models.DateField()
@@ -91,3 +103,23 @@ class FinanceEntry(SoftDeleteModel):
 
     def __str__(self):
         return self.description
+
+
+class MonthOpeningBalance(UUIDModel):
+    """The opening balance typed for one month (FIN-020, D-71). Months without one carry the previous closing.
+
+    A negative amount is a negative balance. Every change is audited (FIN-021).
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    year = models.PositiveSmallIntegerField()
+    month = models.PositiveSmallIntegerField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "finance_month_opening_balances"
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "year", "month"], name="uniq_finance_opening_month"),
+        ]

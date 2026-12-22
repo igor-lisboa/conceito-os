@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.0
-updated: 2026-12-16
+version: 2.1
+updated: 2026-12-22
 ---
 
 # Navigation and responsiveness
@@ -220,7 +220,7 @@ APPROVAL LINK (/review/<token>/) → Waiting / Approved → Approve or request a
 - [x] The sidebar is one flat list in the NAV-021 order, showing only built items the person may open; a creative never sees Finance or Boosts (NAV-021).
 - [x] Settings and audit log are in the person menu (NAV-022); companies and account were already there.
 - [x] The phone bottom bar shows Home, Clients, Calendar, Agenda, More (NAV-023).
-- [ ] The WhatsApp button shows bottom right for team users only, opens `wa.me` in a new tab, and is absent when `SUPPORT_WHATSAPP_NUMBER` is empty, in the portal and on the link page (NAV-025).
+- [ ] The WhatsApp button shows bottom right for team users only, opens `wa.me` in a new tab, and is absent when `SUPPORT_WHATSAPP_NUMBER` is empty, in the portal and on the link page (NAV-025). *Evidence: `apps/accounts/tests/test_support_and_legend.py` covers team users, client persons, an empty number and the public sign-in page. Not yet checked: bottom-right placement (CSS), the portal and the link page.*
 
 ## Open decisions
 

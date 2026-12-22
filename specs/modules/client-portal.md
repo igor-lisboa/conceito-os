@@ -2,8 +2,8 @@
 id: por
 status: partially-implemented
 phase: MVP (approvals, review page, approval link, chats) / P2 (rest)
-version: 1.11
-updated: 2026-12-21
+version: 1.12
+updated: 2026-12-22
 ---
 
 # Client portal
@@ -63,7 +63,7 @@ The portal needs a sign-in with portal access (`apps/portal/views.py`). It lists
 ### Chats (D-63)
 
 - **POR-024** Each post has a chat (the Feedbacks tab on the team side, [PRO](production-approval.md)) and each client has one general chat. Both are read and written by the client's people (signed in or through the link) and by the team members who can see that client (SEC-017). Messages are text and links only. The author may edit or delete their own message (like D-30). Internal notes stay separate and MUST NOT appear in the portal or on the link page. New messages notify the other side ([NTF](notifications.md)). This replaces today's client-only comment view. (D-63, answer 12B by Igor Lisboa, 2026-12-15; G-11 Claude's call; pending Beatriz's confirmation.) *Built 2026-12-18 (DLV-044) in the `comments` table with `kind` = chat, not in the `chat_messages` table that [data-model](../technical/data-model.md) describes: an open divergence (G-82). Edit and delete of the author's own message are not built. The general chat (POR-024, DLV-045) is not built.*
-- **POR-025** A chat message written through the link is stored with the typed name and the "via link" label (POR-016), not as a user account. *Built 2026-12-18 (DLV-044): the typed name and the link are kept on the message; there is no account.*
+- **POR-025** A chat message written through the link is stored with the typed name and the "via link" label (POR-016), not as a user account. *Built 2026-12-18 (DLV-044): the typed name and the link are kept on the message; there is no account.* *Decided 2026-12-22 (D-118, DLV-044): a link visitor may edit or delete the messages their own browser wrote through the link, on the post chat and the general chat. The browser session remembers them; another browser, a team message or another client's message is "not found". This proof of authorship is weaker than an account, and that was accepted. Built and tested in `apps/portal/tests/test_link_own_messages.py` (12 tests), with `apps/portal/link_ownership.py`.*
 
 ### Real time and views (D-64, D-55)
 

@@ -97,6 +97,7 @@ class OrganizationSettingsTests(TestCase):
         self.agency = make_organization()
         self.owner = make_owner(self.agency)
 
+    # AUTH-014: organization settings save the reminder days and the timezone.
     def test_owner_changes_name_and_time_zone(self):
         self.client.force_login(self.owner.user)
         self.client.post(

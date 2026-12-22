@@ -12,6 +12,7 @@ from apps.production.domain.content import ClientApprovalPolicy, Content
 
 
 class ContentRepository(Protocol):
+    """Port: how the application loads and saves content. The database adapter implements it."""
     def get(self, organization_id: int, content_id: int) -> Content | None:
         """Load a piece of content, or None if it does not exist in this organization."""
 
@@ -42,6 +43,7 @@ class ContentRepository(Protocol):
 
 
 class TaskDates(Protocol):
+    """Port: moves the planned date of linked tasks when a piece's date changes."""
     def follow_planned_date(
         self, organization_id: int, content_id: int, *, previous, current
     ) -> int:
@@ -50,6 +52,7 @@ class TaskDates(Protocol):
 
 
 class Notifier(Protocol):
+    """Port: sends notifications about content events."""
     def notify(
         self,
         *,
@@ -69,6 +72,7 @@ class Notifier(Protocol):
 
 
 class AuditLog(Protocol):
+    """Port: records audit events for content changes."""
     def record(
         self,
         *,
