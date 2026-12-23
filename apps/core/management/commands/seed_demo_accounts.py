@@ -22,6 +22,7 @@ PEOPLE = [
     ("demo.owner", Role.OWNER, "Dona Demo (owner)"),
     ("demo.manager", Role.ACCOUNT_MANAGER, "Ana Demo (account manager)"),
     ("demo.creative", Role.CREATIVE, "Bia Demo (creative)"),
+    ("demo.freelancer", Role.FREELANCER, "Feli Demo (freelancer)"),
     ("demo.client", Role.CLIENT, "Padeiro Demo (end client)"),
 ]
 DEMO_CLIENT = "DEMO · Padaria Exemplo"
@@ -63,6 +64,6 @@ def seed_demo():
             user.save()
         membership, _ = Membership.objects.get_or_create(user=user, organization=organization, role=role)
         members[role] = membership
-    for role in (Role.ACCOUNT_MANAGER, Role.CLIENT):
+    for role in (Role.ACCOUNT_MANAGER, Role.CREATIVE, Role.FREELANCER, Role.CLIENT):
         ClientAccess.objects.get_or_create(organization=organization, client=client, membership=members[role])
     return organization

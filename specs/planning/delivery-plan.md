@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.48
+version: 1.49
 updated: 2026-12-22
 ---
 
@@ -143,6 +143,22 @@ These run alongside Phase 1. Items marked *gate* block go-live.
 | [ ] | DLV-096 | First real agency (Beatriz's) goes live; support number switched to Beatriz's when she sends it | roadmap | Agency using it; number changed in the hosting settings |
 | [ ] | DLV-097 | HSTS subdomains and preload, once the domain is final | TD-44 | `check --deploy` clean<br>*Decided 2026-12-16: D-99 (HSTS without preload, once the domain is final).* |
 | [ ] | DLV-098 | After go-live, decide whether to build it (D-88). Optional: live mode (`REALTIME_POLL_SECONDS=0`). Pick a websocket-capable host or service, build it, test the polling fallback. | D-64, G-12 | Live messages work there; fallback logged and tested |
+
+## Plan from 2026-12-22 (Igor's feedback; no code built yet)
+
+Planned from the decisions D-124 to D-135 and the owner's concern lists in the UX agents (UXC-01 to UXC-64). Order: the quick fixes first, then the Agenda and home, then the rest.
+
+| Status | ID | Work | References | Note |
+| --- | --- | --- | --- | --- |
+| [ ] | DLV-217 | Quick fixes: birthday control, phone with a country selector (profile and client form), empty-board button, team removal confirmation and restore, email-failure error with a one-time activation link | UXC-02, UXC-25, UXC-33 to UXC-35, UXC-36; D-124, D-125, D-132 | Planned first |
+| [ ] | DLV-218 | Home: keep the numbers and links, add the work due today and in the next days (at least tomorrow) | UXC-61; CAL-036 | Planned second |
+| [ ] | DLV-219 | Agenda and calendar as one page: week, month, five-day and four-day views; posts and tasks on their dates; client filter first, auto-selected when there is one client | D-133; CAL-031 to CAL-035; UXC-37 to UXC-41, UXC-63, UXC-64 | Replaces the separate calendar page; navigation spec (NAV-021) to change when built |
+| [ ] | DLV-220 | Tasks: expected date and optional deadline; tasks on posts; Brand X-ray action tasks with history; tasks on boosts | D-134; PRO-057; CAL-021; UXC-42, UXC-45, UXC-58, UXC-59 | Data model change needed |
+| [ ] | DLV-221 | Formats per network: the eight networks and the per-network format rule, with the form and the save check | D-135; PRO-046, PRO-047, PRO-056; UXC-50 | Data model: format rule per network |
+| [ ] | DLV-222 | Production board: columns side by side, scrolling sideways (Trello style) | UXC-46; D-133 | Board stays a separate page |
+| [ ] | DLV-223 | Post view and edit redesign: planned-date control, clearer data, styling consistent with the platform | UXC-47 to UXC-49 | |
+| [ ] | DLV-224 | Approvals page and links panel, calendar styling, boosts page and form (currencies per D-130), reports page | UXC-51 to UXC-57, UXC-60; D-130 | Reports screenshots still to review |
+| [ ] | DLV-225 | Client form, organization settings, audit log pagination, leads board and form, finance (tabs, categories, entry form, recurrence, currency per D-130), team, profile, breadcrumbs and back navigation | UXC-01 to UXC-31; D-129, D-130 | Largest item; FIN-027 changes with the currency model |
 
 ## Phase 2: operations and intelligent strategy
 

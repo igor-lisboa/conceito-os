@@ -2,8 +2,8 @@
 id: cal
 status: draft
 phase: MVP (content calendar and team agenda) / P2 (seasonal and assisted generation)
-version: 1.15
-updated: 2026-12-21
+version: 1.16
+updated: 2026-12-22
 ---
 
 # Editorial calendar, team agenda and seasonality
@@ -29,13 +29,13 @@ updated: 2026-12-21
 - **CAL-017** The week view MUST run from Sunday to Saturday (D-73).
 - **CAL-018** The five-day view MUST show two days before today, today and two days after (D-73). PROPOSAL: previous and next move the window by five days, and "Today" brings it back.
 - **CAL-019** The client filter MUST be visible. Network, assignee and campaign MUST sit under "More filters". There is no stage filter: stage is shown by colour and the legend. Filters are kept in the URL (G-21).
-- **CAL-020** The content calendar MUST NOT list tasks (D-73, reverses CAL-012). Tasks are in the team agenda.
+- **CAL-020** The content calendar MUST NOT list tasks (D-73, reverses CAL-012). Tasks are in the team agenda. *Superseded 2026-12-22 by D-133: the calendar and the agenda are one page (CAL-031).*
 
 ### Team agenda ("Agenda", SocialMind's "Pauta") (MVP)
 
 Decided by D-72 (answer 21A by Igor Lisboa, 2026-12-15) and G-20 (Claude's call). Pending Beatriz's confirmation. The existing tasks become the agenda; who may create, edit and tick tasks is in the [roles matrix](../product/01-roles-permissions.md) (unchanged).
 
-- **CAL-021** An agenda task has: title (required), date (required), one person, client (optional), tag (optional), notes (optional), a done tick and an optional linked post (D-72, G-20).
+- **CAL-021** An agenda task has: title (required), expected date (required), deadline (optional, D-134), one person, client (optional), tag (optional), notes (optional), a done tick and an optional linked post (D-72, G-20).
 - **CAL-022** The person field MUST default to the person creating the task and MAY be cleared (G-20). A task without a person is shown in a "No one" row in the people × days view (PROPOSAL).
 - **CAL-023** A task's tag is one of six fixed tags, each with its own colour: Planejamento, Arte, Captação, Edição, Aprovação, Programação (`planning`, `art`, `capture`, `editing`, `approval`, `scheduling`). The agency cannot add, rename or remove tags. English UI labels (PROPOSAL): Planning, Art, Capture, Editing, Approval, Scheduling. Colour is never the only signal: the tag name is shown or read out.
 - **CAL-024** The agenda MUST have a people × days view: one row per team member, one column per day of the chosen month, and each cell lists that person's tasks of that day coloured by tag (D-72).
@@ -45,6 +45,12 @@ Decided by D-72 (answer 21A by Igor Lisboa, 2026-12-15) and G-20 (Claude's call)
 - **CAL-028** Existing tasks MUST keep working with no tag (G-20). PROPOSAL: an existing task with no date is listed under "No date" on the agenda until someone gives it one; editing it asks for a date.
 - **CAL-029** Due-date reminders ([NTF-007](notifications.md)) and the task-assigned notification stay as they are (G-20).
 - **CAL-030** The agenda has empty ("No tasks this month", with "New task"), loading, success, recoverable-error (a failed save keeps what was typed) and forbidden states. On a phone it is reached from the bottom bar ("Agenda", G-01) and shows one day at a time (PROPOSAL).
+- **CAL-031** The agenda and the content calendar are one page (D-133). It shows posts and tasks on their dates, and both can be filtered by client, person and network, with the filters kept in the URL. The board stays a separate page ([PRO-026 to PRO-031](production-approval.md)). *Decided 2026-12-22 (D-133). Not built yet.*
+- **CAL-032** The page has four views: week (Sunday to Saturday, CAL-017), month, five days (two days before today, today and two days after, CAL-018) and four days (today and the three days after). The view and the date are kept in the URL. *Decided 2026-12-22 (D-133). Not built yet; the four-day view is new.*
+- **CAL-033** On a phone the views show one day at a time, or the five-day view in a horizontally scrollable grid inside its own area; the page itself never scrolls sideways. PROPOSAL. *Decided 2026-12-22 (Igor's no-overflow concern, UXC-37). Not built yet.*
+- **CAL-034** The people × days view (CAL-024) stays as an option of the month view, not a separate page. PROPOSAL, pending Igor's confirmation; the request did not name it.
+- **CAL-035** Attached post tasks (PRO-057) show on their post's day, with the post. A task with no post is shown on its own date, as before. *Decided 2026-12-22 (D-133).*
+- **CAL-036** The home page lists the work due today and in the next days, at least tomorrow, from the same tasks and posts (home concern, UXC-61). How many days ahead is not decided. *Requested 2026-12-22 by Igor Lisboa; not built yet.*
 
 ### Seasonal and assisted generation (P2)
 

@@ -2,7 +2,7 @@
 id: pro
 status: partially-implemented
 phase: MVP
-version: 2.25
+version: 2.26
 updated: 2026-12-22
 ---
 
@@ -74,8 +74,8 @@ PRO-026 to PRO-055 come from the decisions Igor Lisboa took on 2026-12-15 (D-54 
 
 #### The post (D-56 to D-60)
 
-- **PRO-046** A post MUST have at least one network: Instagram, Facebook, TikTok, YouTube or LinkedIn. One approval covers all of the post's networks. Existing pieces keep their channel as their one network. (D-56.) *Built 2026-12-17 (DLV-032): table `content_networks`; the create form and the domain rule (at least one).*
-- **PRO-047** A post MUST have exactly one format: Estático, Carrossel, Reels, Reels teste, Shorts, Lo-fi, Story, Roteiro or Artigo (shown translated in English). Existing pieces map: feed → Estático, carousel → Carrossel, reels → Reels, story → Story, TikTok video → Reels with network TikTok. Campaign, CTA and script stay as optional fields. (D-59; G-06.) *Built 2026-12-17 (DLV-032): the codes are `static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; an existing `feed` piece becomes `static`, and `tiktok_video` becomes `reels` with TikTok added.*
+- **PRO-046** A post MUST have at least one network: Instagram, Facebook, TikTok, YouTube, LinkedIn, WhatsApp, Telegram or Twitter (X). *Changed 2026-12-22 by D-135: WhatsApp, Telegram and Twitter added.* One approval covers all of the post's networks. Existing pieces keep their channel as their one network. (D-56.) *Built 2026-12-17 (DLV-032): table `content_networks`; the create form and the domain rule (at least one).*
+- **PRO-047** A post MUST have exactly one format from the catalogue: Static, Carousel, Reels, Reels test, Shorts, Lo-fi, Story, Script or Article (shown translated in English), and it MUST be allowed on every network the post has (PRO-056). *Changed 2026-12-22 by D-135: the format is checked per network.* Existing pieces map: feed → Estático, carousel → Carrossel, reels → Reels, story → Story, TikTok video → Reels with network TikTok. Campaign, CTA and script stay as optional fields. (D-59; G-06.) *Built 2026-12-17 (DLV-032): the codes are `static`, `carousel`, `reels`, `trial_reels`, `shorts`, `lofi`, `story`, `script`, `article`; an existing `feed` piece becomes `static`, and `tiktok_video` becomes `reels` with TikTok added.*
 - **PRO-048** A post MAY have a card text (one text per carousel slide, separated by "—") and an art reference (a URL, a Drive folder or a description). Both are internal (PRO-052). (D-59.) *Built 2026-12-17 (DLV-032): stored on the piece, not on a version (PRO-051).*
 - **PRO-049** A post MUST have at least one assignee and MAY have several; this replaces the single owner. All assignees are notified ([NTF](notifications.md)). Existing pieces: the owner becomes the assignee; a piece with no owner gets the person who created its first version (PROPOSAL). (D-57.) *Built 2026-12-17 (DLV-032): `assignees` replaces `owner`; migration `0010_post_networks_assignees` applies the rule above.*
 - **PRO-050** On desktop, creating and editing a post happens in one modal with four tabs and a fixed Save / Cancel footer: **Information** (client, post date, title, networks, format and assignees, all required; card text, caption with a live character counter, art reference, campaign, CTA, script), **Media links** (the version's media links), **Status** (the column as chips, applying the same rules as a drop, PRO-034 to PRO-042, and the internal notes, marked "not visible to the client"), and **Feedbacks** (the post chat; its rules are owned by [POR-024](client-portal.md)). The Feedbacks tab shows once the post exists (PROPOSAL). Internal notes stay separate from the chat. (D-59; D-63.) *Built 2026-12-17 (DLV-033) as a tabbed page at `/content/:id/edit/`, not an overlay (G-50). The column chips of the Status tab are built with DLV-034. The Feedbacks chat is built with DLV-044 (the chat is stored as in client-portal G-82): team and client messages, and a form to write one. Edit and delete of one's own message are built on the Feedbacks tab (2026-12-21, `apps/production/tests/test_post_edit.py`, TeamFeedbacksOwnMessageTests). Internal notes stay on the Status tab.*
@@ -87,6 +87,22 @@ PRO-026 to PRO-055 come from the decisions Igor Lisboa took on 2026-12-15 (D-54 
 
 - **PRO-054** `/approvals` lists the posts in Aprovação, Ajuste and Aprovado, as a grid or a list (toggle), filtered by client, month and status (waiting, adjustment requested, approved). The client's adjustment message shows on the card ("Adjustment requested: …"). "Clear filters" shows only when a filter is set. Only clients the person can see appear (SEC-017). It has the empty, loading, success, recoverable-error and forbidden states. (Plan section 1.6, accepted with D-52.) *Built 2026-12-18 (DLV-048): `apps/production/approvals_page.py`, `web/templates/production/approvals.html` and `approval_card.html`, with the three columns (grid) or one table (list), the client, month and status filters, the adjustment message on the card, and the links panel (PRO-055) for people with MANAGE_APPROVAL_LINKS. Calls G-88 to G-92.*
 - **PRO-055** The same screen holds the "links for clients" panel: one row per visible client with its approval link and a Copy button. Revoke, regenerate, history and access log are owned by [POR-019 and POR-022](client-portal.md). The platform never sends the link itself; the team copies it. (D-62; G-09.) *Built 2026-12-18 (DLV-048): the panel with one row per visible client, the status of its current link and a Copy button; revoke, regenerate and history stay on the client record. The panel is hidden from people without the capability.*
+- **PRO-056** Formats are chosen per network. For each selected network the form MUST show that network's name and the formats it allows, and MUST NOT offer a format the selected networks do not allow. A save MUST be refused, with a message that names the networks, if the chosen format is not allowed on every selected network. The allowed formats per network are the table below. The table is a PROPOSAL from 2026-12-22 research (sources below), confirmed by Igor Lisboa on 2026-12-22 (D-135) for the MVP; each network's official format rules are to be checked before a release (see below). *Decided 2026-12-22 (D-135). Not built yet; the current form allows any network with any format.*
+
+| Network | Allowed formats (PRO-047 names) |
+| --- | --- |
+| Instagram | Static, Carousel, Reels, Reels test, Story |
+| Facebook | Static, Carousel, Reels, Story |
+| TikTok | Reels, Reels test, Lo-fi, Script |
+| YouTube | Shorts, Script |
+| LinkedIn | Static, Carousel, Article |
+| WhatsApp | Static, Story |
+| Telegram | Static, Story |
+| Twitter (X) | Static |
+
+Research sources, retrieved 2026-12-22 (secondary guides, not official platform documents): Instagram formats [Buffer](https://buffer.com/resources/instagram-image-size/) and [Heyorca](https://www.heyorca.com/blog/instagram-media-specs-best-practices-2026); Facebook [Heyorca](https://www.heyorca.com/blog/facebook-posting-specs-best-practices-in-2026) and [Vimeo](https://vimeo.com/blog/post/facebook-video-specs); video and LinkedIn [Sprout Social](https://sproutsocial.com/insights/social-media-video-specs/), [Sendible](https://www.sendible.com/insights/social-media-video-specs) and [Intercom social posting formats](https://intercom.help/supportos/en/articles/10619325-social-posting-formats); WhatsApp Channel Status [WABetaInfo](https://wabetainfo.com/whatsapp-launches-channel-status-to-share-temporary-updates/) and [media guide](https://chatgptbuilder.freshdesk.com/support/solutions/articles/150000193974-media-format-and-file-size-guide) (Telegram limits only). No reliable 2026 source was found for X post formats, so Twitter (X) is Static only until checked. The sources disagree on several sizes and limits; this rule uses formats only, not sizes. Changes from the first proposal: Article removed from Facebook, YouTube, WhatsApp and Telegram; Carousel removed from TikTok (photo carousels not verified); Story added to WhatsApp and Telegram (Telegram story reach depends on the channel's boost level, per a secondary source).
+
+- **PRO-057** A post MAY have tasks attached (open or done). Attached tasks show on the post page and on the Agenda on their dates ([CAL-031](calendar-seasonal.md)). Deleting a post asks what to do with its open tasks; PROPOSAL: they stay in the Agenda, unlinked. *Decided 2026-12-22 (D-133). Not built yet.*
 
 ## Data
 

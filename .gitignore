@@ -24,3 +24,6 @@ Thumbs.db
 
 # Vercel
 .vercel/
+
+# UX audit output (screenshots, throwaway demo database)
+.ux-audit/
