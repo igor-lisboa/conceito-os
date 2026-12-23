@@ -46,6 +46,7 @@ Any change not in the table is rejected by the backend (EVT-001).
 | `approved` | `in_production` |
 | `approved` | `internal_review` |
 | `approved` | `changes_requested` |
+| `approved` | `client_review` |
 | `approved` | `scheduled` |
 | `scheduled` | `approved` |
 | `scheduled` | `published` |

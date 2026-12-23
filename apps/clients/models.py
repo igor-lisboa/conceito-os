@@ -31,12 +31,12 @@ class Client(UUIDModel):
     contact_name = models.CharField(max_length=120, blank=True, default="")
     phone = models.CharField(max_length=30, blank=True, default="")
     niche = models.CharField(max_length=120, blank=True, default="")
-    # Company data (CLI-015). CNPJ and CEP are free text until their input masks are built (DLV-010).
+    # Company data (CLI-015). CNPJ and postal code are free text until their input masks are built (DLV-010).
     company_name = models.CharField(max_length=120, blank=True, default="")
     legal_name = models.CharField(max_length=150, blank=True, default="")
     cnpj = models.CharField(max_length=18, blank=True, default="")
     address = models.CharField(max_length=255, blank=True, default="")
-    cep = models.CharField(max_length=9, blank=True, default="")
+    postal_code = models.CharField(max_length=20, blank=True, default="")
     logo_url = models.URLField(max_length=500, blank=True, default="")
     # Administrative tab, owner only (DLV-021, CLI-017). Nothing here is billed yet: the fee feeds
     # Finance later (CLI-019, DLV-073).

@@ -4812,3 +4812,983 @@ msgstr ""
 "Outra pessoa salvou esta publicação depois que você a abriu, então suas "
 "alterações não foram salvas. Seu texto continua no formulário: copie-o, "
 "recarregue a página para ver a versão mais nova e refaça a alteração."
+
+msgid "Brazil"
+msgstr "Brasil"
+
+msgid "United States or Canada"
+msgstr "Estados Unidos ou Canadá"
+
+msgid "Portugal"
+msgstr "Portugal"
+
+msgid "Spain"
+msgstr "Espanha"
+
+msgid "United Kingdom"
+msgstr "Reino Unido"
+
+msgid "France"
+msgstr "França"
+
+msgid "Germany"
+msgstr "Alemanha"
+
+msgid "Italy"
+msgstr "Itália"
+
+msgid "Argentina"
+msgstr "Argentina"
+
+msgid "Chile"
+msgstr "Chile"
+
+msgid "Colombia"
+msgstr "Colômbia"
+
+msgid "Uruguay"
+msgstr "Uruguai"
+
+msgid "Country code"
+msgstr "Código do país"
+
+msgid "Phone number"
+msgstr "Número de telefone"
+
+msgid "Enter a valid phone number, with the country code if it is not Brazil."
+msgstr "Digite um telefone válido, com o código do país se não for do Brasil."
+
+msgid "This phone number is too long."
+msgstr "Este telefone é longo demais."
+
+msgid "Day"
+msgstr "Dia"
+
+msgid "Only the day and the month are stored."
+msgstr "Só o dia e o mês são guardados."
+
+msgid "Restore access"
+msgstr "Restaurar acesso"
+
+msgid "Access restored."
+msgstr "Acesso restaurado."
+
+msgid "This person already has access to the organization."
+msgstr "Esta pessoa já tem acesso à organização."
+
+msgid "Anonymized data cannot be restored. Invite the person again instead."
+msgstr ""
+"Dados anonimizados não podem ser restaurados. Convide a pessoa novamente."
+
+msgid "The activation email was not sent"
+msgstr "O e-mail de ativação não foi enviado"
+
+msgid ""
+"The email to %(email)s could not be sent. Copy this link and send it to the "
+"person yourself. It works for 7 days and is shown only once."
+msgstr ""
+"O e-mail para %(email)s não pôde ser enviado. Copie este link e envie-o à "
+"pessoa. Ele vale por 7 dias e é mostrado apenas uma vez."
+
+msgid "Activation link"
+msgstr "Link de ativação"
+
+msgid ""
+"The email could not be sent. Copy the activation link below and send it to "
+"the person yourself."
+msgstr ""
+"O e-mail não pôde ser enviado. Copie o link de ativação abaixo e envie-o à "
+"pessoa."
+
+msgid ""
+"Remove this person's access? They lose access to the company at once. Their "
+"records stay, and you can give access back from Removed people."
+msgstr ""
+"Remover o acesso desta pessoa? Ela perde o acesso à empresa imediatamente. "
+"Os registros ficam, e você pode devolver o acesso em Pessoas removidas."
+
+msgid "No post yet. Create the first post."
+msgstr "Nenhum post ainda. Crie o primeiro post."
+
+msgid "Coming up"
+msgstr "Próximos dias"
+
+msgid "Nothing planned or due in the next %(count)s days."
+msgstr "Nada planejado ou com prazo nos próximos %(count)s dias."
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "Twitter (X)"
+msgstr "Twitter (X)"
+
+msgid ""
+"The format {format} is not allowed on {networks}. Choose another format, or "
+"remove those networks."
+msgstr ""
+"O formato {format} não é permitido em {networks}. Escolha outro formato ou "
+"tire essas redes."
+
+msgid "Expected date"
+msgstr "Data prevista"
+
+msgid "Deadline"
+msgstr "Prazo"
+
+msgid "Boost"
+msgstr "Impulsionamento"
+
+msgid "X-ray action"
+msgstr "Ação do raio-X"
+
+msgid "The deadline cannot be before the expected date."
+msgstr "O prazo não pode ser antes da data prevista."
+
+msgid "This must belong to the client of the task."
+msgstr "Precisa ser do cliente da tarefa."
+
+msgid "Task history"
+msgstr "Histórico de tarefas"
+
+msgid "No tasks linked to this client's action plan yet."
+msgstr "Nenhuma tarefa ligada ao plano de ação deste cliente ainda."
+
+msgid "Task open"
+msgstr "Tarefa aberta"
+
+msgid "Task done"
+msgstr "Tarefa concluída"
+
+msgid "Task overdue"
+msgstr "Tarefa atrasada"
+
+msgid "Four days"
+msgstr "Quatro dias"
+
+msgid ""
+"The calendar shows pieces by their planned or scheduled date and tasks by "
+"their expected date. Each entry shows its status."
+msgstr ""
+"O calendário mostra os posts pela data planejada ou agendada e as tarefas "
+"pela data prevista. Cada item mostra o seu status."
+
+msgid "Add task"
+msgstr "Adicionar tarefa"
+
+msgid "No task on this post yet."
+msgstr "Nenhuma tarefa neste post ainda."
+
+msgid "Tasks for this boost"
+msgstr "Tarefas deste boost"
+
+msgid "No task on this boost yet."
+msgstr "Nenhuma tarefa neste boost ainda."
+
+msgid ""
+"No format is allowed on every network you chose. Remove a network to see "
+"formats."
+msgstr ""
+"Nenhum formato é permitido em todas as redes escolhidas. Remova uma rede "
+"para ver os formatos."
+
+msgid "Ask for changes to this post? The team will see your message."
+msgstr "Pedir ajustes neste post? A equipe verá sua mensagem."
+
+msgid "Approve this post?"
+msgstr "Aprovar este post?"
+
+msgid "Breadcrumb"
+msgstr "Caminho de navegação"
+
+msgid "Task canceled"
+msgstr "Tarefa cancelada"
+
+msgid "Canceled"
+msgstr "Cancelada"
+
+msgid "A canceled task cannot be changed."
+msgstr "Uma tarefa cancelada não pode ser alterada."
+
+msgid "This task is canceled"
+msgstr "Esta tarefa está cancelada"
+
+msgid ""
+"Reason: the post it belonged to was deleted. These are the facts we had at "
+"that time."
+msgstr ""
+"Motivo: o post ao qual ela pertencia foi excluído. Estes são os fatos que "
+"tínhamos naquele momento."
+
+msgid "State when deleted"
+msgstr "Situação na exclusão"
+
+msgid "Deleted by"
+msgstr "Excluído por"
+
+msgid "Deleted at"
+msgstr "Excluído em"
+
+msgid "Post deleted. Its open tasks are canceled."
+msgstr "Post excluído. As tarefas abertas dele foram canceladas."
+
+msgid ""
+"Delete this post? Its open tasks will be canceled, and the reason will show "
+"what we knew."
+msgstr ""
+"Excluir este post? As tarefas abertas dele serão canceladas, e o motivo "
+"mostrará o que sabíamos."
+
+msgid ""
+"Deleting keeps the record for audit, hides it from every screen and cancels "
+"its open tasks. A scheduled or published post must be unscheduled or "
+"unpublished first."
+msgstr ""
+"Excluir mantém o registro para auditoria, esconde o post de todas as telas e"
+" cancela as tarefas abertas. Um post agendado ou publicado precisa ser "
+"desagendado ou despublicado antes."
+
+msgid "Delete post"
+msgstr "Excluir post"
+
+msgid "A scheduled post cannot be deleted. Unschedule it first."
+msgstr "Um post agendado não pode ser excluído. Desagende-o primeiro."
+
+msgid "A published post cannot be deleted. Undo the publication first."
+msgstr ""
+"Um post publicado não pode ser excluído. Desfaça a publicação primeiro."
+
+msgid "Planned for"
+msgstr "Planejado para"
+
+msgid "Versions"
+msgstr "Versões"
+
+msgid "Afghanistan"
+msgstr "Afeganistão"
+
+msgid "South Africa"
+msgstr "África do Sul"
+
+msgid "Albania"
+msgstr "Albânia"
+
+msgid "Andorra"
+msgstr "Andorra"
+
+msgid "Angola"
+msgstr "Angola"
+
+msgid "Anguilla"
+msgstr "Anguilla"
+
+msgid "Saudi Arabia"
+msgstr "Arábia Saudita"
+
+msgid "Algeria"
+msgstr "Argélia"
+
+msgid "Armenia"
+msgstr "Armênia"
+
+msgid "Aruba"
+msgstr "Aruba"
+
+msgid "Australia"
+msgstr "Austrália"
+
+msgid "Austria"
+msgstr "Áustria"
+
+msgid "Azerbaijan"
+msgstr "Azerbaijão"
+
+msgid "Bahamas"
+msgstr "Bahamas"
+
+msgid "Bahrain"
+msgstr "Bahrein"
+
+msgid "Bangladesh"
+msgstr "Bangladesh"
+
+msgid "Barbados"
+msgstr "Barbados"
+
+msgid "Belgium"
+msgstr "Bélgica"
+
+msgid "Belize"
+msgstr "Belize"
+
+msgid "Benin"
+msgstr "Benin"
+
+msgid "Bhutan"
+msgstr "Butão"
+
+msgid "Belarus"
+msgstr "Belarus"
+
+msgid "Bolivia"
+msgstr "Bolívia"
+
+msgid "Bosnia and Herzegovina"
+msgstr "Bósnia e Herzegovina"
+
+msgid "Botswana"
+msgstr "Botsuana"
+
+msgid "Brunei"
+msgstr "Brunei"
+
+msgid "Bulgaria"
+msgstr "Bulgária"
+
+msgid "Burkina Faso"
+msgstr "Burkina Faso"
+
+msgid "Burundi"
+msgstr "Burundi"
+
+msgid "Cabo Verde"
+msgstr "Cabo Verde"
+
+msgid "Cambodia"
+msgstr "Camboja"
+
+msgid "Cameroon"
+msgstr "Camarões"
+
+msgid "Canada"
+msgstr "Canadá"
+
+msgid "Chad"
+msgstr "Chade"
+
+msgid "China"
+msgstr "China"
+
+msgid "Cyprus"
+msgstr "Chipre"
+
+msgid "Comoros"
+msgstr "Comores"
+
+msgid "Congo"
+msgstr "Congo"
+
+msgid "DR Congo"
+msgstr "RD do Congo"
+
+msgid "North Korea"
+msgstr "Coreia do Norte"
+
+msgid "South Korea"
+msgstr "Coreia do Sul"
+
+msgid "Côte d'Ivoire"
+msgstr "Costa do Marfim"
+
+msgid "Costa Rica"
+msgstr "Costa Rica"
+
+msgid "Croatia"
+msgstr "Croácia"
+
+msgid "Cuba"
+msgstr "Cuba"
+
+msgid "Curaçao"
+msgstr "Curaçau"
+
+msgid "Denmark"
+msgstr "Dinamarca"
+
+msgid "Djibouti"
+msgstr "Djibuti"
+
+msgid "Dominica"
+msgstr "Dominica"
+
+msgid "Egypt"
+msgstr "Egito"
+
+msgid "El Salvador"
+msgstr "El Salvador"
+
+msgid "United Arab Emirates"
+msgstr "Emirados Árabes Unidos"
+
+msgid "Ecuador"
+msgstr "Equador"
+
+msgid "Eritrea"
+msgstr "Eritreia"
+
+msgid "Estonia"
+msgstr "Estônia"
+
+msgid "Eswatini"
+msgstr "Essuatíni"
+
+msgid "Ethiopia"
+msgstr "Etiópia"
+
+msgid "Fiji"
+msgstr "Fiji"
+
+msgid "Philippines"
+msgstr "Filipinas"
+
+msgid "Finland"
+msgstr "Finlândia"
+
+msgid "Gabon"
+msgstr "Gabão"
+
+msgid "Gambia"
+msgstr "Gâmbia"
+
+msgid "Georgia"
+msgstr "Geórgia"
+
+msgid "Ghana"
+msgstr "Gana"
+
+msgid "Gibraltar"
+msgstr "Gibraltar"
+
+msgid "Greece"
+msgstr "Grécia"
+
+msgid "Grenada"
+msgstr "Granada"
+
+msgid "Greenland"
+msgstr "Groenlândia"
+
+msgid "Guadeloupe"
+msgstr "Guadalupe"
+
+msgid "Guam"
+msgstr "Guam"
+
+msgid "Guatemala"
+msgstr "Guatemala"
+
+msgid "Guinea"
+msgstr "Guiné"
+
+msgid "Equatorial Guinea"
+msgstr "Guiné Equatorial"
+
+msgid "Guinea-Bissau"
+msgstr "Guiné-Bissau"
+
+msgid "Guyana"
+msgstr "Guiana"
+
+msgid "French Guiana"
+msgstr "Guiana Francesa"
+
+msgid "Haiti"
+msgstr "Haiti"
+
+msgid "Honduras"
+msgstr "Honduras"
+
+msgid "Hong Kong"
+msgstr "Hong Kong"
+
+msgid "Hungary"
+msgstr "Hungria"
+
+msgid "Yemen"
+msgstr "Iêmen"
+
+msgid "Marshall Islands"
+msgstr "Ilhas Marshall"
+
+msgid "Solomon Islands"
+msgstr "Ilhas Salomão"
+
+msgid "Cayman Islands"
+msgstr "Ilhas Cayman"
+
+msgid "India"
+msgstr "Índia"
+
+msgid "Indonesia"
+msgstr "Indonésia"
+
+msgid "Iran"
+msgstr "Irã"
+
+msgid "Iraq"
+msgstr "Iraque"
+
+msgid "Ireland"
+msgstr "Irlanda"
+
+msgid "Iceland"
+msgstr "Islândia"
+
+msgid "Israel"
+msgstr "Israel"
+
+msgid "Jamaica"
+msgstr "Jamaica"
+
+msgid "Japan"
+msgstr "Japão"
+
+msgid "Jordan"
+msgstr "Jordânia"
+
+msgid "Kiribati"
+msgstr "Quiribati"
+
+msgid "Kuwait"
+msgstr "Kuwait"
+
+msgid "Laos"
+msgstr "Laos"
+
+msgid "Lesotho"
+msgstr "Lesoto"
+
+msgid "Latvia"
+msgstr "Letônia"
+
+msgid "Lebanon"
+msgstr "Líbano"
+
+msgid "Liberia"
+msgstr "Libéria"
+
+msgid "Libya"
+msgstr "Líbia"
+
+msgid "Liechtenstein"
+msgstr "Liechtenstein"
+
+msgid "Lithuania"
+msgstr "Lituânia"
+
+msgid "Luxembourg"
+msgstr "Luxemburgo"
+
+msgid "Macau"
+msgstr "Macau"
+
+msgid "North Macedonia"
+msgstr "Macedônia do Norte"
+
+msgid "Madagascar"
+msgstr "Madagascar"
+
+msgid "Malaysia"
+msgstr "Malásia"
+
+msgid "Malawi"
+msgstr "Malawi"
+
+msgid "Maldives"
+msgstr "Maldivas"
+
+msgid "Mali"
+msgstr "Mali"
+
+msgid "Malta"
+msgstr "Malta"
+
+msgid "Morocco"
+msgstr "Marrocos"
+
+msgid "Martinique"
+msgstr "Martinica"
+
+msgid "Mauritius"
+msgstr "Maurício"
+
+msgid "Mauritania"
+msgstr "Mauritânia"
+
+msgid "Mexico"
+msgstr "México"
+
+msgid "Micronesia"
+msgstr "Micronésia"
+
+msgid "Mozambique"
+msgstr "Moçambique"
+
+msgid "Moldova"
+msgstr "Moldávia"
+
+msgid "Monaco"
+msgstr "Mônaco"
+
+msgid "Mongolia"
+msgstr "Mongólia"
+
+msgid "Montenegro"
+msgstr "Montenegro"
+
+msgid "Myanmar"
+msgstr "Mianmar"
+
+msgid "Namibia"
+msgstr "Namíbia"
+
+msgid "Nauru"
+msgstr "Nauru"
+
+msgid "Nepal"
+msgstr "Nepal"
+
+msgid "Nicaragua"
+msgstr "Nicarágua"
+
+msgid "Niger"
+msgstr "Níger"
+
+msgid "Nigeria"
+msgstr "Nigéria"
+
+msgid "Niue"
+msgstr "Niue"
+
+msgid "Norway"
+msgstr "Noruega"
+
+msgid "New Caledonia"
+msgstr "Nova Caledônia"
+
+msgid "New Zealand"
+msgstr "Nova Zelândia"
+
+msgid "Oman"
+msgstr "Omã"
+
+msgid "Pakistan"
+msgstr "Paquistão"
+
+msgid "Palau"
+msgstr "Palau"
+
+msgid "Palestine"
+msgstr "Palestina"
+
+msgid "Panama"
+msgstr "Panamá"
+
+msgid "Papua New Guinea"
+msgstr "Papua-Nova Guiné"
+
+msgid "Paraguay"
+msgstr "Paraguai"
+
+msgid "Peru"
+msgstr "Peru"
+
+msgid "French Polynesia"
+msgstr "Polinésia Francesa"
+
+msgid "Poland"
+msgstr "Polônia"
+
+msgid "Qatar"
+msgstr "Catar"
+
+msgid "Kenya"
+msgstr "Quênia"
+
+msgid "Kyrgyzstan"
+msgstr "Quirguistão"
+
+msgid "Central African Republic"
+msgstr "República Centro-Africana"
+
+msgid "Czechia"
+msgstr "Tchéquia"
+
+msgid "Réunion"
+msgstr "Reunião"
+
+msgid "Romania"
+msgstr "Romênia"
+
+msgid "Rwanda"
+msgstr "Ruanda"
+
+msgid "Russia or Kazakhstan"
+msgstr "Rússia ou Cazaquistão"
+
+msgid "Samoa"
+msgstr "Samoa"
+
+msgid "San Marino"
+msgstr "San Marino"
+
+msgid "São Tomé and Príncipe"
+msgstr "São Tomé e Príncipe"
+
+msgid "Senegal"
+msgstr "Senegal"
+
+msgid "Seychelles"
+msgstr "Seicheles"
+
+msgid "Sierra Leone"
+msgstr "Serra Leoa"
+
+msgid "Singapore"
+msgstr "Singapura"
+
+msgid "Syria"
+msgstr "Síria"
+
+msgid "Somalia"
+msgstr "Somália"
+
+msgid "Sri Lanka"
+msgstr "Sri Lanka"
+
+msgid "Sudan"
+msgstr "Sudão"
+
+msgid "South Sudan"
+msgstr "Sudão do Sul"
+
+msgid "Sweden"
+msgstr "Suécia"
+
+msgid "Switzerland"
+msgstr "Suíça"
+
+msgid "Suriname"
+msgstr "Suriname"
+
+msgid "Tajikistan"
+msgstr "Tajiquistão"
+
+msgid "Thailand"
+msgstr "Tailândia"
+
+msgid "Taiwan"
+msgstr "Taiwan"
+
+msgid "Tanzania"
+msgstr "Tanzânia"
+
+msgid "Timor-Leste"
+msgstr "Timor-Leste"
+
+msgid "Togo"
+msgstr "Togo"
+
+msgid "Tonga"
+msgstr "Tonga"
+
+msgid "Trinidad and Tobago"
+msgstr "Trinidad e Tobago"
+
+msgid "Tunisia"
+msgstr "Tunísia"
+
+msgid "Turkmenistan"
+msgstr "Turcomenistão"
+
+msgid "Turkey"
+msgstr "Turquia"
+
+msgid "Tuvalu"
+msgstr "Tuvalu"
+
+msgid "Ukraine"
+msgstr "Ucrânia"
+
+msgid "Uganda"
+msgstr "Uganda"
+
+msgid "Uzbekistan"
+msgstr "Uzbequistão"
+
+msgid "Vanuatu"
+msgstr "Vanuatu"
+
+msgid "Venezuela"
+msgstr "Venezuela"
+
+msgid "Vietnam"
+msgstr "Vietnã"
+
+msgid "Zambia"
+msgstr "Zâmbia"
+
+msgid "Zimbabwe"
+msgstr "Zimbábue"
+
+msgid "Netherlands"
+msgstr "Países Baixos"
+
+msgid "Slovakia"
+msgstr "Eslováquia"
+
+msgid "Slovenia"
+msgstr "Eslovênia"
+
+msgid "Serbia"
+msgstr "Sérvia"
+
+msgid "Dominican Republic"
+msgstr "República Dominicana"
+
+msgid "No country found. Try the name or the code, such as Brazil or +55."
+msgstr "Nenhum país encontrado. Tente o nome ou o código, como Brasil ou +55."
+
+msgid "Tasks without a date"
+msgstr "Tarefas sem data"
+
+msgid "Your approval was undone. The post is waiting for your decision again."
+msgstr ""
+"Sua aprovação foi desfeita. O post está aguardando sua decisão novamente."
+
+msgid ""
+"Undo your approval of this post? It goes back to waiting for your decision."
+msgstr "Desfazer sua aprovação deste post? Ele volta a aguardar sua decisão."
+
+msgid "You can undo your approval for 2 minutes after you gave it."
+msgstr "Você pode desfazer sua aprovação por 2 minutos depois de dá-la."
+
+msgid "Undo my approval"
+msgstr "Desfazer minha aprovação"
+
+msgid "You can only undo your own approval of this post."
+msgstr "Você só pode desfazer sua própria aprovação deste post."
+
+msgid ""
+"The time to undo this approval has passed. Ask the team to change the post."
+msgstr ""
+"O prazo para desfazer esta aprovação passou. Peça à equipe para alterar o "
+"post."
+
+msgid "Other people already approved this post. Ask the team to change it."
+msgstr "Outras pessoas já aprovaram este post. Peça à equipe para alterá-lo."
+
+msgid "There is no approval of this post to undo."
+msgstr "Não há aprovação deste post para desfazer."
+
+msgid "Undone by the client within the undo time."
+msgstr "Desfeita pelo cliente dentro do prazo para desfazer."
+
+msgid "Postal code"
+msgstr "CEP"
+
+msgid "Ex: 01310-100 or SW1A 1AA"
+msgstr "Ex.: 01310-100 ou SW1A 1AA"
+
+msgid "What needs doing"
+msgstr "O que precisa ser feito"
+
+msgid "Where it belongs"
+msgstr "Onde se encaixa"
+
+msgid "Who does it"
+msgstr "Quem faz"
+
+msgid "The day the work is planned to be done."
+msgstr "O dia em que o trabalho está previsto para ser feito."
+
+msgid ""
+"Optional. The last day it can be done. It cannot be before the expected "
+"date."
+msgstr ""
+"Opcional. O último dia em que pode ser feito. Não pode ser antes da data "
+"prevista."
+
+msgid ""
+"This post has open tasks you cannot change, so you cannot delete it. Ask "
+"someone who can change those tasks to delete it."
+msgstr ""
+"Este post tem tarefas abertas que você não pode alterar, então não pode "
+"excluí-lo. Peça a alguém que possa alterar essas tarefas para excluí-lo."
+
+msgid "People"
+msgstr "Pessoas"
+
+msgid "No person"
+msgstr "Sem pessoa"
+
+msgid "Tasks by person and day, month"
+msgstr "Tarefas por pessoa e dia, mês"
+
+msgid "No team members or tasks to show in this month."
+msgstr "Nenhuma pessoa nem tarefa para mostrar neste mês."
+
+msgid "Manage"
+msgstr "Gerenciar"
+
+msgid ""
+"Choose a client to see its tasks. Tasks of different clients are not shown "
+"together."
+msgstr ""
+"Escolha um cliente para ver as tarefas dele. As tarefas de clientes "
+"diferentes não aparecem juntas."
+
+msgid "Show the agency's own tasks"
+msgstr "Mostrar as tarefas da própria agência"
+
+msgid "Showing the agency's own tasks, which have no client."
+msgstr "Mostrando as tarefas da própria agência, que não têm cliente."
+
+msgid "Brazilian real"
+msgstr "Real brasileiro"
+
+msgid "US dollar"
+msgstr "Dólar americano"
+
+msgid "Euro"
+msgstr "Euro"
+
+msgid "Pound sterling"
+msgstr "Libra esterlina"
+
+msgid "Argentine peso"
+msgstr "Peso argentino"
+
+msgid "Chilean peso"
+msgstr "Peso chileno"
+
+msgid "Colombian peso"
+msgstr "Peso colombiano"
+
+msgid "Mexican peso"
+msgstr "Peso mexicano"
+
+msgid "Budget"
+msgstr "Orçamento"
+
+msgid "Budget currency"
+msgstr "Moeda do orçamento"
+
+msgid "Spent currency"
+msgstr "Moeda do gasto"
+
+msgid "Total spent"
+msgstr "Total gasto"
+
+msgid "Choose a currency from the list."
+msgstr "Escolha uma moeda da lista."
+
+#: apps/reports/views.py
+msgid "Manual entry"
+msgstr "Entrada manual"
+
+#: apps/reports/views.py
+msgid "Entered on"
+msgstr "Lançado em"

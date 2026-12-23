@@ -25,9 +25,15 @@
       <label for="comment-{{ item.pk }}">{% trans "Message (required when requesting an adjustment)" %}</label>
       <textarea id="comment-{{ item.pk }}" name="comment" rows="3">{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.comment }}{% endif %}</textarea>
       <div class="review-actions">
-        <button class="button button-large" name="decision" value="request_changes">{% trans "Request adjustment" %}</button>
-        <button class="button button-primary button-large" name="decision" value="approve" formnovalidate>{% trans "Approve" %}</button>
+        <button class="button button-large" name="decision" value="request_changes" data-confirm="{% trans 'Ask for changes to this post? The team will see your message.' %}">{% trans "Request adjustment" %}</button>
+        <button class="button button-primary button-large" name="decision" value="approve" formnovalidate data-confirm="{% trans 'Approve this post?' %}">{% trans "Approve" %}</button>
       </div>
+    </form>
+  {% elif item.undo_available %}
+    <form method="post" action="{% if link_token %}{% url 'approval_link_undo' link_token item.pk %}{% else %}{% url 'portal_review_undo' item.pk %}{% endif %}" class="review-decision review-undo" data-confirm="{% trans 'Undo your approval of this post? It goes back to waiting for your decision.' %}">
+      {% csrf_token %}
+      <p class="form-help">{% trans "You can undo your approval for 2 minutes after you gave it." %}</p>
+      <button class="button button-secondary">{% trans "Undo my approval" %}</button>
     </form>
   {% endif %}
 

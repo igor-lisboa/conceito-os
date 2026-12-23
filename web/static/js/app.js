@@ -99,6 +99,12 @@
       if (flag) flag.value = "1";
     });
   });
+  // UXC-30 (D-126): approve and request-changes buttons ask first; a cancelled click sends nothing.
+  document.querySelectorAll("button[data-confirm]").forEach(function (button) {
+    button.addEventListener("click", function (event) {
+      if (!window.confirm(button.dataset.confirm)) event.preventDefault();
+    });
+  });
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
@@ -118,6 +124,43 @@
   });
 })();
 
+/* Post form (PRO-056): show only the formats that every selected network allows. The server checks it too. */
+(function () {
+  document.querySelectorAll('input[name="content_format"][data-formats-by-network]').forEach(function (radio) {
+    const form = radio.form;
+    if (!form) return;
+    const allowedByNetwork = JSON.parse(radio.dataset.formatsByNetwork);
+    const formats = form.querySelectorAll('input[name="content_format"]');
+    function sync() {
+      const networks = Array.from(form.querySelectorAll('input[name="networks"]:checked')).map(function (box) {
+        return box.value;
+      });
+      let allowed = null;
+      networks.forEach(function (network) {
+        const formatsOfNetwork = allowedByNetwork[network] || [];
+        allowed = allowed === null ? formatsOfNetwork.slice() : allowed.filter(function (f) {
+          return formatsOfNetwork.indexOf(f) !== -1;
+        });
+      });
+      formats.forEach(function (input) {
+        const shown = allowed === null || allowed.indexOf(input.value) !== -1;
+        const row = input.closest("label") || input.parentElement;
+        row.hidden = !shown;
+        if (!shown) input.checked = false;
+      });
+      const none = form.querySelector('[data-no-common-format]');
+      if (none) none.hidden = !(allowed !== null && allowed.length === 0);
+      const checked = form.querySelector('input[name="content_format"]:checked');
+      if (!checked && allowed && allowed.length) {
+        const first = Array.from(formats).find(function (input) { return allowed.indexOf(input.value) !== -1; });
+        if (first) first.checked = true;
+      }
+    }
+    form.addEventListener("change", sync);
+    sync();
+  });
+})();
+
 /* Client form (CLI-010): the "who must approve" rows show only when approval is required,
    and the number only when "a set number" is chosen. The server ignores hidden values anyway. */
 (function () {
@@ -129,12 +172,169 @@
     const modeRow = form.querySelector("[data-approval-rule-fields]");
     const minimumRow = minimum.closest(".form-field");
     if (!modeRow || !minimumRow) return;
+    // UXC-06: with approval without login on, one approval decides, so "Who must approve" is hidden.
+    // UXC-07: the link's validity days show only while "Approval link expires" is on.
+    const withoutLogin = form.querySelector('[name="approval_without_login"]');
+    const expires = form.querySelector('[name="link_expires"]');
+    const validDays = form.querySelector('[name="link_valid_days"]');
+    const validDaysRow = validDays ? validDays.closest("p") : null;
     function sync() {
       const chosen = form.querySelector('[name="approval_mode"]:checked');
-      modeRow.hidden = !required.checked;
-      minimumRow.hidden = !required.checked || !chosen || chosen.value !== "minimum";
+      const oneApprovalOnly = withoutLogin && withoutLogin.checked;
+      modeRow.hidden = !required.checked || oneApprovalOnly;
+      minimumRow.hidden = !required.checked || oneApprovalOnly || !chosen || chosen.value !== "minimum";
+      if (validDaysRow && expires) validDaysRow.hidden = !expires.checked;
     }
     form.addEventListener("change", sync);
     sync();
+  });
+})();
+
+/* Country picker (UXC-02; Igor, 2026-12-23): a searchable list in place of the phone country select.
+   The select stays in the form (hidden) and is what is submitted and read by the phone mask.
+   Keys: type to filter, arrows to move, Enter to choose, Escape to close. Follows the ARIA combobox pattern. */
+(function () {
+  document.querySelectorAll("select[data-country-picker]").forEach(function (select) {
+    if (select.dataset.pickerReady) return;
+    select.dataset.pickerReady = "1";
+    const options = Array.from(select.options);
+    const wrapper = document.createElement("div");
+    wrapper.className = "country-picker";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "country-picker-input";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-label", select.getAttribute("aria-label") || "");
+    input.autocomplete = "off";
+    const list = document.createElement("ul");
+    list.className = "country-picker-list";
+    list.setAttribute("role", "listbox");
+    list.id = (select.id || "country") + "-picker-list";
+    list.hidden = true;
+    input.setAttribute("aria-controls", list.id);
+    wrapper.appendChild(input);
+    wrapper.appendChild(list);
+    select.parentNode.insertBefore(wrapper, select);
+    select.hidden = true;
+    select.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
+
+    const items = options.map(function (option, index) {
+      const item = document.createElement("li");
+      item.setAttribute("role", "option");
+      item.id = list.id + "-" + index;
+      item.dataset.value = option.value;
+      item.dataset.search = (option.dataset.search || option.textContent).toLowerCase();
+      item.textContent = option.textContent;
+      list.appendChild(item);
+      return item;
+    });
+    const empty = document.createElement("li");
+    empty.className = "country-picker-empty";
+    empty.hidden = true;
+    empty.textContent = select.dataset.countryNoResults || "";
+    list.appendChild(empty);
+
+    let active = null;
+    function selectedOption() {
+      return options.find(function (option) { return option.value === select.value; }) || options[0];
+    }
+    function showSelected() {
+      input.value = selectedOption() ? selectedOption().textContent : "";
+      items.forEach(function (item) {
+        item.setAttribute("aria-selected", String(item.dataset.value === select.value));
+      });
+    }
+    function visibleItems() {
+      return items.filter(function (item) { return !item.hidden; });
+    }
+    function setActive(item) {
+      if (active) active.classList.remove("is-active");
+      active = item;
+      if (item) {
+        item.classList.add("is-active");
+        input.setAttribute("aria-activedescendant", item.id);
+        item.scrollIntoView({ block: "nearest" });
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+    function open() {
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function close() {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      setActive(null);
+    }
+    function choose(item) {
+      if (!item) return;
+      select.value = item.dataset.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      showSelected();
+      close();
+    }
+    function filter() {
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      items.forEach(function (item) {
+        item.hidden = !terms.every(function (term) { return item.dataset.search.indexOf(term) !== -1; });
+      });
+      empty.hidden = visibleItems().length > 0;
+      setActive(visibleItems()[0] || null);
+    }
+
+    input.addEventListener("focus", function () {
+      input.select();
+      filter();
+      open();
+    });
+    input.addEventListener("input", function () {
+      filter();
+      open();
+    });
+    input.addEventListener("keydown", function (event) {
+      const shown = visibleItems();
+      const index = shown.indexOf(active);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        open();
+        if (!shown.length) return;
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        setActive(shown[(index + step + shown.length) % shown.length]);
+      } else if (event.key === "Enter") {
+        if (!list.hidden && active) {
+          event.preventDefault();
+          choose(active);
+        }
+      } else if (event.key === "Escape") {
+        if (!list.hidden) {
+          event.preventDefault();
+          close();
+          showSelected();
+        }
+      } else if (event.key === "Tab") {
+        close();
+        showSelected();
+      }
+    });
+    list.addEventListener("mousedown", function (event) {
+      // Keep focus in the input while a choice is picked with the mouse or a touch.
+      event.preventDefault();
+    });
+    list.addEventListener("click", function (event) {
+      const item = event.target.closest("li[role=option]");
+      if (item && !item.hidden) {
+        choose(item);
+        input.focus();
+      }
+    });
+    input.addEventListener("blur", function () {
+      close();
+      showSelected();
+    });
+    showSelected();
   });
 })();

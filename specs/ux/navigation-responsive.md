@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.1
-updated: 2026-12-22
+version: 2.6
+updated: 2026-12-23
 ---
 
 # Navigation and responsiveness
@@ -21,7 +21,7 @@ updated: 2026-12-22
 
 - Three-zone layout: persistent sidebar 220–260 px; top bar with global search, organization and client selector, notifications, help and account menu; fluid work area with content up to 1440 px.
 - Sidebar (PROPOSAL unifying the two lists in the source, D-02): Home, CRM, Clients, Planning (strategy), Content, Production, Calendar, Metrics, Intelligence, Finance, Library, Administration (settings). *Superseded 2026-12-15 by D-53 and G-01: see [Sidebar and shell after the SocialMind simplification](#sidebar-and-shell-after-the-socialmind-simplification-2026-12-15) (NAV-021).*
-- Breadcrumbs on deep pages; tabs on the client page.
+- Breadcrumbs on deep pages; tabs on the client page. *Built 2026-12-23 (UXC-27, partly): a trail from the section to the current page on the client, client edit, post, boost, task, team edit and team profile pages, shown from 1024 px (`apps/core/breadcrumbs.py`, `web/templates/components/breadcrumbs.html`; tests in `apps/core/tests/test_breadcrumbs.py`). Each link opens the page it names. Also built 2026-12-23 (same session, UXC-27): post edit, lead detail, lead edit and the new and edit finance entry pages (`apps/core/tests/test_breadcrumbs.py`, DeepPageTrailTests). The approvals page is a section root and the per-post approval progress is a fragment, so they have no trail (confirmed by Igor 2026-12-23, answer 7A, D-153). The back link next to the title (D-146) is on every page with a trail.*
 - Side panels for short edits; full screen for strategy creation and content editing.
 - Clicking a number on the dashboard opens the module list already filtered.
 - Never lose content when switching sections.
@@ -31,7 +31,7 @@ updated: 2026-12-22
 ## Mobile (360–430 px)
 
 - Compact top bar with organization/client context; notifications in the header.
-- Bottom bar (PROPOSAL per source §18.1, D-03): Home · Clients · Calendar · Tasks · More ("Início · Clientes · Calendário · Tarefas · Mais"); other modules under More. The source §15.1 had "Alerts" as a tab instead; the proposal keeps alerts in the header. *Changed 2026-12-15 by G-01: Tasks is renamed Agenda (NAV-023).*
+- Bottom bar (PROPOSAL per source §18.1, D-03): Home · Clients · Calendar · Tasks · More ("Início · Clientes · Calendário · Tarefas · Mais"); other modules under More. The source §15.1 had "Alerts" as a tab instead; the proposal keeps alerts in the header. *Changed 2026-12-15 by G-01: Tasks is renamed Agenda (NAV-023). *Changed 2026-12-23 by D-141: the Calendar item is merged into Agenda; the `/tasks/` address redirects to the calendar.*
 - Client page as tabs/segments: Summary, Strategy, Content, Metrics, Files, Approvals. *Changed 2026-12-15 by D-67 and D-78: the MVP client record has three tabs (General, Social networks, Administrative) plus the Brand X-ray page ([SCR](screens.md)).*
 - Kanban → list by selectable status; tables → cards; filters in a drawer; calendar as daily/weekly agenda.
 - Post editor in steps: `Text → Media → Date/network → Review → Send for approval`.
@@ -125,9 +125,9 @@ English labels and routes below are PROPOSAL and follow the English-route rule.
 
 Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-14 Claude's calls; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.**
 
-- **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Dashboard, Clients, CRM, Finance, Onboarding, Team, Agenda, Brand X-ray, Board, Approvals, Calendar, Boosts, Reports. It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.)
+- **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Dashboard, Clients, CRM, Finance, Onboarding, Team, Agenda, Brand X-ray, Board, Approvals, Boosts, Reports (Calendar is merged into Agenda, D-141). It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.)
 - **NAV-022** Settings, the audit log, companies (platform administrator only) and the account page MUST sit in the person menu at the bottom of the sidebar, not in the list. (G-01.)
-- **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Calendar, Agenda, More. More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
+- **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Agenda, More (changed 2026-12-23 by D-141: Calendar is merged into Agenda; the fourth slot stays empty: confirmed by Igor 2026-12-23, answer 3A, D-149). More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
 - *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
 - **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.)
 - **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
@@ -152,6 +152,7 @@ Moving the built routes to the target paths is PROPOSAL (English-route rule); ol
 
 ## Evidence
 
+- Breadcrumbs show on desktop (SCR-001, UXC-27): the hidden default now comes before the desktop rule in `web/static/css/app.css` (it used to win and hide the trail). Source check: `apps/core/tests/test_breadcrumb_css.py`. Browser check still needed.
 - `apps/core/tests/test_public_site.py`: public entry, Portuguese text, protected
   dashboard, existing sign-in/logout, portal isolation, active entries, CRM grant,
   contact validation, CSRF, URL encoding, escaping and absence of outgoing email.

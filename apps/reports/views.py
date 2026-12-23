@@ -17,6 +17,9 @@ from apps.core.timezones import company_today
 
 from .models import EXPECTED_METRICS, Metric, MetricEntry, Platform
 
+# MetricEntry.source values; only "manual" exists until a network API is connected (TD-19).
+SOURCE_LABELS = {"manual": _("Manual entry")}
+
 
 def _parse_month(text):
     """Accept YYYY-MM and return the first day of that month, or None."""
@@ -64,19 +67,22 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
 
         rows = []
         if client is not None:
-            values = {
-                (entry.platform, entry.metric): entry.value
+            # MET-002: each value shows its source and when it was entered. Missing values show N/D.
+            entries = {
+                (entry.platform, entry.metric): entry
                 for entry in MetricEntry.objects.filter(client=client, month=month)
             }
             for platform, metrics in EXPECTED_METRICS.items():
                 for metric in metrics:
-                    value = values.get((platform, metric.value))
+                    entry = entries.get((platform, metric.value))
                     rows.append(
                         {
                             "platform": Platform(platform).label,
                             "metric": metric.label,
-                            "value": value if value is not None else "N/D",
-                            "missing": value is None,
+                            "value": entry.value if entry else "N/D",
+                            "source": SOURCE_LABELS.get(entry.source, entry.source) if entry else "N/D",
+                            "entered": entry.updated_at.date() if entry else "N/D",
+                            "missing": entry is None,
                         }
                     )
 

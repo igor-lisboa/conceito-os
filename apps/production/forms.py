@@ -1,10 +1,12 @@
 import datetime as dt
+import json
 
 from django import forms
 from django.contrib.auth import get_user_model
 from django.db.models import Exists, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Membership
@@ -13,11 +15,29 @@ from apps.clients.models import Campaign
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
-from .domain.content import ApprovalDecision, ApprovalStage, ContentFormat, Network
+from .domain.content import ALLOWED_FORMATS, ApprovalDecision, ApprovalStage, ContentFormat, Network
 from .domain.states import ContentState
 from .models import Approval, ContentVersion
 
 User = get_user_model()
+
+
+def network_format_help():
+    """PRO-056: the formats each network allows, shown under the networks so nobody picks a format by mistake."""
+    parts = []
+    for network in Network:
+        formats = [gettext(item.label) for item in ContentFormat if item in ALLOWED_FORMATS[network]]
+        parts.append(f"{network.label}: {', '.join(formats)}")
+    return " · ".join(parts)
+
+
+def format_widget_attrs():
+    """PRO-056: each format radio carries the formats every network allows, so the form can hide the rest.
+
+    The server still refuses a format a network does not allow; this only keeps the form honest.
+    """
+    allowed = {network.value: sorted(item.value for item in ALLOWED_FORMATS[network]) for network in Network}
+    return {"data-formats-by-network": json.dumps(allowed)}
 
 
 class ContentVersionForm(forms.Form):
@@ -76,7 +96,7 @@ class ContentForm(ContentVersionForm):
         label=_("Format"),
         choices=translated_choices(ContentFormat),
         initial=ContentFormat.values()[0],
-        widget=forms.RadioSelect,
+        widget=forms.RadioSelect(attrs=format_widget_attrs()),
     )
     # At least one person, several allowed, all notified (PRO-049).
     assignees = forms.ModelMultipleChoiceField(
@@ -106,6 +126,7 @@ class ContentForm(ContentVersionForm):
         # End customers cannot be responsible for content.
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
+        self.fields["networks"].help_text = network_format_help()
 
 
 class PostInformationForm(forms.Form):
@@ -122,7 +143,8 @@ class PostInformationForm(forms.Form):
         error_messages={"required": _("Choose at least one network.")},
     )
     content_format = forms.ChoiceField(
-        label=_("Format"), choices=translated_choices(ContentFormat), widget=forms.RadioSelect
+        label=_("Format"), choices=translated_choices(ContentFormat),
+        widget=forms.RadioSelect(attrs=format_widget_attrs()),
     )
     caption = forms.CharField(
         label=_("Caption"),
@@ -159,6 +181,7 @@ class PostInformationForm(forms.Form):
         super().__init__(*args, **kwargs)
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
+        self.fields["networks"].help_text = network_format_help()
         self.fields["campaign"].queryset = Campaign.objects.filter(
             organization=membership.organization, client_id=content.client_id
         )

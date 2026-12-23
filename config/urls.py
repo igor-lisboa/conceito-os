@@ -13,6 +13,7 @@ from apps.portal.link_views import (
     LinkGeneralDeleteView,
     LinkGeneralEditView,
     LinkReviewView,
+    LinkUndoView,
 )
 from apps.production.approvals_page import ApprovalsView
 
@@ -29,6 +30,7 @@ urlpatterns = [
     # The approval link page: no sign-in, the token is the access (POR-018, DLV-041).
     path("review/<str:token>/", LinkReviewView.as_view(), name="approval_link_page"),
     path("review/<str:token>/decide/<uuid:pk>/", LinkDecideView.as_view(), name="approval_link_decide"),
+    path("review/<str:token>/undo/<uuid:pk>/", LinkUndoView.as_view(), name="approval_link_undo"),
     path("review/<str:token>/chat/<uuid:pk>/", LinkChatView.as_view(), name="approval_link_chat"),
     path("review/<str:token>/chat/<uuid:pk>/thread/", LinkChatThreadView.as_view(),
          name="approval_link_chat_thread"),

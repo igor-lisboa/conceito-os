@@ -65,6 +65,7 @@ ALLOWED_TRANSITIONS = {
         ContentState.INTERNAL_REVIEW,  # edited after approval
         ContentState.IN_PRODUCTION,  # board: moved back to work
         ContentState.CHANGES_REQUESTED,  # board: moved to Ajuste
+        ContentState.CLIENT_REVIEW,  # the client undid her approval within the undo time (D-126)
     },
     ContentState.SCHEDULED: {
         ContentState.PUBLISHED,

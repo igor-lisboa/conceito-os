@@ -172,7 +172,7 @@ class InformationTabTests(PostEditBase):
     def test_several_networks_are_saved(self):
         self.client.post(
             reverse("content_edit", args=[self.piece_id]),
-            self.information(networks=["tiktok", "youtube"], card_text="x"),
+            self.information(networks=["tiktok", "youtube"], content_format=ContentFormat.SCRIPT.value, card_text="x"),
         )
         self.assertEqual(
             sorted(self.item().networks.values_list("network", flat=True)), ["tiktok", "youtube"]

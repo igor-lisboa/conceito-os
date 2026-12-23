@@ -39,7 +39,8 @@ class BoardColumn(UUIDModel):
         return self.name or self.standard_key
 
 
-class ContentItem(UUIDModel):
+class ContentItem(SoftDeleteModel):
+    # DAT-007: a deleted piece is kept (deleted_at) and hidden from every screen; its open tasks are canceled.
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="content_items")
     # Optional; must belong to the same client (checked by the service). Soft deleted campaigns stay linked.

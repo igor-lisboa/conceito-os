@@ -11,6 +11,7 @@ urlpatterns = [
     path("team/<uuid:pk>/edit/", views.TeamMemberEditView.as_view(), name="team_edit"),
     path("team/<uuid:pk>/profile/", views.TeamMemberProfileView.as_view(), name="team_profile"),
     path("team/<uuid:pk>/remove/", views.TeamRemoveView.as_view(), name="team_remove"),
+    path("team/<uuid:pk>/restore/", views.TeamRestoreView.as_view(), name="team_restore"),
     path("team/<uuid:pk>/resend-activation/", views.TeamResendActivationView.as_view(), name="team_resend_activation"),
     path("activate/<str:uidb64>/<str:token>/", views.AccountActivateView.as_view(), name="account_activate"),
     path("team/<uuid:pk>/anonymize/", views.TeamAnonymizeView.as_view(), name="team_anonymize"),

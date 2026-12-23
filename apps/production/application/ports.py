@@ -19,6 +19,9 @@ class ContentRepository(Protocol):
     def save(self, content: Content) -> None:
         """Insert or update. Sets `content.id` on the first save."""
 
+    def mark_deleted(self, organization_id: int, content_id: int, *, when) -> None:
+        """Soft delete: the row is kept and hidden from every screen (DAT-007)."""
+
     def client_approval_rule(self, organization_id: int, client_id: int) -> bool | None:
         """Whether the client needs approval. None if the client is not in this organization."""
 
@@ -49,6 +52,12 @@ class TaskDates(Protocol):
     ) -> int:
         """Move the open tasks of this piece that were due on the old planned day to the new
         one (CAL-003). Returns how many tasks moved."""
+
+    def open_task_clients(self, organization_id: int, content_id: int) -> list:
+        """The client of each open task of this piece (None for a task with no client). One entry per task."""
+
+    def cancel_open_for_content(self, organization_id: int, content_id: int, *, details: dict, when) -> int:
+        """Cancel the open tasks of a deleted piece, keeping the facts of the deletion. Returns how many."""
 
 
 class Notifier(Protocol):

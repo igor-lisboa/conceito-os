@@ -107,6 +107,7 @@
     </div>
   {% endif %}
   <main id="conteudo" tabindex="-1" class="{% block main_class %}{% endblock %}">
+    {% if breadcrumbs %}{% include 'components/breadcrumbs.html' %}{% endif %}
     {% if messages %}<ul class="messages" role="status">{% for message in messages %}<li class="message message-{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}
   </main>

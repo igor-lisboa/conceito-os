@@ -223,7 +223,7 @@ class ClientGeneralCompanyDataTests(TestCase):
                 "legal_name": "Padaria Boa Comércio de Pães Ltda",
                 "cnpj": "12.345.678/0001-90",
                 "address": "Rua das Flores, 10",
-                "cep": "01310-100",
+                "postal_code": "01310-100",
                 "client_approval_required": "on",
                 "approval_mode": "any",
             },
@@ -231,7 +231,7 @@ class ClientGeneralCompanyDataTests(TestCase):
 
         self.client_record.refresh_from_db()
         self.assertEqual(self.client_record.cnpj, "12.345.678/0001-90")
-        self.assertEqual(self.client_record.cep, "01310-100")
+        self.assertEqual(self.client_record.postal_code, "01310-100")
         self.assertIn("cnpj", AuditEvent.objects.get(action="client.updated").metadata["changes"])
 
 

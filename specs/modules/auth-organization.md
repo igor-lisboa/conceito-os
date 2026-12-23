@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.10
-updated: 2026-12-15
+version: 2.13
+updated: 2026-12-23
 ---
 
 # Authentication, organization and team administration
@@ -42,7 +42,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-021** Integrations page: connected accounts, token status, reconnect, revoke ([INT](social-integrations.md)).
 - **AUTH-022** Webhook and policy configuration (P2+).
 - **AUTH-023** Every admin action returns to the originating area with confirmation.
-- **AUTH-024** Removing a member is a soft delete: the row and its client links are kept, and the person is hidden everywhere. Inviting the same person again restores the same membership (decided 2026-11-16, DAT-007). An owner may anonymize a removed person's personal data (name, email, authenticator switched off; the account can no longer sign in). Records are kept and point at the anonymized account (decided 2026-11-16, DAT-011, D-17). Anonymization is audited and cannot be done to an active person.
+- **AUTH-024** Removing a member is a soft delete: the row and its client links are kept, and the person is hidden everywhere. Inviting the same person again restores the same membership (decided 2026-11-16, DAT-007). Built 2026-12-23 (DLV-217, D-124): the owner restores a removed person from "Pessoas removidas" with the same role and client access; not after anonymization; clients archived since the removal stay hidden. Removal asks for confirmation. An owner may anonymize a removed person's personal data (name, email, authenticator switched off; the account can no longer sign in). Records are kept and point at the anonymized account (decided 2026-11-16, DAT-011, D-17). Anonymization is audited and cannot be done to an active person.
 - **AUTH-025** Each person changes their own name, email and password on the account page (`/accounts/account/`). Changing the email needs the current password (*decided 2026-12-09, answer 4A, Igor Lisboa; a security practice not in the source spec*). Changing the password needs the old one and keeps the current browser signed in. Emails are stored in lowercase and must be unique. Implemented 2026-12-09.
 - **AUTH-026** A signed-in person who opens the sign-in page is sent to the dashboard instead (*decided 2026-12-09, answer 3A, Igor Lisboa*). Implemented 2026-12-09.
 - **AUTH-027** The owner changes a person's role, CRM access and the clients they can see (`/accounts/team/:id/edit/`). The owner cannot change their own role, and the last owner cannot be demoted. Archived clients are not granted or removed by this form. Every change is audited with before and after values (PRM-010). Implemented 2026-12-09.
@@ -55,13 +55,13 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 - **AUTH-032** Every new account (team member, client person, company owner, first platform administrator) is created without a password and gets an activation email with a link to set its own password, like the "forgot password" email. No one MAY set or type a password for another person. (D-80, answer 29, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.)
 - **AUTH-033** The activation link is valid for 7 days and works once (PROPOSAL, G-26 Claude's call). The password-reset link stays at 24 hours (AUTH-002).
-- **AUTH-034** Until the person activates the account, the team page shows "Waiting for activation" with a "Resend activation email" button, for the people who can invite (AUTH-011). Resending is audited. (G-26.)
+- **AUTH-034** Until the person activates the account, the team page shows "Waiting for activation" with a "Resend activation email" button, for the people who can invite (AUTH-011). Resending is audited. (G-26.) Built 2026-12-23 (DLV-217, D-125): when the email cannot be sent, the owner sees an error on the team page and the activation link once, to copy; the link is never logged, audited or notified.
 - **AUTH-035** The welcome email is sent after activation, not when the account is created. Built today as a signal on user creation (`apps/accounts/signals.py`); to change per D-80. (G-26.)
 - **AUTH-036** `create_initial_admin` creates the first platform administrator without a password and sends the activation email; in development it also prints the link. Built 2026-12-15 (DLV-011): no password is read or set; the administrator gets the activation link. (G-26.)
 
 ### People profiles (D-76)
 
-- **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.)
+- **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.) Entry (DLV-217, UXC-34, UXC-35): birthday as a day dropdown and a month-name dropdown; phone as a country selector and then the number, stored as one string with the country code. PROPOSAL (Claude's call): the selector lists 12 common codes, Brazil first; any other country is typed with its own "+"; a number has 6 to 15 digits.
 - **AUTH-038** A client person with a login has job title (typed), birthday (day and month, no year), phone and notes. Birthday and phone are optional (D-86). (D-76; G-24.)
 - **AUTH-039** A profile is edited only by the person and the owner. Team members who can see a client see the profiles of that client's people (SEC-017). Client people MUST NOT see team members' phones or birthdays. Checked on the backend. (G-24.)
 - **AUTH-040** Phones and birthdays of real people are entered only after the D-45 lawyer gate ([risks](../planning/risks-open-decisions.md)). The data types and their legal basis are recorded in [`docs/data-types.md`](../../docs/data-types.md) (G-28). Today's birthdays on the dashboard are listed in [screens](../ux/screens.md) (G-13).
@@ -115,6 +115,11 @@ Expired invitation; revoked user with an open session; email already a member; l
 
 ## Evidence
 
+- Time zone named next to times when it differs from the company's (AUTH-046; D-89): `apps/accounts/tests/test_time_zone_note.py` (context processor `viewer_time_zone`), shown on the dashboard, the board card and the post page (`web/templates/production/board_card.html`, `content_detail.html`, `core/dashboard.html`). Still NOT named on the calendar, chats, history, audit log and notification emails: the MVP row stays open.
+- No social network or tool password is stored (D-80, G-26): `apps/core/tests/test_no_social_passwords.py` checks every model field in the project; only Django's login password exists.
+- Client people never see team phones or birthdays (AUTH-037, AUTH-038; MVP acceptance row): `apps/accounts/tests/test_client_never_sees_team_details.py` (team page and profile refused to a client; dashboard shows no team phone). Dashboard greeting and date (SCR-040): `apps/core/tests/test_dashboard_greeting.py`. Reduced motion for the birthday celebration (D-87): source checks in `apps/core/tests/test_reduced_motion.py`; the rendered effect is still a browser check. Time zone naming (AUTH-046): NOT built, the zone is not named next to times yet.
+- Team fixes (DLV-217; D-124, D-125; UXC-25, UXC-33): restore keeps the role and client access, is refused for anonymized data, is audited and is available only to the owner; the activation link is shown once after a failed email and never logged: `apps/accounts/tests/test_team_restore_and_activation_fallback.py`.
+- Phone with a country selector and birthday dropdowns (DLV-217; UXC-02, UXC-34, UXC-35): `apps/core/tests/test_phone.py`, `apps/accounts/tests/test_profile_time_zones_birthdays.py`.
 - Activation (DLV-011, D-80, G-26; AUTH-032 to AUTH-036): invitations and the first administrator get a link valid 7 days, single-use (the link stops working once the password changes), no password set by anyone; the welcome email follows the activation; owner resend for people waiting, others refused; invalid, expired or used links get a plain page: `apps/accounts/tests/test_activation.py`, `apps/accounts/tests/test_team.py`, `apps/accounts/tests/test_organization_create.py`.
 - WhatsApp support button (D-66, AUTH-042): team users only, digits only, new tab, hidden when the number is empty, never on the sign-in page: `apps/accounts/tests/test_support_and_legend.py`.
 - Role legend on the team page (D-77, PRM-011): `apps/accounts/tests/test_support_and_legend.py`.

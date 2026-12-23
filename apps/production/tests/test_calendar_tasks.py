@@ -1,4 +1,9 @@
-"""Tasks are not on the content calendar; they are in the team agenda (CAL-020, D-73 reverses CAL-012)."""
+"""Tasks on the calendar (CAL-031, CAL-032, CAL-035, D-133; DLV-219).
+
+Decided 2026-12-22 (D-133) and built here: the agenda and the calendar are one page. A task shows on its expected
+date in every view (month, week, five days, four days), with its status, and it links to its edit page. This
+reverses D-73 (CAL-020), which kept tasks off the calendar.
+"""
 
 import datetime as dt
 
@@ -6,7 +11,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.roles import Role
-from apps.clients.models import Client
+from apps.clients.models import Client, ClientAccess
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.tasks.models import Task
 
@@ -29,43 +34,82 @@ class CalendarTasksTests(TestCase):
             created_by=self.owner.user, **extra,
         )
 
-    def test_an_open_task_is_not_listed_on_the_calendar(self):
-        self.make_task("Mandar briefing", dt.date(2030, 3, 14))
+    def test_an_open_task_is_listed_on_its_date_and_links_to_its_edit_page(self):
+        task = self.make_task("Mandar briefing", dt.date(2030, 3, 14))
 
-        self.assertNotContains(self.calendar(), "Mandar briefing")
+        response = self.calendar()
 
-    def test_a_done_or_overdue_task_is_not_listed_either(self):
-        past = dt.date(2030, 3, 10)
-        self.make_task("Feita", past, done_at=dt.datetime(2030, 3, 10, 12, 0, tzinfo=dt.UTC))
+        self.assertContains(response, "Mandar briefing")
+        self.assertContains(response, reverse("task_edit", args=[task.pk]))
+
+    def test_a_done_task_shows_as_done_and_an_overdue_one_as_overdue(self):
+        # Overdue means before today, so this uses a month in the past.
+        past = dt.date(2020, 3, 10)
+        self.make_task("Feita", past, done_at=dt.datetime(2020, 3, 10, 12, 0, tzinfo=dt.UTC))
         self.make_task("Atrasada", past)
 
-        response = self.calendar()
+        response = self.calendar(month="2020-03")
 
-        self.assertNotContains(response, "Feita")
-        self.assertNotContains(response, "Atrasada")
+        days = {day["date"]: day for week in response.context["weeks"] for day in week}
+        statuses = {item.title: item.status_key for item in days[past]["items"]}
+        self.assertEqual(statuses, {"Feita": "task-done", "Atrasada": "task-overdue"})
 
-    def test_tasks_are_not_listed_in_the_week_or_five_day_views_either(self):
+    def test_tasks_show_in_the_week_five_day_and_four_day_views(self):
         self.make_task("Na semana", dt.date(2030, 3, 14))
 
-        for params in ({"view": "week", "date": "2030-03-14"}, {"view": "five", "date": "2030-03-14"}):
-            with self.subTest(view=params["view"]):
-                self.assertNotContains(self.client.get(reverse("content_calendar"), params), "Na semana")
+        for view in ("week", "five", "four"):
+            with self.subTest(view=view):
+                response = self.client.get(reverse("content_calendar"), {"view": view, "date": "2030-03-14"})
+                self.assertContains(response, "Na semana")
 
-    def test_the_page_says_the_calendar_shows_pieces_only(self):
-        response = self.calendar()
+    def test_the_four_day_view_shows_the_anchor_day_and_the_three_after(self):
+        response = self.client.get(reverse("content_calendar"), {"view": "four", "date": "2030-03-14"})
 
-        self.assertContains(response, "The calendar shows pieces with a planned or scheduled date.")
-        self.assertNotContains(response, "tasks with a due date")
+        self.assertEqual(response.context["first"], dt.date(2030, 3, 14))
+        self.assertEqual(response.context["last"], dt.date(2030, 3, 17))
+        self.assertContains(response, "Four days")
 
-    def test_the_tasks_page_still_works(self):
-        # The tasks themselves keep working on their own page until the team agenda is built (DLV-050).
-        self.make_task("Mandar briefing", dt.date(2030, 3, 14))
-
-        self.assertEqual(self.client.get(reverse("task_list")).status_code, 200)
-
-    def test_a_manager_does_not_see_a_task_of_a_client_they_cannot_see(self):
+    def test_a_task_of_a_client_they_cannot_see_is_not_listed(self):
         manager = make_membership(self.agency, Role.ACCOUNT_MANAGER)
         self.make_task("Privada", dt.date(2030, 3, 14))
         self.client.force_login(manager.user)
 
         self.assertNotContains(self.calendar(), "Privada")
+
+    def test_the_client_filter_applies_to_tasks(self):
+        other = Client.objects.create(organization=self.agency, name="Loja")
+        self.make_task("Da padaria", dt.date(2030, 3, 14))
+        Task.objects.create(organization=self.agency, title="Da loja", due_date=dt.date(2030, 3, 14),
+                            client=other, created_by=self.owner.user)
+
+        response = self.calendar(client=self.padaria.pk)
+
+        self.assertContains(response, "Da padaria")
+        self.assertNotContains(response, "Da loja")
+
+    def test_with_one_client_that_client_is_the_filter_and_stays_in_the_url(self):
+        # Only one client exists for this owner, so it is selected (D-133).
+        response = self.calendar()
+
+        self.assertEqual(response.context["filters"]["client"].value(), str(self.padaria.pk))
+
+    def test_the_page_says_it_shows_pieces_and_tasks(self):
+        response = self.calendar()
+
+        self.assertContains(response, "tasks by their expected date")
+        self.assertContains(response, "Task open")
+
+    def test_the_tasks_page_still_works(self):
+        # The separate agenda page stays until its own rework (DLV-219 leaves the navigation change open).
+        self.make_task("Mandar briefing", dt.date(2030, 3, 14))
+
+        self.assertRedirects(self.client.get(reverse("task_list")), reverse("content_calendar"),
+                             fetch_redirect_response=False)
+
+    def test_a_manager_with_access_sees_only_their_client_tasks(self):
+        manager = make_membership(self.agency, Role.ACCOUNT_MANAGER)
+        ClientAccess.objects.create(organization=self.agency, client=self.padaria, membership=manager)
+        self.make_task("Dela", dt.date(2030, 3, 14))
+        self.client.force_login(manager.user)
+
+        self.assertContains(self.calendar(), "Dela")

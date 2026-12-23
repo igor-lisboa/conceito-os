@@ -35,6 +35,7 @@
           <li class="card xray-item{% if item.status == 'done' %} is-done{% endif %}">
             <span class="state-badge">{{ item.get_status_display }}</span>
             <span class="xray-item-text">{{ item.text }}</span>
+            <a class="button button-secondary button-small" href="{% url 'task_create' %}?client={{ client.pk }}&amp;xray_item={{ item.pk }}">{% trans "Add task" %}</a>
             {% if can_edit %}
               <form method="post" action="{% url 'xray_item_cycle' item.pk %}" class="inline-form">
                 {% csrf_token %}<button type="submit" class="button-secondary button-small">{% trans "Next stage" %}</button>
@@ -48,6 +49,17 @@
       </ul>
     {% else %}
       <p class="card">{% trans "No actions yet." %}</p>
+    {% endif %}
+
+    <h2>{% trans "Task history" %}</h2>
+    {% if history %}
+      <ul class="plain-list">
+        {% for task in history %}
+          <li>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}{% if task.xray_item %} · {{ task.xray_item.text }}{% endif %}</small></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{% trans "No tasks linked to this client's action plan yet." %}</p>
     {% endif %}
     {% if can_edit %}
       <form method="post" action="{% url 'xray_item_add' %}" class="card crud-form">

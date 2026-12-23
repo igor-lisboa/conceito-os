@@ -61,10 +61,10 @@ class ExpandableCardTests(TestCase):
         self.item = ContentItem.objects.get(title="Post")
 
     def test_every_expandable_card_shows_show_and_hide_hints(self):
-        # Planned date, edit text, comments, approval history and more actions.
+        # Planned date, edit text, comments, approval history, tasks (UXC-62) and more actions.
         response = self.client.get(reverse("content_detail", args=[self.item.pk]))
 
-        self.assertEqual(response.content.decode().count('class="disclosure-hint"'), 5)
+        self.assertEqual(response.content.decode().count('class="disclosure-hint"'), 6)
         self.assertContains(response, 'class="hint-closed">Show<')
         self.assertContains(response, 'class="hint-open">Hide<')
 

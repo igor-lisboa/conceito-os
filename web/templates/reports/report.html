@@ -24,13 +24,15 @@
 
   {% if client %}
     <div class="table-shell"><table aria-label="{% trans "Monthly report results" %}" class="data-table">
-      <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th></tr></thead>
+      <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th><th>{% trans "Source" %}</th><th>{% trans "Entered on" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}
           <tr>
             <td data-label="{% trans 'Network' %}">{{ row.platform }}</td>
             <td data-label="{% trans 'Metric' %}">{{ row.metric }}</td>
             <td data-label="{% trans 'Value' %}">{% if row.missing %}<span class="state-badge">{% trans "N/D" %}</span>{% else %}{{ row.value }}{% endif %}</td>
+            <td data-label="{% trans 'Source' %}">{{ row.source }}</td>
+            <td data-label="{% trans 'Entered on' %}">{% if row.missing %}{% trans "N/D" %}{% else %}{{ row.entered|date:"j M Y" }}{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>

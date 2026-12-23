@@ -6,6 +6,16 @@
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Team" %}</h1></div><div class="page-actions"><a class="button button-primary" href="{% url 'team_invite' %}">{% trans "Invite person" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
+  {% if activation_fallback %}
+    {# D-125: shown once. The link is a secret: it is not kept anywhere after this page. #}
+    <section class="card" aria-labelledby="activation-fallback-title" role="alert">
+      <h2 id="activation-fallback-title">{% trans "The activation email was not sent" %}</h2>
+      <p>{% blocktrans with email=activation_fallback.email %}The email to {{ email }} could not be sent. Copy this link and send it to the person yourself. It works for 7 days and is shown only once.{% endblocktrans %}</p>
+      <label for="activation-link">{% trans "Activation link" %}</label>
+      <input id="activation-link" type="text" readonly value="{{ activation_fallback.link }}" onfocus="this.select()" autocomplete="off">
+    </section>
+  {% endif %}
+
   <section class="role-legend" aria-labelledby="role-legend-title">
     <h2 id="role-legend-title" class="visually-hidden">{% trans "Roles" %}</h2>
     <ul>
@@ -54,7 +64,7 @@
               </form>
             {% endif %}
             {% if member.pk != request.membership.pk %}
-              <form method="post" action="{% url 'team_remove' member.pk %}">
+              <form method="post" action="{% url 'team_remove' member.pk %}" data-confirm="{% trans "Remove this person's access? They lose access to the company at once. Their records stay, and you can give access back from Removed people." %}">
                 {% csrf_token %}
                 <button class="link-button danger-link">{% trans "Remove access" %}</button>
               </form>
@@ -79,6 +89,10 @@
               <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
               <td data-label="{% trans 'Action' %}">
                 {% if not anonymized %}
+                  <form method="post" action="{% url 'team_restore' member.pk %}">
+                    {% csrf_token %}
+                    <button class="button-secondary button-small">{% trans "Restore access" %}</button>
+                  </form>
                   <form method="post" action="{% url 'team_anonymize' member.pk %}" data-confirm="{% trans "Anonymize this person's data? Their name and email are replaced, and their sign-in and two-step sign-in are switched off, so they cannot sign in again. Their comments, approvals and history stay, without their name or email. This cannot be undone." %}">
                     {% csrf_token %}
                     <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>

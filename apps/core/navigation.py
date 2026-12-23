@@ -33,8 +33,8 @@ def navigation(request):
         # NAV-021: one flat list in this order, showing only built items the person may open.
         home = item("home", _("Home"), "home")
         clients = item("client_list", _("Clients"), "users")
-        agenda = item("task_list", _("Agenda"), "check")
-        calendar = item("content_calendar", _("Calendar"), "calendar")
+        # D-133: the Agenda is the calendar (tasks and posts on their dates); one item, one page.
+        calendar = item("content_calendar", _("Agenda"), "calendar")
         items = [home, clients]
         if has_capability(membership, Capability.MANAGE_CRM):
             items.append(item("lead_board", _("CRM"), "trend", "/crm/"))
@@ -43,13 +43,12 @@ def navigation(request):
             items.append(item("finance_entries", _("Finance"), "chart", "/finance/"))
         if has_capability(membership, Capability.MANAGE_TEAM):
             items.append(item("team_list", _("Team"), "users", "/accounts/team/"))
-        items += [agenda,
-                  item("brand_xray", _("Brand X-ray"), "spark"),
+        items += [item("brand_xray", _("Brand X-ray"), "spark"),
                   item("content_board", _("Board"), "board"),
                   item("team_approvals", _("Approvals"), "check"),
                   calendar]
         if has_capability(membership, Capability.MANAGE_BOOSTS):
-            items.append(item("boosts_list", _("Boosts"), "chart", "/boosts/"))
+            items.append(item("boosts_list", _("Boosts"), "boost", "/boosts/"))  # UXC-55: its own icon
         items.append(item("report", _("Reports"), "chart"))
         groups = [{"label": None, "items": items}]
         # NAV-022: settings and the audit log sit in the person menu, not in the list.
@@ -58,7 +57,7 @@ def navigation(request):
         if has_capability(membership, Capability.VIEW_AUDIT):
             person_links.append(item("audit_log", _("Audit log"), "shield"))
         # NAV-023: phone bottom bar Home, Clients, Calendar, Agenda; "More" opens the full list.
-        mobile = [home, clients, calendar, agenda]
+        mobile = [home, clients, calendar]
 
     utility_labels = {
         "account": _("Account"), "mfa_setup": _("Security"),

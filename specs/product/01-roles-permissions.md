@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.8
-updated: 2026-12-18
+version: 1.10
+updated: 2026-12-23
 ---
 
 # Roles and permissions
@@ -57,6 +57,8 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Drag into Programado or Publicado (G-05) | Yes | Assigned, with the schedule permission | No | No | No | No |
 | Approval link: copy, revoke, regenerate; see link history and access log (G-09, POR-019, POR-022). Built 2026-12-18 (DLV-040, capability `MANAGE_APPROVAL_LINKS`); the access log is DLV-041 | Yes | Assigned | No | No | No | No |
 | Client approval settings: approval required, without login, rule, link expiry (D-61, D-62, G-30) | Yes | Assigned | No | No | No | No |
+| Delete a post: soft delete; refused while it is scheduled or published, or when the person cannot change every open task of it; its open tasks become canceled (D-137, D-147, PRO-057). Same rule as editing a post, plus the task check | Yes | Same as editing | Same as editing | Same as editing | No | No |
+| Undo the client's own approval within 2 minutes; never for a request for changes (D-142, D-143, POR-013) | — | — | — | — | Own approval only, inside the window | Own link's client only, inside the window, and only that link's approval |
 | Approve or request an adjustment through the link (D-61, G-08) | — | — | — | — | Signs in instead when the client needs a login | Own link's client only, when "Allow approval without login" is ticked |
 | Post chat and client general chat: read and write (D-63, G-11) | Yes | Assigned | Assigned | Assigned posts only | Own client | Own link's client only |
 | Edit or delete a chat message (G-11) | Own messages | Own messages | Own messages | Own messages | Own messages | No |

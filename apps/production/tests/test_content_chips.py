@@ -1,7 +1,10 @@
+
 """Chips on the content form (DLV-010, DLV-032): networks and assignees are checkbox chips, the format is a radio group.
 
 Cites PRO-046 (networks), PRO-047 (one format), PRO-049 (assignees), D-56, D-57, D-59.
 """
+
+import re
 
 from django.test import TestCase
 from django.urls import reverse
@@ -27,7 +30,10 @@ class ContentFormChipsTests(TestCase):
 
     def test_the_format_first_choice_is_preselected(self):
         response = self.client.get(reverse("content_create"))
-        self.assertContains(response, 'value="static" id="id_content_format_0" required checked')
+        # The radio tag also carries the PRO-056 format map, so check its attributes without their order.
+        tag = re.search(r'<input [^>]*id="id_content_format_0"[^>]*>', response.content.decode()).group(0)
+        for attribute in ('value="static"', "required", "checked"):
+            self.assertIn(attribute, tag)
 
     def test_every_network_is_offered(self):
         response = self.client.get(reverse("content_create"))

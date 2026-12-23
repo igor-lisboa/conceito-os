@@ -22,6 +22,11 @@ from apps.core.testing import make_membership, make_organization, make_owner
 JUNE = date(2027, 6, 10)
 
 
+def brl(**values):
+    """A totals row in Brazilian reais (D-130)."""
+    return SimpleNamespace(budget_currency="BRL", spent_currency="BRL", **values)
+
+
 class MetricTests(TestCase):
     def test_new_results_is_after_minus_before_and_nd_when_either_is_empty(self):  # BST-004
         self.assertEqual(metrics.new_results(100, 150), 50)
@@ -38,21 +43,21 @@ class MetricTests(TestCase):
 
     def test_totals_leave_out_and_count_the_rows_that_lack_a_value(self):  # BST-007
         rows = [
-            SimpleNamespace(budget=Decimal("100"), spent=Decimal("100"), new_results=10),
-            SimpleNamespace(budget=None, spent=Decimal("200"), new_results=None),
-            SimpleNamespace(budget=Decimal("50"), spent=None, new_results=5),
+            brl(budget=Decimal("100"), spent=Decimal("100"), new_results=10),
+            brl(budget=None, spent=Decimal("200"), new_results=None),
+            brl(budget=Decimal("50"), spent=None, new_results=5),
         ]
 
         figures = metrics.totals(rows)
 
-        self.assertEqual(figures["budget"], Decimal("150"))
+        self.assertEqual(figures["budget"], {"BRL": Decimal("150")})
         self.assertEqual(figures["budget_missing"], 1)
-        self.assertEqual(figures["spent"], Decimal("300"))
+        self.assertEqual(figures["spent"], {"BRL": Decimal("300")})
         self.assertEqual(figures["spent_missing"], 1)
         self.assertEqual(figures["new_results"], 15)
         self.assertEqual(figures["new_results_missing"], 1)
         # only the first row has both spent and new results: 100 / 10
-        self.assertEqual(figures["cost_per_result"], Decimal("10.00"))
+        self.assertEqual(figures["cost_per_result"], {"BRL": Decimal("10.00")})
 
 
 class LedgerBase(TestCase):

@@ -1,6 +1,6 @@
 /* Input masks and the caption counter (DLV-010, SM-01 layout patterns).
    Masks only change how a value is typed and shown; the server still reads and checks what is sent.
-   - data-mask="phone" | "cnpj" | "cep" | "money" on an input (money is shown as R$ 1.234,56).
+   - data-mask="phone" | "cnpj" | "money" on an input (money is shown as R$ 1.234,56).
    - data-counter on a textarea: a live character count. Labels come from data-counter-one and
      data-counter-other ("__COUNT__" is replaced by the number), so they stay translatable.
    Without JavaScript the fields still work as plain text. */
@@ -33,10 +33,6 @@
     return withMarks(digitsOf(value).slice(0, 14), { 2: ".", 5: ".", 8: "/", 12: "-" });
   }
 
-  function cep(value) {
-    return withMarks(digitsOf(value).slice(0, 8), { 5: "-" });
-  }
-
   // Cash-register style: the digits typed are the cents, so "150000" becomes 1.500,00.
   function money(value) {
     var digits = digitsOf(value).replace(/^0+(?=\d)/, "");
@@ -46,13 +42,13 @@
     return whole + "," + digits.slice(-2);
   }
 
-  var MASKS = { phone: phone, cnpj: cnpj, cep: cep, money: money };
+  var MASKS = { phone: phone, cnpj: cnpj, money: money };
 
   function counterText(template, count) {
     return template.replace("__COUNT__", String(count));
   }
 
-  var api = { phone: phone, cnpj: cnpj, cep: cep, money: money, counterText: counterText };
+  var api = { phone: phone, cnpj: cnpj, money: money, counterText: counterText };
 
   if (typeof document === "undefined") {
     // Loaded by the test runner, not by a page.
@@ -60,14 +56,33 @@
     return;
   }
 
+  // A phone number is shaped as Brazilian only when the country selector just before it is Brazil (+55),
+  // and a number typed with its own "+" is never reshaped (UXC-02, DLV-217).
+  function brazilSelector(input) {
+    if (!input.hasAttribute("data-phone-number")) return null;
+    var select = input.previousElementSibling;
+    return select && select.tagName === "SELECT" ? select : null;
+  }
+
   function applyMask(input) {
     var mask = MASKS[input.getAttribute("data-mask")];
     if (!mask) return;
+    var country = brazilSelector(input);
+    function active() {
+      if (country && country.value !== "55") return false;
+      return input.value.trim().charAt(0) !== "+";
+    }
     input.addEventListener("input", function () {
+      if (!active()) return;
       var formatted = mask(input.value);
       if (formatted !== input.value) input.value = formatted;
     });
-    if (input.value) input.value = mask(input.value);
+    if (country) {
+      country.addEventListener("change", function () {
+        if (country.value === "55" && active()) input.value = mask(input.value);
+      });
+    }
+    if (input.value && active()) input.value = mask(input.value);
   }
 
   function applyCounter(textarea) {

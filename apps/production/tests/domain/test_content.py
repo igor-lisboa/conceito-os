@@ -123,14 +123,17 @@ class InternalReviewTests(TestCase):
         self.assertEqual(content.approvals, [])
 
     def test_internal_rejection_returns_to_production_and_keeps_the_comment(self):
+        """PRO-010: a rejection goes back to production with its comment and creates no version."""
         content = new_content()
         move_to_internal_review(content)
+        versions_before = len(content.versions)
 
         content.decide_internal(approve=False, comment="Trocar a foto", actor_user_id=REVIEWER)
 
         self.assertEqual(content.state, ContentState.IN_PRODUCTION)
         self.assertEqual(content.approvals[-1].comment, "Trocar a foto")
         self.assertEqual(content.approvals[-1].decision, ApprovalDecision.CHANGES_REQUESTED)
+        self.assertEqual(len(content.versions), versions_before)
 
     def test_approval_is_tied_to_the_version_that_was_reviewed(self):
         content = new_content()
@@ -256,6 +259,26 @@ class FailureTests(TestCase):
         self.assertEqual(content.state, ContentState.FAILED)
         self.assertEqual(content.failure_reason, "Token da rede expirou")
         self.assertIsNone(content.published_at)
+
+    def test_a_failure_keeps_the_approval_that_was_given(self):
+        """PRO-053 and D-85: a failed publication keeps its approval, so the post can be published by hand."""
+        content = new_content()
+        approve_everything(content)
+        content.schedule(LATER, now=NOW)
+        approvals_before = len(content.approvals)
+
+        content.mark_failed("Erro temporário")
+
+        self.assertEqual(content.state, ContentState.FAILED)
+        self.assertEqual(len(content.approvals), approvals_before)
+        self.assertEqual(content.approvals[-1].decision, ApprovalDecision.APPROVED)
+
+    def test_a_failed_piece_belongs_to_the_adjustment_column(self):
+        """D-85, G-38: 'Publishing failed' cards sit in Ajuste on the board, with the state label shown."""
+        from apps.production.domain.board import DEFAULT_KEY_FOR_STATE
+
+        self.assertEqual(DEFAULT_KEY_FOR_STATE[ContentState.FAILED], "ajuste")
+        self.assertEqual(ContentState.FAILED.label, "Publishing failed")
 
     def test_failed_piece_can_be_rescheduled_and_clears_the_reason(self):
         content = new_content()

@@ -18,4 +18,16 @@
       <button type="submit" class="button-primary">{% trans "Save boost" %}</button>
     </div>
   </form>
+
+  {% if boost %}
+    <section class="card" aria-labelledby="boost-tasks-title">
+      <h2 id="boost-tasks-title">{% trans "Tasks for this boost" %}</h2>
+      {% for task in tasks %}
+        <p>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}</small></p>
+      {% empty %}
+        <p class="muted-text">{% trans "No task on this boost yet." %}</p>
+      {% endfor %}
+      <p><a class="button button-secondary button-small" href="{% url 'task_create' %}?boost={{ boost.pk }}&amp;client={{ boost.client_id }}">{% trans "Add task" %}</a></p>
+    </section>
+  {% endif %}
 {% endblock %}

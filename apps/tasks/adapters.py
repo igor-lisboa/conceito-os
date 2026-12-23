@@ -10,6 +10,27 @@ from .models import Task
 
 
 class DjangoTaskDates:
+    def open_task_clients(self, organization_id, content_id):
+        return list(
+            Task.objects.filter(
+                organization_id=organization_id, content_id=content_id,
+                done_at__isnull=True, canceled_at__isnull=True,
+            ).values_list("client_id", flat=True)
+        )
+
+    def cancel_open_for_content(self, organization_id, content_id, *, details, when):
+        """Cancel every open task of a deleted post; the reason keeps the post facts and the client name."""
+        canceled = 0
+        tasks = Task.objects.select_related("client").filter(
+            organization_id=organization_id, content_id=content_id,
+            done_at__isnull=True, canceled_at__isnull=True,
+        )
+        for task in tasks:
+            facts = {**details, "client_name": task.client.name if task.client else ""}
+            task.cancel(reason="post_deleted", details=facts)
+            canceled += 1
+        return canceled
+
     def follow_planned_date(self, organization_id, content_id, *, previous, current):
         old_day = timezone.localdate(previous)
         new_day = timezone.localdate(current)
@@ -18,6 +39,6 @@ class DjangoTaskDates:
         return Task.objects.filter(
             organization_id=organization_id,
             content_id=content_id,
-            done_at__isnull=True,
+            done_at__isnull=True, canceled_at__isnull=True,
             due_date=old_day,
         ).update(due_date=new_day)

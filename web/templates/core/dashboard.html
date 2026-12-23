@@ -19,7 +19,7 @@
     <h2 id="posts-title">{% trans "Today's posts" %}</h2>
     {% for item in posts %}
       <details class="card today-post">
-        <summary>{{ item.display_at|time:"H:i" }} · {{ item.title }} <small class="muted-text">{{ item.client.name }}</small></summary>
+        <summary>{{ item.display_at|time:"H:i" }}{% if viewer_zone_note %} <small class="zone-note">{{ viewer_zone_note }}</small>{% endif %} · {{ item.title }} <small class="muted-text">{{ item.client.name }}</small></summary>
         {% include "components/post_preview.html" %}
         <p><a href="{% url 'content_detail' item.pk %}">{% trans "Open post" %}</a></p>
       </details>
@@ -46,6 +46,23 @@
       <p class="muted">{% trans "No tasks due today." %}</p>
     {% endif %}
     <p><a href="{{ tasks_url }}">{% trans "Overdue" %}: {{ tasks_overdue }}</a></p>
+  </section>
+
+  <section class="dashboard-block" aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title">{% trans "Coming up" %}</h2>
+    {% for day in upcoming %}
+      <h3 class="upcoming-day">{{ day.day|date:"l, j F" }}</h3>
+      <ul class="plain-list">
+        {% for item in day.posts %}
+          <li>{{ item.display_at|time:"H:i" }} · <a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a> <small class="muted-text">{{ item.client.name }}</small></li>
+        {% endfor %}
+        {% for task in day.tasks %}
+          <li>{% trans "Task" %}: {{ task.title }}</li>
+        {% endfor %}
+      </ul>
+    {% empty %}
+      <p class="muted">{% blocktrans with count=upcoming_days %}Nothing planned or due in the next {{ count }} days.{% endblocktrans %}</p>
+    {% endfor %}
   </section>
 
   {% if birthdays %}

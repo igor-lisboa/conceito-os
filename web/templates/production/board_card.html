@@ -3,9 +3,10 @@
   <span class="card board-card">
     <span class="board-card-top">
       <span class="board-channel">{{ item.networks_display }}</span>
-      {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% endif %}
+      {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% if viewer_zone_note %} <small class="zone-note">{{ viewer_zone_note }}</small>{% endif %}{% endif %}
     </span>
     <strong class="board-card-title">{{ item.title }}</strong>
+    {% if item.state == "failed" %}<span class="state-badge board-failure">{% trans "Publishing failed" %}</span> <small class="board-failure-reason">{{ item.failure_reason }}</small>{% endif %}
     <span class="board-card-foot">
       <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
       {% for person in item.assignees.all %}<span class="owner-chip" title="{{ person.email }}" aria-label="{% trans 'Assignee' %}: {{ person.email }}">{{ person.email|first|upper }}</span>{% user_birthday_marker person %}{% endfor %}

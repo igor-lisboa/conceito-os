@@ -32,19 +32,22 @@ class ParseMoneyTests(SimpleTestCase):
 
 
 class ClientFormMasksTests(SimpleTestCase):
-    def test_phone_cnpj_and_cep_are_masked_with_examples(self):
+    def test_phone_and_cnpj_are_masked_with_examples(self):
         form = ClientForm()
-        expected = {"phone": "phone", "cnpj": "cnpj", "cep": "cep"}
+        expected = {"phone": "phone", "cnpj": "cnpj"}
         for field, mask in expected.items():
-            attrs = form.fields[field].widget.attrs
+            widget = form.fields[field].widget
+            # The phone is a country selector and a number: the number input carries the mask.
+            attrs = widget.widgets[1].attrs if hasattr(widget, "widgets") else widget.attrs
             with self.subTest(field=field):
                 self.assertEqual(attrs["data-mask"], mask)
                 self.assertTrue(attrs["placeholder"].startswith("Ex: "))
 
-    def test_cnpj_and_cep_keep_their_stored_length(self):
+    def test_cnpj_keeps_its_stored_length_and_postal_code_is_free_text(self):
         form = ClientForm()
         self.assertEqual(form.fields["cnpj"].max_length, 18)
-        self.assertEqual(form.fields["cep"].max_length, 9)
+        self.assertEqual(form.fields["postal_code"].max_length, 20)
+        self.assertNotIn("data-mask", form.fields["postal_code"].widget.attrs)
 
 
 class MonthlyFeeTests(SimpleTestCase):

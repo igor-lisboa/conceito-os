@@ -132,7 +132,7 @@ class ClientWallTests(TestCase):
 
     def test_tasks_of_another_client_are_not_listed(self):
         self.sign_in_as_ana()
-        response = self.client.get(reverse("task_list"))
+        response = self.client.get(reverse("content_calendar"))
         self.assertNotContains(response, "Tarefa Secreta da Loja")
 
     def test_the_shop_logo_link_is_not_listed_in_the_bakery_library(self):

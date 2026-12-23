@@ -1,9 +1,11 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.utils.dates import MONTHS
 from django.utils.translation import gettext_lazy as _
 
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.phone import PhoneField
 from apps.core.timezones import zone_choices
 
 from .models import Membership, Organization, User
@@ -188,8 +190,23 @@ class MembershipProfileForm(forms.ModelForm):
         choices=[("", _("Not set")), *[(value, label) for value, label in JOB_TITLE_CHOICES]],
     )
     job_title_other = forms.CharField(label=_("Job title (other)"), max_length=80, required=False)
-    birthday_day = forms.IntegerField(label=_("Birthday: day"), min_value=1, max_value=31, required=False)
-    birthday_month = forms.IntegerField(label=_("Birthday: month"), min_value=1, max_value=12, required=False)
+    # Two dropdowns, day then month name: readable and easy to use on a phone (UXC-34). No year is stored (G-24).
+    birthday_day = forms.TypedChoiceField(
+        label=_("Birthday: day"),
+        required=False,
+        coerce=int,
+        empty_value=None,
+        choices=[("", _("Day")), *[(str(day), str(day)) for day in range(1, 32)]],
+        help_text=_("Only the day and the month are stored."),
+    )
+    birthday_month = forms.TypedChoiceField(
+        label=_("Birthday: month"),
+        required=False,
+        coerce=int,
+        empty_value=None,
+        choices=[("", _("Month")), *[(str(number), name) for number, name in MONTHS.items()]],
+    )
+    phone = PhoneField(label=_("Phone"))  # country selector first, then the number (UXC-35)
 
     # Job title and birthday first, as on the form in the design; the model fields follow.
     field_order = [

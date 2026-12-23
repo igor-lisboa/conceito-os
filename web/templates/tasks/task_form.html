@@ -4,10 +4,43 @@
 {% block title %}{% if object %}{% trans "Edit task" %}{% else %}{% trans "New task" %}{% endif %} · MídiaOS{% endblock %}
 
 {% block content %}
+  {% if task.is_canceled %}
+    <section class="card task-canceled-panel" aria-labelledby="canceled-title">
+      <h2 id="canceled-title">{% trans "This task is canceled" %}</h2>
+      <p>{% trans "Reason: the post it belonged to was deleted. These are the facts we had at that time." %}</p>
+      <dl class="cancel-facts">
+        {% for label, value in task.cancel_facts %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+      </dl>
+    </section>
+  {% endif %}
   <div class="page-header form-page-header"><div><h1>{% if object %}{% trans "Edit task" %}{% else %}{% trans "New task" %}{% endif %}</h1></div></div>
-  <form method="post" class="card crud-form">
+  <form method="post" class="card crud-form task-form">
     {% csrf_token %}
-    {{ form.as_p }}
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'task_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save task" %}</button></div>
+    {{ form.non_field_errors }}
+    <fieldset class="task-group">
+      <legend>{% trans "What needs doing" %}</legend>
+      {% include "components/field.html" with field=form.title %}
+      {% include "components/field.html" with field=form.tag %}
+      {% include "components/field.html" with field=form.notes %}
+    </fieldset>
+    <fieldset class="task-group">
+      <legend>{% trans "When" %}</legend>
+      <div class="task-dates">
+        {% include "components/field.html" with field=form.due_date %}
+        {% include "components/field.html" with field=form.deadline %}
+      </div>
+    </fieldset>
+    <fieldset class="task-group">
+      <legend>{% trans "Where it belongs" %}</legend>
+      {% include "components/field.html" with field=form.client %}
+      {% include "components/field.html" with field=form.content %}
+      {% include "components/field.html" with field=form.boost %}
+      {% include "components/field.html" with field=form.xray_item %}
+    </fieldset>
+    <fieldset class="task-group">
+      <legend>{% trans "Who does it" %}</legend>
+      {% include "components/field.html" with field=form.owner %}
+    </fieldset>
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'content_calendar' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save task" %}</button></div>
   </form>
 {% endblock %}

@@ -9,9 +9,9 @@
   <p id="board-status" class="message" role="status" aria-live="polite" hidden></p>
   <p class="muted-text">{% trans "Drag a card to another column, or choose a stage on the card and press Move." %}</p>
 
-  <div class="lead-board" data-error-text="{% trans 'The move did not save. The card is back in its column.' %}">{% for stage, leads in columns %}
+  <div class="lead-board" data-error-text="{% trans 'The move did not save. The card is back in its column.' %}">{% for stage, leads, title in columns %}
     <section class="lead-column" data-stage="{{ stage.value }}" aria-labelledby="column-{{ stage.value }}">
-      <h2 id="column-{{ stage.value }}"><span>{{ stage.label }}</span><small class="column-count">{{ leads|length }}</small></h2>
+      <h2 id="column-{{ stage.value }}"><span>{{ title }}</span><small class="column-count">{{ leads|length }}</small></h2>
       {% for lead in leads %}
         <article class="lead-card" data-move-url="{% url 'lead_stage' lead.pk %}" data-lead-id="{{ lead.pk }}"{% if not lead.is_anonymized %} draggable="true"{% endif %}>
           <div class="lead-card-heading"><span class="entity-avatar">{{ lead.name|first|upper }}</span><strong><a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a></strong></div>

@@ -100,6 +100,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.StaffOnlyAdminMiddleware",  # D-127: /admin/ is a 404 for non-staff
     "apps.accounts.middleware.ActiveMembershipMiddleware",
     "apps.accounts.middleware.OrganizationTimezoneMiddleware",
     "apps.accounts.middleware.MFAEnforcementMiddleware",
@@ -129,6 +130,7 @@ TEMPLATES = [
                 "apps.notifications.context_processors.unread_notifications",
                 "apps.accounts.context_processors.organization_switcher",
                 "apps.accounts.context_processors.birthday_celebration",
+                "apps.accounts.context_processors.viewer_time_zone",
                 "apps.accounts.context_processors.support_whatsapp",
                 "apps.accounts.context_processors.realtime_polling",
                 "apps.core.seo.site_meta",

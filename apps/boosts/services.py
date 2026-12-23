@@ -14,6 +14,7 @@ from django.db import transaction
 from apps.accounts.permissions import Capability, require_capability
 from apps.clients.queries import visible_clients
 from apps.core.audit import record_event
+from apps.core.currency import Currency
 from apps.core.exceptions import DomainError, NotFound
 
 from .models import Boost, BoostMetric, BoostPhase, BoostResult, BoostStatus
@@ -90,6 +91,9 @@ def _clean_values(membership, values, current=None):
         value = clean.get(name)
         if value is not None and value < 0:
             raise DomainError("Enter an amount of 0 or more.")
+    for name in ("budget_currency", "spent_currency"):
+        clean[name] = clean.get(name) or Currency.BRL.value
+        _check_choice(clean[name], Currency.values(), "Choose a currency from the list.")
     clean["theme"] = (clean.get("theme") or "").strip()[:THEME_MAX_LENGTH]
     clean["audience"] = (clean.get("audience") or "").strip()[:AUDIENCE_MAX_LENGTH]
     clean["content_link"] = (clean.get("content_link") or "").strip()

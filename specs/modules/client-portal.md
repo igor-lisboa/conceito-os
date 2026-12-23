@@ -2,8 +2,8 @@
 id: por
 status: partially-implemented
 phase: MVP (approvals, review page, approval link, chats) / P2 (rest)
-version: 1.12
-updated: 2026-12-22
+version: 1.16
+updated: 2026-12-23
 ---
 
 # Client portal
@@ -34,7 +34,7 @@ The portal needs a sign-in with portal access (`apps/portal/views.py`). It lists
 
 ### Review page (SocialMind style)
 
-- **POR-013** The same review page serves signed-in client people and the approval link (POR-018), and works on a 360 px wide screen (POR-007). It MUST show (layout PROPOSAL accepted with D-52; pending Beatriz's confirmation):
+- **POR-013** The same review page serves signed-in client people and the approval link (POR-018), and works on a 360 px wide screen (POR-007). *Changed 2026-12-22 by D-126: Approve and Request adjustment ask for a short confirmation first ("Approve this post?"), and the client gets an undo for a few minutes after the decision. Built 2026-12-23 (UXC-30): the confirmation (`apps/portal/tests/test_decision_confirm.py`). Undo built 2026-12-23 (D-142, D-143): the window is 2 minutes after the client's decision, and only the client's own approval can be undone, and only while no other person has approved the post. A request for changes cannot be undone; it already sends the post back to production and needs a text (D-143). Link visitors get the same undo (confirmed by Igor 2026-12-23, answer 4A, D-150). Tests: `apps/portal/tests/test_undo_approval.py` (4).* It MUST show (layout PROPOSAL accepted with D-52; pending Beatriz's confirmation):
   - a greeting with the **agency's** name (and its logo once the agency can set one, PROPOSAL), never the platform's brand;
   - a counter of posts waiting for approval;
   - two tabs: Waiting (n) and Approved;
@@ -102,6 +102,7 @@ New (not built), route names PROPOSAL:
 
 ## Evidence
 
+- Link cannot decide on another client's post (DLV-084; POR-008, POR-018): `apps/portal/tests/test_review_page.py::test_a_link_cannot_decide_on_another_clients_post` (ID swap through the link refused with 400, state unchanged). Test docstring cites the IDs. Full suite not re-run for this change alone; the 2026-12-23 suite of 1572 was run before it.
 - Portal screens and hidden internal data: `apps/portal/tests/test_views.py` (covers the signed-in portal as built before 2026-12-15; the client-only comment view is built; to change per D-63).
 - Approval links, team side (DLV-040; POR-019, POR-020, POR-022 history, SEC-018, SEC-019, DAT-016, EVT-007): `apps/portal/tests/test_approval_links.py` (19 tests: one active link, regenerate and revoke take effect at once, expired and revoked and archived and unknown tokens refused, expiry follows the client's days and the no-expiry setting, token hashed and encrypted in the table, audit without the token, owner and assigned account manager allowed, creative 403, other client 404, history on the client page). Full suite 1002 OK on SQLite; ruff clean. Not verified: PostgreSQL (not run); a browser check.
 - Link page, invalid state, access log and rate limit (DLV-041; POR-017 log part, POR-021, POR-022, SEC-021, SEC-022): `apps/portal/tests/test_link_access.py` (16 tests: a valid opening is logged with the first forwarded address and the browser, each opening is a row, unknown, revoked, expired and archived links get the same 404 page, the three headers on every response, the limit per address and per link, the token never in the log or the counters, rows cannot change, owner and account manager see the log, creative refused). Full suite 1014 OK on SQLite; ruff clean. Not verified: PostgreSQL (not run); a browser check.

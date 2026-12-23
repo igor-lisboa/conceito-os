@@ -8,6 +8,7 @@ import calendar
 import datetime as dt
 import json
 from collections import defaultdict
+from types import SimpleNamespace
 from urllib.parse import urlencode
 
 from django import forms
@@ -23,11 +24,13 @@ from django.views.generic import TemplateView
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
+from apps.accounts.roles import Role
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.timezones import company_today, company_zone
+from apps.tasks.queries import visible_tasks
 
 from .board import client_approver_choices, drop_targets
 from .board_settings import active_columns, column_label
@@ -79,12 +82,19 @@ def _set_content_status(item):
 
 
 def calendar_legend():
-    """What each calendar icon and colour means, in the person's language. Tasks are not on the calendar (CAL-020)."""
+    """What each calendar icon and colour means, in the person's language: pieces and tasks (CAL-031, D-133)."""
     labels = dict(translated_choices(ContentState))
-    return [
+    pieces = [
         {"icon": icon, "key": key, "label": labels[state.value]}
         for state, (icon, key) in CONTENT_STATUS_ICONS.items()
     ]
+    tasks = [
+        {"icon": "☐", "key": "task-open", "label": gettext("Task open")},
+        {"icon": "✓", "key": "task-done", "label": gettext("Task done")},
+        {"icon": "!", "key": "task-overdue", "label": gettext("Task overdue")},
+        {"icon": "×", "key": "task-canceled", "label": gettext("Task canceled")},
+    ]
+    return pieces + tasks
 
 
 class PlanningFilterForm(forms.Form):
@@ -157,9 +167,10 @@ class PlanningFilterForm(forms.Form):
 
 
 CHIPS_PER_DAY = 3  # PROPOSAL: posts a month cell shows before "+N more" (CAL-014).
-CALENDAR_VIEWS = ("month", "week", "five")
+CALENDAR_VIEWS = ("month", "people", "week", "five", "four")
 FIVE_DAY_RADIUS = 2  # two days before today, today and two days after (CAL-018).
 FIVE_DAY_STEP = 5  # PROPOSAL: previous and next move the five-day window by five days (CAL-018).
+FOUR_DAY_SPAN = 3  # four days: the anchor day and the three days after it (CAL-032, D-133).
 
 
 def _anchor_day(text):
@@ -176,6 +187,8 @@ def _day_range(view, month, anchor):
         return first, first + dt.timedelta(days=6)
     if view == "five":
         return anchor - dt.timedelta(days=FIVE_DAY_RADIUS), anchor + dt.timedelta(days=FIVE_DAY_RADIUS)
+    if view == "four":
+        return anchor, anchor + dt.timedelta(days=FOUR_DAY_SPAN)
     return month, _shift_month(month, 1) - dt.timedelta(days=1)
 
 
@@ -193,6 +206,8 @@ def _place(item, when, zone, *, is_planned, can_move, by_day):
     """Put a piece on its day. The day is the company's; the template shows the time in the viewer's zone (D-89)."""
     local = when.astimezone(zone)
     item.display_at = when
+    item.url = reverse("content_detail", args=[item.pk])
+    item.is_task = False
     item.sort_time = local.time()
     item.is_planned = is_planned
     item.can_move = can_move
@@ -231,6 +246,111 @@ def _calendar_entries(membership, filters, first, last):
     return by_day
 
 
+def _task_chip(task, today):
+    """One task as the calendar shows it: its status (canceled, done, overdue or open) and its edit link."""
+    if task.canceled_at:
+        key, icon, label = "task-canceled", "×", _("Task canceled")
+    elif task.done_at:
+        key, icon, label = "task-done", "✓", _("Task done")
+    elif task.due_date < today:
+        key, icon, label = "task-overdue", "!", _("Task overdue")
+    else:
+        key, icon, label = "task-open", "☐", _("Task open")
+    return SimpleNamespace(
+        pk=task.pk, title=task.title, client=task.client, url=reverse("task_edit", args=[task.pk]),
+        display_at=None, sort_time=dt.time.max, is_planned=False, can_move=False, is_task=True,
+        status_key=key, status_icon=icon, status_label=gettext(label), latest_version=None,
+        tag_key=task.tag or "none",
+    )
+
+
+def _people_rows(membership, filters, today, first, last):
+    """The people × days view (CAL-024, Igor 2026-12-23): one row per team member, one column per day.
+
+    Each cell lists that person's tasks due that day. The row of "no person" collects tasks with nobody on them.
+    Tasks load only once a client is chosen (UXC-39); the person filter then applies.
+    """
+    scope = _task_scope(filters)
+    if scope is None:
+        return []
+    cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
+    tasks = visible_tasks(membership).filter(due_date__gte=first, due_date__lte=last).select_related("client", "owner")
+    tasks = tasks.filter(**scope)
+    members = get_user_model().objects.filter(
+        memberships__in=Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
+    ).distinct().order_by("username")
+    if cleaned.get("assignee"):
+        tasks = tasks.filter(owner=cleaned["assignee"])
+        members = members.filter(pk=cleaned["assignee"].pk)
+    days = [first + dt.timedelta(days=index) for index in range((last - first).days + 1)]
+    chips = defaultdict(list)
+    for task in tasks:
+        chips[(task.owner_id, task.due_date)].append(_task_chip(task, today))
+
+    def row(name, owner_id):
+        return {
+            "name": name,
+            "cells": [{"date": day, "items": chips.get((owner_id, day), []), "is_today": day == today} for day in days],
+        }
+
+    rows = [row(member.get_full_name() or member.username, member.pk) for member in members]
+    if any(owner_id is None for owner_id, _day in chips):
+        rows.append(row(gettext("No person"), None))
+    return rows
+
+
+AGENCY_TASKS = "agency"  # the client filter value for tasks with no client (the agency's own tasks)
+
+
+def _task_scope(filters):
+    """Which tasks the calendar shows: one client's, the agency's own (no client), or None (UXC-39).
+
+    Tasks load only once a client is chosen, or the agency's own tasks are asked for.
+    """
+    if getattr(filters, "agency_tasks", False):
+        return {"client__isnull": True}
+    cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
+    client = cleaned.get("client")
+    return {"client": client} if client else None
+
+
+def _task_entries(membership, filters, today, first, last, by_day):
+    """Tasks due on each day from first to last, added to the same days as the pieces (CAL-031, CAL-035, D-133).
+
+    A task shows its status: open, done, overdue or canceled (its post was deleted). It links to its edit page.
+    Tasks load only after a client is chosen (UXC-39); the person filter then applies.
+    """
+    scope = _task_scope(filters)
+    if scope is None:
+        return by_day
+    cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
+    tasks = visible_tasks(membership).filter(due_date__gte=first, due_date__lte=last).select_related("client")
+    tasks = tasks.filter(**scope)
+    if cleaned.get("assignee"):
+        tasks = tasks.filter(owner=cleaned["assignee"])
+    for task in tasks:
+        by_day[task.due_date].append(_task_chip(task, today))
+    for day_items in by_day.values():
+        day_items.sort(key=lambda item: item.sort_time)
+    return by_day
+
+
+def _undated_tasks(membership, filters):
+    """Tasks with no date (D-133, Igor 2026-12-23): the merged Agenda lists them under the calendar.
+
+    Like the dated tasks, they load only once a client is chosen (UXC-39).
+    """
+    scope = _task_scope(filters)
+    if scope is None:
+        return []
+    cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
+    tasks = visible_tasks(membership).filter(due_date__isnull=True).select_related("client")
+    tasks = tasks.filter(**scope)
+    if cleaned.get("assignee"):
+        tasks = tasks.filter(owner=cleaned["assignee"])
+    return list(tasks)
+
+
 def _cell(day, items, today, in_month=True, limit=CHIPS_PER_DAY):
     return {
         "date": day,
@@ -254,36 +374,51 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
-        query = self.request.GET
+        query = self.request.GET.copy()
+        # Client first: with exactly one client visible, that client is the filter (D-133). It stays in the URL.
+        if "client" not in query:
+            clients = list(visible_clients(membership)[:2])
+            if len(clients) == 1:
+                query["client"] = str(clients[0].pk)
         view = query.get("view") if query.get("view") in CALENDAR_VIEWS else "month"
+        # The agency's own tasks (no client) are a choice of the client filter; the form only knows clients.
+        agency_tasks = query.get("client") == AGENCY_TASKS
+        if agency_tasks:
+            query.pop("client")
         filters = PlanningFilterForm(query or None, membership=membership)
+        filters.agency_tasks = agency_tasks
         today = company_today(membership.organization)
         requested_month = _month_start(query.get("month", ""))
         month = requested_month or today.replace(day=1)
         anchor = _anchor_day(query.get("date", "")) or (requested_month or today)
         first, last = _day_range(view, month, anchor)
         by_day = _calendar_entries(membership, filters, first, last)
+        by_day = _task_entries(membership, filters, today, first, last, by_day)
 
-        if view == "month":
-            previous = {"view": "month", "month": _shift_month(month, -1).strftime("%Y-%m")}
-            following = {"view": "month", "month": _shift_month(month, 1).strftime("%Y-%m")}
-            today_target = {"view": "month", "month": today.strftime("%Y-%m")}
-            hidden = [("view", "month"), ("month", month.strftime("%Y-%m"))]
+        if view in ("month", "people"):
+            previous = {"view": view, "month": _shift_month(month, -1).strftime("%Y-%m")}
+            following = {"view": view, "month": _shift_month(month, 1).strftime("%Y-%m")}
+            today_target = {"view": view, "month": today.strftime("%Y-%m")}
+            hidden = [("view", view), ("month", month.strftime("%Y-%m"))]
         else:
-            step = dt.timedelta(days=7 if view == "week" else FIVE_DAY_STEP)
+            step = dt.timedelta(days={"week": 7, "five": FIVE_DAY_STEP, "four": FOUR_DAY_SPAN + 1}[view])
             previous = {"view": view, "date": (anchor - step).isoformat()}
             following = {"view": view, "date": (anchor + step).isoformat()}
             today_target = {"view": view, "date": today.isoformat()}
             hidden = [("view", view), ("date", anchor.isoformat())]
 
         def switch(target):
-            if target == "month":
-                return {"view": "month", "month": (month if view == "month" else anchor).strftime("%Y-%m")}
+            if target in ("month", "people"):
+                same_month = view in ("month", "people")
+                return {"view": target, "month": (month if same_month else anchor).strftime("%Y-%m")}
             return {"view": target, "date": anchor.isoformat()}
 
         view_options = [
             {"key": key, "label": label, "url": _calendar_url(query, **switch(key)), "current": key == view}
-            for key, label in (("month", _("Month")), ("week", _("Week")), ("five", _("Five days")))
+            for key, label in (
+                ("month", _("Month")), ("people", _("People")), ("week", _("Week")),
+                ("five", _("Five days")), ("four", _("Four days")),
+            )
         ]
         weeks = [
             [_cell(day, by_day.get(day, []), today, in_month=day.month == month.month) for day in week]
@@ -311,9 +446,14 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
                 "legend_content": calendar_legend(),
                 "weeks": weeks,
                 "days": days,
+                "people_rows": _people_rows(membership, filters, today, first, last) if view == "people" else [],
                 "dialog_days": [cell for week in weeks for cell in week if cell["items"]],
-                "agenda": [(day, by_day[day]) for day in sorted(by_day)],
+                "agenda": [(day, by_day[day]) for day in sorted(by_day) if by_day[day]],
                 "weekday_names": [gettext(name) for name in _weekday_names()],
+                "undated_tasks": _undated_tasks(membership, filters),
+                "tasks_need_client": _task_scope(filters) is None,
+                "agency_tasks": filters.agency_tasks,
+                "agency_tasks_url": _calendar_url(query, client=AGENCY_TASKS),
             }
         )
         return context
@@ -367,6 +507,7 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
         actor = actor_for(membership)
+        context["can_create"] = has_capability(membership, Capability.CREATE_CONTENT)
         filters = PlanningFilterForm(self.request.GET or None, membership=membership, show_month=True)
         items = list(filters.apply(
             visible_content(actor).select_related("client").prefetch_related("assignees", "networks")
@@ -415,8 +556,28 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
             for column in columns
         ]
         context["unset_items"] = unset
+        # D-132 / SCR-044: a board with no post (and no filter applied) shows the empty state with a button.
+        context["board_empty"] = not items and not filters.active
         context["move_form_url"] = reverse("content_move", args=["00000000-0000-0000-0000-000000000000"])
         return context
+
+
+class ContentDeleteView(CapabilityRequiredMixin, View):
+    """Delete a post (DAT-007). Its open tasks are canceled, with the facts of the deletion (Igor, 2026-12-23)."""
+
+    required_capability = Capability.EDIT_CONTENT
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        deleted = run_action(
+            request,
+            lambda: build_content_service().delete(actor_for(request.membership), pk),
+            success_message="Post deleted. Its open tasks are canceled.",
+        )
+        if deleted:
+            return redirect("content_list")
+        return redirect("content_detail", pk=pk)
 
 
 class ContentDuplicateView(CapabilityRequiredMixin, View):

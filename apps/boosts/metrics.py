@@ -26,23 +26,38 @@ def cost_per_result(spent, new):
 
 
 def totals(rows):
-    """The totals row for the rows the filters show (BST-007).
+    """The totals row for the rows the filters show (BST-007, D-130).
 
-    Each sum leaves out the rows that lack its value and counts them. The total cost per result uses only the rows
-    where both spent and new results are known (PROPOSAL, BST-007).
-    `rows` are objects with budget, spent and new_results attributes.
+    Each amount keeps its own currency, so budget and spent are sums per currency ({code: sum}), never added across
+    currencies. Each sum leaves out the rows that lack its value and counts them. The cost per result is per spent
+    currency and uses only the rows where both spent and new results are known (PROPOSAL, BST-007).
+    `rows` are objects with budget, budget_currency, spent, spent_currency and new_results attributes.
     """
-    def column(name):
-        values = [getattr(row, name) for row in rows]
-        known = [value for value in values if value is not None]
-        return sum(known, Decimal("0")), len(values) - len(known)
+    def column(amount_name, currency_name):
+        by_currency = {}
+        missing = 0
+        for row in rows:
+            value = getattr(row, amount_name)
+            if value is None:
+                missing += 1
+                continue
+            code = getattr(row, currency_name)
+            by_currency[code] = by_currency.get(code, Decimal("0")) + value
+        return by_currency, missing
 
-    budget, budget_missing = column("budget")
-    spent, spent_missing = column("spent")
-    new, new_missing = column("new_results")
-    both = [row for row in rows if row.spent is not None and row.new_results is not None]
-    both_spent = sum((row.spent for row in both), Decimal("0"))
-    both_new = sum((row.new_results for row in both), 0)
+    budget, budget_missing = column("budget", "budget_currency")
+    spent, spent_missing = column("spent", "spent_currency")
+    new = sum((row.new_results for row in rows if row.new_results is not None), 0)
+    new_missing = sum(1 for row in rows if row.new_results is None)
+    cost = {}
+    for code in {row.spent_currency for row in rows if row.spent is not None and row.new_results is not None}:
+        both = [
+            row for row in rows
+            if row.spent is not None and row.new_results is not None and row.spent_currency == code
+        ]
+        cost[code] = cost_per_result(
+            sum((row.spent for row in both), Decimal("0")), sum((row.new_results for row in both), 0)
+        )
     return {
         "budget": budget,
         "budget_missing": budget_missing,
@@ -50,5 +65,5 @@ def totals(rows):
         "spent_missing": spent_missing,
         "new_results": new,
         "new_results_missing": new_missing,
-        "cost_per_result": cost_per_result(both_spent, both_new),
+        "cost_per_result": cost,
     }

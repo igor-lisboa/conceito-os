@@ -326,10 +326,47 @@ class ContentService:
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.undo_publish(reason=reason))
 
+    def undo_client_approval(self, actor, content_id, *, link_id=None):
+        """The client undoes her own approval within the undo time (D-126). A request for changes cannot be undone."""
+        require_capability(actor, Capability.CLIENT_APPROVE)
+        return self._change(
+            actor, content_id,
+            lambda c: c.undo_client_approval(actor_user_id=actor.user_id, link_id=link_id, now=self.clock()),
+        )
+
     def mark_failed(self, actor, content_id, *, reason):
         """Record a failed publication with its reason. The piece is kept, not deleted (D-85)."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.mark_failed(reason))
+
+    def delete(self, actor, content_id):
+        """Delete a post (DAT-007: kept, hidden). Its open tasks are canceled with the facts of the deletion.
+
+        Who may delete: the people who can edit content (Igor, 2026-12-23) and who can also change every open
+        task of the post, because those tasks are canceled with it. A scheduled or published post is refused
+        until the team undoes that first.
+        """
+        require_capability(actor, Capability.EDIT_CONTENT)
+        content = self._load(actor, content_id)
+        content.check_deletable()
+        # Deleting cancels the open tasks, so the actor must be able to change every one of them (Igor, 2026-12-23).
+        open_clients = self.tasks.open_task_clients(actor.organization_id, content_id) if self.tasks else []
+        if not all(actor.can_change_task(client_id) for client_id in open_clients):
+            raise DomainError(
+                "This post has open tasks you cannot change, so you cannot delete it. "
+                "Ask someone who can change those tasks to delete it."
+            )
+        when = self.clock()
+        facts = content.deletion_facts(deleted_by_user_id=actor.user_id, when=when)
+        with self.transaction():
+            content.mark_deleted(deleted_by_user_id=actor.user_id, when=when)
+            self.repository.mark_deleted(actor.organization_id, content_id, when=when)
+            if self.tasks is not None:
+                self.tasks.cancel_open_for_content(
+                    actor.organization_id, content_id, details=facts, when=when
+                )
+            self._audit(actor, content)
+        return content
 
     # --- internals ---------------------------------------------------------
 

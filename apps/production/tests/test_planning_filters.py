@@ -37,7 +37,8 @@ class PlanningFilterTests(TestCase):
             assignee_ids=[assignee.user_id],
             planned_for=PLANNED_FOR,
             title=title,
-            content_format=ContentFormat.FEED.value,
+            # TikTok allows Reels, not Static (PRO-056).
+            content_format=(ContentFormat.REELS if network is Network.TIKTOK else ContentFormat.FEED).value,
             version=VersionData(caption="x"),
         )
         return ContentItem.objects.get(pk=content_id)

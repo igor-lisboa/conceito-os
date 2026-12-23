@@ -18,9 +18,11 @@ from django.views.generic import DetailView, FormView, ListView
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
+from apps.core.breadcrumbs import crumbs
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.models import AuditEvent
+from apps.tasks.queries import visible_tasks
 
 from .approval_progress import team_progress
 from .board import client_approver_choices, drop_targets
@@ -88,6 +90,8 @@ class ContentListView(CapabilityRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["filter_form"] = self.filter_form
+        # Only people who may create a post see the button (CREATE_CONTENT; the server checks it again).
+        context["can_create"] = has_capability(self.request.membership, Capability.CREATE_CONTENT)
         return context
 
 
@@ -142,6 +146,10 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         latest = self.object.versions.order_by("-number").first()
         context["latest"] = latest
+        context["breadcrumbs"] = crumbs(
+            (_("Content"), reverse("content_list")),
+            (self.object.title, None),
+        )
         context["versions"] = self.object.versions.all()
         context["approvals"] = self.object.approvals.select_related("version", "actor")
         context["version_form"] = ContentVersionForm(
@@ -153,6 +161,8 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
             }
         )
         context["action_form"] = ContentActionForm()
+        # UXC-62: the tasks attached to this post, only those the person can see.
+        context["tasks"] = visible_tasks(self.request.membership).filter(content=self.object).order_by("due_date", "id")
         context["approval_progress"] = client_approval_progress(self.object)
         context["team_progress"] = team_progress(self.object, self.object.state)
         context["can_approve"] = has_capability(actor_for(self.request.membership), Capability.APPROVE_INTERNAL)
@@ -476,6 +486,11 @@ class ContentEditView(CapabilityRequiredMixin, View):
             "client_approved_now": bool(progress and progress["approved"]),
             "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
             "comments_next": _edit_url(content.pk, tab),
+            "breadcrumbs": crumbs(
+                (_("Content"), reverse("content_list")),
+                (content.title, reverse("content_detail", args=[content.pk])),
+                (_("Edit"), None),
+            ),
         }
         if tab == "status":
             # Internal notes only: they are never in the chat the client sees (D-63).

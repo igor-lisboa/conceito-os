@@ -125,7 +125,8 @@ class MembershipProfileTests(TestCase):
             "job_title_other": "",
             "birthday_day": "3",
             "birthday_month": "5",
-            "phone": "+55 21 99999-0000",
+            "phone_0": "55",  # country selector (UXC-35)
+            "phone_1": "21 99999-0000",
             "responsibilities": "Covers social posts",
             "notes": "",
         }
@@ -157,7 +158,7 @@ class MembershipProfileTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_phone_and_birthday_are_optional(self):
-        response = self.post_profile(birthday_day="", birthday_month="", phone="")
+        response = self.post_profile(birthday_day="", birthday_month="", phone_1="")
 
         self.assertEqual(response.status_code, 302)
 
@@ -306,7 +307,7 @@ class OwnerEditsProfileTests(TestCase):
         response = self.client.post(
             url,
             {"job_title_choice": "videomaker", "job_title_other": "", "birthday_day": "9", "birthday_month": "9",
-             "phone": "+55 11 98888-7777", "responsibilities": "Reels", "notes": ""},
+             "phone_0": "55", "phone_1": "11 98888-7777", "responsibilities": "Reels", "notes": ""},
         )
 
         self.assertEqual(response.status_code, 302)

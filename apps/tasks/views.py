@@ -1,4 +1,3 @@
-from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
@@ -9,16 +8,19 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability
 from apps.accounts.roles import Role
+from apps.boosts.models import Boost
+from apps.clients.models import XrayActionItem
 from apps.clients.queries import visible_clients
-from apps.core.timezones import company_today
+from apps.core.actors import actor_for
+from apps.core.breadcrumbs import crumbs
+from apps.production.queries import visible_content
 
-from . import agenda
 from .models import Task, TaskTag
 from .notify import notify_task_assigned
 from .queries import visible_tasks
@@ -29,19 +31,42 @@ User = get_user_model()
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["title", "client", "owner", "due_date", "tag", "notes"]
+        fields = ["title", "client", "owner", "due_date", "deadline", "content", "boost", "xray_item", "tag", "notes"]
         labels = {
             "title": _("Task"),
             "client": _("Client"),
             "owner": _("Person"),
-            "due_date": _("Date"),
+            "due_date": _("Expected date"),
+            "deadline": _("Deadline"),
+            "content": _("Post"),
+            "boost": _("Boost"),
+            "xray_item": _("X-ray action"),
             "tag": _("Tag"),
             "notes": _("Notes"),
         }
-        widgets = {"due_date": forms.DateInput(attrs={"type": "date"}), "notes": forms.Textarea(attrs={"rows": 3})}
+        help_texts = {
+            "due_date": _("The day the work is planned to be done."),
+            "deadline": _("Optional. The last day it can be done. It cannot be before the expected date."),
+        }
+        widgets = {
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+            "deadline": forms.DateInput(attrs={"type": "date"}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
 
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
+        # The boost and the X-ray action must belong to the client the person can see (D-134, UXC-58, UXC-45).
+        clients = visible_clients(membership)
+        self.fields["boost"].required = False
+        self.fields["boost"].queryset = Boost.objects.filter(organization=membership.organization, client__in=clients)
+        self.fields["xray_item"].required = False
+        self.fields["xray_item"].queryset = XrayActionItem.objects.filter(
+            organization=membership.organization, xray__client__in=clients
+        )
+        self.fields["deadline"].required = False
+        self.fields["content"].required = False
+        self.fields["content"].queryset = visible_content(actor_for(membership))
         # A task needs a date (CAL-021); a task without one is only an old task (CAL-028).
         self.fields["due_date"].required = True
         self.fields["client"].required = False
@@ -53,93 +78,46 @@ class TaskForm(forms.ModelForm):
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["owner"].queryset = User.objects.filter(memberships__in=internal).distinct()
 
+    def clean(self):
+        cleaned = super().clean()
+        expected, deadline = cleaned.get("due_date"), cleaned.get("deadline")
+        if expected and deadline and deadline < expected:
+            self.add_error("deadline", _("The deadline cannot be before the expected date."))
+        client = cleaned.get("client")
+        linked = {
+            "content": lambda c: c.client_id,
+            "boost": lambda b: b.client_id,
+            "xray_item": lambda x: x.xray.client_id,
+        }
+        for field, client_of in linked.items():
+            item = cleaned.get(field)
+            if item and (client is None or client_of(item) != client.pk):
+                self.add_error(field, _("This must belong to the client of the task."))
+        return cleaned
 
-class TaskListView(CapabilityRequiredMixin, ListView):
-    """The team agenda (CAL-024 to CAL-030): people by days, or a month, filtered by person and client."""
+
+class TaskListView(CapabilityRequiredMixin, View):
+    """The old Agenda page (D-133, Igor 2026-12-23): the Agenda is the calendar now, so this sends people there.
+
+    The links that used `mine=1` keep working: it becomes the person filter with the signed-in person.
+    """
 
     required_capability = Capability.ACCESS_INTERNAL
-    template_name = "tasks/task_list.html"
-    context_object_name = "tasks"
 
-    def get_queryset(self):
-        membership = self.request.membership
-        data = self.request.GET.copy()
-        if data.get("mine"):
-            data["owner"] = str(self.request.user.pk)
-        self.filters = agenda.AgendaFilterForm(data or None, membership=membership)
-        queryset = agenda.apply_filters(
-            visible_tasks(membership).select_related("client", "owner"), self.filters
-        )
-        return queryset
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        query = self.request.GET
-        membership = self.request.membership
-        today = company_today(membership.organization)
-        view = query.get("view") if query.get("view") in agenda.VIEWS else "people"
-        first = agenda.month_start(query.get("month", "")) or today.replace(day=1)
-        days = agenda.month_days(first)
-        tasks = list(context["tasks"])
-        in_month = [task for task in tasks if task.due_date and days[0] <= task.due_date <= days[-1]]
-        by_day = {}
-        for task in in_month:
-            by_day.setdefault(task.due_date, []).append(task)
-        for day_tasks in by_day.values():
-            day_tasks.sort(key=lambda task: (task.is_done, task.id))
-
-        chosen = self.filters.chosen_owner()
-        mine = bool(query.get("mine"))
-        previous = agenda.shift_month(first, -1).strftime("%Y-%m")
-        following = agenda.shift_month(first, 1).strftime("%Y-%m")
-        hidden = [("view", view), ("month", first.strftime("%Y-%m"))]
-        context.update(
-            {
-                "mine": mine,
-                "filters": self.filters,
-                "view": view,
-                "view_options": [
-                    {"key": key, "label": label, "url": self.url(view=key, month=first.strftime("%Y-%m")),
-                     "current": key == view}
-                    for key, label in (("people", _("By person")), ("month", _("Month")))
-                ],
-                "month": first,
-                "days": [{"date": day, "tasks": by_day.get(day, []), "is_today": day == today} for day in days],
-                "rows": agenda.people_rows(agenda.internal_people(membership), in_month, days, chosen),
-                "weeks": [
-                    [{"date": day, "tasks": by_day.get(day, []), "in_month": day.month == first.month,
-                      "is_today": day == today} for day in week]
-                    for week in agenda.month_weeks(first)
-                ],
-                "undated": [task for task in tasks if task.due_date is None],
-                "month_count": len(in_month),
-                "today_date": today,
-                "weekday_names": [gettext(name) for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]],
-                "tag_legend": agenda.tag_legend(),
-                "previous_url": self.url(month=previous),
-                "next_url": self.url(month=following),
-                "today_url": self.url(month=today.strftime("%Y-%m")),
-                "clear_url": "?" + urlencode(hidden),
-                "hidden_params": hidden,
-                "next_path": self.request.get_full_path(),
-            }
-        )
-        return context
-
-    def url(self, **changes):
-        """The agenda URL with the current filters kept (CAL-026); the view and month come from changes."""
-        query = self.request.GET.copy()
-        query.pop("mine", None)
-        for name, value in changes.items():
-            query[name] = value
-        return "?" + query.urlencode()
+    def get(self, request):
+        params = request.GET.copy()
+        if params.pop("mine", None) == ["1"] or params.get("mine") == "1":
+            params.pop("mine", None)
+            params["assignee"] = str(request.user.pk)
+        target = reverse("content_calendar")
+        return redirect(f"{target}?{params.urlencode()}" if params else target)
 
 
 class TaskCreateView(CapabilityRequiredMixin, CreateView):
     required_capability = Capability.EDIT_CONTENT
     template_name = "tasks/task_form.html"
     form_class = TaskForm
-    success_url = reverse_lazy("task_list")
+    success_url = reverse_lazy("content_calendar")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -147,8 +125,13 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
         return kwargs
 
     def get_initial(self):
-        # The person defaults to whoever creates the task (CAL-022).
-        return {**super().get_initial(), "owner": self.request.user}
+        # The person defaults to whoever creates the task (CAL-022). A link from a post, an X-ray action
+        # or a boost prefills its client and link (UXC-45, UXC-58, UXC-62); the form checks them again.
+        initial = {**super().get_initial(), "owner": self.request.user}
+        for name in ("client", "content", "boost", "xray_item"):
+            if self.request.GET.get(name):
+                initial[name] = self.request.GET[name]
+        return initial
 
     def form_valid(self, form):
         form.instance.organization = self.request.membership.organization
@@ -160,12 +143,17 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
 
 
 class TaskUpdateView(CapabilityRequiredMixin, UpdateView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Agenda"), reverse("content_calendar")), (self.object.title, None))
+        return context
+
     """Edit a task (CAL-021). Only tasks the person can see; another organization's task is 404."""
 
     required_capability = Capability.EDIT_CONTENT
     template_name = "tasks/task_form.html"
     form_class = TaskForm
-    success_url = reverse_lazy("task_list")
+    success_url = reverse_lazy("content_calendar")
 
     def get_queryset(self):
         return visible_tasks(self.request.membership)
@@ -188,10 +176,13 @@ class TaskToggleView(CapabilityRequiredMixin, View):
 
     def post(self, request, pk):
         task = get_object_or_404(visible_tasks(request.membership), pk=pk)
-        task.mark_done(done=not task.is_done)
+        if task.is_canceled:
+            messages.error(request, gettext("A canceled task cannot be changed."))
+        else:
+            task.mark_done(done=not task.is_done)
         next_url = request.POST.get("next", "")
         if next_url and url_has_allowed_host_and_scheme(
             next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
         ):
             return redirect(next_url)
-        return redirect(reverse("task_list"))
+        return redirect(reverse("content_calendar"))

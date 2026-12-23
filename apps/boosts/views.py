@@ -14,10 +14,12 @@ from django.views.generic import FormView, TemplateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
+from apps.core.breadcrumbs import crumbs
+from apps.core.currency import format_money
 from apps.core.exceptions import NotFound
 from apps.core.http import run_action
 from apps.core.timezones import company_today
-from apps.finance.money import format_brl
+from apps.tasks.queries import visible_tasks
 
 from . import services
 from .forms import BoostForm
@@ -43,8 +45,13 @@ def _shift(year, month, delta):
     return index // 12, index % 12 + 1
 
 
-def _money_or_nd(amount):
-    return "N/D" if amount is None else format_brl(amount)
+def _money_or_nd(amount, code):
+    return "N/D" if amount is None else format_money(amount, code)
+
+
+def _money_lines(by_currency):
+    """One line per currency, never added together (D-130). N/D when there is no value."""
+    return [format_money(value, code) for code, value in sorted(by_currency.items())] or ["N/D"]
 
 
 def _count_or_nd(value):
@@ -78,10 +85,10 @@ class BoostListView(_BoostMixin, TemplateView):
                 "date": boost.date,
                 "client": boost.client.name,
                 "metric": boost.get_metric_display(),
-                "budget": _money_or_nd(boost.budget),
-                "spent": _money_or_nd(boost.spent),
+                "budget": _money_or_nd(boost.budget, boost.budget_currency),
+                "spent": _money_or_nd(boost.spent, boost.spent_currency),
                 "new_results": _count_or_nd(boost.new_results),
-                "cost_per_result": _money_or_nd(boost.cost_per_result),
+                "cost_per_result": _money_or_nd(boost.cost_per_result, boost.spent_currency),
                 "status": boost.get_status_display(),
                 "phase": boost.get_phase_display() if boost.phase else "—",
                 "result": boost.get_result_display() if boost.result else "—",
@@ -100,13 +107,13 @@ class BoostListView(_BoostMixin, TemplateView):
             "clients": services.boost_clients(membership),
             "rows": rows,
             "totals": {
-                "budget": format_brl(figures["budget"]),
+                "budget": _money_lines(figures["budget"]),
                 "budget_missing": figures["budget_missing"],
-                "spent": format_brl(figures["spent"]),
+                "spent": _money_lines(figures["spent"]),
                 "spent_missing": figures["spent_missing"],
                 "new_results": str(figures["new_results"]),
                 "new_results_missing": figures["new_results_missing"],
-                "cost_per_result": _money_or_nd(figures["cost_per_result"]),
+                "cost_per_result": _money_lines(figures["cost_per_result"]),
             },
         })
         return context
@@ -142,10 +149,12 @@ class _BoostFormView(_BoostMixin, FormView):
             "audience": data.get("audience"),
             "metric": data["metric"],
             "budget": data.get("budget"),
+            "budget_currency": data.get("budget_currency"),
             "duration_days": data.get("duration_days"),
             "before": data.get("before"),
             "after": data.get("after"),
             "spent": data.get("spent"),
+            "spent_currency": data.get("spent_currency"),
             "status": data.get("status"),
             "phase": data.get("phase"),
             "result": data.get("result"),
@@ -179,6 +188,14 @@ class BoostUpdateView(_BoostFormView):
         self._load()
         return super().post(request, *args, **kwargs)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # UXC-58: the tasks attached to this boost, so the owner can follow what is happening.
+        context["boost"] = self.current
+        context["breadcrumbs"] = crumbs((_("Boosts"), reverse("boosts_list")), (_("Edit"), None))
+        context["tasks"] = visible_tasks(self.request.membership).filter(boost=self.current).order_by("due_date", "id")
+        return context
+
     def get_initial(self):
         boost = self.current
         return {
@@ -193,6 +210,8 @@ class BoostUpdateView(_BoostFormView):
             "before": boost.before,
             "after": boost.after,
             "spent": "" if boost.spent is None else str(boost.spent).replace(".", ","),
+            "spent_currency": boost.spent_currency,
+            "budget_currency": boost.budget_currency,
             "status": boost.status,
             "phase": boost.phase,
             "result": boost.result,

@@ -21,26 +21,43 @@ class TaskTests(TestCase):
         self.clinic_task = Task.objects.create(organization=self.agency, client=self.clinic, title="Enviar contrato")
         self.agency_task = Task.objects.create(organization=self.agency, title="Revisar preços")
 
-    def titles_for(self, user):
+    def titles_for(self, user, scope):
+        """Undated tasks shown for one scope: a client's pk, or "agency" for the agency's own tasks (UXC-39)."""
         self.client.force_login(user)
-        return {task.title for task in self.client.get(reverse("task_list")).context["tasks"]}
+        query = {"client": str(scope)}
+        return {task.title for task in self.client.get(reverse("content_calendar"), query).context["undated_tasks"]}
 
     def test_owner_sees_every_task_of_the_organization(self):
-        self.assertEqual(self.titles_for(self.owner.user), {"Cobrar fotos", "Enviar contrato", "Revisar preços"})
+        seen = self.titles_for(self.owner.user, self.bakery.pk) | self.titles_for(self.owner.user, self.clinic.pk)
+        seen |= self.titles_for(self.owner.user, "agency")
+        self.assertEqual(seen, {"Cobrar fotos", "Enviar contrato", "Revisar preços"})
 
     def test_manager_sees_their_brands_and_the_agency_tasks(self):
-        self.assertEqual(self.titles_for(self.manager.user), {"Cobrar fotos", "Revisar preços"})
+        self.assertEqual(self.titles_for(self.manager.user, self.bakery.pk), {"Cobrar fotos"})
+        self.assertEqual(self.titles_for(self.manager.user, "agency"), {"Revisar preços"})
+
+    def test_a_client_the_manager_cannot_see_shows_no_tasks(self):
+        self.assertEqual(self.titles_for(self.manager.user, self.clinic.pk), set())
 
     def test_creative_without_access_sees_no_brand_tasks(self):
         creative = make_membership(self.agency, Role.CREATIVE)
-        self.assertEqual(self.titles_for(creative.user), set())
+        self.assertEqual(self.titles_for(creative.user, self.bakery.pk), set())
+
+    def test_no_client_chosen_loads_no_tasks_and_says_so(self):
+        self.client.force_login(self.owner.user)
+        response = self.client.get(reverse("content_calendar"), {"client": ""})
+
+        self.assertEqual(response.context["undated_tasks"], [])
+        self.assertTrue(response.context["tasks_need_client"])
+        self.assertContains(response, "Choose a client to see its tasks.")
+        self.assertContains(response, "client=agency")
 
     def test_mine_filter_shows_only_tasks_owned_by_me(self):
         self.bakery_task.owner = self.manager.user
         self.bakery_task.save()
         self.client.force_login(self.manager.user)
-        tasks = self.client.get(reverse("task_list"), {"mine": "1"}).context["tasks"]
-        self.assertEqual([task.title for task in tasks], ["Cobrar fotos"])
+        response = self.client.get(reverse("content_calendar"), {"assignee": self.manager.user.pk})
+        self.assertEqual([task.title for task in response.context["undated_tasks"]], ["Cobrar fotos"])
 
     def test_creating_a_task_for_a_brand_in_scope(self):
         self.client.force_login(self.manager.user)

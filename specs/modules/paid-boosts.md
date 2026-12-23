@@ -2,8 +2,8 @@
 id: bst
 status: draft
 phase: MVP
-version: 1.2
-updated: 2026-12-22
+version: 1.3
+updated: 2026-12-23
 ---
 
 # Paid boosts
@@ -20,11 +20,11 @@ The owner, and account managers for the clients they can see, view and edit the 
 
 - **BST-001** *Built 2026-12-22 (DLV-076): `/boosts/` in `apps/boosts`.* The system MUST offer one ledger page of paid boosts, typed by hand. Nothing is read from, sent to or bought on an ad platform (D-79).
 - **BST-002** A boost has: date, client, theme, content link, audience, metric, budget, duration in days, before, after, total spent, status, phase and result (D-79). Date, client and metric are required; the rest may be filled in later (PROPOSAL). The client is required even though SocialMind allows "Sem cliente", because access depends on the client (G-37).
-- **BST-003** Budget and total spent are amounts in reais, typed and shown in pt-BR format (R$ 1.234,56) and stored as in [FIN-009](agency-finance.md). Before, after and duration are whole numbers, zero or more.
+- **BST-003** Budget and total spent are amounts, typed and shown in pt-BR format (R$ 1.234,56) and stored as in [FIN-009](agency-finance.md). *Changed 2026-12-23 by D-130 (UXC-57): each amount keeps its own currency (`budget_currency`, `spent_currency`, reais by default). There is no conversion. The eight currencies are a PROPOSAL in `apps/core/currency.py`, for Igor to confirm. Built for boosts 2026-12-23; the finance module is not yet (TD-53).* Before, after and duration are whole numbers, zero or more.
 - **BST-004** *Built 2026-12-22 (DLV-076): `apps/boosts/metrics.py`.* New results MUST be computed as after − before. When before or after is empty, new results show **N/D**.
 - **BST-005** *Built 2026-12-22 (DLV-076).* Cost per result MUST be computed as total spent ÷ new results. It shows **N/D** when new results is N/D or not above zero, or when total spent is empty (G-25). It is never stored as typed.
 - **BST-006** The ledger MUST filter by month and by client (D-79). PROPOSAL: the month filter uses the boost's date, and defaults to the current month.
-- **BST-007** *Built 2026-12-22 (DLV-076): totals row with the left-out counts per column.* A totals row MUST sum, for the rows shown by the filters: budget, total spent and new results. Rows with N/D are left out of the sum they lack, and the row says how many were left out. PROPOSAL: the total cost per result is total spent ÷ total new results, using only rows where both are known; N/D when that is not above zero.
+- **BST-007** *Built 2026-12-22 (DLV-076): totals row with the left-out counts per column.* *Changed 2026-12-23 by D-130: budget and total spent are sums per currency, one line each, never added across currencies; the cost per result is per spent currency.* A totals row MUST sum, for the rows shown by the filters: budget, total spent and new results. Rows with N/D are left out of the sum they lack, and the row says how many were left out. PROPOSAL: the total cost per result is total spent ÷ total new results, using only rows where both are known; N/D when that is not above zero.
 - **BST-008** Metric, status, phase and result use fixed option lists (D-83, Beatriz's lists from the SocialMind screenshots, 2026-12-15). Labels are in English in the code and translated to pt-BR (the pt-BR words are the source):
   - Metric (required): Followers (Seguidores), Messages (Mensagens), Clicks (Cliques).
   - Status (required; a new boost starts in Analysis): Analysis (Análise), Active (Ativo), Finished (Finalizado).

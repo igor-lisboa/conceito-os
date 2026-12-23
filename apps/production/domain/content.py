@@ -10,6 +10,7 @@ DDD terms used here:
 No database, no Django, no clock: the caller passes in `now` when time matters.
 """
 
+import datetime as dt
 from dataclasses import dataclass, field, replace
 
 from apps.core.enums import LabeledEnum
@@ -33,6 +34,9 @@ class Network(LabeledEnum):
     TIKTOK = ("tiktok", "TikTok")
     YOUTUBE = ("youtube", "YouTube")
     LINKEDIN = ("linkedin", "LinkedIn")
+    WHATSAPP = ("whatsapp", "WhatsApp")
+    TELEGRAM = ("telegram", "Telegram")
+    TWITTER = ("twitter", "Twitter (X)")
 
 
 class ContentFormat(LabeledEnum):
@@ -47,6 +51,54 @@ class ContentFormat(LabeledEnum):
     STORY = ("story", "Story")
     SCRIPT = ("script", "Script")
     ARTICLE = ("article", "Article")
+
+
+# PRO-056: the formats each network allows (D-135, confirmed by Igor on 2026-12-22). Keep in step with the spec table.
+ALLOWED_FORMATS = {
+    Network.INSTAGRAM: {ContentFormat.FEED, ContentFormat.CAROUSEL, ContentFormat.REELS,
+                        ContentFormat.REELS_TEST, ContentFormat.STORY},
+    Network.FACEBOOK: {ContentFormat.FEED, ContentFormat.CAROUSEL, ContentFormat.REELS, ContentFormat.STORY},
+    Network.TIKTOK: {ContentFormat.REELS, ContentFormat.REELS_TEST, ContentFormat.LOFI, ContentFormat.SCRIPT},
+    Network.YOUTUBE: {ContentFormat.SHORTS, ContentFormat.SCRIPT},
+    Network.LINKEDIN: {ContentFormat.FEED, ContentFormat.CAROUSEL, ContentFormat.ARTICLE},
+    Network.WHATSAPP: {ContentFormat.FEED, ContentFormat.STORY},
+    Network.TELEGRAM: {ContentFormat.FEED, ContentFormat.STORY},
+    Network.TWITTER: {ContentFormat.FEED},
+}
+
+
+# D-126 (Igor, 2026-12-23: option 2 minutes): a client can undo her own approval for this long after it.
+# Only an approval can be undone, never a request for changes, and only while no one else approved the version.
+UNDO_WINDOW = dt.timedelta(minutes=2)
+UNDO_COMMENT = "Undone by the client within the undo time."
+
+
+def last_client_decision(approvals, version_number):
+    """The last decision of the client on this version (approve, request changes or removal), or None."""
+    decisions = [
+        approval for approval in approvals
+        if approval.stage == ApprovalStage.CLIENT and approval.version_number == version_number
+    ]
+    return decisions[-1] if decisions else None
+
+
+def is_own_approval(approval, *, actor_user_id, link_id):
+    """True when the approval was given by this person (signed in) or through this approval link."""
+    if link_id is not None:
+        evidence = approval.evidence or {}
+        return approval.method == "link" and evidence.get("approval_link_id") == link_id
+    return actor_user_id is not None and approval.actor_user_id == actor_user_id
+
+
+def check_network_formats(networks, content_format):
+    """Refuse a format that a chosen network does not allow (PRO-056). Names the networks that refuse it."""
+    refused = [network for network in networks if content_format not in ALLOWED_FORMATS[network]]
+    if refused:
+        raise DomainError(
+            "The format {format} is not allowed on {networks}. Choose another format, or remove those networks.",
+            format=content_format.label,
+            networks=", ".join(network.label for network in refused),
+        )
 
 
 class ApprovalStage(LabeledEnum):
@@ -107,6 +159,8 @@ class Approval:
     recorded_by_user_id: object = None  # the team member, for a manual approval
     # Who decided through an approval link (POR-017): typed name, address, browser and the link. None otherwise.
     evidence: object = None
+    # When it was recorded (set by the repository). Used only for the undo rule (D-126).
+    decided_at: object = None
 
 
 # How many client approvals a version needs (PRO-007, CLI-010). "any": one person of the client
@@ -250,6 +304,7 @@ class Content:
         fields["networks"] = _normalized_networks(fields["networks"])
         fields["assignee_ids"] = _unique_ids(fields["assignee_ids"])
         content = cls(**fields)
+        check_network_formats(content.networks, ContentFormat(content.content_format))
         first_version = _with_what_the_client_sees(first_version, content)
         content.versions.append(Version(number=1, data=first_version, created_by_user_id=created_by_user_id))
         content._emit("content.created", {"title": content.title, "client_id": str(content.client_id)})
@@ -288,6 +343,9 @@ class Content:
 
         new_state = state_after_edit(self.state)
         data = _with_what_the_client_sees(data, self)
+        check_network_formats(
+            [Network(network) for network in data.networks], ContentFormat(data.content_format)
+        )
         self.title = data.title
         self.content_format = ContentFormat(data.content_format)
         self.networks = [Network(network) for network in data.networks]
@@ -653,6 +711,57 @@ class Content:
             published_url=url.strip(),
             publish_method=method,
         )
+
+    def undo_client_approval(self, *, actor_user_id, link_id=None, now):
+        """Undo this person's own approval of the current version, inside UNDO_WINDOW (D-126)."""
+        if self.state not in (ContentState.CLIENT_REVIEW, ContentState.APPROVED):
+            raise DomainError("There is no approval of this post to undo.")
+        number = self.latest_version.number
+        mine = last_client_decision(self.approvals, number)
+        if (mine is None or mine.decision != ApprovalDecision.APPROVED
+                or not is_own_approval(mine, actor_user_id=actor_user_id, link_id=link_id)):
+            raise DomainError("You can only undo your own approval of this post.")
+        if mine.decided_at is None or now - mine.decided_at > UNDO_WINDOW:
+            raise DomainError("The time to undo this approval has passed. Ask the team to change the post.")
+        if len(self.client_approvers()) > 1:
+            raise DomainError("Other people already approved this post. Ask the team to change it.")
+        self.approvals.append(Approval(
+            version_number=number,
+            stage=ApprovalStage.CLIENT,
+            decision=ApprovalDecision.APPROVAL_REMOVED,
+            comment=UNDO_COMMENT,
+            actor_user_id=actor_user_id,
+            method=mine.method,
+            evidence=mine.evidence,
+        ))
+        self._emit("content.client_approval_undone", {"version": number})
+        if self.state == ContentState.APPROVED:
+            self._change_state(ContentState.CLIENT_REVIEW, comment=UNDO_COMMENT, via=mine.method)
+
+    def check_deletable(self):
+        """A scheduled or published piece cannot be deleted; the team undoes that first (PRO-016, PRO-025)."""
+        if self.state == ContentState.SCHEDULED:
+            raise DomainError("A scheduled post cannot be deleted. Unschedule it first.")
+        if self.state == ContentState.PUBLISHED:
+            raise DomainError("A published post cannot be deleted. Undo the publication first.")
+
+    def deletion_facts(self, *, deleted_by_user_id, when):
+        """The facts kept with the canceled tasks, so the reason shows what we knew (Igor, 2026-12-23)."""
+        return {
+            "post_title": self.title,
+            "client_id": str(self.client_id),
+            "networks": [getattr(network, "value", network) for network in self.networks],
+            "content_format": getattr(self.content_format, "value", self.content_format),
+            "planned_for": self.planned_for.isoformat() if self.planned_for else "",
+            "state": getattr(self.state, "value", self.state),
+            "versions": len(self.versions),
+            "approvals": len(self.approvals),
+            "deleted_by_user_id": str(deleted_by_user_id) if deleted_by_user_id is not None else None,
+            "deleted_at": when.isoformat(),
+        }
+
+    def mark_deleted(self, *, deleted_by_user_id, when):
+        self._emit("content.deleted", {"by": str(deleted_by_user_id), "at": when.isoformat()})
 
     def mark_failed(self, reason):
         """A failure stays visible as failed. It is never recorded as published."""

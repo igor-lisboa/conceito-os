@@ -8,9 +8,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic import FormView, ListView, TemplateView, UpdateView
@@ -18,6 +19,7 @@ from django.views.i18n import set_language
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
+from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
 from apps.core.http import client_address, run_action
 
@@ -42,6 +44,12 @@ from .forms import (
 from .middleware import ACTIVE_MEMBERSHIP_SESSION_KEY
 from .models import EMAIL_LANGUAGE_CHOICES, Membership, Organization, User
 from .roles import Role
+
+
+def member_crumbs(membership, current):
+    """The trail of a team member's page: Team, then the person, then the page (SCR-001)."""
+    name = membership.user.get_full_name() or membership.user.username
+    return crumbs((_("Team"), reverse("team_list")), (name, None), (current, None))
 
 
 class ThrottledLoginView(auth_views.LoginView):
@@ -74,6 +82,26 @@ def _client_address(request):
     return client_address(request)
 
 
+# D-125: when the activation email cannot be sent, the owner gets the link once, on the team page.
+FALLBACK_LINK_SESSION_KEY = "team_activation_fallback"
+
+
+def _deliver_invitation(request, target):
+    """Send the activation email now. On failure, tell the owner and keep the link for one display only."""
+    if team.send_invitation(request.membership, target):
+        messages.success(request, gettext("Activation email sent."))
+        return True
+    messages.error(
+        request,
+        gettext("The email could not be sent. Copy the activation link below and send it to the person yourself."),
+    )
+    request.session[FALLBACK_LINK_SESSION_KEY] = {
+        "email": target.user.email,
+        "link": activation.activation_link(target.user),
+    }
+    return False
+
+
 class TeamListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.MANAGE_TEAM
     template_name = "accounts/team_list.html"
@@ -88,7 +116,10 @@ class TeamListView(CapabilityRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # People whose access was removed (soft deleted): listed so an owner can anonymize them (DAT-011).
+        # Popped, so the link is shown once and is not kept after this page.
+        context["activation_fallback"] = self.request.session.pop(FALLBACK_LINK_SESSION_KEY, None)
+        # People whose access was removed (soft deleted): listed so an owner can restore or
+        # anonymize them (D-124, DAT-011).
         removed = (
             Membership.all_objects.filter(
                 organization=self.request.membership.organization, deleted_at__isnull=False
@@ -115,18 +146,23 @@ class TeamInviteView(CapabilityRequiredMixin, FormView):
 
     def form_valid(self, form):
         data = form.cleaned_data
+        invited = {}
         created = run_action(
             self.request,
-            lambda: team.invite_member(
-                self.request.membership,
-                email=data["email"],
-                role=data["role"],
-                client_ids=[client.pk for client in data["clients"]],
-                crm_access=data["crm_access"],
+            lambda: invited.update(
+                membership=team.invite_member(
+                    self.request.membership,
+                    email=data["email"],
+                    role=data["role"],
+                    client_ids=[client.pk for client in data["clients"]],
+                    crm_access=data["crm_access"],
+                )
             ),
-            success_message="Invitation sent.",
         )
-        return super().form_valid(form) if created else self.form_invalid(form)
+        if not created:
+            return self.form_invalid(form)
+        _deliver_invitation(self.request, invited["membership"])
+        return super().form_valid(form)
 
 
 class TeamMemberEditView(CapabilityRequiredMixin, FormView):
@@ -158,7 +194,8 @@ class TeamMemberEditView(CapabilityRequiredMixin, FormView):
         return kwargs
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(target=self.target, **kwargs)
+        crumb = member_crumbs(self.target, _("Edit"))
+        return super().get_context_data(target=self.target, breadcrumbs=crumb, **kwargs)
 
     def form_valid(self, form):
         data = form.cleaned_data
@@ -208,7 +245,8 @@ class TeamMemberProfileView(CapabilityRequiredMixin, FormView):
         return kwargs
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(target=self.target, **kwargs)
+        crumb = member_crumbs(self.target, _("Profile"))
+        return super().get_context_data(target=self.target, breadcrumbs=crumb, **kwargs)
 
     def form_valid(self, form):
         form.save()
@@ -228,7 +266,7 @@ class TeamResendActivationView(CapabilityRequiredMixin, View):
         except DomainError as error:
             messages.error(request, gettext(str(error)))
         else:
-            messages.success(request, gettext("Activation email sent."))
+            _deliver_invitation(request, target)
         return redirect("team_list")
 
 
@@ -273,6 +311,23 @@ class TeamRemoveView(CapabilityRequiredMixin, View):
             request,
             lambda: team.remove_member(request.membership, target),
             success_message="Access removed.",
+        )
+        return redirect("team_list")
+
+
+class TeamRestoreView(CapabilityRequiredMixin, View):
+    """Owner action: give a removed person their access back (D-124)."""
+
+    required_capability = Capability.MANAGE_TEAM
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        # Removed people are soft deleted, so the lookup must include them.
+        target = get_object_or_404(Membership.all_objects, pk=pk, organization=request.membership.organization)
+        run_action(
+            request,
+            lambda: team.restore_member(request.membership, target),
+            success_message="Access restored.",
         )
         return redirect("team_list")
 

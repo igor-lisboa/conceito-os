@@ -3,11 +3,13 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
+from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
 from apps.core.http import run_action, translated_message
 
@@ -31,8 +33,10 @@ class LeadBoardView(CapabilityRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         leads = list(context["leads"])
+        # The stage names are English in the domain; the web edge translates them (gettext) for the page.
         context["columns"] = [
-            (stage, [lead for lead in leads if lead.stage == stage.value]) for stage in LeadStage
+            (stage, [lead for lead in leads if lead.stage == stage.value], gettext(stage.label))
+            for stage in LeadStage
         ]
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
@@ -71,6 +75,7 @@ class LeadDetailView(CapabilityRequiredMixin, DetailView):
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
         context["moves"] = self.object.moves.select_related("moved_by")
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        context["breadcrumbs"] = crumbs((_("CRM"), reverse("lead_board")), (self.object.name, None))
         return context
 
 
@@ -108,6 +113,15 @@ class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
         kwargs = super().get_form_kwargs()
         kwargs["membership"] = self.request.membership
         return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs(
+            (_("CRM"), reverse("lead_board")),
+            (self.object.name, reverse("lead_detail", args=[self.object.pk])),
+            (_("Edit"), None),
+        )
+        return context
 
     def get(self, request, *args, **kwargs):
         if self.get_object().is_anonymized:

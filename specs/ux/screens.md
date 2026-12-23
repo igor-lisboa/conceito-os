@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 2.7
-updated: 2026-12-22
+version: 2.11
+updated: 2026-12-23
 ---
 
 # Screen inventory and behavior
@@ -28,7 +28,7 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/clients/:id/briefing` | Sectioned form, attachments, versions, gaps. *Superseded 2026-12-15 by D-78: the Brand X-ray (SCR-049). The old address redirects to it for the client.* | MVP |
 | `/clients/:id/identity` | Visual audit, change briefing, moodboards, proposals, before/after comparator, approval | P2 |
 | `/clients/:id/strategy` | Goals, positioning, DNA, pillars, competitors, approvals | P2 |
-| `/calendar` | Month/week/list, channels, clients, status; drag date with validation. *Changed 2026-12-15 by D-73: month, week (Sun–Sat) and five-day views, no tasks (SCR-052)* | MVP |
+| `/calendar` | Month/week/list, channels, clients, status; drag date with validation. *Changed 2026-12-15 by D-73: month, week (Sun–Sat) and five-day views, no tasks (SCR-052). Changed 2026-12-23 by D-141: the Agenda is merged in, with tasks on their dates and a list of tasks without a date. Changed 2026-12-23 by D-148: a "People" month view (tasks by person and day, days side by side).* | MVP |
 | `/content/:id` | Preview, caption, hashtags, CTA, date, revisions, autosave. *Changed 2026-12-15 by D-59: on desktop the post opens in the four-tab modal (SCR-045)* | MVP |
 | `/content/:id/compare/` | Two versions side by side, read-only (PRO-004 PROPOSAL, TD-31) | P2 |
 | `/production` | Kanban with owners, due dates, files, comments, time logging. *Changed 2026-12-15 by D-54: the configurable board at `/content/board/` (SCR-044)* | MVP |
@@ -149,7 +149,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; G-NN Claude's calls; [
 
 Today at `/content/board/`. Columns in the agency's order, each with its colour ([DSG-016](design-system.md)) and count; Unset only while it holds cards; Publicado grouped in month folders; filters (client, assignee, month) with "Clear filters"; cards with network icons, format, date, assignees, approval progress in Aprovação, and in Ajuste the latest adjustment message or "Publishing failed" (D-85). Phone: a list per column, no horizontal dragging (NAV).
 
-- Empty: each column says "0 posts"; a board with no post says "No post yet. Create the first post." with the New post button.
+- Empty: each column says "0 posts"; a board with no post says "No post yet. Create the first post." with the New post button. *Built 2026-12-23 (DLV-217, D-132): the empty board shows the message and the "New content" button.*
 - Loading: column outlines with placeholder cards.
 - Success: the cards; a drop asks for the reason, date or link when its column needs it (PRO-036, PRO-041).
 - Recoverable error: a refused or failed drop puts the card back where it was and says why; nothing typed is lost.
@@ -167,7 +167,7 @@ Four tabs with a fixed Save / Cancel footer: Information, Media links, Status (c
 
 ### Team approvals (SCR-046) · `/approvals` · [PRO-054, PRO-055](../modules/production-approval.md), [POR-019 to POR-022](../modules/client-portal.md) · *Built 2026-12-18 (DLV-048).*
 
-- **SCR-046** The team approvals screen shows a links panel per client, filters by client, month and status, a grid or list view, and each client's adjustment message on the card (D-62, D-55; DLV-048). *Built 2026-12-18.*
+- **SCR-046** The team approvals screen shows a links panel per client, filters by client, month and status, a grid or list view, and each client's adjustment message on the card (D-62, D-55; DLV-048). *Built 2026-12-23 (UXC-52, UXC-53): Grid and List look like tabs with the current one marked; each client's link row shows its status as a badge, Copy link and Manage. Evidence: `apps/core/tests/test_ux_rework_styles.py`.*. *Built 2026-12-18.*
 
 Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered by client, month and status; the "links for clients" panel (copy; revoke, regenerate, history and access log for the owner and the client's account managers).
 
@@ -178,6 +178,8 @@ Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered
 - Forbidden: link actions are hidden and refused for other roles (PRM); other clients never appear.
 
 ### Client review page (SCR-047) · `/portal/` (signed in) and `/review/<token>/` (link) · [POR-012 to POR-028](../modules/client-portal.md)
+
+*Undo added 2026-12-23 (D-142, D-143): after approving, the client sees "Undo my approval" on that post for 2 minutes. A request for changes has no undo. Forbidden or expired undo shows a message and keeps the post as it is.*
 
 The agency's name, a counter of posts waiting, tabs Waiting (n) and Approved, list or calendar, network chips, two large buttons per post, the post chat and the general chat. States are owned by [POR-028](../modules/client-portal.md); the "no longer valid" page by POR-021. No WhatsApp button and no team navigation here (NAV-025).
 
@@ -213,6 +215,8 @@ Three tabs: Entries, Cash flow, Annual view; Realized and Forecast side by side;
 
 ### Team agenda (SCR-051) · `/tasks/` · [CAL-021 to CAL-030](../modules/calendar-seasonal.md)
 
+*Merged 2026-12-23 by D-141: this screen is the content calendar (SCR-052). The `/tasks/` address redirects there; "mine" filters to the signed-in person. The by-person grid is removed (Claude's call, to confirm).*
+
 *Built 2026-12-21 (DLV-050, auto mode; calls G-105 to G-110 in CAL Open decisions): "By person" and "Month" views, filters, the "No date" section, edit page at `/tasks/<id>/edit/`.*
 
 Two views: people × days and month; filters by person and client; six coloured tags with labels ([DSG-017](design-system.md)); one-click done tick. Today at `/tasks/`.
@@ -225,7 +229,9 @@ Two views: people × days and month; filters by person and client; six coloured 
 
 ### Content calendar (SCR-052) · `/content/calendar/` · [CAL-014 to CAL-020](../modules/calendar-seasonal.md)
 
-Month grid (default), week Sunday to Saturday, five days around today; client filter and "More filters"; stage colours with the legend; "+N more"; "Posts of the day" pop-up with the quick preview. Phone: daily agenda. Today at `/content/calendar/`.
+*UXC-39, built 2026-12-23: tasks load only after a client is chosen, or with "Show the agency's own tasks" (no client). With several clients and no choice, the posts show and the tasks do not. The people × days view is the "People" month view (D-148).*
+
+Month grid (default), week Sunday to Saturday, five days around today, four days (today and the three after; D-133, built 2026-12-23); tasks on their dates with their status (DLV-219); client filter first, auto-selected with one client; "More filters"; stage colours with the legend; "+N more"; "Posts of the day" pop-up with the quick preview. Phone: daily agenda. Today at `/content/calendar/`.
 
 - Empty: "No post in this period." with the New post button.
 - Loading: the grid with placeholder chips.
@@ -250,6 +256,8 @@ Client selector, Onboarding / Offboarding toggle, four areas with counters, step
 - Forbidden: only the owner and the client's account managers can tick or add steps (PRM); other clients are not offered.
 
 ### Team (SCR-055) · `/accounts/team/` · [AUTH-032 to AUTH-039](../modules/auth-organization.md), [PRM-011](../product/01-roles-permissions.md)
+
+*Built 2026-12-23 (DLV-217, D-124, D-125): removing access asks for confirmation; "Removed people" has "Restore access"; a failed activation email shows an error and the link once.*
 
 Profile cards (job title, phone, birthday day and month, responsibilities; phone and birthday optional, D-86), a 🎂 after the name on the person's birthday (AUTH-044), "Waiting for activation" with "Resend activation email", the role legend (one line per role). Today at `/accounts/team/`.
 

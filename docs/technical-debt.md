@@ -80,9 +80,12 @@ Phase 1 code scope is complete except the items marked *partly* in the P1 table.
 | TD-24 | Agency finance: contracts, instalments, costs, hours, margin and overdue alerts. | FIN-001..009, UC-12 | L |
 | TD-28 | Seasonal calendar with Brazilian dates and assisted 30-day planning. | CAL-007..010, UC-06 | M |
 | TD-51 | Piece editor in steps on phones (text, media, date, review), moved from P1 by D-29. | NAV-002, 18.1 | M |
+| TD-52 | Browser check of the 2026-12-23 batches (Agenda merge, post delete and its task check, undo of an approval, country picker, landscape board, back links, the People month view, the client rule for tasks, the Grid and List tabs, the links panel, boost currencies), with ui-flow-tester on the throwaway database. | D-137 to D-148, UXC-37 to UXC-57 | S |
+| TD-54 | UI flow test of 2026-12-23 (throwaway database, five roles, two viewports) found items not yet fixed: breadcrumbs and phone tap targets, English option labels in the boosts form and report metrics, the audit log showing raw codes, calendar start-of-week and the view reset to the 1st, ISO dates on the lead page, usernames shown in assignee labels, archive without confirmation, the calendar legend taking most of a phone screen. Decisions D-154 and D-155 are open for the link page. Fixed in the same batch: New content shown to freelancers, CRM column titles in English, the no-login and link-expiry toggles, the breadcrumb trail hidden on desktop. | UXC-06, UXC-07, UXC-09, UXC-10, UXC-12, UXC-27, UXC-29, SCR-001, NFR-010 | M |
+| TD-53 | Money in the finance module is still in reais only; the boosts have their own currencies (D-130, UXC-57). Finance entries need the same per-amount currency. | FIN-027, D-130 | M | D-130 confirmation of the finance rules |
 | TD-35 | Formal design system: SVG logo, token validation, component states guide. | DSG-006, DSG-008 | M |
 | TD-37 | End-to-end browser tests of the main flows, and a check that the role matrix is complete. | section 12 | M |
-| TD-38 | Performance targets and a load test. | NFR-030..032 | S |
+| TD-38 | Performance targets and a load test. Script built (`scripts/load/latency_check.py`); the run against production PostgreSQL is pending (DLV-007, DLV-091). | NFR-030..032 | S |
 
 ## P3 and P4: later phases
 
@@ -110,6 +113,8 @@ cost later.
 | TD-S7 | The database has no `WHERE`-level row security; tenant isolation is in application code, tested. | A future bug in a query could leak data. | Consider with TD-37 |
 | TD-S8 (done 2026-11-16, idle sign-out) | Session cookies and password reset links use the Django defaults (sessions in the database). | Fine for now; no session limit per device yet. | With TD-11 |
 | TD-S10 | Monthly metrics are typed by hand. Nothing checks them against the network. | Wrong numbers can reach a report. | With TD-19 |
+| TD-S15 | Country flags are emoji. Windows often shows the two letters instead of a flag. | A flag reads as letters; the country name next to it still tells the country. | When the phone selector is checked on Windows; then SVG flags |
+| TD-S16 | The board side by side on tablets in landscape (D-140) conflicts with the rule "no tablet-specific layout" (CLAUDE.md, ui.md). | The rule and the build disagree until Igor confirms or changes one. | Igor's confirmation (open with D-140) |
 
 ---
 

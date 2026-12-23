@@ -51,10 +51,11 @@ class CalendarStatusIconTests(TestCase):
 
     def test_legend_explains_every_icon(self):
         response = self.client.get(reverse("content_calendar"), {"month": "2026-12"})
-        self.assertEqual(len(response.context["legend_content"]), len(ContentState))
+        # One entry per piece state, plus the three task statuses (D-133).
+        self.assertEqual(len(response.context["legend_content"]), len(ContentState) + 4)
         self.assertContains(response, 'class="calendar-legend"')
         legend_icons = {entry["icon"] for entry in response.context["legend_content"]}
-        self.assertEqual(legend_icons, {icon for icon, _key in CONTENT_STATUS_ICONS.values()})
+        self.assertTrue({icon for icon, _key in CONTENT_STATUS_ICONS.values()} <= legend_icons)
 
     def test_every_stage_has_an_icon_and_a_colour(self):
         self.assertEqual(set(CONTENT_STATUS_ICONS), set(ContentState))

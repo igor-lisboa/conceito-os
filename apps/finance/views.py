@@ -19,6 +19,7 @@ from django.views.generic import FormView, TemplateView
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.clients.queries import visible_clients
+from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import run_action, translated_message
 from apps.core.timezones import company_today
@@ -330,6 +331,8 @@ class _EntryFormView(CapabilityRequiredMixin, ScopedView, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["entry"] = self.current_entry
+        current = _("Edit entry") if self.current_entry else _("New entry")
+        context["breadcrumbs"] = crumbs((_("Finance"), reverse("finance_entries")), (current, None))
         return context
 
     def _save(self, form):

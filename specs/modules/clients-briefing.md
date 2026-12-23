@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.12
-updated: 2026-12-21
+version: 1.17
+updated: 2026-12-23
 ---
 
 # Clients, brands and briefing
@@ -30,7 +30,7 @@ Since 2026-12-15 (SocialMind simplification, [plan](../planning/simplification-s
 - **CLI-012** Each client has a contact email (optional, stored in lower case: the brand's own address). The people who approve its content are the end-client people with access to it (members with the client role and a client access row; removed people do not count). They are listed on the client page, and added through the team invitation. Implemented 2026-12-09; pending Beatriz's confirmation (D-48).
 - **CLI-013** The client list shows three counters (total, active, inactive) and one card per client. A card shows the logo, the contact person, the status, the niche and the client's enabled networks as text chips until the designer draws the icons (D-103, answer 9A, Igor Lisboa, 2026-12-16; built 2026-12-21, DLV-020). Counters and cards only count clients the person can see (SEC-017). (D-67, answer 16A, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.)
 - **CLI-014** The client record has three tabs: General, Social networks and Administrative. Each tab is saved on its own; a failed save keeps what was typed. (D-67.)
-- **CLI-015** The General tab holds the client name (CLI-011), logo (a link), contact person, company name, legal name, CNPJ, niche, phone, email (CLI-012), address and CEP. Only the name is required (PROPOSAL). (D-67; G-15 Claude's call.)
+- **CLI-015** The General tab holds the client name (CLI-011), logo (a link), contact person, company name, legal name, CNPJ, niche, phone, email (CLI-012), address and postal code. Only the name is required (PROPOSAL). (D-67; G-15 Claude's call.) *Changed 2026-12-23 by D-144: the Brazilian CEP is one kind of postal code, so the field is the generic postal code (free text, up to 20 characters, no Brazil mask). Confirmed by Igor 2026-12-23 (answer 5A, D-151). Renamed in the data (migration `clients.0010`).*
 - **CLI-016** The Social networks tab has one checkbox card per network: Instagram, Facebook, TikTok, YouTube and LinkedIn. A checked card asks for the @handle. The tab MUST NOT ask for or store any password ([SEC-014](../technical/security-privacy.md), D-80). (D-67; G-15.)
 - **CLI-017** The Administrative tab holds plan, monthly fee, start date, contract period (months), due day, contract (a link or free text), notes, and the active/inactive switch. Inactive means archived ([CLI-005](#requirements); G-31 Claude's call): switching a client to inactive archives it, switching it back restores it, and the "Inactive" chip of the list shows archived clients. Only the owner sees and edits this tab; the backend refuses everyone else (D-38). (D-67; G-15.)
 - **CLI-018** The approval settings (CLI-010) sit in their own "Approval" section of the client record, not in the owner-only Administrative tab (built 2026-12-16 as a section on the General tab page, saved with it; a call, not a separate tab, because CLI-014 keeps three tabs); the owner and the client's account managers edit them, as today (G-30 Claude's call). They also hold "Allow approval without login" and "Approval link expires" with a number of days (default 30, from 1 to 365). While "without login" is ticked, the approval rule is fixed at one approval. The link and how a no-login approval works are owned by the [client portal](client-portal.md). (D-61, D-62; G-09.)
@@ -79,6 +79,9 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 
 ## Evidence
 
+- Client form: with 'Allow approval without login' on, 'Who must approve' is hidden; 'Days the link is valid' shows only while 'Approval link expires' is on (UXC-06, UXC-07): script `web/static/js/app.js`; source check `apps/clients/tests/test_client_form_toggles.py`. Browser check still needed.
+- X-ray task history and task links to an X-ray action or a boost of the same client (DLV-220, UXC-45): `apps/tasks/tests/test_task_dates_and_links.py`. Creating a task from an action item is not built yet.
+- Phone with a country selector (DLV-217, UXC-02): the number keeps the Brazilian mask only when the selector is Brazil (+55) and not when the number starts with "+"; `apps/core/tests/test_phone.py`, `apps/core/tests/test_input_masks.py`.
 - Fee to Finance (DLV-073, CLI-019): the fee, start date and due day create and change the recurring income entries; a change needs its month; inactive asks for the future entries (FIN-016 to FIN-018): `apps/finance/tests/test_client_fee.py`, `apps/finance/client_fee.py`, wired in `apps/clients/services.py` (`update_client_admin`) and `apps/clients/forms.py`.
 - Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact, niche and the enabled networks as text chips (D-103; `apps/clients/tests/test_client_record_tabs.py`, `test_the_card_shows_enabled_networks_only`), client wall in the counters: `apps/clients/tests/test_client_list.py`. Network chips on the cards (enabled networks, text): `apps/clients/tests/test_client_record_tabs.py` (`ClientCardNetworksTests`). *Not yet: network icons (text chips are shown instead).*
 - Approval section (DLV-022, CLI-018, D-61, D-62, built 2026-12-16): approval without login fixes the rule at one approval; the link expiry is on by default with 30 days, 1 to 365; tests: `apps/clients/tests/test_client_approval_section.py`.

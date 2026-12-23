@@ -7,7 +7,7 @@
   <div class="page-header calendar-header"><div><h1>{% trans "Calendar" %}</h1></div>
     <nav class="month-nav" aria-label="{% trans 'Periods' %}">
       <a class="button button-secondary" href="{{ previous_url }}" aria-label="{% trans 'Previous' %}">&larr;</a>
-      <strong>{% if view == "month" %}{{ month|date:"F Y" }}{% else %}{{ first|date:"j M" }} – {{ last|date:"j M Y" }}{% endif %}</strong>
+      <strong>{% if view == "month" or view == "people" %}{{ month|date:"F Y" }}{% else %}{{ first|date:"j M" }} – {{ last|date:"j M Y" }}{% endif %}</strong>
       <a class="button button-secondary" href="{{ next_url }}" aria-label="{% trans 'Next' %}">&rarr;</a>
       <a class="button button-secondary" href="{{ today_url }}">{% trans "Today" %}</a>
     </nav>
@@ -32,10 +32,23 @@
     </form>
   </details>
 
-  <p class="page-note"><small>{% trans "The calendar shows pieces with a planned or scheduled date. Each entry shows its status." %}</small></p>
+  <p class="page-note"><small>{% trans "The calendar shows pieces by their planned or scheduled date and tasks by their expected date. Each entry shows its status." %}</small></p>
   <ul class="calendar-legend" aria-label="{% trans 'Legend' %}">
     {% for entry in legend_content %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
   </ul>
+  {% if tasks_need_client %}
+    <p class="page-note task-client-note" role="status"><small>{% trans "Choose a client to see its tasks. Tasks of different clients are not shown together." %} <a href="{{ agency_tasks_url }}">{% trans "Show the agency's own tasks" %}</a></small></p>
+  {% elif agency_tasks %}
+    <p class="page-note" role="status"><small>{% trans "Showing the agency's own tasks, which have no client." %}</small></p>
+  {% endif %}
+  {% if undated_tasks %}
+    <section class="card undated-tasks" aria-labelledby="undated-title">
+      <h2 id="undated-title">{% trans "Tasks without a date" %} <small class="muted-text">{{ undated_tasks|length }}</small></h2>
+      <ul>
+        {% for task in undated_tasks %}<li><a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a>{% if task.client %} <small class="muted-text">{{ task.client.name }}</small>{% endif %}</li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
   <p class="page-note"><small>{% trans "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date." %}</small></p>
 
   {% if view == "month" %}
@@ -50,7 +63,7 @@
             <td class="{% if not cell.in_month %}muted{% endif %}{% if cell.is_today %} today{% endif %}" data-date="{{ cell.date|date:'Y-m-d' }}">
               <div class="day-number">{% if cell.items %}<button type="button" class="day-open" data-day-dialog="day-{{ cell.date|date:'Y-m-d' }}" aria-label="{% trans 'Posts of the day' %}: {{ cell.date|date:'j F' }}">{{ cell.date|date:"j" }}</button>{% else %}{{ cell.date|date:"j" }}{% endif %}</div>
               {% for item in cell.shown %}
-                <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{% url 'content_detail' item.pk %}"
+                <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{{ item.url }}"
                    title="{{ item.status_label }}{% if not item.can_move %} · {% trans 'Date locked' %}{% endif %}"
                    {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
                   {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
@@ -64,6 +77,30 @@
       {% endfor %}
     </tbody>
   </table></div>
+  {% elif view == "people" %}
+  <div class="calendar-shell calendar-people"><table class="calendar-grid people-grid" aria-label="{% trans 'Tasks by person and day, month' %}">
+    <thead>
+      <tr><th scope="col">{% trans "Person" %}</th>{% for cell in days %}<th scope="col"{% if cell.is_today %} class="today"{% endif %}>{{ cell.date|date:"D j" }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in people_rows %}
+        <tr>
+          <th scope="row">{{ row.name }}</th>
+          {% for cell in row.cells %}
+            <td class="{% if cell.is_today %}today{% endif %}{% if not cell.items %} is-empty{% endif %}" data-day="{{ cell.date|date:'D j M' }}">
+              {% for item in cell.items %}
+                <a class="event task-chip tag-{{ item.tag_key }} status-{{ item.status_key }}" href="{{ item.url }}" title="{{ item.status_label }}">
+                  <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.title }}
+                </a>
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ days|length|add:1 }}" class="muted-text">{% trans "No team members or tasks to show in this month." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
   {% else %}
   <div class="calendar-shell"><table class="calendar-grid calendar-days" aria-label="{% trans 'Scheduled and planned content, days view' %}">
     <thead>
@@ -74,7 +111,7 @@
         {% for cell in days %}
           <td class="{% if cell.is_today %}today{% endif %}" data-date="{{ cell.date|date:'Y-m-d' }}">
             {% for item in cell.shown %}
-              <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{% url 'content_detail' item.pk %}"
+              <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{{ item.url }}"
                  title="{{ item.status_label }}{% if not item.can_move %} · {% trans 'Date locked' %}{% endif %}"
                  {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
                 {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
@@ -94,10 +131,10 @@
     {% for day, items in agenda %}
       <h2>{{ day|date:"l, j F" }}</h2>
       {% for item in items %}
-        <p class="card agenda-item"><a href="{% url 'content_detail' item.pk %}">{% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}{{ item.display_at|time:"H:i" }} · {{ item.title }}</a><br><small><span class="state-badge">{{ item.status_label }}</span> · {{ item.client.name }}</small></p>
+        <p class="card agenda-item"><a href="{{ item.url }}">{% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}{{ item.display_at|time:"H:i" }} · {{ item.title }}</a><br><small><span class="state-badge">{{ item.status_label }}</span> · {{ item.client.name }}</small></p>
       {% endfor %}
     {% empty %}
-      {% if view == "month" %}<p class="card">{% trans "Nothing scheduled this month." %}</p>{% else %}<p class="card">{% trans "Nothing scheduled in this period." %}</p>{% endif %}
+      {% if view == "month" or view == "people" %}<p class="card">{% trans "Nothing scheduled this month." %}</p>{% else %}<p class="card">{% trans "Nothing scheduled in this period." %}</p>{% endif %}
     {% endfor %}
   </section>
 
@@ -108,8 +145,8 @@
         <ul class="day-posts">
           {% for item in cell.items %}
             <li class="day-post status-{{ item.status_key }}">
-              <p><a href="{% url 'content_detail' item.pk %}">{{ item.display_at|time:"H:i" }} · {{ item.title }}</a></p>
-              {% include "components/post_preview.html" with item=item %}
+              <p><a href="{{ item.url }}">{% if item.display_at %}{{ item.display_at|time:"H:i" }} · {% endif %}{{ item.title }}</a></p>
+              {% if not item.is_task %}{% include "components/post_preview.html" with item=item %}{% endif %}
             </li>
           {% endfor %}
         </ul>

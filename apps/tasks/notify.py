@@ -48,7 +48,7 @@ def send_due_reminders(today=None):
     # Each company counts "today" in its own time zone (G-40). The query window covers every zone.
     anchor = today or timezone.now().date()
     candidates = Task.objects.select_related("organization", "owner").filter(
-        done_at__isnull=True,
+        done_at__isnull=True, canceled_at__isnull=True,
         owner__isnull=False,
         due_date__gte=anchor - datetime.timedelta(days=1),
         due_date__lte=anchor + datetime.timedelta(days=MAX_REMINDER_DAYS + 1),

@@ -1,4 +1,4 @@
-{% comment %}
+{% load i18n %}{% comment %}
   Chips (DLV-010): one choice per chip, shown as a radio group so it works without JavaScript.
   Usage: {% include 'components/chips.html' with field=form.networks %}
 {% endcomment %}
@@ -8,5 +8,6 @@
     {% for radio in field %}<label class="form-chip">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
   </div>
   {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+  {% if field.name == "content_format" %}<p class="helptext" data-no-common-format hidden>{% trans "No format is allowed on every network you chose. Remove a network to see formats." %}</p>{% endif %}
   {{ field.errors }}
 </fieldset>

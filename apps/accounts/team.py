@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 MEMBER_INVITED = "member.invited"
 ACTIVATION_RESENT = "member.activation_resent"
 MEMBER_REMOVED = "member.removed"
+MEMBER_RESTORED = "member.restored"
 MEMBER_ANONYMIZED = "person.anonymized"
 ORGANIZATION_CREATED = "organization.created"
 MEMBER_CRM_ACCESS_CHANGED = "member.crm_access_changed"
@@ -68,7 +69,7 @@ def invite_member(membership, *, email, role, client_ids=(), crm_access=False):
         entity=invited,
         metadata={"role": role, "crm_access": bool(crm_access), "clients": sorted(str(c.pk) for c in clients)},
     )
-    transaction.on_commit(lambda: send_invitation_email(user, organization.name))
+    # The email is sent by the view right after this, so a failure reaches the owner (D-125).
     return invited
 
 
@@ -95,6 +96,36 @@ def remove_member(membership, target):
     target.delete()
     # The person's open browsers stop working at once (AUTH-012). Their account stays.
     end_user_sessions(target.user)
+
+
+@transaction.atomic
+def restore_member(membership, target):
+    """Give a removed person their access back (D-124): same role and the same clients.
+
+    Only while the person's data is not anonymized. Clients archived since the removal stay hidden.
+    """
+    require_capability(membership, Capability.MANAGE_TEAM)
+    organization = membership.organization
+    if target.organization_id != organization.pk:
+        raise DomainError("This membership belongs to another organization.")
+    if target.deleted_at is None:
+        raise DomainError("This person already has access to the organization.")
+    if target.user.email.endswith("@" + ANONYMOUS_DOMAIN):
+        raise DomainError("Anonymized data cannot be restored. Invite the person again instead.")
+
+    target.deleted_at = None
+    target.save(update_fields=["deleted_at"])
+    ClientAccess.all_objects.filter(
+        membership=target, deleted_at__isnull=False, client__archived_at__isnull=True
+    ).update(deleted_at=None)
+    record_event(
+        organization=organization,
+        actor=membership.user,
+        action=MEMBER_RESTORED,
+        entity=target,
+        metadata={"role": target.role},
+    )
+    return target
 
 
 def _restore_or_create_membership(user, organization, role, crm_access=False):
@@ -253,7 +284,10 @@ def send_invitation_email(user, organization_name):
 
 
 def resend_activation(membership, target):
-    """Owner action: send a new activation link to a person who has not set their password yet (AUTH-034)."""
+    """Owner action: a new activation link for a person who has not set their password yet (AUTH-034).
+
+    Records the action. The view sends the email with send_invitation, so a failure reaches the owner.
+    """
     require_capability(membership, Capability.MANAGE_TEAM)
     user = target.user
     if not activation.is_waiting(user):
@@ -265,7 +299,12 @@ def resend_activation(membership, target):
         entity=target,
         metadata={},
     )
-    transaction.on_commit(lambda: send_invitation_email(user, membership.organization.name))
+
+
+def send_invitation(membership, target):
+    """Email the activation link now. Returns False when the email could not be sent (D-125)."""
+    require_capability(membership, Capability.MANAGE_TEAM)
+    return activation.send_activation_email(target.user, membership.organization.name)
 
 
 @transaction.atomic

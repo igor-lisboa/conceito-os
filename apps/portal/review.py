@@ -5,9 +5,11 @@ nothing internal. A decision goes through the content service, so the same rules
 """
 
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 
 from django.db import transaction
 from django.db.models import Prefetch
+from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext
 
@@ -17,7 +19,14 @@ from apps.core.choices import translated_choices
 from apps.core.timezones import company_today, company_zone
 from apps.production.comments import add_chat_message, mark_post_messages
 from apps.production.composition import build_content_service
-from apps.production.domain.content import Network
+from apps.production.domain.content import (
+    UNDO_WINDOW,
+    ApprovalDecision,
+    ApprovalStage,
+    Network,
+    is_own_approval,
+    last_client_decision,
+)
 from apps.production.domain.states import ContentState
 from apps.production.models import Comment, CommentKind, ContentItem
 from apps.production.queries import visible_content
@@ -71,8 +80,57 @@ def _latest(item):
     return max(versions, key=lambda version: version.number) if versions else None
 
 
-def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None, viewer=None):
-    """The review page data for this visitor (POR-013). Unknown tab, view or network fall back to the default."""
+def _undo_available(item, undo_as):
+    """Can this visitor undo her own approval of this post right now (D-126)? `undo_as` is (user id, link id)."""
+    user_id, link_id = undo_as
+    version = _latest(item)
+    if version is None or item.state not in (ContentState.CLIENT_REVIEW.value, ContentState.APPROVED.value):
+        return False
+    approvals = [
+        SimpleNamespace(
+            stage=ApprovalStage(row.stage),
+            decision=ApprovalDecision(row.decision),
+            version_number=row.version.number,
+            actor_user_id=row.actor_id,
+            method=row.method,
+            evidence={"approval_link_id": row.approval_link_id} if row.approval_link_id else None,
+            decided_at=row.created_at,
+        )
+        for row in item.approvals.all()
+    ]
+    mine = last_client_decision(approvals, version.number)
+    if mine is None or mine.decision != ApprovalDecision.APPROVED:
+        return False
+    if not is_own_approval(mine, actor_user_id=user_id, link_id=link_id):
+        return False
+    if timezone.now() - mine.decided_at > UNDO_WINDOW:
+        return False
+    # The same count as the domain: only one person may have approved (the removal resets the count).
+    counting = set()
+    for index, approval in enumerate(approvals):
+        if approval.stage != ApprovalStage.CLIENT or approval.version_number != version.number:
+            continue
+        if approval.decision == ApprovalDecision.APPROVAL_REMOVED:
+            counting = set()
+        elif approval.decision == ApprovalDecision.APPROVED and approval.actor_user_id is not None:
+            counting.add(approval.actor_user_id)
+        elif approval.decision == ApprovalDecision.APPROVED and approval.method == "link":
+            counting.add(("link", index))
+    return len(counting) <= 1
+
+
+def undo(actor, content_id, *, link=None):
+    """Undo this visitor's own approval within the undo time (D-126). The rule is checked in the domain."""
+    return build_content_service().undo_client_approval(
+        actor, content_id, link_id=link.pk if link is not None else None,
+    )
+
+
+def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None, viewer=None,
+                undo_as=None):
+    """The review page data for this visitor (POR-013). Unknown tab, view or network fall back to the default.
+
+    `undo_as` is (user id, link id) of the visitor; it decides which approval can be undone (D-126)."""
     tab = tab if tab in (TAB_WAITING, TAB_APPROVED) else TAB_WAITING
     view = view if view in (VIEW_LIST, VIEW_CALENDAR) else VIEW_LIST
     networks_offered = {value for value, _label in translated_choices(Network)}
@@ -83,7 +141,9 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         queryset=Comment.objects.filter(kind=CommentKind.CHAT).select_related("author").order_by("created_at", "id"),
         to_attr="chat_messages",
     )
-    visible = visible_content(actor).select_related("client").prefetch_related("versions", "networks", chat)
+    visible = visible_content(actor).select_related("client").prefetch_related(
+        "versions", "networks", "approvals__version", chat,
+    )
     waiting_count = visible.filter(state=ContentState.CLIENT_REVIEW.value).count()
     states = [ContentState.CLIENT_REVIEW.value] if tab == TAB_WAITING else list(APPROVED_STATES)
     queryset = visible.filter(state__in=states)
@@ -99,6 +159,7 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         when = item.planned_for.astimezone(zone).date() if item.planned_for else None
         item.day = when
         item.day_label = friendly_day(when, today)
+        item.undo_available = _undo_available(item, undo_as) if undo_as is not None else False
         items.append(item)
 
     groups = []

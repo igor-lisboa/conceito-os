@@ -474,6 +474,45 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .column-empty .icon { width: 22px; opacity: .6; }
 
 .board .column { min-height: 132px; }
+/* DLV-222 / UXC-46: desktop columns side by side, scrolling sideways when needed (Trello style).
+   Phones keep one list per column (SCR-044); tablets keep the wrapping grid (no tablet layout). */
+/* Board columns side by side (DLV-222; Igor, 2026-12-23): from 1024 px, and on wider screens in landscape. */
+@media (min-width: 1024px), (min-width: 640px) and (orientation: landscape) {
+  .board, .lead-board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+  .board .column, .lead-board > .lead-column { flex: 0 0 272px; min-width: 0; }
+}
+/* Breadcrumbs (SCR-001): desktop only. The hidden default must come before the desktop rule, or it wins. */
+.breadcrumbs { display: none; }
+@media (min-width: 1024px) {
+  .breadcrumbs { display: block; }
+}
+/* Task form (UXC-42): four groups, expected date and deadline side by side. */
+.task-form .task-group { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+.task-form .task-group legend { font-weight: 600; font-size: 13px; margin-bottom: 10px; padding: 0; }
+.task-form .form-field { margin: 0 0 16px; }
+.task-form .helptext { display: block; margin-top: 4px; font-size: 12px; color: var(--color-text); }
+.task-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+@media (max-width: 480px) { .task-dates { grid-template-columns: 1fr; } }
+.page-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; font-size: 0.9rem; color: var(--color-text); }
+.page-back:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+/* Phone field (UXC-02): the country picker and the number, in one row; stacked on small phones. */
+.phone-field { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.country-picker { position: relative; flex: 0 0 13.5rem; min-width: 0; }
+.country-picker-input { width: 100%; min-height: 44px; }
+select[data-country-picker][hidden] { display: none; }
+.country-picker-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin: 4px 0 0; padding: 4px 0;
+  list-style: none; max-height: 16rem; overflow-y: auto; background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: 8px; }
+.country-picker-list[hidden] { display: none; }
+.country-picker-list li { min-height: 44px; display: flex; align-items: center; padding: 8px 12px; cursor: pointer; color: var(--color-text); }
+.country-picker-list li[aria-selected="true"] { font-weight: 600; }
+.country-picker-list li.is-active { background: var(--color-soft); }
+.country-picker-list li.country-picker-empty { cursor: default; color: var(--color-muted); }
+.country-picker-list li.country-picker-empty[hidden] { display: none; }
+@media (max-width: 480px) { .country-picker { flex-basis: 100%; } }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 12px; padding: 0; font-size: 0.9rem; }
+.breadcrumbs li + li::before { content: "/"; margin-right: 8px; color: var(--color-text); }
+.breadcrumbs a { color: var(--color-text); }
 .board + .page-note { margin-top: 16px; }
 .card-link { display: block; color: var(--color-text); text-decoration: none; }
 .card-link .card { margin: 0 0 9px; padding: 14px; border-radius: 12px; background: var(--color-surface); box-shadow: 0 4px 14px rgba(16, 63, 73, .05); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
@@ -484,19 +523,38 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .month-nav { display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
 .month-nav .button { width: 36px; height: 36px; min-height: 36px; padding: 0; }
 .month-nav strong { min-width: 135px; text-align: center; font-size: 12px; text-transform: capitalize; }
-.calendar-shell { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface); box-shadow: var(--shadow-soft); }
+.calendar-shell { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface); box-shadow: var(--shadow-soft); }
 .calendar-grid { table-layout: fixed; border-radius: 0; }
-.calendar-grid th { padding: 12px 8px; text-align: center; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.calendar-grid th { padding: 12px 8px; text-align: center; font-size: 12px; letter-spacing: 0; } /* UXC-40: no uppercase or spaced-out letters */
 .calendar-grid td { height: 118px; padding: 8px; vertical-align: top; border-right: 1px solid var(--color-border); }
 .calendar-grid td:last-child { border-right: 0; }
-.calendar-grid .day-number { margin-bottom: 7px; color: var(--color-muted); font-size: 11px; font-weight: 650; }
+.calendar-grid .day-number { margin-bottom: 7px; color: var(--color-muted); font-size: 13px; font-weight: 650; } /* UXC-54 */
 .calendar-grid td.muted { background: color-mix(in srgb, var(--color-background) 78%, var(--color-surface)); opacity: .72; }
-.calendar-grid .event { margin-bottom: 4px; padding: 5px 7px; overflow: hidden; border-radius: 7px; background: var(--color-soft); color: var(--color-link); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-grid .event { margin-bottom: 4px; padding: 5px 7px; overflow: hidden; border-radius: 7px; background: var(--color-soft); color: var(--color-link); font-size: 12px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; } /* UXC-40: readable task labels */
 .calendar-grid .event.planned { border-left-width: 2px; background: var(--color-background); }
 /* Calendar views (DLV-051, DLV-052): today's cell, the "+N more" and day buttons, the day pop-up preview. */
 .calendar-grid td.today { background: color-mix(in srgb, var(--color-link) 6%, var(--color-surface)); }
 .calendar-grid th.today { color: var(--color-link); }
 .calendar-days td { height: auto; min-height: 180px; }
+/* UXC-53: "Links for clients": the status, Copy link and Manage on one row per client. */
+.links-panel .links-row { display: grid; grid-template-columns: minmax(9rem, 1fr) auto auto auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.links-panel .links-row:first-of-type { border-top: 0; }
+.links-panel .links-row > a { font-size: 14px; }
+@media (max-width: 640px) { .links-panel .links-row { grid-template-columns: 1fr; } }
+/* People × days (CAL-024, Igor 2026-12-23): one row per person, days side by side, scrolling sideways. */
+.calendar-people { overflow-x: auto; }
+.people-grid { table-layout: auto; }
+.people-grid th[scope="row"] { position: sticky; left: 0; z-index: 1; min-width: 11rem; text-align: left; background: var(--color-surface); font-size: 13px; }
+.people-grid td { min-width: 8.5rem; height: auto; min-height: 96px; }
+.people-grid td .event { display: block; margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .people-grid thead { display: none; }
+  .people-grid tr { display: block; border-bottom: 1px solid var(--color-border); padding: 10px 12px; }
+  .people-grid th[scope="row"] { display: block; position: static; min-width: 0; padding: 0 0 6px; }
+  .people-grid td { display: block; min-width: 0; min-height: 0; padding: 4px 0; border-right: 0; }
+  .people-grid td.is-empty { display: none; }
+  .people-grid td::before { content: attr(data-day); display: block; font-size: 11px; font-weight: 650; color: var(--color-muted); }
+}
 .calendar-grid .day-open, .calendar-grid .more-link { padding: 0; border: 0; background: none; color: var(--color-link); font: inherit; font-size: 11px; font-weight: 650; text-decoration: underline; cursor: pointer; }
 .more-filters { margin-top: 8px; }
 .day-dialog { width: min(560px, calc(100% - 32px)); }
@@ -675,6 +733,7 @@ dialog form { padding: 28px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; margin-bottom: 24px; }
 .form-grid .form-field:has(textarea) { grid-column: 1 / -1; }
 .muted-text { color: var(--color-muted); }
+.zone-note { color: var(--color-muted); font-size: 11px; white-space: nowrap; }
 
 /* Content form: three short groups, the optional ones closed (UX simplification, PRO-003). */
 .content-form .content-group { padding: 22px 0 4px; border-top: 1px solid var(--color-border); }
@@ -961,6 +1020,7 @@ dialog form { padding: 28px; }
 .event.task { border: 1px solid var(--color-link); border-radius: 7px; background: var(--color-background); }
 .event.task-done { opacity: .7; }
 .event.task-overdue { color: var(--color-danger); }
+.event.task-canceled { opacity: .6; text-decoration: line-through; }
 .agenda-item.task-overdue { border-color: var(--color-danger); }
 .agenda-item .state-badge { font-size: 10px; }
 
@@ -1100,6 +1160,11 @@ dialog form { padding: 28px; }
 .review-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .review-title { font-size: 1.05rem; margin: 6px 0; font-weight: 600; }
 .review-tabs, .review-view { display: flex; gap: 8px; flex-wrap: wrap; }
+/* UXC-52: Grid and List (and the review views) look like tabs, with the current one marked. */
+.review-view { border-bottom: 1px solid var(--color-border); }
+.review-view a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 10px 10px 0 0; color: var(--color-text); text-decoration: none; font-weight: 600; }
+.review-view a:hover { background: var(--color-soft); }
+.review-view a[aria-current="page"] { background: var(--color-surface); border-color: var(--color-border); border-bottom: 3px solid var(--color-link); color: var(--color-link); font-weight: 700; }
 .review-tools { display: flex; flex-direction: column; gap: 10px; }
 .review-networks { display: flex; gap: 6px; flex-wrap: wrap; }
 .review-day { margin: 18px 0 4px; font-size: .95rem; color: var(--color-muted); }

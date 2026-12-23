@@ -26,4 +26,5 @@ urlpatterns = [
     path("<uuid:pk>/comment/<uuid:comment_pk>/delete/", views.ContentCommentDeleteView.as_view(),
          name="content_comment_delete"),
     path("<uuid:pk>/duplicate/", planning.ContentDuplicateView.as_view(), name="content_duplicate"),
+    path("<uuid:pk>/delete/", planning.ContentDeleteView.as_view(), name="content_delete"),
 ]

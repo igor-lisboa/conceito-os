@@ -41,8 +41,8 @@
             <th scope="col">{% trans "Date" %}</th>
             <th scope="col">{% trans "Client" %}</th>
             <th scope="col">{% trans "Metric" %}</th>
-            <th scope="col">{% trans "Budget (R$)" %}</th>
-            <th scope="col">{% trans "Total spent (R$)" %}</th>
+            <th scope="col">{% trans "Budget" %}</th>
+            <th scope="col">{% trans "Total spent" %}</th>
             <th scope="col">{% trans "New results" %}</th>
             <th scope="col">{% trans "Cost per result (R$)" %}</th>
             <th scope="col">{% trans "Status" %}</th>
@@ -78,10 +78,10 @@
           <tr>
             <th scope="row">{% trans "Totals" %}</th>
             <td colspan="2"></td>
-            <td>{{ totals.budget }}{% if totals.budget_missing %} <small>({% trans "rows left out" %}: {{ totals.budget_missing }})</small>{% endif %}</td>
-            <td>{{ totals.spent }}{% if totals.spent_missing %} <small>({% trans "rows left out" %}: {{ totals.spent_missing }})</small>{% endif %}</td>
+            <td>{% for line in totals.budget %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.budget_missing %} <small>({% trans "rows left out" %}: {{ totals.budget_missing }})</small>{% endif %}</td>
+            <td>{% for line in totals.spent %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.spent_missing %} <small>({% trans "rows left out" %}: {{ totals.spent_missing }})</small>{% endif %}</td>
             <td>{{ totals.new_results }}{% if totals.new_results_missing %} <small>({% trans "rows left out" %}: {{ totals.new_results_missing }})</small>{% endif %}</td>
-            <td>{{ totals.cost_per_result }}</td>
+            <td>{% for line in totals.cost_per_result %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
             <td colspan="4"></td>
           </tr>
         </tfoot>

@@ -1,0 +1,84 @@
+"""UX rework items from the open list (UXC-37, UXC-40, UXC-52, UXC-53, UXC-54; delivery plan DLV-219, DLV-223, DLV-224).
+
+The stylesheet rules are checked in the CSS file itself, as the breadcrumb tests do. The links panel is checked on the
+approvals page.
+"""
+
+import re
+from pathlib import Path
+
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from apps.clients.models import Client
+from apps.core.testing import make_organization, make_owner
+
+CSS = Path(__file__).resolve().parents[3] / "web" / "static" / "css" / "app.css"
+
+
+def rule(css, selector):
+    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+    assert match, f"no rule for {selector}"
+    return match.group(1)
+
+
+class CalendarStyleTests(SimpleTestCase):
+    def setUp(self):
+        self.css = CSS.read_text(encoding="utf-8")
+
+    def test_the_calendar_scrolls_inside_its_own_area(self):
+        # UXC-37: the grid does not overflow the page; the shell scrolls sideways.
+        self.assertIn("overflow-x: auto", rule(self.css, ".calendar-shell"))
+
+    def test_task_labels_are_readable_and_not_uppercase(self):
+        # UXC-40: labels at 12 px or more, weekday names not uppercase, no letter spacing.
+        self.assertRegex(rule(self.css, ".calendar-grid .event"), r"font-size: 12px")
+        header = rule(self.css, ".calendar-grid th")
+        self.assertNotIn("uppercase", header)
+        self.assertIn("letter-spacing: 0", header)
+
+
+class TabStyleTests(SimpleTestCase):
+    def test_the_current_view_is_marked_like_a_tab(self):
+        # UXC-52: Grid and List look like tabs; the current one has a bar under it.
+        css = CSS.read_text(encoding="utf-8")
+        current = rule(css, '.review-view a[aria-current="page"]')
+        self.assertIn("border-bottom: 3px solid", current)
+
+
+class LinksPanelTests(TestCase):
+    def setUp(self):
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        Client.objects.create(organization=self.agency, name="Padaria")
+        self.client.force_login(self.owner.user)
+
+    def test_each_client_row_shows_its_status_as_a_badge_and_a_manage_button(self):
+        # UXC-53: the link status is a badge, Copy link is the action, Manage is a button.
+        response = self.client.get(reverse("team_approvals"))
+
+        self.assertContains(response, 'class="links-row"')
+        self.assertContains(response, 'class="state-badge"')
+        self.assertContains(response, 'class="button button-secondary"')
+        self.assertContains(response, "Manage</a>")
+
+
+class NavigationItemTests(TestCase):
+    """UXC-55: Boosts has its own icon. UXC-43: the client choice is inside the Brand X-ray page, not a menu item."""
+
+    def setUp(self):
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        self.client.force_login(self.owner.user)
+
+    def test_the_boosts_menu_item_uses_the_boost_icon(self):
+        html = self.client.get(reverse("home")).content.decode()
+
+        link = re.search(r'<a class="nav-link[^"]*" href="/boosts/".*?</a>', html, re.S)
+        self.assertIsNotNone(link)
+        self.assertIn("#icon-boost", link.group(0))
+
+    def test_the_client_choice_is_on_the_brand_xray_page(self):
+        response = self.client.get(reverse("brand_xray"))
+
+        self.assertContains(response, 'id="xray-client"')

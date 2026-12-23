@@ -22,9 +22,9 @@ class SeedDemoAccountsTests(TestCase):
         call_command("seed_demo_accounts", "--confirm", stdout=StringIO())
         organization = Organization.objects.get(name__startswith="DEMO")
         roles = sorted(Membership.objects.filter(organization=organization).values_list("role", flat=True))
-        self.assertEqual(roles, sorted(["owner", "account_manager", "creative", "client"]))
-        self.assertEqual(get_user_model().objects.filter(email__endswith="@example.test").count(), 4)
-        self.assertEqual(ClientAccess.objects.filter(organization=organization).count(), 2)
+        self.assertEqual(roles, sorted(["owner", "account_manager", "creative", "freelancer", "client"]))
+        self.assertEqual(get_user_model().objects.filter(email__endswith="@example.test").count(), 5)
+        self.assertEqual(ClientAccess.objects.filter(organization=organization).count(), 4)
 
     def test_demo_accounts_can_log_in(self):
         call_command("seed_demo_accounts", "--confirm", stdout=StringIO())

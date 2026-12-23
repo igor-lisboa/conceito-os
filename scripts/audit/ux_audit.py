@@ -92,15 +92,19 @@ CHECK_JS = r"""
     if (!visible(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1 && !el.closest('[data-scroll-x], .table-wrap, .table-scroll')) {
-      offscreen.push(el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).split(' ')[0] : ''));
+      offscreen.push(el.tagName.toLowerCase() +
+        (el.className && el.className.baseVal === undefined ? '.' + String(el.className).split(' ')[0] : ''));
     }
   }
   const controls = [];
-  const controlSel = 'button, input:not([type=hidden]), select, textarea, summary, [role=button], a.button, a.button-primary, a.button-secondary';
+  const controlSel = 'button, input:not([type=hidden]), select, textarea, summary, [role=button], ' +
+    'a.button, a.button-primary, a.button-secondary';
   for (const el of document.querySelectorAll(controlSel)) {
     if (!visible(el)) continue;
     const r = el.getBoundingClientRect();
-    if (r.width < 44 || r.height < 44) controls.push({tag: el.tagName.toLowerCase(), label: label(el), w: Math.round(r.width), h: Math.round(r.height)});
+    if (r.width < 44 || r.height < 44) {
+      controls.push({tag: el.tagName.toLowerCase(), label: label(el), w: Math.round(r.width), h: Math.round(r.height)});
+    }
   }
   const tiny = [];
   for (const el of document.querySelectorAll('body *')) {

@@ -1,0 +1,15 @@
+{% load i18n %}
+{% comment %}
+  Breadcrumbs (SCR-001): desktop only, from 1024 px. The last crumb is the current page.
+  The "Back" link (decision 12A) goes to the parent crumb and shows on every size, phones included.
+{% endcomment %}
+{% with parent=breadcrumbs|slice:"-2:-1" %}
+  {% for crumb in parent %}<a class="page-back" href="{{ crumb.url }}"><span aria-hidden="true">&larr;</span> {% trans "Back" %}</a>{% endfor %}
+{% endwith %}
+<nav class="breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
+  <ol>
+    {% for crumb in breadcrumbs %}
+      <li>{% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}<span aria-current="page">{{ crumb.label }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>

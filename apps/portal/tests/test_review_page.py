@@ -166,6 +166,7 @@ class LinkReviewPageTests(ReviewTestBase):
         self.assertContains(response, f'action="{self.decide_url}"')
 
     def test_a_link_cannot_decide_on_another_clients_post(self):
+        """POR-008, POR-018: a link holder cannot decide on a post of another client (ID swap refused)."""
         other = reverse("approval_link_decide", args=[self.link.token, self.clinic_piece.pk])
 
         response = self.client.post(other, {"decision": "approve", "typed_name": "Ana"})

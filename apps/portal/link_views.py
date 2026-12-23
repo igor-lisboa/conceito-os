@@ -75,6 +75,7 @@ def _review_context(request, link, token, *, failed=None):
         view=request.GET.get("view", review.VIEW_LIST),
         network=request.GET.get("network", ""),
         failed=failed,
+        undo_as=(None, link.pk),
     )
     _mark_own_messages(request, page, token)
     return {"page": page, "organization": link.organization, "link_token": token}
@@ -107,6 +108,34 @@ class LinkReviewView(View):
         if not link.client.approval_without_login:
             return _secured(render(request, PAGE_SIGNIN, {"link_token": token}))
         return _secured(render(request, PAGE_REVIEW, _review_context(request, link, token)))
+
+
+class LinkUndoView(View):
+    """Undo this link visitor's own approval within the undo time (D-126). Same checks as a decision."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, token, pk):
+        address = client_address(request)
+        if _is_limited(address, token):
+            return _secured(render(request, PAGE_LIMITED, status=429))
+        _count(address, token)
+        link = links.find_valid_link(token)
+        if link is None:
+            return _secured(render(request, PAGE_INVALID, status=404))
+        if not link.client.approval_without_login:
+            return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
+        try:
+            review.undo(review.link_actor(link), pk, link=link)
+        except (DomainError, NotFound) as error:
+            if isinstance(error, DomainError):
+                message = translated_message(error)
+            else:
+                message = gettext("This post is not available.")
+            messages.error(request, message)
+            return _secured(redirect(reverse("approval_link_page", args=[token])))
+        messages.success(request, gettext("Your approval was undone. The post is waiting for your decision again."))
+        return _secured(redirect(reverse("approval_link_page", args=[token])))
 
 
 class LinkDecideView(View):

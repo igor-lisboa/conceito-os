@@ -2,7 +2,7 @@
 id: crm
 status: draft
 phase: MVP board (D-52, D-74) / P2 research and AI drafts
-version: 1.8
+version: 1.9
 updated: 2026-12-22
 ---
 
@@ -84,6 +84,7 @@ Automatic message sending; scraping that violates platform terms.
 
 ## Evidence
 
+- Column titles translated on the page (CRM-001; UI flow test finding 6): `apps/crm/tests/test_board_column_titles.py` (pt-BR and English titles); the board view passes the translated title as the third item of each column (`apps/crm/views.py`, `web/templates/crm/lead_board.html`).
 - Lead detail, edit and anonymized state (CRM-012, CRM-013): `apps/crm/tests/test_lead_detail_edit.py`
 - Six columns, counts and "No prospects" (CRM-001, CRM-014), move log and move rules (CRM-015 to CRM-017), opt-out flag and badge (CRM-007, partly), stage migration (G-22): `apps/crm/tests/test_board_moves.py` (20 tests). Board script: `web/static/js/lead-board.js`.
 - Conversion of a signed lead into a client, the link on the lead, the offer and its permissions (CRM-008): `apps/crm/tests/test_lead_conversion.py` (16 tests). Code: `apps/crm/conversion.py` (`convert_lead`), `LeadConvertView`, migration `crm/0004_lead_client`.

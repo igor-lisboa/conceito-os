@@ -45,7 +45,8 @@ class PostRulesTests(TestCase):
 
     def test_the_five_networks_are_offered(self):
         self.assertEqual(
-            Network.values(), ["instagram", "facebook", "tiktok", "youtube", "linkedin"]
+            Network.values(),
+            ["instagram", "facebook", "tiktok", "youtube", "linkedin", "whatsapp", "telegram", "twitter"],
         )
 
     def test_the_nine_formats_are_offered(self):
@@ -74,7 +75,7 @@ class PostRulesTests(TestCase):
             self.create(content_format="tiktok_video")
 
     def test_several_networks_are_saved_once_each(self):
-        content_id = self.create(networks=["tiktok", "instagram", "tiktok"])
+        content_id = self.create(networks=["tiktok", "instagram", "tiktok"], content_format=ContentFormat.REELS.value)
         networks = sorted(ContentNetwork.objects.filter(content_id=content_id).values_list("network", flat=True))
         self.assertEqual(networks, ["instagram", "tiktok"])
 
@@ -124,8 +125,8 @@ class PostRulesTests(TestCase):
         self.assertEqual(copy.art_reference, "arte")
 
     def test_a_network_filter_on_the_board_finds_pieces_with_that_network(self):
-        both = self.create(networks=["instagram", "tiktok"], title="Dois")
-        self.create(networks=["youtube"], title="Só YouTube")
+        both = self.create(networks=["instagram", "tiktok"], title="Dois", content_format=ContentFormat.REELS.value)
+        self.create(networks=["youtube"], title="Só YouTube", content_format=ContentFormat.SHORTS.value)
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("content_board"), {"network": "tiktok"})
         titles = {item.title for item in board_items(response)}
@@ -205,18 +206,20 @@ class PostDataMigrationTests(TransactionTestCase):
         executor = MigrationExecutor(connection)
         executor.loader.build_graph()
         executor.migrate([self.after])
+        # Read through the historical model: the current one has columns added after this migration.
+        Piece = executor.loader.project_state([self.after]).apps.get_model("production", "ContentItem")
         try:
-            feed = ContentItem.objects.get(pk=feed_by_owner)
+            feed = Piece.objects.get(pk=feed_by_owner)
             self.assertEqual([n.network for n in feed.networks.all()], ["instagram"])
             self.assertEqual(list(feed.assignees.values_list("pk", flat=True)), [owner.user_id])
             self.assertEqual(feed.content_format, "static")
 
-            video_item = ContentItem.objects.get(pk=video)
+            video_item = Piece.objects.get(pk=video)
             self.assertEqual(sorted(n.network for n in video_item.networks.all()), ["instagram", "tiktok"])
             self.assertEqual(video_item.content_format, "reels")
             self.assertEqual(list(video_item.assignees.values_list("pk", flat=True)), [creator.user_id])
 
-            story = ContentItem.objects.get(pk=story_nobody)
+            story = Piece.objects.get(pk=story_nobody)
             self.assertEqual([n.network for n in story.networks.all()], ["tiktok"])
             self.assertEqual(story.assignees.count(), 0)
         finally:

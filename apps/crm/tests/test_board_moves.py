@@ -31,7 +31,7 @@ class BoardColumnTests(BoardTestBase):
     def test_the_board_has_the_six_columns_in_order(self):
         response = self.client.get(reverse("lead_board"))
 
-        labels = [str(stage.label) for stage, _leads in response.context["columns"]]
+        labels = [str(title) for _stage, _leads, title in response.context["columns"]]
         self.assertEqual(labels, ["To contact", "Cold", "Warm", "Hot", "Contract signed", "Declined"])
 
     def test_each_column_counts_its_leads_and_an_empty_one_says_no_prospects(self):
@@ -39,7 +39,7 @@ class BoardColumnTests(BoardTestBase):
         response = self.client.get(reverse("lead_board"))
 
         self.assertContains(response, "No prospects")
-        cold = next(leads for stage, leads in response.context["columns"] if stage == LeadStage.COLD)
+        cold = next(leads for stage, leads, _title in response.context["columns"] if stage == LeadStage.COLD)
         self.assertEqual(len(cold), 1)
 
     def test_the_board_marks_the_cards_as_draggable_and_loads_the_script(self):

@@ -124,7 +124,7 @@
   <details class="card planned-date-panel"{% if planned_form.errors %} open{% endif %}>
     <summary>
       <span class="planned-date-title">{% trans "Planned date" %}</span>
-      <span class="planned-date-value">{% if object.planned_for %}{{ object.planned_for|date:"DATETIME_FORMAT" }}{% else %}{% trans "No planned date yet." %}{% endif %}</span>
+      <span class="planned-date-value">{% if object.planned_for %}{{ object.planned_for|date:"DATETIME_FORMAT" }}{% if viewer_zone_note %} <small class="zone-note">{{ viewer_zone_note }}</small>{% endif %}{% else %}{% trans "No planned date yet." %}{% endif %}</span>
       {% include "components/disclosure_hint.html" %}
     </summary>
     <div class="planned-date-body">
@@ -189,12 +189,29 @@
   </details>
 
   <details class="card piece-section piece-activity">
+    <summary><span>{% trans "Tasks" %}</span> <small class="muted-text">{{ tasks|length }}</small>{% include "components/disclosure_hint.html" %}</summary>
+    <div class="piece-activity-body">
+      {% for task in tasks %}
+        <p>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}</small></p>
+      {% empty %}
+        <p class="muted-text">{% trans "No task on this post yet." %}</p>
+      {% endfor %}
+      <p><a class="button button-secondary button-small" href="{% url 'task_create' %}?content={{ object.pk }}&amp;client={{ object.client_id }}">{% trans "Add task" %}</a></p>
+    </div>
+  </details>
+
+  <details class="card piece-section piece-activity">
     <summary><span>{% trans "More actions" %}</span>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
       <form method="post" action="{% url 'content_duplicate' object.pk %}">
         {% csrf_token %}
         <p class="form-help">{% trans "Creates a new draft with the latest text of this piece. This piece stays as it is." %}</p>
         <button class="button-secondary">{% trans "Duplicate as a new draft" %}</button>
+      </form>
+      <form method="post" action="{% url 'content_delete' object.pk %}" class="piece-subform" data-confirm="{% trans 'Delete this post? Its open tasks will be canceled, and the reason will show what we knew.' %}">
+        {% csrf_token %}
+        <p class="form-help">{% trans "Deleting keeps the record for audit, hides it from every screen and cancels its open tasks. A scheduled or published post must be unscheduled or unpublished first." %}</p>
+        <button class="button-secondary">{% trans "Delete post" %}</button>
       </form>
     </div>
   </details>

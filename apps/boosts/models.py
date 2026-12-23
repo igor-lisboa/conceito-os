@@ -7,6 +7,7 @@ computed, never stored (BST-004, BST-005). Deleted boosts are kept (DAT-007).
 from django.db import models
 
 from apps.core.choices import translated_choices
+from apps.core.currency import Currency
 from apps.core.enums import LabeledEnum
 from apps.core.models import SoftDeleteModel
 
@@ -45,10 +46,16 @@ class Boost(SoftDeleteModel):
     audience = models.CharField(max_length=200, blank=True, default="")
     metric = models.CharField(max_length=20, choices=translated_choices(BoostMetric))
     budget = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    budget_currency = models.CharField(
+        max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value
+    )
     duration_days = models.PositiveIntegerField(null=True, blank=True)
     before = models.PositiveIntegerField(null=True, blank=True)
     after = models.PositiveIntegerField(null=True, blank=True)
     spent = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    spent_currency = models.CharField(
+        max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value
+    )
     status = models.CharField(
         max_length=20, choices=translated_choices(BoostStatus), default=BoostStatus.ANALYSIS.value
     )

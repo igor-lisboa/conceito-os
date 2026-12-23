@@ -32,6 +32,9 @@ from ..models import ApprovalView, BoardColumn, ContentItem, ContentNetwork, Con
 
 
 class DjangoContentRepository:
+    def mark_deleted(self, organization_id, content_id, *, when):
+        ContentItem.objects.filter(organization_id=organization_id, pk=content_id).update(deleted_at=when)
+
     def get(self, organization_id, content_id):
         row = (
             ContentItem.objects.filter(organization_id=organization_id, pk=content_id)
@@ -259,6 +262,7 @@ def _to_domain(row):
                 method=approval.method,
                 recorded_by_user_id=approval.recorded_by_id,
                 evidence=_evidence_of(approval),
+                decided_at=approval.created_at,
             )
             for approval in row.approvals.all()
         ],

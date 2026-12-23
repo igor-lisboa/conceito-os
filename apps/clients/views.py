@@ -11,9 +11,11 @@ from django.views.generic import CreateView, DetailView, FormView, ListView, Vie
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
+from apps.core.breadcrumbs import crumbs
 from apps.core.http import run_action
 from apps.portal import links as approval_links
 from apps.production.queries import visible_content
+from apps.tasks.queries import visible_tasks
 
 from . import services
 from .forms import (
@@ -39,7 +41,7 @@ def _client_fields(data):
         "legal_name": data.get("legal_name") or "",
         "cnpj": data.get("cnpj") or "",
         "address": data.get("address") or "",
-        "cep": data.get("cep") or "",
+        "postal_code": data.get("postal_code") or "",
         "logo_url": data.get("logo_url") or "",
         "client_approval_required": data["client_approval_required"],
         "approval_mode": data["approval_mode"],
@@ -126,6 +128,10 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs(
+            (_("Clients"), reverse("client_list")),
+            (self.object.name, None),
+        )
         context["content_items"] = visible_content(actor_for(self.request.membership)).filter(client=self.object)
         # The people who can approve this brand's content: end-client members with access to it.
         context["contacts"] = approvers(self.object).select_related("user")
@@ -218,6 +224,10 @@ class BrandXrayView(CapabilityRequiredMixin, View):
         for name in services.XRAY_CARD_FIELDS:
             cards.append({"name": name, "label": _CARD_LABELS[name], "value": getattr(xray, name, "") if xray else ""})
         items = list(xray.action_items.all()) if xray else []
+        # UXC-45: the tasks of this client's action plan, the history of the work (only what the person can see).
+        history = []
+        if xray:
+            history = list(visible_tasks(request.membership).filter(xray_item__xray=xray).order_by("due_date", "id"))
         return render(
             request,
             self.template_name,
@@ -226,6 +236,7 @@ class BrandXrayView(CapabilityRequiredMixin, View):
                 "client": client,
                 "cards": cards,
                 "items": items,
+                "history": history,
                 "can_edit": has_capability(request.membership, Capability.EDIT_BRIEFING),
             },
         )
@@ -365,7 +376,7 @@ class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
             "legal_name": self.client_record.legal_name,
             "cnpj": self.client_record.cnpj,
             "address": self.client_record.address,
-            "cep": self.client_record.cep,
+            "postal_code": self.client_record.postal_code,
             "logo_url": self.client_record.logo_url,
             "client_approval_required": self.client_record.client_approval_required,
             "approval_mode": self.client_record.approval_mode,
@@ -380,7 +391,12 @@ class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
         return {**super().get_form_kwargs(), "approver_count": approvers(self.client_record).count()}
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(client=self.client_record, **kwargs)
+        breadcrumbs = crumbs(
+            (_("Clients"), reverse("client_list")),
+            (self.client_record.name, reverse("client_detail", args=[self.client_record.pk])),
+            (_("Edit"), None),
+        )
+        return super().get_context_data(client=self.client_record, breadcrumbs=breadcrumbs, **kwargs)
 
     def form_valid(self, form):
         saved = run_action(

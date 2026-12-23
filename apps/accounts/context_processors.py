@@ -34,6 +34,22 @@ def birthday_celebration(request):
     return {"birthday_today": True, "birthday_key": today.isoformat()}
 
 
+def viewer_time_zone(request):
+    """Names the viewer's time zone next to times when it differs from the company's (AUTH-046).
+
+    Empty when the viewer uses the company's zone, so nothing is named unless it is needed.
+    """
+    from .middleware import viewer_zone_name
+
+    membership = getattr(request, "membership", None)
+    user = getattr(request, "user", None)
+    if membership is None or user is None or not user.is_authenticated:
+        return {"viewer_zone_note": ""}
+    viewer = viewer_zone_name(user, membership)
+    company = membership.organization.timezone
+    return {"viewer_zone_note": "" if viewer == company else viewer}
+
+
 def support_whatsapp(request):
     """The WhatsApp support link, for team users only (D-66, AUTH-042). Hidden when the number is not set."""
     import re

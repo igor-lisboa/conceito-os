@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.numbers import parse_money
+from apps.core.phone import PhoneField
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
 
 from .models import APPROVAL_MODE_CHOICES, BrandAsset, Campaign
@@ -22,14 +23,7 @@ class ClientForm(forms.Form):
         help_text=_("The brand's own address. The people who approve are added on the client page."),
     )
     contact_name = forms.CharField(required=False, max_length=120, label=_("Contact person"))
-    phone = forms.CharField(
-        required=False,
-        max_length=30,
-        label=_("Phone"),
-        widget=forms.TextInput(
-            attrs={"data-mask": "phone", "inputmode": "tel", "placeholder": _("Ex: (11) 91234-5678")}
-        ),
-    )
+    phone = PhoneField(label=_("Phone"))  # country selector first, then the number (UXC-02)
     niche = forms.CharField(required=False, max_length=120, label=_("Niche"))
     company_name = forms.CharField(required=False, max_length=120, label=_("Company name"))
     legal_name = forms.CharField(required=False, max_length=150, label=_("Legal name"))
@@ -42,11 +36,11 @@ class ClientForm(forms.Form):
         ),
     )
     address = forms.CharField(required=False, max_length=255, label=_("Address"))
-    cep = forms.CharField(
+    postal_code = forms.CharField(
         required=False,
-        max_length=9,
-        label=_("CEP"),
-        widget=forms.TextInput(attrs={"data-mask": "cep", "inputmode": "numeric", "placeholder": _("Ex: 01234-567")}),
+        max_length=20,
+        label=_("Postal code"),
+        widget=forms.TextInput(attrs={"placeholder": _("Ex: 01310-100 or SW1A 1AA")}),
     )
     logo_url = forms.URLField(
         required=False,

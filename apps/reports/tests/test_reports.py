@@ -1,4 +1,4 @@
-"""Monthly report with manual metrics (TD-01 manual part, MET-003: missing shows as N/D)."""
+"""Monthly report with manual metrics (TD-01 manual part, MET-002, MET-003: missing shows as N/D)."""
 
 from django.test import TestCase
 from django.urls import reverse
@@ -38,6 +38,19 @@ class MonthlyReportTests(TestCase):
         self.assertFalse(rows[("Instagram", "Reach")]["missing"])
         self.assertEqual(rows[("Instagram", "Saves")]["value"], "N/D")
         self.assertTrue(rows[("Instagram", "Saves")]["missing"])
+
+    def test_each_value_shows_its_source_and_the_day_it_was_entered(self):
+        """MET-002: source and timestamp are shown with each value; missing rows show N/D for both."""
+        self.enter(self.owner.user)
+        response = self.client.get(reverse("report"), {"client": self.bakery.pk, "month": "2026-10"})
+
+        rows = {(row["platform"], row["metric"]): row for row in response.context["rows"]}
+        entry = MetricEntry.objects.get(client=self.bakery)
+        self.assertEqual(rows[("Instagram", "Reach")]["source"], "Manual entry")
+        self.assertEqual(rows[("Instagram", "Reach")]["entered"], entry.updated_at.date())
+        self.assertEqual(rows[("Instagram", "Saves")]["source"], "N/D")
+        self.assertEqual(rows[("Instagram", "Saves")]["entered"], "N/D")
+        self.assertContains(response, "Manual entry")
 
     def test_entering_the_same_month_updates_the_value(self):
         self.enter(self.owner.user, value="1500")

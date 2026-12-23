@@ -25,8 +25,8 @@ class FlatNavigationTests(TestCase):
         self.assertEqual(
             self.labels(response),
             [
-                "Home", "Clients", "CRM", "Finance", "Team", "Agenda", "Brand X-ray", "Board",
-                "Approvals", "Calendar", "Boosts", "Reports",
+                "Home", "Clients", "CRM", "Finance", "Team", "Brand X-ray", "Board",
+                "Approvals", "Agenda", "Boosts", "Reports",
             ],
         )
         self.assertEqual(response.context["navigation_groups"][0]["label"], None)
@@ -57,10 +57,10 @@ class FlatNavigationTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["person_links"], [])
 
-    # NAV-023: the phone bar is Home, Clients, Calendar, Agenda, More. The 1024 px breakpoint is CSS, not tested here.
+    # NAV-023 (merged Agenda, D-133): the phone bar is Home, Clients, Agenda, More. The 1024 px breakpoint is CSS.
     def test_phone_bar_is_home_clients_calendar_agenda_then_more(self):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("home"))
         bar = [i["label"] for i in response.context["mobile_navigation"]]
-        self.assertEqual(bar, ["Home", "Clients", "Calendar", "Agenda"])
+        self.assertEqual(bar, ["Home", "Clients", "Agenda"])
         self.assertContains(response, ">More<")

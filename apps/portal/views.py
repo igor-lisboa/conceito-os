@@ -51,6 +51,7 @@ def _review_response(request, *, failed=None, status=200, tab=None, view=None, n
         network=network if network is not None else params.get("network", ""),
         failed=failed,
         viewer=request.user,
+        undo_as=(membership.user_id, None),
     )
     context = {"page": page, "organization": membership.organization, "link_token": None}
     return render(request, REVIEW_TEMPLATE, context, status=status)
@@ -197,6 +198,23 @@ class PortalReviewDecisionView(CapabilityRequiredMixin, View):
             failed = {"id": str(pk), "comment": comment, "message": translated_message(error)}
             return _review_response(request, failed=failed, status=400)
         messages.success(request, gettext("Thank you! Your decision was recorded."))
+        return redirect("portal_list")
+
+
+class PortalReviewUndoView(CapabilityRequiredMixin, View):
+    """Undo the signed-in person's own approval within the undo time (D-126)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        try:
+            review.undo(actor_for(request.membership), content.pk)
+        except DomainError as error:
+            messages.error(request, translated_message(error))
+            return redirect("portal_list")
+        messages.success(request, gettext("Your approval was undone. The post is waiting for your decision again."))
         return redirect("portal_list")
 
 

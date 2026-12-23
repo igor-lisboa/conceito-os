@@ -69,7 +69,11 @@ def activation_link(user):
 
 
 def send_activation_email(user, organization_name):
-    """Email the link to set a password. A failed send is logged; the link stays valid until it expires."""
+    """Email the link to set a password. Returns False when the send fails (D-125).
+
+    The failure is logged without the link. The caller tells the owner and shows the link once,
+    so the link is never written to the audit log or to a notification.
+    """
     with translation.override(INVITATION_LANGUAGE):
         context = {"organization": organization_name, "link": activation_link(user)}
         subject = render_to_string("emails/invite_subject.txt", context).strip()
@@ -80,3 +84,5 @@ def send_activation_email(user, organization_name):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
     except Exception:
         logger.exception("Could not send the activation email to user %s", user.pk)
+        return False
+    return True

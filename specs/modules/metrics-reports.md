@@ -2,7 +2,7 @@
 id: met
 status: draft
 phase: MVP (manual entry) / P2 (imports and reports) — see D-01
-version: 1.1
+version: 1.2
 updated: 2026-11-01
 ---
 
@@ -45,4 +45,5 @@ The source MVP includes a "report with manual entry or clearly labeled demo data
 
 ## Evidence
 
+- Source and entry day on each value, N/D for both when missing (MET-002, MET-003; MVP acceptance report row): `apps/reports/tests/test_reports.py::test_each_value_shows_its_source_and_the_day_it_was_entered`. Report table has Source and Entered on columns (`web/templates/reports/report.html`, `apps/reports/views.py`). pt-BR entries added; 0 untranslated.
 —

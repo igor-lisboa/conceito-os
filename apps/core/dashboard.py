@@ -54,11 +54,17 @@ def counters(membership, today):
     ]
 
 
-def todays_posts(membership, today):
-    """Posts whose date is today: the scheduled date, or the planned date while nothing is scheduled."""
+# How many days after today the home lists (DLV-218, CAL-036). The spec says "at least tomorrow" and leaves
+# the number open; Claude's call: one week. Change it here only.
+UPCOMING_DAYS = 7
+
+
+def _posts_between(membership, first_day, last_day):
+    """Posts dated from first_day to last_day (both included, company days): the scheduled date, or the
+    planned date while nothing is scheduled."""
     zone = company_zone(membership.organization)
-    start = _day_start(today, zone)
-    end = _day_start(today + timedelta(days=1), zone)
+    start = _day_start(first_day, zone)
+    end = _day_start(last_day + timedelta(days=1), zone)
     newest_first = Prefetch("versions", queryset=ContentVersion.objects.order_by("-number"))
     items = list(
         visible_content(actor_for(membership))
@@ -79,9 +85,34 @@ def todays_posts(membership, today):
     return items
 
 
+def todays_posts(membership, today):
+    """Posts whose date is today: the scheduled date, or the planned date while nothing is scheduled."""
+    return _posts_between(membership, today, today)
+
+
+def upcoming(membership, user, today):
+    """Work due in the next days (CAL-036, DLV-218): posts the person can see and their open tasks,
+    grouped by day from tomorrow on. Days with nothing are left out."""
+    zone = company_zone(membership.organization)
+    first = today + timedelta(days=1)
+    last = today + timedelta(days=UPCOMING_DAYS)
+    posts_by_day, tasks_by_day = {}, {}
+    for item in _posts_between(membership, first, last):
+        posts_by_day.setdefault(item.display_at.astimezone(zone).date(), []).append(item)
+    open_tasks = visible_tasks(membership).filter(owner=user, done_at__isnull=True, canceled_at__isnull=True)
+    for task in open_tasks.filter(due_date__gte=first, due_date__lte=last).order_by("due_date", "id"):
+        tasks_by_day.setdefault(task.due_date, []).append(task)
+    days = []
+    for offset in range(1, UPCOMING_DAYS + 1):
+        day = today + timedelta(days=offset)
+        if day in posts_by_day or day in tasks_by_day:
+            days.append({"day": day, "posts": posts_by_day.get(day, []), "tasks": tasks_by_day.get(day, [])})
+    return days
+
+
 def my_tasks(membership, user, today):
     """The signed-in person's open tasks due today, and how many are overdue (SCR-040)."""
-    open_tasks = visible_tasks(membership).filter(owner=user, done_at__isnull=True)
+    open_tasks = visible_tasks(membership).filter(owner=user, done_at__isnull=True, canceled_at__isnull=True)
     return {
         "today": list(open_tasks.filter(due_date=today).order_by("id")),
         "overdue": open_tasks.filter(due_date__lt=today).count(),
@@ -127,6 +158,8 @@ def build(membership, user):
         "tasks_today": tasks["today"],
         "tasks_overdue": tasks["overdue"],
         "tasks_url": reverse("task_list"),
+        "upcoming": upcoming(membership, user, today),
+        "upcoming_days": UPCOMING_DAYS,
         "birthdays": todays_birthdays(membership, today),
     }
 
