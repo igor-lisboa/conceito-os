@@ -20,7 +20,7 @@ def mark_client_comments_as_chat(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('accounts', '__latest__'),
+        ('accounts', '0009_profile_and_time_zones'),
         ('portal', '0002_approvallinkaccess'),
         ('production', '0014_approval_approval_link_approval_ip_address_and_more'),
     ]
