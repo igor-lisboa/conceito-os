@@ -2,8 +2,8 @@
 id: acc
 status: draft
 phase: MVP
-version: 1.9
-updated: 2026-12-23
+version: 1.10
+updated: 2026-12-28
 ---
 
 # MVP acceptance criteria
@@ -46,22 +46,30 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 | [x] Every new account gets an activation email to set its own password (7 days, once); nobody sets a password for anyone; no social network or tool password is stored anywhere (D-80, G-26) | [AUTH](../modules/auth-organization.md), [SEC](../technical/security-privacy.md) |
 | [ ] The WhatsApp support button shows bottom right for team users only, from `SUPPORT_WHATSAPP_NUMBER`, hidden when empty and in the portal (D-66, G-14) | [NAV](../ux/navigation-responsive.md) |
 | [x] People profiles (job title, birthday day and month, phone, responsibilities, notes) are edited by the person and the owner; client people never see team phones or birthdays; the team page shows the role legend (D-76, D-77, G-24) | [AUTH](../modules/auth-organization.md), [PRM](../product/01-roles-permissions.md) |
-| [ ] Each person may set their own time zone; times show in the viewer's zone (named when it differs), date-only rules follow the company's; the list is the full IANA list (D-89) | [AUTH](../modules/auth-organization.md) |
-| [ ] On a person's birthday they see the celebration (static with reduce motion, "Stop for today"), and allowed viewers see a 🎂 after their name (D-87) | [AUTH](../modules/auth-organization.md) |
+| [x] Each person may set their own time zone; times show in the viewer's zone (named when it differs), date-only rules follow the company's; the list is the full IANA list (D-89). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py`, `test_time_zone_note.py`, `test_throttle_and_timezone.py` (ran, passing).* | [AUTH](../modules/auth-organization.md) |
+| [x] On a person's birthday they see the celebration (static with reduce motion, "Stop for today"), and allowed viewers see a 🎂 after their name (D-87). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (celebration, cake, client viewers get none, "Stop for today" in the page); `apps/core/tests/test_reduced_motion.py`.* | [AUTH](../modules/auth-organization.md) |
 | [x] The dashboard shows the greeting and date, five counters, today's posts with a quick preview, my agenda tasks today with the overdue count and today's birthdays, all within the client wall (D-65, G-13) | [SCR](../ux/screens.md) |
 | [ ] The sidebar is one flat list in the G-01 order with the current look; the phone bottom bar is Home, Clients, Calendar, Agenda, More (D-53, G-01) | [NAV](../ux/navigation-responsive.md) |
 | [ ] Every new screen has empty, loading, success, recoverable-error and forbidden states (SCR-001) | [SCR](../ux/screens.md) |
 
 ## Responsive screens
 
-- [ ] Login and dashboard work on desktop and mobile without unnecessary horizontal scrolling.
+- [x] Login and dashboard work on desktop and mobile without unnecessary horizontal scrolling. *Evidence 2026-12-28: browser audit (`scripts/audit/ux_audit.py`, throwaway DB): overflow 0 px on the dashboard at iPhone SE (375) and desktop (1920), and on the visitor login page at both. Open for touch targets: the phone login page has 3 controls under 44 px.*
 - [ ] Desktop Kanban with columns; mobile lists filterable by stage, no horizontal dragging.
 - [ ] A client approves/requests a revision on mobile in a few steps, with readable art/video and caption.
 - [ ] Calendar: month/week on desktop; daily agenda and compact filters on mobile.
 - [x] A user without permission gets access denied even calling the API directly.
 - [ ] Navigation keeps the client context and allows going back.
 - [ ] Forms, uploads, alerts and confirmations work by touch and keyboard.
-- [ ] An integration error doesn't delete content being edited nor shows as a completed publication.
+- [x] An integration error doesn't delete content being edited nor shows as a completed publication. *Evidence 2026-12-28: `apps/production/tests/domain/test_content.py` (failure needs a reason and is never published; keeps the approval), `apps/production/tests/test_board_failed_card.py`, `apps/production/tests/application/test_content_service.py` (failure then retry keeps history; a refused change saves nothing). Ran, passing.*
+
+## Verification notes (2026-12-28, DLV-086)
+
+- Still open, needs a person or a real account: the backup and restore test (TD-13, production database), Resend and real email delivery, a real client run.
+- Still open, not built: private file upload with short-lived URLs (CLI-007, PD-03); briefing and artwork as file uploads (PRO-002).
+- Still open, decision needed from Igor: the bottom-bar row lists five items while Agenda is merged into Calendar (6A); the content-calendar "no tasks" row is reversed by D-133 (tasks now show on the calendar).
+- Browser audit (throwaway DB, iPhone SE and desktop): no horizontal overflow on the main pages; 44 px touch targets still missing on the phone forms, the calendar and the content forms.
+- Browser approval flow on a phone (client, demo DB): open post, Approve, confirm; the decision is recorded. The media is only a link, not readable art on the page.
 
 ## Billing (P4, not MVP)
 

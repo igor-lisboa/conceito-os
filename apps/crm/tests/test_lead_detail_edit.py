@@ -20,6 +20,7 @@ class LeadDetailAndEditTests(TestCase):
         self.client.force_login(self.owner.user)
 
     def test_the_detail_page_shows_the_lead_data(self):
+        """CRM-012: the lead detail page shows the lead data."""
         response = self.client.get(reverse("lead_detail", args=[self.lead.pk]))
 
         self.assertContains(response, "Ana Souza")
@@ -72,6 +73,7 @@ class AnonymizedLeadTests(TestCase):
         self.assertNotContains(response, "ana@example.com")
 
     def test_an_anonymized_lead_cannot_be_edited(self):
+        """CRM-013: an anonymized lead is read-only; its edit is refused."""
         response = self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
             "name": "Voltou", "fit": "medium", "owner": self.owner.pk,
             "lookup_date": "2026-12-01", "source": "other", "stage": "to_contact",

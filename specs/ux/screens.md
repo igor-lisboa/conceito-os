@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 2.11
-updated: 2026-12-23
+version: 2.12
+updated: 2026-12-28
 ---
 
 # Screen inventory and behavior
@@ -179,7 +179,7 @@ Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered
 
 ### Client review page (SCR-047) · `/portal/` (signed in) and `/review/<token>/` (link) · [POR-012 to POR-028](../modules/client-portal.md)
 
-*Undo added 2026-12-23 (D-142, D-143): after approving, the client sees "Undo my approval" on that post for 2 minutes. A request for changes has no undo. Forbidden or expired undo shows a message and keeps the post as it is.*
+*Undo added 2026-12-23 (D-142, D-143): after approving, the client sees "Undo my approval" on that post for 2 minutes. A request for changes has no undo. Forbidden or expired undo shows a message and keeps the post as it is. Changed 2026-12-28 (D-142, answer 11B): the undo is only for signed-in client people; on the approval link page there is no undo button.*
 
 The agency's name, a counter of posts waiting, tabs Waiting (n) and Approved, list or calendar, network chips, two large buttons per post, the post chat and the general chat. States are owned by [POR-028](../modules/client-portal.md); the "no longer valid" page by POR-021. No WhatsApp button and no team navigation here (NAV-025).
 

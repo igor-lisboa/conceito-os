@@ -52,7 +52,7 @@ class OccurrenceDateTests(EntryBase):
 
     def test_an_unknown_frequency_or_day_is_refused(self):
         with self.assertRaisesMessage(DomainError, "Unknown frequency."):
-            recurring.occurrence_dates(date(2026, 1, 1), 1, "weekly")
+            recurring.occurrence_dates(date(2026, 1, 1), 1, "daily")
         with self.assertRaisesMessage(DomainError, "Enter a day between 1 and 31."):
             recurring.occurrence_dates(date(2026, 1, 1), 32, "monthly")
 

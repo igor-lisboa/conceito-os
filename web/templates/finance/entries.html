@@ -39,7 +39,28 @@
         {% endfor %}
       </tbody>
     </table>
-    <p>{% trans "Opening balance (not counted as income)" %}: <strong>{{ opening_display }}</strong></p>
+    {# UXC-24, D-130: each currency stands alone. Reais are in the table above; other currencies are shown here, never added to reais. #}
+    {% for block in other_totals %}
+      <h3>{{ block.name }} <small class="muted-text">{{ block.code }}</small></h3>
+      <table>
+        <caption class="visually-hidden">{% trans "Totals in" %} {{ block.name }}</caption>
+        <thead><tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th></tr></thead>
+        <tbody>
+          {% for row in block.rows %}
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ row.income }}</td>
+              <td>{{ row.expense }}</td>
+              <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endfor %}
+    <p class="muted-text"><small>{% trans "Each currency stands alone: nothing is converted." %}</small></p>
+    {% for opening in openings %}
+      <p>{% trans "Opening balance (not counted as income)" %} · {{ opening.name }}: <strong>{{ opening.display }}</strong></p>
+    {% endfor %}
     <p class="muted-text"><small>{% trans "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included." %}</small></p>
   </section>
 

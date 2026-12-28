@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.6
-updated: 2026-12-23
+version: 2.8
+updated: 2026-12-28
 ---
 
 # Navigation and responsiveness
@@ -21,7 +21,7 @@ updated: 2026-12-23
 
 - Three-zone layout: persistent sidebar 220–260 px; top bar with global search, organization and client selector, notifications, help and account menu; fluid work area with content up to 1440 px.
 - Sidebar (PROPOSAL unifying the two lists in the source, D-02): Home, CRM, Clients, Planning (strategy), Content, Production, Calendar, Metrics, Intelligence, Finance, Library, Administration (settings). *Superseded 2026-12-15 by D-53 and G-01: see [Sidebar and shell after the SocialMind simplification](#sidebar-and-shell-after-the-socialmind-simplification-2026-12-15) (NAV-021).*
-- Breadcrumbs on deep pages; tabs on the client page. *Built 2026-12-23 (UXC-27, partly): a trail from the section to the current page on the client, client edit, post, boost, task, team edit and team profile pages, shown from 1024 px (`apps/core/breadcrumbs.py`, `web/templates/components/breadcrumbs.html`; tests in `apps/core/tests/test_breadcrumbs.py`). Each link opens the page it names. Also built 2026-12-23 (same session, UXC-27): post edit, lead detail, lead edit and the new and edit finance entry pages (`apps/core/tests/test_breadcrumbs.py`, DeepPageTrailTests). The approvals page is a section root and the per-post approval progress is a fragment, so they have no trail (confirmed by Igor 2026-12-23, answer 7A, D-153). The back link next to the title (D-146) is on every page with a trail.*
+- Breadcrumbs on deep pages; tabs on the client page. *Extended 2026-12-28 (UXC-27, UXC-28; auto mode): a trail on the create pages (client, lead, proposal, content, task, team invite, library link), the client tabs (networks, administrative), Brand X-ray, client chat, the finance categories, the post compare and comment edit pages; the test is `apps/core/tests/test_deep_page_trails.py` (10). The approvals page has no trail (D-153). Not browser-tested. Built 2026-12-23 (UXC-27, partly): a trail from the section to the current page on the client, client edit, post, boost, task, team edit and team profile pages, shown from 1024 px (`apps/core/breadcrumbs.py`, `web/templates/components/breadcrumbs.html`; tests in `apps/core/tests/test_breadcrumbs.py`). Each link opens the page it names. Also built 2026-12-23 (same session, UXC-27): post edit, lead detail, lead edit and the new and edit finance entry pages (`apps/core/tests/test_breadcrumbs.py`, DeepPageTrailTests). The approvals page is a section root and the per-post approval progress is a fragment, so they have no trail (confirmed by Igor 2026-12-23, answer 7A, D-153). The back link next to the title (D-146) is on every page with a trail.*
 - Side panels for short edits; full screen for strategy creation and content editing.
 - Clicking a number on the dashboard opens the module list already filtered.
 - Never lose content when switching sections.
@@ -60,7 +60,7 @@ with separate paths for existing users and prospective clients.
   the existing `CONTACT_EMAIL`. The visitor opens their mail app and reviews/sends
   the draft. Show a direct address and the answers as a fallback. No account,
   lead, database record or outgoing server email is created by this flow.
-- **NAV-017** Desktop navigation groups currently implemented modules in a
+- **NAV-017** *Superseded 2026-12-15 by D-53: the sidebar is one flat list (NAV-021), not grouped.* Desktop navigation groups currently implemented modules in a
   persistent sidebar (workspace, planning and owner administration). CRM visibility
   follows the per-person capability. Client users see only portal destinations.
   The top bar contains section context, notifications, a single sun/moon theme
@@ -119,7 +119,7 @@ English labels and routes below are PROPOSAL and follow the English-route rule.
 ### Candidate rules
 
 - **NAV-019** The sidebar MUST show only the items the user can open; the server MUST still block the routes (NAV-007, PRM-009).
-- **NAV-020** Nothing in the candidate list is built until D-35 is decided; the current shell stays as implemented under NAV-017. *Superseded 2026-12-15 by D-53: the sidebar to build is NAV-021.*
+- **NAV-020** Nothing in the candidate list is built until D-35 is decided; the current shell is the flat sidebar of NAV-021. *Superseded 2026-12-15 by D-53: the sidebar to build is NAV-021.*
 
 ## Sidebar and shell after the SocialMind simplification (2026-12-15)
 

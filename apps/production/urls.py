@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import board_views, planning, views
+from . import board_views, deleted, planning, views
 
 urlpatterns = [
     path("", views.ContentListView.as_view(), name="content_list"),
@@ -9,6 +9,8 @@ urlpatterns = [
     path("board/", planning.ContentBoardView.as_view(), name="content_board"),
     path("settings/board/", board_views.BoardSettingsView.as_view(), name="board_settings"),
     path("settings/board/columns/", board_views.BoardColumnActionView.as_view(), name="board_column_action"),
+    path("deleted/", deleted.DeletedContentListView.as_view(), name="content_deleted"),
+    path("deleted/<uuid:pk>/restore/", deleted.ContentRestoreView.as_view(), name="content_restore"),
     path("<uuid:pk>/", views.ContentDetailView.as_view(), name="content_detail"),
     path("<uuid:pk>/approval-progress/", views.ContentApprovalProgressView.as_view(), name="content_approval_progress"),
     path("<uuid:pk>/version/", views.ContentVersionView.as_view(), name="content_version"),

@@ -41,15 +41,16 @@ class AuditFilterForm(forms.Form):
     and "client" offers the organization's clients. The period is in the organization's time zone."""
 
     who = forms.ModelChoiceField(label=_("Who"), queryset=None, required=False, empty_label=_("Everyone"))
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("All clients"))
+    # UXC-09: client and the date range are required; the log shows nothing until they are chosen.
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=True, empty_label=_("Choose a client"))
     action = forms.CharField(
         label=_("Action starts with"), max_length=80, required=False, help_text=_("For example: content. or client.")
     )
     date_from = forms.DateField(
-        label=_("From"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+        label=_("From"), required=True, widget=forms.DateInput(attrs={"type": "date"})
     )
     date_to = forms.DateField(
-        label=_("To"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+        label=_("To"), required=True, widget=forms.DateInput(attrs={"type": "date"})
     )
 
     def __init__(self, *args, organization, **kwargs):

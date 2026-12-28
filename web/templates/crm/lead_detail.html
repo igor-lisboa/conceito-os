@@ -59,6 +59,17 @@
       </form>
     </section>
 
+    {# UXC-15: the open tasks of this lead; the next action is the task with the nearest date. #}
+    <section class="card" aria-labelledby="lead-tasks-title">
+      <h2 id="lead-tasks-title">{% trans "Open tasks" %} <small class="muted-text">{{ open_tasks|length }}</small></h2>
+      {% for task in open_tasks %}
+        <p>{{ task.title }} <small class="muted-text">{% if task.due_date %}{{ task.due_date|date:"j M Y" }}{% else %}{% trans "No date yet." %}{% endif %}</small></p>
+      {% empty %}
+        <p class="muted-text">{% trans "No open task for this lead yet." %}</p>
+      {% endfor %}
+      <p><a class="button button-secondary button-small" href="{% url 'task_create' %}?lead={{ lead.pk }}">{% trans "Add task" %}</a></p>
+    </section>
+
     <section class="card" aria-labelledby="moves-title">
       <h2 id="moves-title">{% trans "Move history" %}</h2>
       {% if moves %}

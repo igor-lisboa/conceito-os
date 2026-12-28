@@ -6,17 +6,11 @@
     <div><h1>{% trans "Content" %}</h1>
       {% with total=items|length %}<p class="muted-text">{% if total == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=total %}{{ count }} pieces{% endblocktrans %}{% endif %}</p>{% endwith %}
     </div>
-    {% if can_create %}<div class="page-actions"><a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a></div>{% endif %}
+    <div class="page-actions">{% if can_see_deleted %}<a class="button button-secondary" href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a>{% endif %}{% if can_create %}<a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}</div>
   </div>
 
-  <details class="filters card"{% if filter_form.active %} open{% endif %}>
-    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
-    <form method="get" class="filter-form">
-      {{ filter_form.non_field_errors }}
-      {{ filter_form.as_p }}
-      <div class="filter-actions">{% if filter_form.active %}<a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Clear filters" %}</a>{% endif %}<button type="submit" class="button-primary">{% trans "Filter" %}</button></div>
-    </form>
-  </details>
+  {% url 'content_list' as clear_url %}
+  {% include 'components/filter_bar.html' with fields=filter_form active=filter_form.active clear_url=clear_url %}
 
   {% if items %}
     <div class="table-shell"><table aria-label="{% trans "Content" %}" class="data-table">

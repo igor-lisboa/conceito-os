@@ -87,12 +87,12 @@ class LinkPageTests(TestCase):
         self.assertContains(response, INVALID_TEXT, status_code=404)
         self.assertEqual(ApprovalLinkAccess.objects.count(), 0)
 
-    def test_every_link_page_is_sent_without_referrer_not_indexed_and_not_cached(self):
+    def test_every_link_page_is_sent_same_origin_not_indexed_and_not_cached(self):
         valid = self._open()
         invalid = self.client.get(reverse("approval_link_page", args=["nao-existe-123"]))
 
         for response in (valid, invalid):
-            self.assertEqual(response["Referrer-Policy"], "no-referrer")
+            self.assertEqual(response["Referrer-Policy"], "same-origin")  # SEC-022, D-154
             self.assertEqual(response["X-Robots-Tag"], "noindex")
             self.assertIn("no-store", response["Cache-Control"])
 

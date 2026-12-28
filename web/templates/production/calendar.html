@@ -19,6 +19,7 @@
     {% endfor %}
   </nav>
 
+  {% if can_see_deleted %}<p class="page-note"><a href="{% url 'task_deleted' %}">{% trans "Deleted tasks" %}</a> · <a href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a></p>{% endif %}
   <details class="filters card"{% if filters.active %} open{% endif %}>
     <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
     <form method="get" class="filter-form filter-form-wide">

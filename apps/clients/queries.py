@@ -32,4 +32,5 @@ def visible_clients(membership, *, include_archived=False):
         queryset = queryset.filter(archived_at__isnull=True)
     if has_capability(membership, Capability.SEE_ALL_CLIENTS):
         return queryset
-    return queryset.filter(accesses__membership=membership)
+    # Revoked access is soft-deleted: it must not count (AUTH-012 / team removal).
+    return queryset.filter(accesses__membership=membership, accesses__deleted_at__isnull=True)

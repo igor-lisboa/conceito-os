@@ -20,6 +20,7 @@ class LeadAnonymizeTests(TestCase):
         )
 
     def test_the_personal_fields_are_replaced_and_the_stage_stays(self):
+        """CRM-013: anonymizing replaces the personal fields and keeps the stage."""
         anonymize_lead(self.owner, self.lead)
 
         self.lead.refresh_from_db()

@@ -49,7 +49,11 @@ class MetricEntryForm(forms.Form):
 
 
 class ReportView(CapabilityRequiredMixin, TemplateView):
-    """Monthly report for one client: every expected metric, or N/D when nobody entered it."""
+    """Monthly report for one client: every expected metric, or N/D when nobody entered it.
+
+    Filter first (D-156 answer 7B): nothing is shown until the person submits the form with a client. The client is
+    required; the month defaults to the current month once a client is chosen (Claude's call, 2026-12-28).
+    """
 
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "reports/report.html"
@@ -58,12 +62,18 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         membership = self.request.membership
         clients = visible_clients(membership)
+        # The form always sends its "client" field, so its presence means the person pressed Show.
+        submitted = "client" in self.request.GET
         try:
             chosen = uuid.UUID(self.request.GET.get("client", ""))
         except ValueError:
             chosen = None
-        client = (clients.filter(pk=chosen).first() if chosen else None) or clients.first()
-        month = _parse_month(self.request.GET.get("month", "")) or company_today(membership.organization).replace(day=1)
+        client = clients.filter(pk=chosen).first() if chosen else None
+        month = None
+        if client is not None:
+            month = _parse_month(self.request.GET.get("month", "")) or company_today(membership.organization).replace(
+                day=1
+            )
 
         rows = []
         if client is not None:
@@ -91,6 +101,8 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
                 "clients": clients,
                 "client": client,
                 "month": month,
+                "submitted": submitted,
+                "client_error": submitted and client is None,
                 "rows": rows,
                 "can_enter": self.request.membership.role in ("owner", "account_manager", "creative"),
             }

@@ -2,8 +2,8 @@
 id: crm
 status: draft
 phase: MVP board (D-52, D-74) / P2 research and AI drafts
-version: 1.9
-updated: 2026-12-22
+version: 1.12
+updated: 2026-12-28
 ---
 
 # CRM and prospecting
@@ -35,6 +35,7 @@ Owner (yes); account manager only if an owner grants the CRM flag (D-16); others
 - **CRM-015** A lead card MUST be dragged freely between any two columns, backwards included, by a person allowed to move leads; the backend MUST check that permission on every move (D-74, D-16). A keyboard alternative (a stage menu on the card) MUST exist. PROPOSAL for the keyboard alternative.
 - **CRM-016** Every move MUST be logged: who, when, from which column, to which column (D-74). The log is shown, newest first, on the lead page and is never edited. An anonymized lead (CRM-013) cannot be moved.
 - **CRM-017** The board has empty, loading, success, recoverable-error (a failed move puts the card back and says so) and forbidden states.
+- **CRM-018** A lead's next action is a task linked to the lead (D-131, UXC-15; the Agenda is the one place for tasks). A lead task is visible to everyone who can see the task, and the task shows its lead (answer 9B, Igor 2026-12-28). Only people with CRM access can link a lead on the task form, open the lead page or filter the Agenda by lead (Claude's call). Each lead that already had a next-action text got one task by a data migration (answer 8B, Igor 2026-12-28): the title is the text, the expected date is the lead's next-action date, the owner is the lead's owner or else the organization's first owner (Claude's call, PROPOSAL). A lead with no date gets a task with no date. Anonymized leads are skipped. The lead's own next-action text and date are kept; they are not synced with the task after the migration (Claude's call, to confirm). *Decided 2026-12-28. Built 2026-12-28 (auto mode): `apps/tasks/models.py` (Task.lead), `apps/tasks/queries.py` (visibility), `apps/tasks/views.py` (form field for CRM people), `apps/crm/views.py` and `web/templates/crm/lead_detail.html` (open tasks), `apps/production/planning.py` (agenda filter by lead), migrations `tasks/0006_task_lead` and `tasks/0008_lead_next_action_tasks`. Evidence: `apps/tasks/tests/test_task_lead.py` (visibility to task viewers, the lead on the task page, CRM-only form field), `apps/tasks/tests/test_lead_next_action_migration.py` (8 tests: one task per lead, owner rule, no date, no text, anonymized, idempotent).*
 
 ## Main flow
 
@@ -88,3 +89,4 @@ Automatic message sending; scraping that violates platform terms.
 - Lead detail, edit and anonymized state (CRM-012, CRM-013): `apps/crm/tests/test_lead_detail_edit.py`
 - Six columns, counts and "No prospects" (CRM-001, CRM-014), move log and move rules (CRM-015 to CRM-017), opt-out flag and badge (CRM-007, partly), stage migration (G-22): `apps/crm/tests/test_board_moves.py` (20 tests). Board script: `web/static/js/lead-board.js`.
 - Conversion of a signed lead into a client, the link on the lead, the offer and its permissions (CRM-008): `apps/crm/tests/test_lead_conversion.py` (16 tests). Code: `apps/crm/conversion.py` (`convert_lead`), `LeadConvertView`, migration `crm/0004_lead_client`.
+- Lead detail page and edit (CRM-012) and anonymization (CRM-013), DLV-084 coverage pass 2026-12-28: `apps/crm/tests/test_lead_detail_edit.py` and `apps/crm/tests/test_lead_anonymize.py` (IDs cited in the test docstrings).

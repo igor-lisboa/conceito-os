@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.9
-updated: 2026-12-16
+version: 1.10
+updated: 2026-12-28
 ---
 
 # Conceito OS visual identity and design system
@@ -164,6 +164,17 @@ the client, task, CRM, production, report, audit and team templates under
 the table card labels and form/filter layout are CSS-responsive at 760 px.
 
 `Conceito_OS_Especificacao_Completa_Visual.pdf` (approved moodboard and wireframes) — not in this repository yet; suggested location: a folder under docs/ (not created yet).
+
+## Shared components (UI patterns, 2026-12-28)
+
+Built as Django includes in `web/templates/components/`. Use them instead of new markup, so every list and form looks and behaves the same on desktop, tablet and phone.
+
+- **Filter bar** (`components/filter_bar.html`, NAV-014): one collapsible card above a list. Collapsed by default and open when a filter is set; `always_open` for filter-first pages. Fields in a responsive grid (one column on phones), the actions on the last row, "Clear filters" shown only when a filter is set. Hidden fields stay in the form, so the URL keeps them. Used on: audit log, approvals, content list.
+- **Field** (`components/field.html`): label, control, help text and errors, one shape for every form and filter.
+- **Button** (`components/button.html`): `primary` or `secondary`, normal or small, as a link (`href`) or a submit button. On phones, the filter actions are full width.
+- **Empty state** (`components/empty_state.html`): an icon, one heading and an optional next step.
+
+Loading rule (proposal, open in D-159): a list loads at once when a sensible default exists; a list that would show the whole organization or sensitive records waits for a filter (filter-first, the audit log today).
 
 ## Open decisions
 

@@ -5,10 +5,12 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
+from apps.core.breadcrumbs import crumbs
 from apps.portal.general_chat import (
     add_general_message,
     delete_general_message,
@@ -33,7 +35,16 @@ class ClientChatView(CapabilityRequiredMixin, View):
     def get(self, request, pk):
         client = _client(request, pk)
         thread = mark_general_messages(general_messages(client), request.user, "team")
-        return render(request, "clients/client_chat.html", {"client": client, "thread_messages": thread})
+        breadcrumbs = crumbs(
+            (_("Clients"), reverse("client_list")),
+            (client.name, reverse("client_detail", args=[client.pk])),
+            (_("Chat"), None),
+        )
+        return render(
+            request,
+            "clients/client_chat.html",
+            {"client": client, "thread_messages": thread, "breadcrumbs": breadcrumbs},
+        )
 
     def post(self, request, pk):
         client = _client(request, pk)

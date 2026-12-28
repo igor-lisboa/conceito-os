@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Deleted tasks" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Deleted tasks" %}</h1>
+    <p class="muted-text">{% trans "Deleted tasks are hidden from the agenda and the lists. Restoring one makes it live again." %}</p>
+  </div></div>
+
+  {% if tasks %}
+  <div class="table-shell">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">{% trans "Task" %}</th><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Expected date" %}</th><th scope="col">{% trans "Deleted by" %}</th><th scope="col">{% trans "Deleted at" %}</th><th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td data-label="{% trans 'Task' %}">{{ task.title }}{% if task.canceled_at %} <small class="muted-text">{% trans "Canceled" %}</small>{% endif %}</td>
+            <td data-label="{% trans 'Client' %}">{{ task.client.name|default:"—" }}</td>
+            <td data-label="{% trans 'Expected date' %}">{{ task.due_date|date:"Y-m-d"|default:"—" }}</td>
+            <td data-label="{% trans 'Deleted by' %}">{% if task.deleted_by %}{{ task.deleted_by.get_full_name|default:task.deleted_by.username }}{% else %}—{% endif %}</td>
+            <td data-label="{% trans 'Deleted at' %}">{{ task.deleted_at|date:"Y-m-d H:i" }}</td>
+            <td class="row-actions">
+              <form method="post" action="{% url 'task_restore' task.pk %}" data-confirm="{% trans 'Restore this task? It becomes live again; if it was canceled, it stays canceled.' %}">
+                {% csrf_token %}
+                <button class="button-secondary button-small">{% trans "Restore" %}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="card empty-state"><p>{% trans "No deleted tasks." %}</p></div>
+  {% endif %}
+{% endblock %}

@@ -68,7 +68,7 @@ class ApprovalsScreenTests(ReviewTestBase):
         link = links.create_link(self.owner, self.bakery)
         response = self.client.get(self.url)
         self.assertContains(response, "Links for clients")
-        self.assertContains(response, links.link_url(link))
+        self.assertContains(response, links.link_url(link, response.wsgi_request))  # D-155: the request host
         self.assertContains(response, "Copy link")
         self.assertContains(response, "No link")
 

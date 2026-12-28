@@ -6,6 +6,7 @@ from django.urls import reverse
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.timezones import company_today
 from apps.reports.models import MetricEntry
 
 
@@ -84,4 +85,37 @@ class MonthlyReportTests(TestCase):
         other_client = Client.objects.create(organization=self.agency, name="Clínica")
         self.client.force_login(self.manager.user)
         response = self.client.get(reverse("report"), {"client": other_client.pk, "month": "2026-10"})
-        self.assertEqual(response.context["client"], self.bakery)  # falls back to a visible client
+        # MET-011: no fallback to another client; the person is told to choose a visible one.
+        self.assertIsNone(response.context["client"])
+        self.assertTrue(response.context["client_error"])
+        self.assertEqual(response.context["rows"], [])
+
+
+class ReportFilterFirstTests(TestCase):
+    """MET-011 (answer 7B, 2026-12-28): the report opens empty and shows nothing until the person presses Show."""
+
+    def setUp(self):
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        self.bakery = Client.objects.create(organization=self.agency, name="Padaria")
+        self.client.force_login(self.owner.user)
+
+    def test_the_report_opens_empty_until_the_person_presses_show(self):
+        response = self.client.get(reverse("report"))
+        self.assertContains(response, "Choose a client and a month, then press Show")
+        self.assertFalse(response.context["submitted"])
+        self.assertIsNone(response.context["client"])
+        self.assertIsNone(response.context["month"])
+        self.assertEqual(response.context["rows"], [])
+
+    def test_the_client_is_required_when_the_form_is_submitted(self):
+        response = self.client.get(reverse("report"), {"client": "", "month": "2026-10"})
+        self.assertTrue(response.context["client_error"])
+        self.assertContains(response, "Choose a client to see the report.")
+        self.assertEqual(response.context["rows"], [])
+
+    def test_the_month_defaults_to_this_month_once_a_client_is_chosen(self):
+        response = self.client.get(reverse("report"), {"client": self.bakery.pk, "month": ""})
+        self.assertEqual(response.context["client"], self.bakery)
+        self.assertEqual(response.context["month"], company_today(self.agency).replace(day=1))
+        self.assertEqual(len(response.context["rows"]), 7)  # every expected metric, N/D when missing

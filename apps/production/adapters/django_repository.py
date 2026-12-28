@@ -32,12 +32,23 @@ from ..models import ApprovalView, BoardColumn, ContentItem, ContentNetwork, Con
 
 
 class DjangoContentRepository:
-    def mark_deleted(self, organization_id, content_id, *, when):
-        ContentItem.objects.filter(organization_id=organization_id, pk=content_id).update(deleted_at=when)
+    def mark_deleted(self, organization_id, content_id, *, when, deleted_by_user_id=None):
+        ContentItem.objects.filter(organization_id=organization_id, pk=content_id).update(
+            deleted_at=when, deleted_by_id=deleted_by_user_id,
+        )
 
-    def get(self, organization_id, content_id):
+    def restore(self, organization_id, content_id):
+        """Make a deleted post live again (D-137). Returns False when no deleted post has this id."""
+        return bool(
+            ContentItem.all_objects.filter(
+                organization_id=organization_id, pk=content_id, deleted_at__isnull=False,
+            ).update(deleted_at=None, deleted_by_id=None)
+        )
+
+    def get(self, organization_id, content_id, *, include_deleted=False):
+        manager = ContentItem.all_objects if include_deleted else ContentItem.objects
         row = (
-            ContentItem.objects.filter(organization_id=organization_id, pk=content_id)
+            manager.filter(organization_id=organization_id, pk=content_id)
             .prefetch_related("versions", "approvals__version", "networks", "assignees")
             .first()
         )

@@ -2,8 +2,8 @@
 id: evt
 status: draft
 phase: all
-version: 1.6
-updated: 2026-12-23
+version: 1.7
+updated: 2026-12-28
 ---
 
 # States and events
@@ -42,7 +42,7 @@ Every drop is one server action, checked like the Status tab (PRO-034). With fre
 | `client_approval` | — | Records the internal approval; → `client_review`. Refused when the client does not require approval or nobody can approve (PRO-038). |
 | `adjustment` | Reason (D-55) | → `changes_requested`. From `client_review` or `approved`, also records a `manual` `changes_requested` decision (PRO-040). |
 | `approved` | Reason and the client approver(s) picked (G-03) | Records `manual` approvals for the current version. Rule met → `approved`; not met → `client_review` with "X of N" (PRO-039). Client approval not required → internal approval, → `approved` (PRO-014). |
-| `undo_client_approval` | The client's own approval, within 2 minutes (D-142; POR-013) | `approved` → `client_review` when she was the only approver. Refused after the window, when the decision was a request for changes, or when others approved (D-143). Recorded as an `APPROVAL_REMOVED` with the reason "Undone by the client within the undo time." Event `content.client_approval_undone`. |
+| `undo_client_approval` | The signed-in client person's own approval, within 2 minutes; link visitors cannot undo (D-142, answer 11B; POR-013) | `approved` → `client_review` when she was the only approver. Refused after the window, when the decision was a request for changes, or when others approved (D-143). Recorded as an `APPROVAL_REMOVED` with the reason "Undone by the client within the undo time." Event `content.client_approval_undone`. |
 | `scheduled` | Date and time in the future | → `scheduled`; refused unless the current version is approved (PRO-041, PRO-009). |
 | `published` | Published link (TD-S6) | → `published`, same approval check; from `approved` the record goes through `scheduled` in the same action (PROPOSAL). |
 | Unset | — | Refused. |

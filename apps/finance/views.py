@@ -20,14 +20,17 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.clients.queries import visible_clients
 from apps.core.breadcrumbs import crumbs
+from apps.core.choices import translated_choices
+from apps.core.currency import Currency, format_money
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import run_action, translated_message
 from apps.core.timezones import company_today
 
 from . import annual, cashflow, entries, services
-from .forms import EntryForm
-from .models import CategoryType, FinanceCategory
+from .forms import EntryForm, FinanceSettingsForm
+from .models import CategoryType, FinanceCategory, RecurringFrequency
 from .money import format_brl, parse_balance
+from .preferences import business_day_country, save_business_day_country, settings_for
 from .recurring import create_recurring, stop_repeating, update_future
 
 
@@ -39,6 +42,7 @@ class CategoryListView(CapabilityRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["groups"] = services.categories_by_type(self.request.membership)
         context["type_choices"] = [(t.value, gettext(t.label)) for t in CategoryType]
+        context["breadcrumbs"] = crumbs((_("Finance"), reverse("finance_entries")), (_("Categories"), None))
         return context
 
 
@@ -98,16 +102,25 @@ def _month_key(year, month):
     return f"{year:04d}-{month:02d}"
 
 
-def _totals_rows(totals):
+def _money(amount, code=Currency.BRL.value):
+    """Reais keep the familiar "R$" text; other currencies show their own symbol (UXC-24, D-130)."""
+    return format_brl(amount) if code == Currency.BRL.value else format_money(amount, code)
+
+
+def _currency_name(code):
+    return dict(translated_choices(Currency)).get(code, code)
+
+
+def _totals_rows(totals, code=Currency.BRL.value):
     rows = []
     for label, key in ((_("Realized"), "realized"), (_("Forecast"), "forecast")):
         income = totals[key]["income"]
         expense = totals[key]["expense"]
         rows.append({
             "label": label,
-            "income": format_brl(income),
-            "expense": format_brl(expense),
-            "profit": format_brl(income - expense),
+            "income": _money(income, code),
+            "expense": _money(expense, code),
+            "profit": _money(income - expense, code),
             "profit_negative": income - expense < 0,
         })
     return rows
@@ -130,7 +143,7 @@ class EntriesView(CapabilityRequiredMixin, TemplateView):
         first, last = entries.month_bounds(year, month)
         rows = entries.month_entries(membership, first, last, status_filter)
         for entry in rows:
-            entry.amount_display = format_brl(entry.amount)
+            entry.amount_display = _money(entry.amount, entry.currency)
         previous = _shift(year, month, -1)
         following = _shift(year, month, 1)
         context.update({
@@ -144,21 +157,70 @@ class EntriesView(CapabilityRequiredMixin, TemplateView):
                 ("all", _("All")), ("pending", _("Pending")), ("paid", _("Paid")), ("overdue", _("Overdue")),
             )],
             "totals": _totals_rows(entries.month_totals(membership, first, last)),
+            "other_totals": [
+                {"code": code, "name": _currency_name(code), "rows": _totals_rows(figures, code)}
+                for code, figures in entries.totals_by_currency(membership, first, last).items()
+                if code != Currency.BRL.value
+            ],
             "status_choices": [("pending", _("Pending")), ("paid", _("Paid"))],
-            "opening_display": _opening_display(membership, year, month),
+            "openings": _openings(membership, year, month),
             "tab": "entries",
         })
         return context
 
 
-def _opening_display(membership, year, month):
-    """The month's opening balance for the page: an amount, or N/D when none can be carried (FIN-022)."""
-    _source, amount = cashflow.opening_balance(membership, year, month)
-    return "N/D" if amount is None else format_brl(amount)
+def _openings(membership, year, month):
+    """The month's opening balance of each currency in use: an amount, or N/D when none can be carried (FIN-022)."""
+    result = []
+    for code in cashflow.currencies_in_use(membership):
+        _source, amount = cashflow.opening_balance(membership, year, month, currency=code)
+        result.append({
+            "code": code,
+            "name": _currency_name(code),
+            "display": "N/D" if amount is None else _money(amount, code),
+        })
+    return result
+
+
+def _cash_flow_section(membership, year, month, code):
+    """One currency's cash flow for the month: opening, Realized and Forecast, and the category table (D-158)."""
+    flow = cashflow.month_cash_flow(membership, year, month, currency=code)
+    rows = []
+    for label, key in ((_("Realized"), "realized"), (_("Forecast"), "forecast")):
+        figures = flow["rows"][key]
+        rows.append({
+            "label": label,
+            "income": _money(figures["income"], code),
+            "expense": _money(figures["expense"], code),
+            "profit": _money(figures["profit"], code),
+            "profit_negative": figures["profit"] < 0,
+            "opening": "N/D" if figures["opening"] is None else _money(figures["opening"], code),
+            "closing": "N/D" if figures["closing"] is None else _money(figures["closing"], code),
+            "closing_negative": figures["closing"] is not None and figures["closing"] < 0,
+        })
+    categories = [
+        {
+            "type_label": _("Income") if item["type"] == CategoryType.INCOME.value else _("Expense"),
+            "name": item["name"],
+            "realized": _money(item["realized"], code),
+            "forecast": _money(item["forecast"], code),
+        }
+        for item in cashflow.category_totals(membership, year, month, currency=code)
+    ]
+    opening = flow["opening"]
+    return {
+        "code": code,
+        "name": _currency_name(code),
+        "opening_source": flow["opening_source"],
+        "opening_display": "N/D" if opening is None else _money(opening, code),
+        "opening_value": "" if opening is None else str(opening),
+        "cash_rows": rows,
+        "categories": categories,
+    }
 
 
 class CashFlowView(CapabilityRequiredMixin, TemplateView):
-    """The Cash flow tab (DLV-074; FIN-020 to FIN-025): opening balance, Realized and Forecast, by category."""
+    """The Cash flow tab (DLV-074; FIN-020 to FIN-025): one section per currency in use (D-158)."""
 
     required_capability = Capability.MANAGE_FINANCE
     template_name = "finance/cash_flow.html"
@@ -168,29 +230,6 @@ class CashFlowView(CapabilityRequiredMixin, TemplateView):
         membership = self.request.membership
         today = company_today(membership.organization)
         year, month = _month_param(self.request.GET.get("month"), today)
-        flow = cashflow.month_cash_flow(membership, year, month)
-        rows = []
-        for label, key in ((_("Realized"), "realized"), (_("Forecast"), "forecast")):
-            figures = flow["rows"][key]
-            rows.append({
-                "label": label,
-                "income": format_brl(figures["income"]),
-                "expense": format_brl(figures["expense"]),
-                "profit": format_brl(figures["profit"]),
-                "profit_negative": figures["profit"] < 0,
-                "opening": "N/D" if figures["opening"] is None else format_brl(figures["opening"]),
-                "closing": "N/D" if figures["closing"] is None else format_brl(figures["closing"]),
-                "closing_negative": figures["closing"] is not None and figures["closing"] < 0,
-            })
-        categories = [
-            {
-                "type_label": _("Income") if item["type"] == CategoryType.INCOME.value else _("Expense"),
-                "name": item["name"],
-                "realized": format_brl(item["realized"]),
-                "forecast": format_brl(item["forecast"]),
-            }
-            for item in cashflow.category_totals(membership, year, month)
-        ]
         previous = _shift(year, month, -1)
         following = _shift(year, month, 1)
         context.update({
@@ -198,18 +237,17 @@ class CashFlowView(CapabilityRequiredMixin, TemplateView):
             "month_key": _month_key(year, month),
             "previous_month": _month_key(*previous),
             "next_month": _month_key(*following),
-            "opening_source": flow["opening_source"],
-            "opening_display": "N/D" if flow["opening"] is None else format_brl(flow["opening"]),
-            "opening_value": "" if flow["opening"] is None else str(flow["opening"]),
-            "cash_rows": rows,
-            "categories": categories,
+            "sections": [
+                _cash_flow_section(membership, year, month, code)
+                for code in cashflow.currencies_in_use(membership)
+            ],
             "tab": "cash_flow",
         })
         return context
 
 
 class AnnualView(CapabilityRequiredMixin, TemplateView):
-    """The Annual view tab (DLV-075; FIN-026): a bar chart per month, the year totals and a 12-month table."""
+    """The Annual view tab (DLV-075; FIN-026): per currency, a bar chart per month, the year totals and a table."""
 
     required_capability = Capability.MANAGE_FINANCE
     template_name = "finance/annual.html"
@@ -219,51 +257,55 @@ class AnnualView(CapabilityRequiredMixin, TemplateView):
         membership = self.request.membership
         today = company_today(membership.organization)
         year = _year_param(self.request.GET.get("year"), today)
-        rows = annual.year_rows(membership, year)
-        totals = annual.year_totals(rows)
-        peak = max(
-            [row[key][field] for row in rows for key in ("realized", "forecast") for field in ("income", "expense")]
-            + [Decimal("1")]
-        )
-        table = []
-        for row in rows:
-            cells = {}
-            for key in ("realized", "forecast"):
-                figures = row[key]
-                cells[key] = {
-                    "income": format_brl(figures["income"]),
-                    "expense": format_brl(figures["expense"]),
-                    "profit": format_brl(figures["profit"]),
-                    "profit_negative": figures["profit"] < 0,
-                    "closing": "N/D" if figures["closing"] is None else format_brl(figures["closing"]),
-                }
-            realized = row["realized"]
-            table.append({
-                "month_date": date(year, row["month"], 1),
-                # The chart shows the Realized figures; the table below it has both (FIN-026).
-                "income_pct": int(realized["income"] * 100 / peak),
-                "expense_pct": int(realized["expense"] * 100 / peak),
-                "cells": cells,
-            })
-        year_figures = {}
-        for key in ("realized", "forecast"):
-            figures = totals[key]
-            year_figures[key] = {
-                "income": format_brl(figures["income"]),
-                "expense": format_brl(figures["expense"]),
-                "profit": format_brl(figures["profit"]),
-                "profit_negative": figures["profit"] < 0,
-                "closing": "N/D" if figures["closing"] is None else format_brl(figures["closing"]),
-            }
+        sections = [_annual_section(membership, year, code) for code in cashflow.currencies_in_use(membership)]
         context.update({
             "year": year,
             "previous_year": year - 1,
             "next_year": year + 1,
-            "months": table,
-            "year_totals": year_figures,
+            "sections": sections,
             "tab": "annual",
         })
         return context
+
+
+def _annual_section(membership, year, code):
+    rows = annual.year_rows(membership, year, currency=code)
+    totals = annual.year_totals(rows)
+    peak = max(
+        [row[key][field] for row in rows for key in ("realized", "forecast") for field in ("income", "expense")]
+        + [Decimal("1")]
+    )
+    table = []
+    for row in rows:
+        cells = {}
+        for key in ("realized", "forecast"):
+            figures = row[key]
+            cells[key] = {
+                "income": _money(figures["income"], code),
+                "expense": _money(figures["expense"], code),
+                "profit": _money(figures["profit"], code),
+                "profit_negative": figures["profit"] < 0,
+                "closing": "N/D" if figures["closing"] is None else _money(figures["closing"], code),
+            }
+        realized = row["realized"]
+        table.append({
+            "month_date": date(year, row["month"], 1),
+            # The chart shows the Realized figures; the table below it has both (FIN-026).
+            "income_pct": int(realized["income"] * 100 / peak),
+            "expense_pct": int(realized["expense"] * 100 / peak),
+            "cells": cells,
+        })
+    year_figures = {}
+    for key in ("realized", "forecast"):
+        figures = totals[key]
+        year_figures[key] = {
+            "income": _money(figures["income"], code),
+            "expense": _money(figures["expense"], code),
+            "profit": _money(figures["profit"], code),
+            "profit_negative": figures["profit"] < 0,
+            "closing": "N/D" if figures["closing"] is None else _money(figures["closing"], code),
+        }
+    return {"code": code, "name": _currency_name(code), "months": table, "year_totals": year_figures}
 
 
 def _year_param(text, today):
@@ -277,23 +319,50 @@ def _year_param(text, today):
 
 
 class OpeningBalanceView(CapabilityRequiredMixin, View):
-    """Types or corrects the opening balance of one month (FIN-020, FIN-021)."""
+    """Types or corrects the opening balance of one month in one currency (FIN-020, FIN-021, D-158)."""
 
     required_capability = Capability.MANAGE_FINANCE
 
     def post(self, request):
         today = company_today(request.membership.organization)
         year, month = _month_param(request.POST.get("month"), today)
+        currency = request.POST.get("currency") or Currency.BRL.value
 
         def act():
             amount = None
             raw = request.POST.get("amount", "")
             if raw.strip():
                 amount = parse_balance(raw)
-            cashflow.set_opening_balance(request.membership, year, month, amount)
+            cashflow.set_opening_balance(request.membership, year, month, amount, currency=currency)
 
         run_action(request, act, "Opening balance saved.")
         return redirect(f"{reverse('finance_cash_flow')}?month={_month_key(year, month)}")
+
+
+class FinanceSettingsView(CapabilityRequiredMixin, FormView):
+    """The finance settings: the business-day country (D-156, CAL-043). Owner only."""
+
+    required_capability = Capability.MANAGE_FINANCE
+    form_class = FinanceSettingsForm
+    template_name = "finance/settings.html"
+
+    def get_initial(self):
+        return {"business_day_country": business_day_country(self.request.membership.organization)}
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Finance"), reverse("finance_entries")), (_("Settings"), None))
+        context["settings_row"] = settings_for(self.request.membership.organization)
+        return context
+
+    def form_valid(self, form):
+        try:
+            save_business_day_country(self.request.membership, form.cleaned_data["business_day_country"])
+        except DomainError as error:
+            form.add_error(None, translated_message(error))
+            return self.form_invalid(form)
+        messages.success(self.request, gettext("Finance settings saved."))
+        return redirect(reverse("finance_settings"))
 
 
 class ScopedView(View):
@@ -354,6 +423,7 @@ class _EntryFormView(CapabilityRequiredMixin, ScopedView, FormView):
             "entry_type": data["entry_type"],
             "category_pk": data["category"].pk,
             "amount": data["amount"],
+            "currency": data.get("currency") or Currency.BRL.value,
             "due_date": data["due_date"],
             "client_pk": data["client"].pk if data.get("client") else None,
             "notes": data.get("notes", ""),
@@ -372,13 +442,20 @@ class EntryCreateView(_EntryFormView):
         values.pop("scope", None)
         if form.cleaned_data.get("repeats"):
             due_date = values.pop("due_date")
-            day = form.cleaned_data.get("repeat_day") or due_date.day
-            created = create_recurring(
-                membership, due_date=due_date, day_of_month=day,
-                frequency=form.cleaned_data["frequency"], **values,
-            )
+            rule = _repeat_rule(form.cleaned_data, due_date)
+            created = create_recurring(membership, due_date=due_date, **rule, **values)
             return created[0]
         return entries.create_entry(membership, **values)
+
+
+def _repeat_rule(data, due_date):
+    """The day rule of a repeating entry from the form (D-156): weekday, business day or day of the month."""
+    frequency = data["frequency"]
+    if frequency == RecurringFrequency.WEEKLY.value:
+        return {"frequency": frequency, "weekday": int(data["repeat_weekday"])}
+    if frequency == RecurringFrequency.MONTHLY.value and data.get("repeat_on") == "business_day":
+        return {"frequency": frequency, "business_day": data["repeat_business_day"]}
+    return {"frequency": frequency, "day_of_month": data.get("repeat_day") or due_date.day}
 
 
 class EntryUpdateView(_EntryFormView):
@@ -397,6 +474,7 @@ class EntryUpdateView(_EntryFormView):
             "entry_type": entry.type,
             "category": entry.category_id,
             "amount": str(entry.amount).replace(".", ","),
+            "currency": entry.currency,
             "due_date": entry.due_date,
             "client": entry.client_id,
             "status": entry.status,
@@ -416,6 +494,7 @@ class EntryUpdateView(_EntryFormView):
                 "type": entry.type,
                 "category": entry.category,
                 "amount": entry.amount,
+                "currency": entry.currency,
                 "client": entry.client,
                 "notes": entry.notes,
             })

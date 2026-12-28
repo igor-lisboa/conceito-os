@@ -17,6 +17,7 @@ from django.db.models import Sum
 from apps.accounts.permissions import Capability, require_capability
 from apps.clients.queries import visible_clients
 from apps.core.audit import record_event
+from apps.core.currency import Currency
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.timezones import company_today, company_zone
 
@@ -100,9 +101,11 @@ def _client_for(membership, client_pk):
 
 @transaction.atomic
 def create_entry(membership, *, description, entry_type, category_pk, amount, due_date, client_pk=None,
-                 notes="", status=EntryStatus.PENDING.value, paid_on=None, series=None):
+                 notes="", status=EntryStatus.PENDING.value, paid_on=None, series=None,
+                 currency=Currency.BRL.value):
     require_capability(membership, Capability.MANAGE_FINANCE)
     description = _clean_description(description)
+    _check_currency(currency)
     notes = _clean_notes(notes)
     _check_status(status)
     if due_date is None:
@@ -118,6 +121,7 @@ def create_entry(membership, *, description, entry_type, category_pk, amount, du
         type=entry_type,
         category=category,
         amount=amount,
+        currency=currency,
         due_date=due_date,
         status=status,
         paid_at=_paid_at(membership.organization, status, paid_on),
@@ -137,7 +141,7 @@ def create_entry(membership, *, description, entry_type, category_pk, amount, du
 
 @transaction.atomic
 def update_entry(membership, entry, *, description, entry_type, category_pk, amount, due_date, client_pk=None,
-                 notes="", status=EntryStatus.PENDING.value, paid_on=None):
+                 notes="", status=EntryStatus.PENDING.value, paid_on=None, currency=Currency.BRL.value):
     require_capability(membership, Capability.MANAGE_FINANCE)
     entry = scoped_entry(membership, entry.pk)
     description = _clean_description(description)
@@ -169,7 +173,9 @@ def update_entry(membership, entry, *, description, entry_type, category_pk, amo
     entry.description = description
     entry.type = entry_type
     entry.category = category
+    _check_currency(currency)
     entry.amount = amount
+    entry.currency = currency
     entry.due_date = due_date
     entry.status = status
     entry.paid_at = _paid_date_for_update(membership.organization, status, paid_on, was_paid, entry.paid_at)
@@ -257,10 +263,20 @@ def month_entries(membership, first, last, status_filter="all"):
     return entries
 
 
-def month_totals(membership, first, last):
-    """Realized (paid) and Forecast (paid plus pending) by type for the month (FIN-023, D-69)."""
+def _check_currency(currency):
+    if currency not in {code.value for code in Currency}:
+        raise DomainError("Unknown currency.")
+
+
+def month_totals(membership, first, last, currency=Currency.BRL.value):
+    """Realized (paid) and Forecast (paid plus pending) by type for the month (FIN-023, D-69).
+
+    One currency at a time (D-130): reais by default. Other currencies are never added to reais.
+    """
     require_capability(membership, Capability.MANAGE_FINANCE)
-    base = FinanceEntry.objects.filter(organization=membership.organization, due_date__range=(first, last))
+    base = FinanceEntry.objects.filter(
+        organization=membership.organization, due_date__range=(first, last), currency=currency,
+    )
     totals = {}
     for label, scope in (
         ("realized", base.filter(status=EntryStatus.PAID.value)),
@@ -271,3 +287,14 @@ def month_totals(membership, first, last):
             total = scope.filter(type=category_type.value).aggregate(total=Sum("amount"))["total"]
             totals[label][category_type.value] = total or Decimal("0.00")
     return totals
+
+
+def totals_by_currency(membership, first, last):
+    """The month's totals for every currency that has an entry in it (UXC-24, D-130). Each one stands alone."""
+    require_capability(membership, Capability.MANAGE_FINANCE)
+    codes = (
+        FinanceEntry.objects.filter(organization=membership.organization, due_date__range=(first, last))
+        .values_list("currency", flat=True)
+        .distinct()
+    )
+    return {code: month_totals(membership, first, last, currency=code) for code in sorted(set(codes))}

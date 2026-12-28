@@ -5792,3 +5792,301 @@ msgstr "Entrada manual"
 #: apps/reports/views.py
 msgid "Entered on"
 msgstr "Lançado em"
+
+msgid "Change date"
+msgstr "Alterar data"
+
+msgid "Money and reach"
+msgstr "Dinheiro e alcance"
+
+msgid ""
+"Type the numbers by hand. Each amount keeps the currency it was paid in; "
+"totals are shown per currency."
+msgstr ""
+"Digite os números à mão. Cada valor mantém a moeda em que foi pago; os "
+"totais aparecem por moeda."
+
+msgid "Brand and contact"
+msgstr "Marca e contato"
+
+msgid "Company"
+msgstr "Empresa"
+
+msgid "Visual identity"
+msgstr "Identidade visual"
+
+msgid "Research"
+msgstr "Pesquisa"
+
+msgid "Choose a client and a date range, then press Filter."
+msgstr "Escolha um cliente e um período e pressione Filtrar."
+
+msgid "Page %(number)s of %(total)s"
+msgstr "Página %(number)s de %(total)s"
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "When and payment"
+msgstr "Quando e pagamento"
+
+msgid "Back to the team"
+msgstr "Voltar para a equipe"
+
+msgid "Birthday"
+msgstr "Aniversário"
+
+msgid "Contact and notes"
+msgstr "Contato e observações"
+
+msgid "Only the day and the month are stored, never the year."
+msgstr "Só o dia e o mês são guardados, nunca o ano."
+
+msgid ""
+"The job title in this company. Choose one from the list, or write another."
+msgstr "O cargo nesta empresa. Escolha um da lista ou escreva outro."
+
+msgid ""
+"The phone number is saved with its country code. Notes are kept in this "
+"company only."
+msgstr ""
+"O telefone é salvo com o código do país. As observações ficam só nesta "
+"empresa."
+
+msgid "Invite"
+msgstr "Convidar"
+
+msgid "New library link"
+msgstr "Novo link da biblioteca"
+
+msgid "Amount"
+msgstr "Valor"
+
+msgid "Currency"
+msgstr "Moeda"
+
+msgid "Totals in"
+msgstr "Totais em"
+
+msgid ""
+"The first table is in reais. Opening balances and the cash flow are in reais"
+" only."
+msgstr ""
+"A primeira tabela está em reais. Saldos de abertura e o fluxo de caixa são "
+"só em reais."
+
+msgid "Open tasks"
+msgstr "Tarefas abertas"
+
+msgid "No date yet."
+msgstr "Sem data ainda."
+
+msgid "No open task for this lead yet."
+msgstr "Nenhuma tarefa aberta para este lead ainda."
+
+msgid "Manaus"
+msgstr "Manaus"
+
+msgid "Cuiabá"
+msgstr "Cuiabá"
+
+msgid "Belém"
+msgstr "Belém"
+
+msgid "Rio Branco"
+msgstr "Rio Branco"
+
+msgid "Deleted posts"
+msgstr "Publicações excluídas"
+
+msgid "Deleted tasks"
+msgstr "Tarefas excluídas"
+
+msgid "Post restored. Its canceled tasks stay canceled."
+msgstr "Publicação restaurada. As tarefas canceladas continuam canceladas."
+
+msgid "Task deleted. Owners and managers can restore it."
+msgstr "Tarefa excluída. Proprietários e gestores podem restaurá-la."
+
+msgid "Task restored."
+msgstr "Tarefa restaurada."
+
+msgid "Task not found."
+msgstr "Tarefa não encontrada."
+
+msgid "Deleted task not found."
+msgstr "Tarefa excluída não encontrada."
+
+msgid "Deleted post not found."
+msgstr "Publicação excluída não encontrada."
+
+msgid ""
+"Deleted posts are hidden from the calendar, the board and the lists. "
+"Restoring one makes it live again."
+msgstr ""
+"Publicações excluídas ficam ocultas do calendário, do quadro e das listas. "
+"Restaurar uma a torna ativa novamente."
+
+msgid ""
+"Deleted tasks are hidden from the agenda and the lists. Restoring one makes "
+"it live again."
+msgstr ""
+"Tarefas excluídas ficam ocultas da agenda e das listas. Restaurar uma a "
+"torna ativa novamente."
+
+msgid "No deleted posts."
+msgstr "Nenhuma publicação excluída."
+
+msgid "No deleted tasks."
+msgstr "Nenhuma tarefa excluída."
+
+msgid ""
+"Restore this post? It becomes live again; its canceled tasks stay canceled."
+msgstr ""
+"Restaurar esta publicação? Ela volta a ficar ativa; as tarefas canceladas "
+"continuam canceladas."
+
+msgid ""
+"Restore this task? It becomes live again; if it was canceled, it stays "
+"canceled."
+msgstr ""
+"Restaurar esta tarefa? Ela volta a ficar ativa; se estava cancelada, "
+"continua cancelada."
+
+msgid ""
+"Delete this task? Owners and managers can restore it from the Deleted page."
+msgstr ""
+"Excluir esta tarefa? Proprietários e gestores podem restaurá-la na página de"
+" excluídos."
+
+msgid ""
+"Deleting hides the task from the agenda and the lists. It is kept, and "
+"owners and managers can restore it."
+msgstr ""
+"Excluir oculta a tarefa da agenda e das listas. Ela é mantida, e "
+"proprietários e gestores podem restaurá-la."
+
+msgid "Delete task"
+msgstr "Excluir tarefa"
+
+msgid "Deleted posts · link on calendar"
+msgstr "Publicações excluídas · link no calendário"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid ""
+"A monthly repeat on a business day needs this country. Its holidays must be "
+"imported first."
+msgstr ""
+"Uma repetição mensal em dia útil precisa deste país. Os feriados dele "
+"precisam ser importados antes."
+
+msgid "Business days"
+msgstr "Dias úteis"
+
+msgid "Choose a client and a month, then press Show"
+msgstr "Escolha um cliente e um mês e depois clique em Mostrar"
+
+msgid "Choose a client to see the report."
+msgstr "Escolha um cliente para ver o relatório."
+
+msgid "Each currency stands alone: nothing is converted."
+msgstr "Cada moeda fica separada: nada é convertido."
+
+msgid "Finance settings"
+msgstr "Configurações do financeiro"
+
+msgid "Only the owner sees finance."
+msgstr "Só o proprietário vê o financeiro."
+
+msgid ""
+"Only the owner sees finance. Each currency stands alone; nothing is "
+"converted."
+msgstr ""
+"Só o proprietário vê o financeiro. Cada moeda fica separada; nada é "
+"convertido."
+
+msgid "Monday"
+msgstr "Segunda-feira"
+
+msgid "Tuesday"
+msgstr "Terça-feira"
+
+msgid "Wednesday"
+msgstr "Quarta-feira"
+
+msgid "Thursday"
+msgstr "Quinta-feira"
+
+msgid "Friday"
+msgstr "Sexta-feira"
+
+msgid "Saturday"
+msgstr "Sábado"
+
+msgid "Sunday"
+msgstr "Domingo"
+
+msgid "Country for business days"
+msgstr "País para dias úteis"
+
+msgid "None (no business-day repeat)"
+msgstr "Nenhum (sem repetição em dia útil)"
+
+msgid "Its imported holidays decide which days are business days."
+msgstr "Os feriados importados decidem quais dias são dias úteis."
+
+msgid "Monthly on"
+msgstr "Mensal em"
+
+msgid "A day of the month"
+msgstr "Um dia do mês"
+
+msgid "A business day of the month"
+msgstr "Um dia útil do mês"
+
+msgid "Business day of the month"
+msgstr "Dia útil do mês"
+
+msgid "For example 5 is the fifth business day"
+msgstr "Por exemplo, 5 é o quinto dia útil"
+
+msgid "Day of the week"
+msgstr "Dia da semana"
+
+msgid "Choose a day of the week."
+msgstr "Escolha um dia da semana."
+
+msgid "Enter the business day of the month."
+msgstr "Informe o dia útil do mês."
+
+msgid "Finance settings saved."
+msgstr "Configurações do financeiro salvas."
+
+msgid "A business day can only repeat monthly."
+msgstr "Um dia útil só pode se repetir mensalmente."
+
+msgid "Enter a business day between 1 and 23."
+msgstr "Informe um dia útil entre 1 e 23."
+
+msgid "Choose the country for business days in the finance settings."
+msgstr "Escolha o país para dias úteis nas configurações do financeiro."
+
+msgid "No holidays are imported for this country and year."
+msgstr "Nenhum feriado foi importado para este país e ano."
+
+msgid "Unknown country code."
+msgstr "Código de país desconhecido."
+
+msgid "A holiday needs a name."
+msgstr "Um feriado precisa de um nome."
+
+msgid "No public national holidays for this country in the file."
+msgstr "Nenhum feriado nacional público para este país no arquivo."
+
+msgid "Unknown holiday source."
+msgstr "Fonte de feriados desconhecida."

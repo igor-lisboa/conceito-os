@@ -1,0 +1,17 @@
+{% load i18n %}{% comment %}
+  Filter bar (UI pattern, 2026-12-28; NAV-014): one collapsible card for every list's filters.
+  Collapsed by default, open when a filter is set (NAV-014), or always open when always_open is True (filter-first pages).
+  Fields are rendered with components/field.html; hidden fields are kept in the form so the URL keeps them.
+  Usage: {% include 'components/filter_bar.html' with fields=filters active=filters_active clear_url=clear_url %}
+  Options: fields (bound fields), active (a filter is set), always_open (True on filter-first pages), clear_url (shown when active), button_label (default "Filter").
+{% endcomment %}
+<details class="filters card filter-bar"{% if active or always_open %} open{% endif %}>
+  <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
+  <form method="get" class="filter-bar-form" aria-label="{% trans 'Filters' %}">
+    {% for field in fields %}{% if field.is_hidden %}{{ field }}{% else %}{% include 'components/field.html' with field=field %}{% endif %}{% endfor %}
+    <div class="filter-bar-actions">
+      {% if active and clear_url %}{% trans "Clear filters" as clear_label %}{% include 'components/button.html' with label=clear_label href=clear_url variant='secondary' %}{% endif %}
+      {% trans "Filter" as default_label %}{% include 'components/button.html' with label=button_label|default:default_label %}
+    </div>
+  </form>
+</details>

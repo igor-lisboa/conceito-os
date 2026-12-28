@@ -12,6 +12,7 @@ urlpatterns = [
     path("annual/", views.AnnualView.as_view(), name="finance_annual"),
     path("cash-flow/", views.CashFlowView.as_view(), name="finance_cash_flow"),
     path("cash-flow/opening-balance/", views.OpeningBalanceView.as_view(), name="finance_opening_balance"),
+    path("settings/", views.FinanceSettingsView.as_view(), name="finance_settings"),
     path("categories/", views.CategoryListView.as_view(), name="finance_categories"),
     path("categories/new/", views.CategoryCreateView.as_view(), name="finance_category_create"),
     path("categories/<uuid:pk>/rename/", views.CategoryRenameView.as_view(), name="finance_category_rename"),

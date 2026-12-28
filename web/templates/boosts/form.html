@@ -5,14 +5,51 @@
 
 {% block content %}
   <div class="page-header form-page-header">
-    <div><h1>{% if is_new %}{% trans "New boost" %}{% else %}{% trans "Edit boost" %}{% endif %}</h1></div>
+    <div>
+      <h1>{% if is_new %}{% trans "New boost" %}{% else %}{% trans "Edit boost" %}{% endif %}</h1>
+      <p class="muted-text">{% trans "Type the numbers by hand. Each amount keeps the currency it was paid in; totals are shown per currency." %}</p>
+    </div>
   </div>
-  <form method="post" class="card crud-form">
+
+  {# UXC-56: the form in three groups, each with a heading, so the fields are easy to find and the page has room. #}
+  <form method="post" class="boost-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    {% for field in form %}
-      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
-    {% endfor %}
+
+    <section class="card boost-group" aria-labelledby="boost-what-title">
+      <h2 id="boost-what-title">{% trans "What" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.date %}
+        {% include "components/field.html" with field=form.client_pk %}
+        {% include "components/field.html" with field=form.theme %}
+        {% include "components/field.html" with field=form.metric %}
+        {% include "components/field.html" with field=form.content_link %}
+        {% include "components/field.html" with field=form.audience %}
+      </div>
+    </section>
+
+    <section class="card boost-group" aria-labelledby="boost-money-title">
+      <h2 id="boost-money-title">{% trans "Money and reach" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.budget %}
+        {% include "components/field.html" with field=form.budget_currency %}
+        {% include "components/field.html" with field=form.spent %}
+        {% include "components/field.html" with field=form.spent_currency %}
+        {% include "components/field.html" with field=form.duration_days %}
+        {% include "components/field.html" with field=form.before %}
+        {% include "components/field.html" with field=form.after %}
+      </div>
+    </section>
+
+    <section class="card boost-group" aria-labelledby="boost-status-title">
+      <h2 id="boost-status-title">{% trans "Status" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.status %}
+        {% include "components/field.html" with field=form.phase %}
+        {% include "components/field.html" with field=form.result %}
+      </div>
+    </section>
+
     <div class="form-actions">
       <a class="button button-secondary" href="{% url 'boosts_list' %}">{% trans "Cancel" %}</a>
       <button type="submit" class="button-primary">{% trans "Save boost" %}</button>
@@ -20,7 +57,7 @@
   </form>
 
   {% if boost %}
-    <section class="card" aria-labelledby="boost-tasks-title">
+    <section class="card boost-group" aria-labelledby="boost-tasks-title">
       <h2 id="boost-tasks-title">{% trans "Tasks for this boost" %}</h2>
       {% for task in tasks %}
         <p>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}</small></p>

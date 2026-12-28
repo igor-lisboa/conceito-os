@@ -37,6 +37,17 @@ class CalendarStyleTests(SimpleTestCase):
         self.assertNotIn("uppercase", header)
         self.assertIn("letter-spacing: 0", header)
 
+    def test_today_is_a_filled_pill_in_the_grid(self):
+        # UXC-54: today's day number stands out; the text is the surface colour on the link colour.
+        pill = rule(self.css, ".calendar-grid td.today .day-number")
+        self.assertIn("background: var(--color-link)", pill)
+        self.assertIn("color: var(--color-surface)", pill)
+
+    def test_the_today_button_keeps_its_label_width(self):
+        # UXC-54: the 36 px square applies to the arrows only, so "Today" is not squeezed.
+        self.assertIn('.month-nav > .button[aria-label]', self.css)
+        self.assertNotRegex(self.css, r"\n\.month-nav \.button \{")
+
 
 class TabStyleTests(SimpleTestCase):
     def test_the_current_view_is_marked_like_a_tab(self):
@@ -82,3 +93,27 @@ class NavigationItemTests(TestCase):
         response = self.client.get(reverse("brand_xray"))
 
         self.assertContains(response, 'id="xray-client"')
+
+
+class PhoneTouchTargetTests(SimpleTestCase):
+    """NFR-011: controls that were under 44 px tall on a phone are 44 px in the phone block."""
+
+    def setUp(self):
+        self.css = CSS.read_text(encoding="utf-8")
+
+    def phone_block(self):
+        start = self.css.index("/* Phone touch targets (NFR-011")
+        return self.css[start:]
+
+    def test_the_month_arrows_are_44_px_on_phones(self):
+        self.assertIn(".month-nav > .button[aria-label] { width: 44px; height: 44px; min-height: 44px; }", self.phone_block())
+
+    def test_the_view_tabs_and_filter_buttons_are_44_px_tall_on_phones(self):
+        block = self.phone_block()
+        self.assertIn(".view-switcher .button", block)
+        self.assertIn(".filters .button, .filters button { min-height: 44px; height: 44px; }", block)
+
+    def test_the_phone_block_sits_inside_a_phone_breakpoint(self):
+        block = self.phone_block()
+        self.assertTrue(block.startswith("/* Phone touch targets (NFR-011"))
+        self.assertIn("@media (max-width: 640px)", block)

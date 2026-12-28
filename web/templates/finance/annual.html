@@ -7,7 +7,7 @@
   <div class="page-header">
     <div>
       <h1>{% trans "Finance" %}</h1>
-      <p class="muted-text">{% trans "Only the owner sees finance. Amounts are in reais." %}</p>
+      <p class="muted-text">{% trans "Only the owner sees finance. Each currency stands alone; nothing is converted." %}</p>
     </div>
   </div>
 
@@ -19,10 +19,14 @@
     <a class="button button-secondary button-small" href="?year={{ next_year }}">{% trans "Next year" %}</a>
   </nav>
 
-  <section class="card" aria-labelledby="chart-title">
-    <h2 id="chart-title">{% trans "Income and expenses per month (Realized)" %}</h2>
+  {% for section in sections %}
+  <div class="currency-block">
+  <h2 class="currency-title">{{ section.name }} <small class="muted-text">{{ section.code }}</small></h2>
+
+  <section class="card" aria-labelledby="chart-title-{{ section.code }}">
+    <h2 id="chart-title-{{ section.code }}">{% trans "Income and expenses per month (Realized)" %}</h2>
     <div class="bar-chart" aria-hidden="true">
-      {% for month in months %}
+      {% for month in section.months %}
         <div class="bar-chart-month">
           <div class="bar-chart-bars">
             <span class="bar bar-income" style="height: {{ month.income_pct }}%"></span>
@@ -36,39 +40,39 @@
     <p class="muted-text"><small>{% trans "The chart is drawn from the table below, which has the same figures as text." %}</small></p>
   </section>
 
-  <section class="card" aria-labelledby="year-title">
-    <h2 id="year-title">{% trans "Year totals" %}</h2>
+  <section class="card" aria-labelledby="year-title-{{ section.code }}">
+    <h2 id="year-title-{{ section.code }}">{% trans "Year totals" %}</h2>
     <div class="table-wrap">
       <table>
-        <caption class="visually-hidden">{% trans "Yearly totals, Realized and Forecast" %}</caption>
+        <caption class="visually-hidden">{% trans "Yearly totals, Realized and Forecast" %} ({{ section.code }})</caption>
         <thead>
           <tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th><th scope="col">{% trans "Closing balance" %}</th></tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">{% trans "Realized" %}</th>
-            <td>{{ year_totals.realized.income }}</td>
-            <td>{{ year_totals.realized.expense }}</td>
-            <td>{{ year_totals.realized.profit }}</td>
-            <td>{{ year_totals.realized.closing }}</td>
+            <td>{{ section.year_totals.realized.income }}</td>
+            <td>{{ section.year_totals.realized.expense }}</td>
+            <td>{{ section.year_totals.realized.profit }}</td>
+            <td>{{ section.year_totals.realized.closing }}</td>
           </tr>
           <tr>
             <th scope="row">{% trans "Forecast" %}</th>
-            <td>{{ year_totals.forecast.income }}</td>
-            <td>{{ year_totals.forecast.expense }}</td>
-            <td>{{ year_totals.forecast.profit }}</td>
-            <td>{{ year_totals.forecast.closing }}</td>
+            <td>{{ section.year_totals.forecast.income }}</td>
+            <td>{{ section.year_totals.forecast.expense }}</td>
+            <td>{{ section.year_totals.forecast.profit }}</td>
+            <td>{{ section.year_totals.forecast.closing }}</td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section class="card" aria-labelledby="months-title">
-    <h2 id="months-title">{% trans "Month by month" %}</h2>
+  <section class="card" aria-labelledby="months-title-{{ section.code }}">
+    <h2 id="months-title-{{ section.code }}">{% trans "Month by month" %}</h2>
     <div class="table-wrap">
       <table>
-        <caption class="visually-hidden">{% trans "The twelve months of the year, Realized and Forecast" %}</caption>
+        <caption class="visually-hidden">{% trans "The twelve months of the year, Realized and Forecast" %} ({{ section.code }})</caption>
         <thead>
           <tr>
             <th scope="col">{% trans "Month" %}</th>
@@ -80,7 +84,7 @@
           </tr>
         </thead>
         <tbody>
-          {% for month in months %}
+          {% for month in section.months %}
             <tr>
               <th scope="row" rowspan="2">{{ month.month_date|date:"F" }}</th>
               <td>{% trans "Realized" %}</td>
@@ -101,4 +105,6 @@
       </table>
     </div>
   </section>
+  </div>
+  {% endfor %}
 {% endblock %}

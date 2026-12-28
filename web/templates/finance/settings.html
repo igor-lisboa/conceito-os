@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Finance settings" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% trans "Finance settings" %}</h1>
+      <p class="muted-text">{% trans "Only the owner sees finance." %}</p>
+    </div>
+  </div>
+
+  {# D-156, CAL-043: the country decides which days are business days for a monthly repeat. #}
+  <form method="post" class="form-sections" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="message message-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <section class="card" aria-labelledby="settings-business-title">
+      <h2 id="settings-business-title">{% trans "Business days" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.business_day_country %}
+      </div>
+      <p class="muted-text"><small>{% trans "A monthly repeat on a business day needs this country. Its holidays must be imported first." %}</small></p>
+    </section>
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'finance_categories' %}">{% trans "Cancel" %}</a>
+      <button class="button-primary">{% trans "Save settings" %}</button>
+    </div>
+  </form>
+{% endblock %}

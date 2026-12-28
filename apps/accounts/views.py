@@ -139,6 +139,11 @@ class TeamInviteView(CapabilityRequiredMixin, FormView):
     form_class = InviteMemberForm
     success_url = reverse_lazy("team_list")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Team"), reverse("team_list")), (_("Invite"), None))
+        return context
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["membership"] = self.request.membership

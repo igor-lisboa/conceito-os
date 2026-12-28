@@ -7,9 +7,31 @@
   <div class="page-header">
     <div>
       <h1>{{ object.title }}</h1>
-      <p class="piece-meta">
-        {{ object.client.name }}{% if object.campaign %} · {{ object.campaign.name }}{% endif %} · {{ object.networks_display }} · {{ object.get_content_format_display }}
-      </p>
+      {# UXC-47: the facts of the piece in one place, each with its label. Missing values show N/D. #}
+      <dl class="piece-facts">
+        <div>
+          <dt>{% trans "Client" %}</dt>
+          <dd>{{ object.client.name }}</dd>
+        </div>
+        {% if object.campaign %}
+          <div>
+            <dt>{% trans "Campaign" %}</dt>
+            <dd>{{ object.campaign.name }}</dd>
+          </div>
+        {% endif %}
+        <div>
+          <dt>{% trans "Networks" %}</dt>
+          <dd>{{ object.networks_display|default:"N/D" }}</dd>
+        </div>
+        <div>
+          <dt>{% trans "Format" %}</dt>
+          <dd>{{ object.get_content_format_display|default:"N/D" }}</dd>
+        </div>
+        <div>
+          <dt>{% trans "Assignees" %}</dt>
+          <dd>{% for person in object.assignees.all %}{{ person.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}N/D{% endfor %}</dd>
+        </div>
+      </dl>
     </div>
     <div class="page-actions">
       {% if can_edit %}<a class="button button-secondary" href="{% url 'content_edit' object.pk %}">{% trans "Edit post" %}</a>{% endif %}
@@ -125,15 +147,17 @@
     <summary>
       <span class="planned-date-title">{% trans "Planned date" %}</span>
       <span class="planned-date-value">{% if object.planned_for %}{{ object.planned_for|date:"DATETIME_FORMAT" }}{% if viewer_zone_note %} <small class="zone-note">{{ viewer_zone_note }}</small>{% endif %}{% else %}{% trans "No planned date yet." %}{% endif %}</span>
+      {% if actions.reschedule %}<span class="planned-date-change">{% trans "Change date" %}</span>{% endif %}
       {% include "components/disclosure_hint.html" %}
     </summary>
     <div class="planned-date-body">
       {% if actions.reschedule %}
-        <form method="post" action="{% url 'content_reschedule' object.pk %}"{% if client_approved_now %} data-confirm-approval="{% trans 'The client already approved this version. Confirm the change: the approval is removed and the piece goes back to internal review.' %}"{% endif %}>
+        <form method="post" action="{% url 'content_reschedule' object.pk %}" class="piece-subform"{% if client_approved_now %} data-confirm-approval="{% trans 'The client already approved this version. Confirm the change: the approval is removed and the piece goes back to internal review.' %}"{% endif %}>
           {% csrf_token %}
           <input type="hidden" name="confirmed" value="0">
-          {{ planned_form.as_p }}
-          <button class="button-secondary">{% trans "Change planned date" %}</button>
+          {% include "components/field.html" with field=planned_form.planned_for %}
+          {% include "components/field.html" with field=planned_form.reason %}
+          <div class="actions"><button class="button-secondary">{% trans "Change planned date" %}</button></div>
         </form>
       {% else %}
         <p><small>{% trans "The planned date is locked while the piece is scheduled or published." %}</small></p>

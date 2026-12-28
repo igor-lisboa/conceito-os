@@ -6,22 +6,60 @@
 {% block content %}
   <div class="page-header"><div><h1>{% if entry %}{% trans "Edit entry" %}{% else %}{% trans "New entry" %}{% endif %}</h1></div></div>
 
-  <form method="post" class="card form-stack" novalidate>
+  {# UXC-21: the entry form in groups, each with a heading. The repeat group only exists when the form has it. #}
+  <form method="post" class="form-sections finance-entry-form" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}
       <div class="message message-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
     {% endif %}
-    {% for field in form %}
-      <div class="field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.help_text %}<small class="muted-text">{{ field.help_text }}</small>{% endif %}
-        {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+
+    <section class="card" aria-labelledby="entry-what-title">
+      <h2 id="entry-what-title">{% trans "What" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.entry_type %}
+        {% include "components/field.html" with field=form.category %}
+        {% include "components/field.html" with field=form.description %}
+        {% include "components/field.html" with field=form.amount %}
+        {% include "components/field.html" with field=form.currency %}
+        {% include "components/field.html" with field=form.client %}
       </div>
-    {% endfor %}
+    </section>
+
+    <section class="card" aria-labelledby="entry-when-title">
+      <h2 id="entry-when-title">{% trans "When and payment" %}</h2>
+      <div class="form-grid">
+        {% include "components/field.html" with field=form.due_date %}
+        {% include "components/field.html" with field=form.status %}
+        {% include "components/field.html" with field=form.paid_on %}
+        {% include "components/field.html" with field=form.notes %}
+      </div>
+    </section>
+
+    {% if "repeats" in form.fields %}
+      <section class="card" aria-labelledby="entry-repeat-title">
+        <h2 id="entry-repeat-title">{% trans "Repeats" %}</h2>
+        <div class="form-grid">
+          {% include "components/field.html" with field=form.repeats %}
+          {% include "components/field.html" with field=form.frequency %}
+          {% include "components/field.html" with field=form.repeat_day %}
+          {% include "components/field.html" with field=form.repeat_on %}
+          {% include "components/field.html" with field=form.repeat_business_day %}
+          {% include "components/field.html" with field=form.repeat_weekday %}
+        </div>
+      </section>
+    {% endif %}
+    {% if "scope" in form.fields %}
+      <section class="card" aria-labelledby="entry-scope-title">
+        <h2 id="entry-scope-title">{% trans "Apply the change to" %}</h2>
+        <div class="form-grid">
+          {% include "components/field.html" with field=form.scope %}
+        </div>
+      </section>
+    {% endif %}
+
     <div class="form-actions">
-      <button class="button-primary">{% trans "Save entry" %}</button>
       <a class="button button-secondary" href="{% url 'finance_entries' %}">{% trans "Cancel" %}</a>
+      <button class="button-primary">{% trans "Save entry" %}</button>
     </div>
   </form>
 {% endblock %}

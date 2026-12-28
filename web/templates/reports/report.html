@@ -9,20 +9,26 @@
   <form method="get" class="card report-filters">
     <div class="filter-field">
     <label for="client-select">{% trans "Client" %}</label>
-    <select name="client" id="client-select">
+    <select name="client" id="client-select" required{% if client_error %} aria-invalid="true" aria-describedby="client-error"{% endif %}>
+      <option value="">{% trans "Choose a client" %}</option>
       {% for item in clients %}
         <option value="{{ item.pk }}"{% if client and item.pk == client.pk %} selected{% endif %}>{{ item.name }}</option>
       {% endfor %}
     </select>
+    {% if client_error %}<p id="client-error" class="message message-error" role="alert">{% trans "Choose a client to see the report." %}</p>{% endif %}
     </div>
     <div class="filter-field">
     <label for="month-input">{% trans "Month" %}</label>
-    <input type="month" name="month" id="month-input" value="{{ month|date:'Y-m' }}">
+    <input type="month" name="month" id="month-input" value="{% if month %}{{ month|date:'Y-m' }}{% endif %}">
     </div>
     <button class="button-primary">{% trans "Show" %}{% include 'components/icon.html' with name='arrow' %}</button>
   </form>
 
-  {% if client %}
+  {% if not clients %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='chart' %}<h2>{% trans "No clients available for you yet." %}</h2></div>
+  {% elif not submitted %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='chart' %}<h2>{% trans "Choose a client and a month, then press Show" %}</h2></div>
+  {% elif client %}
     <div class="table-shell"><table aria-label="{% trans "Monthly report results" %}" class="data-table">
       <thead><tr><th>{% trans "Network" %}</th><th>{% trans "Metric" %}</th><th>{% trans "Value" %}</th><th>{% trans "Source" %}</th><th>{% trans "Entered on" %}</th></tr></thead>
       <tbody>
@@ -39,7 +45,5 @@
     </table></div>
     <p><small>{% trans "N/D means no value was entered for this month. No number is estimated." %}</small></p>
     {% if can_enter %}<p class="page-actions"><a class="button button-primary" href="{% url 'metric_entry' %}">{% trans "Enter a value" %}</a></p>{% endif %}
-  {% else %}
-    <div class="card empty-state">{% include 'components/icon.html' with name='chart' %}<h2>{% trans "No clients available for you yet." %}</h2></div>
   {% endif %}
 {% endblock %}

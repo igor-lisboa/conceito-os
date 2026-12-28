@@ -7,7 +7,7 @@
   <div class="page-header">
     <div>
       <h1>{% trans "Finance" %}</h1>
-      <p class="muted-text">{% trans "Only the owner sees finance. Amounts are in reais." %}</p>
+      <p class="muted-text">{% trans "Only the owner sees finance. Each currency stands alone; nothing is converted." %}</p>
     </div>
   </div>
 
@@ -19,30 +19,35 @@
     <a class="button button-secondary button-small" href="?month={{ next_month }}">{% trans "Next month" %}</a>
   </nav>
 
-  <section class="card" aria-labelledby="opening-title">
-    <h2 id="opening-title">{% trans "Opening balance" %}</h2>
-    <p>{% trans "Opening balance (not counted as income)" %}: <strong>{{ opening_display }}</strong>
-      {% if opening_source == "carried" %}<small class="muted-text">{% trans "Carried over from the previous month's realized closing balance." %}</small>{% endif %}
-      {% if opening_source == "typed" %}<small class="muted-text">{% trans "Typed for this month." %}</small>{% endif %}
+  {% for section in sections %}
+  <div class="currency-block">
+  <h2 class="currency-title">{{ section.name }} <small class="muted-text">{{ section.code }}</small></h2>
+
+  <section class="card" aria-labelledby="opening-title-{{ section.code }}">
+    <h2 id="opening-title-{{ section.code }}">{% trans "Opening balance" %}</h2>
+    <p>{% trans "Opening balance (not counted as income)" %}: <strong>{{ section.opening_display }}</strong>
+      {% if section.opening_source == "carried" %}<small class="muted-text">{% trans "Carried over from the previous month's realized closing balance." %}</small>{% endif %}
+      {% if section.opening_source == "typed" %}<small class="muted-text">{% trans "Typed for this month." %}</small>{% endif %}
     </p>
-    {% if opening_display == "N/D" %}
+    {% if section.opening_display == "N/D" %}
       <p class="form-help">{% trans "There is no opening balance to carry yet. Type the opening balance of this month." %}</p>
     {% endif %}
     <form method="post" action="{% url 'finance_opening_balance' %}" class="inline-editor">
       {% csrf_token %}
       <input type="hidden" name="month" value="{{ month_key }}">
-      <label for="opening-amount">{% trans "Opening balance (R$)" %}</label>
-      <input id="opening-amount" name="amount" inputmode="decimal" value="{{ opening_value }}" placeholder="{% trans 'Ex: 1.500,00 or -200,00' %}">
+      <input type="hidden" name="currency" value="{{ section.code }}">
+      <label for="opening-amount-{{ section.code }}">{% trans "Opening balance" %} ({{ section.code }})</label>
+      <input id="opening-amount-{{ section.code }}" name="amount" inputmode="decimal" value="{{ section.opening_value }}" placeholder="{% trans 'Ex: 1.500,00 or -200,00' %}">
       <button class="button-secondary button-small">{% trans "Save opening balance" %}</button>
     </form>
     <p class="muted-text"><small>{% trans "Every change is recorded in the audit log." %}</small></p>
   </section>
 
-  <section class="card" aria-labelledby="cash-title">
-    <h2 id="cash-title">{% trans "Cash flow" %}</h2>
+  <section class="card" aria-labelledby="cash-title-{{ section.code }}">
+    <h2 id="cash-title-{{ section.code }}">{% trans "Cash flow" %}</h2>
     <div class="table-wrap">
       <table>
-        <caption class="visually-hidden">{% trans "Realized and forecast cash flow of the month" %}</caption>
+        <caption class="visually-hidden">{% trans "Realized and forecast cash flow of the month" %} ({{ section.code }})</caption>
         <thead>
           <tr>
             <th scope="col">{% trans "Totals" %}</th>
@@ -54,7 +59,7 @@
           </tr>
         </thead>
         <tbody>
-          {% for row in cash_rows %}
+          {% for row in section.cash_rows %}
             <tr>
               <th scope="row">{{ row.label }}</th>
               <td>{{ row.opening }}</td>
@@ -70,12 +75,12 @@
     <p class="muted-text"><small>{% trans "Realized counts paid entries only. Forecast counts paid and pending entries, overdue included." %}</small></p>
   </section>
 
-  <section class="card" aria-labelledby="category-title">
-    <h2 id="category-title">{% trans "By category" %}</h2>
-    {% if categories %}
+  <section class="card" aria-labelledby="category-title-{{ section.code }}">
+    <h2 id="category-title-{{ section.code }}">{% trans "By category" %}</h2>
+    {% if section.categories %}
       <div class="table-wrap">
         <table>
-          <caption class="visually-hidden">{% trans "Income and expenses by category of the month" %}</caption>
+          <caption class="visually-hidden">{% trans "Income and expenses by category of the month" %} ({{ section.code }})</caption>
           <thead>
             <tr>
               <th scope="col">{% trans "Type" %}</th>
@@ -85,7 +90,7 @@
             </tr>
           </thead>
           <tbody>
-            {% for item in categories %}
+            {% for item in section.categories %}
               <tr>
                 <td>{{ item.type_label }}</td>
                 <th scope="row">{{ item.name }}</th>
@@ -103,4 +108,6 @@
       </div>
     {% endif %}
   </section>
+  </div>
+  {% endfor %}
 {% endblock %}

@@ -11,7 +11,7 @@ from django.urls import reverse
 from apps.clients.models import Client
 from apps.core.testing import make_organization, make_owner
 from apps.production.domain.content import ContentFormat
-from apps.production.models import ContentItem
+from apps.production.models import ContentItem, ContentVersion
 from apps.production.tests.post_data import PLANNED_FOR
 
 
@@ -41,6 +41,14 @@ class PostFormRequirementTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("content_format", response.context["form"].errors)
         self.assertFalse(ContentItem.objects.filter(title="Carrossel").exists())
+
+    def test_the_media_link_is_optional(self):
+        """PRO-018: a post is saved without a media link."""
+        response = self.client.post(reverse("content_create"), self.payload(media_url=""))
+
+        self.assertEqual(response.status_code, 302)
+        version = ContentVersion.objects.get(content__title="Carrossel")
+        self.assertEqual(version.media_url, "")
 
     def test_a_complete_post_is_saved(self):
         response = self.client.post(reverse("content_create"), self.payload())

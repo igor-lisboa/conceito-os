@@ -12,14 +12,29 @@
     });
     var label = select.id ? document.querySelector('label[for="' + select.id + '"]') : null;
 
+    // UXC-08: the select is plain. The search box appears only when the person asks for it.
     var search = document.createElement('input');
     search.type = 'search';
     search.className = 'timezone-search';
+    search.hidden = true;
     search.setAttribute('aria-label', select.getAttribute('data-search-label') || 'Search');
     search.placeholder = select.getAttribute('data-search-placeholder') || '';
     var status = document.createElement('p');
     status.className = 'form-help timezone-count';
     status.setAttribute('aria-live', 'polite');
+    status.hidden = true;
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'button-secondary button-small timezone-search-open';
+    if (select.id) { open.setAttribute('aria-controls', select.id); }
+    open.textContent = select.getAttribute('data-search-label') || 'Search';
+    open.addEventListener('click', function () {
+      open.hidden = true;
+      search.hidden = false;
+      status.hidden = false;
+      search.focus();
+    });
+    select.parentNode.insertBefore(open, select);
     select.parentNode.insertBefore(search, select);
     select.parentNode.insertBefore(status, select);
     if (label) { label.setAttribute('for', select.id); }

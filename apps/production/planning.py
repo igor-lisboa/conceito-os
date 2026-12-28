@@ -104,6 +104,8 @@ class PlanningFilterForm(forms.Form):
     network = forms.ChoiceField(label=_("Network"), choices=[], required=False)
     # Posts filter by assignee; tasks, which have one owner, filter by the same person (CAL-021).
     assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False)
+    # UXC-15, D-131: the agenda can show the tasks of one lead (CRM people only; others do not get the filter).
+    lead = forms.ModelChoiceField(label=_("Lead"), queryset=None, required=False)
     state = forms.ChoiceField(label=_("State"), choices=[], required=False)
     campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False)
     # The board filters by the month of the post date (PRO-033, DLV-036); the calendar has its own month.
@@ -117,6 +119,12 @@ class PlanningFilterForm(forms.Form):
         from apps.production.forms import _visible_campaigns
 
         self.fields["campaign"].queryset = _visible_campaigns(membership)
+        if has_capability(membership, Capability.MANAGE_CRM):
+            from apps.crm.models import Lead
+
+            self.fields["lead"].queryset = Lead.objects.filter(organization=membership.organization)
+        else:
+            del self.fields["lead"]
         self.fields["network"].choices = [("", _("All"))] + translated_choices(Network)
         # Assignees are people of this organization only (tenant isolation).
         self.fields["assignee"].queryset = get_user_model().objects.filter(
@@ -310,6 +318,8 @@ def _task_scope(filters):
     if getattr(filters, "agency_tasks", False):
         return {"client__isnull": True}
     cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
+    if cleaned.get("lead"):
+        return {"lead": cleaned["lead"]}
     client = cleaned.get("client")
     return {"client": client} if client else None
 
@@ -454,6 +464,8 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
                 "tasks_need_client": _task_scope(filters) is None,
                 "agency_tasks": filters.agency_tasks,
                 "agency_tasks_url": _calendar_url(query, client=AGENCY_TASKS),
+                # The Deleted pages are for owners and managers (D-137).
+                "can_see_deleted": has_capability(membership, Capability.APPROVE_INTERNAL),
             }
         )
         return context

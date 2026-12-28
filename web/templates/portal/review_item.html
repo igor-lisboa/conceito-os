@@ -30,7 +30,7 @@
       </div>
     </form>
   {% elif item.undo_available %}
-    <form method="post" action="{% if link_token %}{% url 'approval_link_undo' link_token item.pk %}{% else %}{% url 'portal_review_undo' item.pk %}{% endif %}" class="review-decision review-undo" data-confirm="{% trans 'Undo your approval of this post? It goes back to waiting for your decision.' %}">
+    <form method="post" action="{% url 'portal_review_undo' item.pk %}" class="review-decision review-undo" data-confirm="{% trans 'Undo your approval of this post? It goes back to waiting for your decision.' %}">
       {% csrf_token %}
       <p class="form-help">{% trans "You can undo your approval for 2 minutes after you gave it." %}</p>
       <button class="button button-secondary">{% trans "Undo my approval" %}</button>

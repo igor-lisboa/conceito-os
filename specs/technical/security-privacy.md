@@ -2,8 +2,8 @@
 id: sec
 status: draft
 phase: all
-version: 1.8
-updated: 2026-12-18
+version: 1.9
+updated: 2026-12-28
 ---
 
 # Security, multi-tenancy and privacy (LGPD)
@@ -36,7 +36,7 @@ LGPD = Lei Geral de Proteção de Dados, Brazil's data protection law.
 - **SEC-019** Every request with a link token MUST be checked on the backend: the link exists, is not revoked and has not expired ([POR-020](../modules/client-portal.md)). Revoking takes effect at once. An unknown, expired or revoked token gets the same "no longer valid" page, so nothing can be learned by guessing ([POR-021](../modules/client-portal.md)).
 - **SEC-020** A no-login link grants access to one client's review page only ([POR-018](../modules/client-portal.md)). It is not a sign-in and opens nothing else. Every post or message ID used through the link MUST be checked against the link's client (no IDOR, SEC-008). When the client needs a login, the link adds no rights: the signed-in person's own access decides (SEC-017). (G-10 Claude's call.)
 - **SEC-021** The evidence of a link decision (typed name, date and time, IP address, device and browser, link and version; [POR-017](../modules/client-portal.md)) and every link access (date and time, IP address, device and browser, typed name when given) MUST be recorded append-only, like audit events (SEC-016). Only the owner and the client's account managers may see them. They are personal data (SEC-024). (D-61, D-62.) *Built 2026-12-18 (DLV-041): every valid opening is one row in `approval_link_accesses`, and the model refuses to save a change to a row (`apps/portal/models.py`); the team sees them on the client record (G-73).*
-- **SEC-022** Link pages and link actions SHOULD be rate limited per IP address and per link, and SHOULD be served with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, so the token does not leak and the page is not indexed. PROPOSAL. *Built 2026-12-18 (DLV-041): the link page counts visits per address (60) and per link (300) in 15 minutes in the shared throttle table (`apps/accounts/throttle.py`, `apps/portal/link_views.py`, G-74); the three headers, and `Cache-Control: no-store` (G-75).*
+- **SEC-022** Link pages and link actions SHOULD be rate limited per IP address and per link, and SHOULD be served with `Referrer-Policy: same-origin` and `X-Robots-Tag: noindex`, so the token does not leak off the site, the page is not indexed, and the link page's own POSTs pass the CSRF check (D-154, answer 1A, 2026-12-28; it was `no-referrer` until then, which made Chromium refuse those POSTs with a 403). PROPOSAL. *Built 2026-12-18 (DLV-041): the link page counts visits per address (60) and per link (300) in 15 minutes in the shared throttle table (`apps/accounts/throttle.py`, `apps/portal/link_views.py`, G-74); the three headers, and `Cache-Control: no-store` (G-75). Changed 2026-12-28 (D-154): `same-origin` on the link pages only, set in `apps/portal/link_views.py` (`_secured`); tests `apps/portal/tests/test_link_access.py` and `apps/portal/tests/test_review_page.py` (`LinkPageCsrfTests`: the page is sent same-origin, a POST from it with its token is recorded, a POST without the token gets 403).*
 
 ### Accounts and personal data (D-80, D-76)
 

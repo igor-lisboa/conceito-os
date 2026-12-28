@@ -3,10 +3,27 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import translated_choices
+from apps.core.currency import Currency
 from apps.core.exceptions import DomainError
 
 from .models import CategoryType, EntryStatus, FinanceCategory, RecurringFrequency
 from .money import parse_amount
+from .preferences import country_choices
+
+WEEKDAY_CHOICES = [
+    ("0", _("Monday")), ("1", _("Tuesday")), ("2", _("Wednesday")), ("3", _("Thursday")),
+    ("4", _("Friday")), ("5", _("Saturday")), ("6", _("Sunday")),
+]
+
+
+class FinanceSettingsForm(forms.Form):
+    """The business-day country (D-156, CAL-043). Blank means no business-day repeat."""
+
+    business_day_country = forms.ChoiceField(
+        label=_("Country for business days"), required=False,
+        choices=[("", _("None (no business-day repeat)"))] + country_choices(),
+        help_text=_("Its imported holidays decide which days are business days."),
+    )
 
 
 class EntryForm(forms.Form):
@@ -15,7 +32,11 @@ class EntryForm(forms.Form):
     description = forms.CharField(label=_("Description"), max_length=200)
     entry_type = forms.ChoiceField(label=_("Type"), choices=translated_choices(CategoryType))
     category = forms.ModelChoiceField(label=_("Category"), queryset=FinanceCategory.objects.none())
-    amount = forms.CharField(label=_("Amount (R$)"), help_text=_("For example 1.234,56"))
+    amount = forms.CharField(label=_("Amount"), help_text=_("For example 1.234,56"))
+    # Empty means reais (the default, D-130), so a form posted without the field still saves.
+    currency = forms.ChoiceField(
+        label=_("Currency"), required=False, choices=translated_choices(Currency), initial=Currency.BRL.value,
+    )
     due_date = forms.DateField(label=_("Due date"), widget=forms.DateInput(attrs={"type": "date"}))
     client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("No client"))
     status = forms.ChoiceField(label=_("Status"), choices=translated_choices(EntryStatus))
@@ -33,6 +54,17 @@ class EntryForm(forms.Form):
     frequency = forms.ChoiceField(
         label=_("Frequency"), required=False, choices=translated_choices(RecurringFrequency),
     )
+    repeat_on = forms.ChoiceField(
+        label=_("Monthly on"), required=False, initial="day_of_month",
+        choices=[("day_of_month", _("A day of the month")), ("business_day", _("A business day of the month"))],
+    )
+    repeat_business_day = forms.IntegerField(
+        label=_("Business day of the month"), required=False, min_value=1, max_value=23,
+        help_text=_("For example 5 is the fifth business day"),
+    )
+    repeat_weekday = forms.ChoiceField(
+        label=_("Day of the week"), required=False, choices=WEEKDAY_CHOICES,
+    )
     scope = forms.ChoiceField(
         label=_("Apply the change to"), required=False, initial="one",
         choices=[("one", _("This entry only")), ("future", _("This entry and the future pending ones"))],
@@ -43,15 +75,25 @@ class EntryForm(forms.Form):
         self.fields["category"].queryset = categories
         self.fields["client"].queryset = clients
         if not creating:
-            del self.fields["repeats"], self.fields["repeat_day"], self.fields["frequency"]
+            for name in ("repeats", "repeat_day", "frequency", "repeat_on", "repeat_business_day", "repeat_weekday"):
+                del self.fields[name]
         if not (not creating and repeating):
             del self.fields["scope"]
 
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("repeats"):
-            if not cleaned.get("frequency"):
+            frequency = cleaned.get("frequency")
+            if not frequency:
                 self.add_error("frequency", gettext("Choose how often it repeats."))
+            if frequency == RecurringFrequency.WEEKLY.value and cleaned.get("repeat_weekday") in (None, ""):
+                self.add_error("repeat_weekday", gettext("Choose a day of the week."))
+            if (
+                frequency == RecurringFrequency.MONTHLY.value
+                and cleaned.get("repeat_on") == "business_day"
+                and cleaned.get("repeat_business_day") is None
+            ):
+                self.add_error("repeat_business_day", gettext("Enter the business day of the month."))
             if cleaned.get("status") == EntryStatus.PAID.value:
                 self.add_error("status", gettext("A repeating entry starts pending."))
         return cleaned

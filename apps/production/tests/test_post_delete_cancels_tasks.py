@@ -2,7 +2,8 @@
 
 Done tasks stay done. A scheduled or published post is refused until it is unscheduled or unpublished. A deleted
 post is hidden from every screen. A canceled task cannot be ticked, is shown as canceled on the calendar, and
-is not counted as open on the dashboard.
+is not counted as open on the dashboard. Answer 13A (2026-12-28): the delete is a soft delete that owners and
+managers can restore; those tests are in test_post_soft_delete_restore.py.
 """
 
 import datetime as dt

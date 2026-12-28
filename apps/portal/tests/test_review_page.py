@@ -4,8 +4,10 @@ Signed-in client people and link visitors see the same page, limited to one clie
 typed name and records the evidence of the visit (POR-017). One link approval approves the post (POR-015).
 """
 
+import re
 from unittest import mock
 
+from django.test import Client as HttpClient
 from django.test import TestCase
 from django.urls import reverse
 
@@ -246,8 +248,48 @@ class LinkReviewPageTests(ReviewTestBase):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(self.state_of(self.bakery_piece), ContentState.CLIENT_REVIEW.value)
 
-    def test_the_link_page_declares_it_is_not_indexed_and_keeps_no_referrer(self):
+    def test_the_link_page_declares_it_is_not_indexed_and_sends_same_origin_referrer(self):
         response = self.client.get(self.url)
 
-        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response["Referrer-Policy"], "same-origin")
         self.assertEqual(response["X-Robots-Tag"], "noindex")
+
+
+class LinkPageCsrfTests(ReviewTestBase):
+    """SEC-022 and D-154: the link page is sent same-origin, and the POSTs from that page pass the CSRF check."""
+
+    def setUp(self):
+        super().setUp()
+        self.link = links.create_link(self.owner, self.bakery)
+        self.page_url = reverse("approval_link_page", args=[self.link.token])
+        self.decide_url = reverse("approval_link_decide", args=[self.link.token, self.bakery_piece.pk])
+        self.visitor = HttpClient(enforce_csrf_checks=True)  # a browser that is not signed in
+
+    def test_the_link_page_is_sent_same_origin(self):
+        response = self.visitor.get(self.page_url, HTTP_USER_AGENT=UA)
+
+        self.assertEqual(response["Referrer-Policy"], "same-origin")
+
+    def test_a_decision_posted_from_the_link_page_with_its_token_is_recorded(self):
+        page = self.visitor.get(self.page_url, HTTP_USER_AGENT=UA)
+        token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.content.decode()).group(1)
+
+        response = self.visitor.post(
+            self.decide_url,
+            {"csrfmiddlewaretoken": token, "decision": "approve", "typed_name": "Ana"},
+            HTTP_ORIGIN="http://testserver",  # what Chromium sends for a same-origin POST under same-origin
+            HTTP_REFERER=f"http://testserver{self.page_url}",
+            HTTP_USER_AGENT=UA,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.state_of(self.bakery_piece), ContentState.APPROVED.value)
+
+    def test_a_decision_without_the_page_token_is_refused_by_csrf(self):
+        self.visitor.get(self.page_url, HTTP_USER_AGENT=UA)
+
+        response = self.visitor.post(self.decide_url, {"decision": "approve", "typed_name": "Ana"},
+                                     HTTP_USER_AGENT=UA)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.state_of(self.bakery_piece), ContentState.CLIENT_REVIEW.value)

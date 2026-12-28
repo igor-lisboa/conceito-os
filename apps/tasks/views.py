@@ -2,28 +2,32 @@
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.generic import CreateView, UpdateView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Membership
-from apps.accounts.permissions import Capability
+from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
 from apps.boosts.models import Boost
 from apps.clients.models import XrayActionItem
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
+from apps.core.exceptions import NotFound
+from apps.crm.models import Lead
 from apps.production.queries import visible_content
 
 from .models import Task, TaskTag
 from .notify import notify_task_assigned
-from .queries import visible_tasks
+from .queries import deleted_tasks, visible_tasks
+from .services import delete_task, restore_task
 
 User = get_user_model()
 
@@ -31,7 +35,9 @@ User = get_user_model()
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["title", "client", "owner", "due_date", "deadline", "content", "boost", "xray_item", "tag", "notes"]
+        fields = [
+            "title", "client", "owner", "due_date", "deadline", "content", "boost", "xray_item", "lead", "tag", "notes",
+        ]
         labels = {
             "title": _("Task"),
             "client": _("Client"),
@@ -41,6 +47,7 @@ class TaskForm(forms.ModelForm):
             "content": _("Post"),
             "boost": _("Boost"),
             "xray_item": _("X-ray action"),
+            "lead": _("Lead"),
             "tag": _("Tag"),
             "notes": _("Notes"),
         }
@@ -66,6 +73,12 @@ class TaskForm(forms.ModelForm):
         )
         self.fields["deadline"].required = False
         self.fields["content"].required = False
+        # UXC-15, D-131: only people with CRM access can link a lead; others do not see the field.
+        if has_capability(membership, Capability.MANAGE_CRM):
+            self.fields["lead"].required = False
+            self.fields["lead"].queryset = Lead.objects.filter(organization=membership.organization)
+        else:
+            del self.fields["lead"]
         self.fields["content"].queryset = visible_content(actor_for(membership))
         # A task needs a date (CAL-021); a task without one is only an old task (CAL-028).
         self.fields["due_date"].required = True
@@ -119,6 +132,11 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
     form_class = TaskForm
     success_url = reverse_lazy("content_calendar")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Agenda"), reverse("content_calendar")), (_("New task"), None))
+        return context
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["membership"] = self.request.membership
@@ -128,7 +146,7 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
         # The person defaults to whoever creates the task (CAL-022). A link from a post, an X-ray action
         # or a boost prefills its client and link (UXC-45, UXC-58, UXC-62); the form checks them again.
         initial = {**super().get_initial(), "owner": self.request.user}
-        for name in ("client", "content", "boost", "xray_item"):
+        for name in ("client", "content", "boost", "xray_item", "lead"):
             if self.request.GET.get(name):
                 initial[name] = self.request.GET[name]
         return initial
@@ -186,3 +204,51 @@ class TaskToggleView(CapabilityRequiredMixin, View):
         ):
             return redirect(next_url)
         return redirect(reverse("content_calendar"))
+
+
+class TaskDeleteView(CapabilityRequiredMixin, View):
+    """Delete a task: a soft delete, kept for owners and managers to restore (D-137, answer 13A)."""
+
+    required_capability = Capability.EDIT_CONTENT
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        try:
+            delete_task(request.membership, pk)
+        except NotFound:
+            raise Http404("Not found.") from None
+        messages.success(request, gettext("Task deleted. Owners and managers can restore it."))
+        return redirect(reverse("content_calendar"))
+
+
+class DeletedTaskListView(CapabilityRequiredMixin, ListView):
+    """The Deleted page for tasks: owners and managers only (D-137, Claude's call: APPROVE_INTERNAL)."""
+
+    required_capability = Capability.APPROVE_INTERNAL
+    template_name = "tasks/deleted_tasks.html"
+    context_object_name = "tasks"
+
+    def get_queryset(self):
+        return deleted_tasks(self.request.membership).select_related("client", "owner", "deleted_by").order_by(
+            "-deleted_at", "-id"
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Agenda"), reverse("content_calendar")), (_("Deleted tasks"), None))
+        return context
+
+
+class TaskRestoreView(CapabilityRequiredMixin, View):
+    """Make a deleted task live again. Its canceled state, if any, stays (D-137)."""
+
+    required_capability = Capability.APPROVE_INTERNAL
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        try:
+            restore_task(request.membership, pk)
+        except NotFound:
+            raise Http404("Not found.") from None
+        messages.success(request, gettext("Task restored."))
+        return redirect(reverse("task_deleted"))

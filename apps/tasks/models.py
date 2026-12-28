@@ -5,7 +5,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.models import UUIDModel
+from apps.core.models import SoftDeleteModel
 
 
 class TaskTag(models.TextChoices):
@@ -19,7 +19,10 @@ class TaskTag(models.TextChoices):
     SCHEDULING = "scheduling", _("Scheduling")
 
 
-class Task(UUIDModel):
+class Task(SoftDeleteModel):
+    """A task. Deleting it is a soft delete (D-137, answer 13A): `deleted_at` and `deleted_by` keep the record.
+    It is hidden from every list, the calendar, counts and search; owners and managers can restore it."""
+
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     client = models.ForeignKey(
         "clients.Client", null=True, blank=True, on_delete=models.CASCADE, related_name="tasks"
@@ -42,6 +45,8 @@ class Task(UUIDModel):
     xray_item = models.ForeignKey(
         "clients.XrayActionItem", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks"
     )
+    # UXC-15, D-131: a task can belong to a lead. Only people with CRM access see such a task (CRM-004, PROPOSAL).
+    lead = models.ForeignKey("crm.Lead", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks")
     # Agenda fields (CAL-021, CAL-023). Tasks from before the agenda have no tag (CAL-028).
     tag = models.CharField(max_length=20, choices=TaskTag.choices, blank=True, default="")
     notes = models.TextField(blank=True, default="")
@@ -53,6 +58,9 @@ class Task(UUIDModel):
     cancel_details = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", editable=False,
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -109,6 +117,18 @@ class Task(UUIDModel):
             (_("Deleted at"), details.get("deleted_at")),
         ]
         return [(label, value) for label, value in rows if value not in (None, "", [])]
+
+    def soft_delete(self, *, by_user_id, when):
+        """Hide the task from every screen and keep it (D-137). The caller writes the audit event."""
+        self.deleted_at = when
+        self.deleted_by_id = by_user_id
+        self.save(update_fields=["deleted_at", "deleted_by"])
+
+    def restore(self):
+        """Make a deleted task live again, in the state it had. Canceled tasks stay canceled (D-137)."""
+        self.deleted_at = None
+        self.deleted_by_id = None
+        self.save(update_fields=["deleted_at", "deleted_by"])
 
     def mark_done(self, done=True):
         if self.is_canceled:

@@ -107,6 +107,11 @@ class ClientCreateView(CapabilityRequiredMixin, FormView):
     form_class = ClientForm
     success_url = reverse_lazy("client_list")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Clients"), reverse("client_list")), (_("New client"), None))
+        return context
+
     def form_valid(self, form):
         created = run_action(
             self.request,
@@ -158,7 +163,7 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
                 "status": status,
                 "status_label": labels[status],
                 "expires": approval_links.expires_at(link, self.object),
-                "url": approval_links.link_url(link) if status == approval_links.STATUS_ACTIVE else "",
+                "url": approval_links.link_url(link, self.request) if status == approval_links.STATUS_ACTIVE else "",
             }
         past = [
             {
@@ -234,6 +239,7 @@ class BrandXrayView(CapabilityRequiredMixin, View):
             {
                 "clients": visible_clients(request.membership).order_by("name"),
                 "client": client,
+                "breadcrumbs": crumbs((_("Clients"), reverse("client_list")), (_("Brand X-ray"), None)),
                 "cards": cards,
                 "items": items,
                 "history": history,
@@ -321,7 +327,13 @@ class AssetCreateView(CapabilityRequiredMixin, CreateView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(client_record=self.client_record, **kwargs)
+        record = self.client_record
+        breadcrumbs = crumbs(
+            (_("Clients"), reverse("client_list")),
+            (record.name, reverse("client_detail", args=[record.pk])),
+            (_("New library link"), None),
+        )
+        return super().get_context_data(client_record=record, breadcrumbs=breadcrumbs, **kwargs)
 
     def form_valid(self, form):
         form.instance.organization = self.request.membership.organization
@@ -337,11 +349,20 @@ class ClientTabsMixin:
     """Shared by the three tabs of the client record (CLI-014): the tab bar and what the viewer may open."""
 
     tab = "general"
+    tab_label = ""
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["tab"] = self.tab
         context["can_admin"] = has_capability(self.request.membership, Capability.EDIT_CLIENT_ADMIN)
+        # UXC-28: the trail goes back to the client, unless the view already set one (the General tab does).
+        record = getattr(self, "client_record", None)
+        if record is not None and "breadcrumbs" not in context:
+            context["breadcrumbs"] = crumbs(
+                (_("Clients"), reverse("client_list")),
+                (record.name, reverse("client_detail", args=[record.pk])),
+                (self.tab_label, None),
+            )
         return context
 
 
@@ -417,6 +438,7 @@ class ClientNetworksView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
     """The Social networks tab (CLI-016): a checkbox and a handle per network. Saved on its own."""
 
     tab = "networks"
+    tab_label = _("Social networks")
     required_capability = Capability.CREATE_CLIENT
     template_name = "clients/client_networks.html"
     form_class = ClientNetworksForm
@@ -466,6 +488,7 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
     """The Administrative tab (CLI-017): owner only, and it can restore an archived client."""
 
     tab = "admin"
+    tab_label = _("Administrative")
     required_capability = Capability.EDIT_CLIENT_ADMIN
     template_name = "clients/client_administrative.html"
     form_class = ClientAdministrativeForm

@@ -326,12 +326,12 @@ class ContentService:
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.undo_publish(reason=reason))
 
-    def undo_client_approval(self, actor, content_id, *, link_id=None):
+    def undo_client_approval(self, actor, content_id):
         """The client undoes her own approval within the undo time (D-126). A request for changes cannot be undone."""
         require_capability(actor, Capability.CLIENT_APPROVE)
         return self._change(
             actor, content_id,
-            lambda c: c.undo_client_approval(actor_user_id=actor.user_id, link_id=link_id, now=self.clock()),
+            lambda c: c.undo_client_approval(actor_user_id=actor.user_id, now=self.clock()),
         )
 
     def mark_failed(self, actor, content_id, *, reason):
@@ -360,12 +360,37 @@ class ContentService:
         facts = content.deletion_facts(deleted_by_user_id=actor.user_id, when=when)
         with self.transaction():
             content.mark_deleted(deleted_by_user_id=actor.user_id, when=when)
-            self.repository.mark_deleted(actor.organization_id, content_id, when=when)
+            self.repository.mark_deleted(
+                actor.organization_id, content_id, when=when, deleted_by_user_id=actor.user_id,
+            )
             if self.tasks is not None:
                 self.tasks.cancel_open_for_content(
                     actor.organization_id, content_id, details=facts, when=when
                 )
             self._audit(actor, content)
+        return content
+
+    def restore(self, actor, content_id):
+        """Make a deleted post live again (D-137, Claude's call: owners and managers, APPROVE_INTERNAL).
+
+        The post comes back in the state it had. Its tasks that were canceled by the deletion stay canceled.
+        """
+        require_capability(actor, Capability.APPROVE_INTERNAL)
+        content = self.repository.get(actor.organization_id, content_id, include_deleted=True)
+        if content is None or not can_access(actor, content):
+            raise NotFound("Deleted post not found.")
+        when = self.clock()
+        with self.transaction():
+            if not self.repository.restore(actor.organization_id, content_id):
+                raise NotFound("Deleted post not found.")
+            self.audit.record(
+                organization_id=actor.organization_id,
+                actor_user_id=actor.user_id,
+                action="content.restored",
+                entity_type=ENTITY_TYPE,
+                entity_id=content_id,
+                metadata={"at": when.isoformat()},
+            )
         return content
 
     # --- internals ---------------------------------------------------------

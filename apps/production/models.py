@@ -71,6 +71,10 @@ class ContentItem(SoftDeleteModel):
     # How the piece was published. Only "manual" until the network integrations exist (INT-010).
     publish_method = models.CharField(max_length=20, blank=True)
     failure_reason = models.TextField(blank=True)
+    # Who deleted the post (D-137): shown on the Deleted page. Empty while the post is live.
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", editable=False,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -11,7 +11,11 @@
   <form method="post" class="card crud-form client-form" data-approval-rule>
     {% csrf_token %}
     {{ form.non_field_errors }}
+    {# UXC-01: the fields in sections, in the order the form declares them. #}
     {% for field in form %}
+      {% if field.name == "name" %}<h2 class="form-section-title" id="brand-section">{% trans "Brand and contact" %}</h2>{% endif %}
+      {% if field.name == "company_name" %}<h2 class="form-section-title" id="company-section">{% trans "Company" %}</h2>{% endif %}
+      {% if field.name == "logo_url" %}<h2 class="form-section-title" id="identity-section">{% trans "Visual identity" %}</h2>{% endif %}
       {% if field.name == "client_approval_required" %}<h2 class="form-section-title" id="approval-section">{% trans "Approval" %}</h2>{% endif %}
       {% if field.name == "approval_mode" %}<div class="approval-rule" data-approval-rule-fields>{% endif %}
       {% if field.name == "approval_mode" or field.name == "approval_minimum" %}

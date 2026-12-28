@@ -107,7 +107,7 @@ def latest_adjustments(content_ids):
     return {row.content_id: row.comment for row in rows}
 
 
-def link_rows(clients):
+def link_rows(clients, request=None):
     """One row per client with the status of its current approval link (PRO-055). Revoked links are not current."""
     current = {}
     for link in ApprovalLink.objects.filter(client__in=clients, revoked_at__isnull=True).order_by("-created_at"):
@@ -125,7 +125,7 @@ def link_rows(clients):
         else:
             status = approval_links.status_of(link, client, now)
             status_label = labels.get(status, gettext("No link"))
-            url = approval_links.link_url(link) if status == approval_links.STATUS_ACTIVE else ""
+            url = approval_links.link_url(link, request) if status == approval_links.STATUS_ACTIVE else ""
         rows.append({"client": client, "status_label": status_label, "url": url})
     return rows
 
@@ -186,6 +186,6 @@ class ApprovalsView(CapabilityRequiredMixin, TemplateView):
             "items": items,
             "any_items": bool(items),
             "can_manage_links": can_manage_links,
-            "link_rows": link_rows(clients),
+            "link_rows": link_rows(clients, self.request),
         })
         return context

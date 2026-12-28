@@ -80,9 +80,12 @@ def _latest(item):
     return max(versions, key=lambda version: version.number) if versions else None
 
 
-def _undo_available(item, undo_as):
-    """Can this visitor undo her own approval of this post right now (D-126)? `undo_as` is (user id, link id)."""
-    user_id, link_id = undo_as
+def _undo_available(item, user_id):
+    """Can this signed-in client person undo her own approval of this post right now (D-126, D-142)?
+
+    Link visitors never can (D-142, answer 11B), so the caller passes no user id for them."""
+    if user_id is None:
+        return False
     version = _latest(item)
     if version is None or item.state not in (ContentState.CLIENT_REVIEW.value, ContentState.APPROVED.value):
         return False
@@ -93,7 +96,7 @@ def _undo_available(item, undo_as):
             version_number=row.version.number,
             actor_user_id=row.actor_id,
             method=row.method,
-            evidence={"approval_link_id": row.approval_link_id} if row.approval_link_id else None,
+            evidence=None,
             decided_at=row.created_at,
         )
         for row in item.approvals.all()
@@ -101,7 +104,7 @@ def _undo_available(item, undo_as):
     mine = last_client_decision(approvals, version.number)
     if mine is None or mine.decision != ApprovalDecision.APPROVED:
         return False
-    if not is_own_approval(mine, actor_user_id=user_id, link_id=link_id):
+    if not is_own_approval(mine, actor_user_id=user_id):
         return False
     if timezone.now() - mine.decided_at > UNDO_WINDOW:
         return False
@@ -119,18 +122,16 @@ def _undo_available(item, undo_as):
     return len(counting) <= 1
 
 
-def undo(actor, content_id, *, link=None):
-    """Undo this visitor's own approval within the undo time (D-126). The rule is checked in the domain."""
-    return build_content_service().undo_client_approval(
-        actor, content_id, link_id=link.pk if link is not None else None,
-    )
+def undo(actor, content_id):
+    """Undo the signed-in person's own approval within the undo time (D-126, D-142). The domain checks the rule."""
+    return build_content_service().undo_client_approval(actor, content_id)
 
 
 def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None, viewer=None,
-                undo_as=None):
+                undo_user_id=None):
     """The review page data for this visitor (POR-013). Unknown tab, view or network fall back to the default.
 
-    `undo_as` is (user id, link id) of the visitor; it decides which approval can be undone (D-126)."""
+    `undo_user_id` is the signed-in person's id; only she can undo her own approval (D-126, D-142)."""
     tab = tab if tab in (TAB_WAITING, TAB_APPROVED) else TAB_WAITING
     view = view if view in (VIEW_LIST, VIEW_CALENDAR) else VIEW_LIST
     networks_offered = {value for value, _label in translated_choices(Network)}
@@ -159,7 +160,7 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         when = item.planned_for.astimezone(zone).date() if item.planned_for else None
         item.day = when
         item.day_label = friendly_day(when, today)
-        item.undo_available = _undo_available(item, undo_as) if undo_as is not None else False
+        item.undo_available = _undo_available(item, undo_user_id)
         items.append(item)
 
     groups = []

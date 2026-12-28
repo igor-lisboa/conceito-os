@@ -92,12 +92,19 @@ class ContentListView(CapabilityRequiredMixin, ListView):
         context["filter_form"] = self.filter_form
         # Only people who may create a post see the button (CREATE_CONTENT; the server checks it again).
         context["can_create"] = has_capability(self.request.membership, Capability.CREATE_CONTENT)
+        # The Deleted page is for owners and managers (D-137).
+        context["can_see_deleted"] = has_capability(self.request.membership, Capability.APPROVE_INTERNAL)
         return context
 
 
 class ContentCreateView(CapabilityRequiredMixin, FormView):
     required_capability = Capability.CREATE_CONTENT
     template_name = "production/content_form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("Content"), reverse("content_list")), (_("New content"), None))
+        return context
     form_class = ContentForm
     success_url = reverse_lazy("content_list")
 
@@ -208,7 +215,16 @@ class ContentCompareView(CapabilityRequiredMixin, View):
     def get(self, request, pk):
         content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
         versions = list(content.versions.order_by("number"))
-        context = {"content": content, "versions": versions, "rows": []}
+        context = {
+            "content": content,
+            "versions": versions,
+            "rows": [],
+            "breadcrumbs": crumbs(
+                (_("Content"), reverse("content_list")),
+                (content.title, reverse("content_detail", args=[content.pk])),
+                (_("Compare versions"), None),
+            ),
+        }
         if len(versions) < 2:
             return render(request, self.template_name, context)
 
@@ -764,6 +780,14 @@ class CommentEditMixin(CapabilityRequiredMixin):
         return content, comment
 
 
+def _comment_crumbs(content, current):
+    return crumbs(
+        (_("Content"), reverse("content_list")),
+        (content.title, reverse("content_detail", args=[content.pk])),
+        (current, None),
+    )
+
+
 class ContentCommentEditView(CommentEditMixin, View):
     """The author edits their own comment (TD-S13, PROPOSAL)."""
 
@@ -771,7 +795,11 @@ class ContentCommentEditView(CommentEditMixin, View):
 
     def get(self, request, pk, comment_pk):
         content, comment = self.get_comment(request, pk, comment_pk)
-        return render(request, self.template_name, {"content": content, "comment": comment})
+        return render(
+            request,
+            self.template_name,
+            {"content": content, "comment": comment, "breadcrumbs": _comment_crumbs(content, _("Edit comment"))},
+        )
 
     def post(self, request, pk, comment_pk):
         content, comment = self.get_comment(request, pk, comment_pk)

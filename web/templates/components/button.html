@@ -1,0 +1,7 @@
+{% comment %}
+  Button (UI pattern, 2026-12-28): one look for every button, so the sizes and colours match on every page.
+  Usage: {% include 'components/button.html' with label=label variant='primary' %}
+  Options: href (renders a link), variant (primary | secondary, default primary), small (True for the small size), type (submit | button, default submit).
+  The label is translated by the caller: {% trans "Save" as label %}.
+{% endcomment %}
+{% if href %}<a class="button button-{{ variant|default:'primary' }}{% if small %} button-small{% endif %}" href="{{ href }}">{{ label }}</a>{% else %}<button type="{{ type|default:'submit' }}" class="button-{{ variant|default:'primary' }}{% if small %} button-small{% endif %}">{{ label }}</button>{% endif %}

@@ -6,34 +6,9 @@
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Audit log" %}</h1></div></div>
 
-  <form method="get" class="card filter-form filter-form-wide audit-filters" aria-label="{% trans 'Filters' %}">
-    <p>
-      <label for="{{ filters.who.id_for_label }}">{{ filters.who.label }}</label>
-      {{ filters.who }}
-    </p>
-    <p>
-      <label for="{{ filters.client.id_for_label }}">{{ filters.client.label }}</label>
-      {{ filters.client }}
-    </p>
-    <p>
-      <label for="{{ filters.action.id_for_label }}">{{ filters.action.label }}</label>
-      {{ filters.action }}
-      <small class="helptext">{{ filters.action.help_text }}</small>
-    </p>
-    <p>
-      <label for="{{ filters.date_from.id_for_label }}">{{ filters.date_from.label }}</label>
-      {{ filters.date_from }}
-    </p>
-    <p>
-      <label for="{{ filters.date_to.id_for_label }}">{{ filters.date_to.label }}</label>
-      {{ filters.date_to }}
-    </p>
-    <div class="filter-actions">
-      {% if filtering %}<a class="button button-secondary" href="{% url 'audit_log' %}">{% trans "Clear filters" %}</a>{% endif %}
-      <button class="button-primary">{% trans "Filter" %}</button>
-    </div>
-    {% if filters.errors %}<p class="message message-error">{% trans "Check the filters: choose people and clients from the lists, and a valid date range." %}{% for error in filters.non_field_errors %} {{ error }}{% endfor %}</p>{% endif %}
-  </form>
+  {% url 'audit_log' as clear_url %}
+  {% include 'components/filter_bar.html' with fields=filters active=filtering always_open=True clear_url=clear_url %}
+  {% if filters.errors %}<p class="message message-error">{% trans "Check the filters: choose people and clients from the lists, and a valid date range." %}{% for error in filters.non_field_errors %} {{ error }}{% endfor %}</p>{% endif %}
 
   {% if events %}
     <div class="table-shell"><table aria-label="{% trans "Audit log events" %}" class="data-table">
@@ -49,8 +24,15 @@
         {% endfor %}
       </tbody>
     </table></div>
-    {% if page_obj.has_next %}<p class="pagination"><a class="button button-secondary" href="?{% querystring page=page_obj.next_page_number %}">{% trans "Next page" %}</a></p>{% endif %}
-  {% else %}
+    {# UXC-10: pagination is always at the bottom of the results, five events a page. #}
+    <nav class="pagination" aria-label="{% trans 'Pages' %}">
+      {% if page_obj.has_previous %}<a class="button button-secondary button-small" href="?{% querystring page=page_obj.previous_page_number %}">{% trans "Previous page" %}</a>{% endif %}
+      <span class="muted-text">{% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}</span>
+      {% if page_obj.has_next %}<a class="button button-secondary button-small" href="?{% querystring page=page_obj.next_page_number %}">{% trans "Next page" %}</a>{% endif %}
+    </nav>
+  {% elif searched %}
     <div class="card empty-state">{% include 'components/icon.html' with name='shield' %}<h2>{% trans "No events match this filter." %}</h2></div>
+  {% else %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='shield' %}<h2>{% trans "Choose a client and a date range, then press Filter." %}</h2></div>
   {% endif %}
 {% endblock %}

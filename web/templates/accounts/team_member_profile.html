@@ -4,17 +4,56 @@
 {% block title %}{% trans "Profile" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header form-page-header"><div><h1>{% trans "Profile" %}</h1><p>{{ target.user.email }}</p></div></div>
-  <form method="post" class="card crud-form">
+  <div class="page-header">
+    <div>
+      <p><a href="{% url 'team_list' %}">&larr; {% trans "Back to the team" %}</a></p>
+      <h1>{% trans "Profile" %}</h1>
+      <p class="piece-meta">{{ target.user.email }}</p>
+    </div>
+  </div>
+
+  {# UXC-26: the same sections as the account page, one card per topic. #}
+  <form method="post" class="account-page">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    {% for field in form %}
-      <div class="form-field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {{ field.errors }}
+
+    <section class="account-section card" aria-labelledby="profile-job-title">
+      <div class="account-intro">
+        <h2 id="profile-job-title">{% trans "Job title" %}</h2>
+        <p>{% trans "The job title in this company. Choose one from the list, or write another." %}</p>
       </div>
-    {% endfor %}
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'team_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
+      <div class="account-body">
+        {% include "components/field.html" with field=form.job_title_choice %}
+        {% include "components/field.html" with field=form.job_title_other %}
+      </div>
+    </section>
+
+    <section class="account-section card" aria-labelledby="profile-birthday-title">
+      <div class="account-intro">
+        <h2 id="profile-birthday-title">{% trans "Birthday" %}</h2>
+        <p>{% trans "Only the day and the month are stored, never the year." %}</p>
+      </div>
+      <div class="account-body">
+        {% include "components/field.html" with field=form.birthday_day %}
+        {% include "components/field.html" with field=form.birthday_month %}
+      </div>
+    </section>
+
+    <section class="account-section card" aria-labelledby="profile-contact-title">
+      <div class="account-intro">
+        <h2 id="profile-contact-title">{% trans "Contact and notes" %}</h2>
+        <p>{% trans "The phone number is saved with its country code. Notes are kept in this company only." %}</p>
+      </div>
+      <div class="account-body">
+        {% include "components/field.html" with field=form.phone %}
+        {% if "responsibilities" in form.fields %}{% include "components/field.html" with field=form.responsibilities %}{% endif %}
+        {% include "components/field.html" with field=form.notes %}
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <a class="button button-secondary" href="{% url 'team_list' %}">{% trans "Cancel" %}</a>
+      <button type="submit" class="button-primary">{% trans "Save" %}</button>
+    </div>
   </form>
 {% endblock %}

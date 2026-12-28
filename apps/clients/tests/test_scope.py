@@ -32,3 +32,8 @@ class VisibleClientsTests(TestCase):
     def test_membership_without_access_rows_sees_nothing(self):
         creative = make_membership(self.agency, Role.CREATIVE)
         self.assertFalse(visible_clients(creative).exists())
+
+    def test_a_revoked_client_access_no_longer_shows_the_client(self):
+        # Team removal and access reduction soft-delete the access row (AUTH-012); the client must disappear.
+        ClientAccess.objects.filter(client=self.assigned, membership=self.manager).delete()
+        self.assertEqual(list(visible_clients(self.manager)), [])

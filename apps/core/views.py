@@ -82,15 +82,17 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.VIEW_AUDIT
     template_name = "core/audit.html"
     context_object_name = "events"
-    paginate_by = 50
+    paginate_by = 5
 
     def get_queryset(self):
         organization = self.request.membership.organization
         queryset = AuditEvent.objects.filter(organization=organization).select_related("actor")
+        # UXC-09: nothing is listed on arrival. Results come only after Filter, with a client and a date range.
+        self.searched = bool(self.request.GET)
         self.filters = AuditFilterForm(self.request.GET or None, organization=organization)
-        if not self.filters.is_valid():
-            # An unknown "who" matches nothing, rather than silently showing everything.
-            return queryset.none() if self.filters.errors else queryset
+        if not self.searched or not self.filters.is_valid():
+            # Not searched yet, or an unknown "who" / a missing or wrong filter: nothing, rather than everything.
+            return queryset.none()
         data = self.filters.cleaned_data
         action = data.get("action", "").strip()
         if data.get("who"):
@@ -110,4 +112,5 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
         context["filters"] = self.filters
         names = ("who", "client", "action", "date_from", "date_to")
         context["filtering"] = any(self.request.GET.get(name) for name in names)
+        context["searched"] = self.searched
         return context

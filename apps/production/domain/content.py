@@ -82,11 +82,8 @@ def last_client_decision(approvals, version_number):
     return decisions[-1] if decisions else None
 
 
-def is_own_approval(approval, *, actor_user_id, link_id):
-    """True when the approval was given by this person (signed in) or through this approval link."""
-    if link_id is not None:
-        evidence = approval.evidence or {}
-        return approval.method == "link" and evidence.get("approval_link_id") == link_id
+def is_own_approval(approval, *, actor_user_id):
+    """True when the approval was given by this signed-in person. Link visitors cannot undo (D-142, 11B)."""
     return actor_user_id is not None and approval.actor_user_id == actor_user_id
 
 
@@ -712,14 +709,14 @@ class Content:
             publish_method=method,
         )
 
-    def undo_client_approval(self, *, actor_user_id, link_id=None, now):
+    def undo_client_approval(self, *, actor_user_id, now):
         """Undo this person's own approval of the current version, inside UNDO_WINDOW (D-126)."""
         if self.state not in (ContentState.CLIENT_REVIEW, ContentState.APPROVED):
             raise DomainError("There is no approval of this post to undo.")
         number = self.latest_version.number
         mine = last_client_decision(self.approvals, number)
         if (mine is None or mine.decision != ApprovalDecision.APPROVED
-                or not is_own_approval(mine, actor_user_id=actor_user_id, link_id=link_id)):
+                or not is_own_approval(mine, actor_user_id=actor_user_id)):
             raise DomainError("You can only undo your own approval of this post.")
         if mine.decided_at is None or now - mine.decided_at > UNDO_WINDOW:
             raise DomainError("The time to undo this approval has passed. Ask the team to change the post.")

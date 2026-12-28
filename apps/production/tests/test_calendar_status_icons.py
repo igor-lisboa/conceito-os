@@ -50,6 +50,7 @@ class CalendarStatusIconTests(TestCase):
         self.assertIn('<span class="visually-hidden">Scheduled.</span>', content)
 
     def test_legend_explains_every_icon(self):
+        """CAL-015: the calendar legend explains every colour and icon."""
         response = self.client.get(reverse("content_calendar"), {"month": "2026-12"})
         # One entry per piece state, plus the three task statuses (D-133).
         self.assertEqual(len(response.context["legend_content"]), len(ContentState) + 4)

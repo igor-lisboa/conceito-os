@@ -79,13 +79,33 @@
     event.dataTransfer.setData("text/plain", card.getAttribute("data-lead-id"));
   });
 
+  // UXC-13: the column being hovered gets the same dashed outline as the content board (.drop-ok).
+  function clearHighlight() {
+    board.querySelectorAll(".lead-column.drop-ok").forEach(function (column) {
+      column.classList.remove("drop-ok");
+    });
+  }
+
   board.addEventListener("dragover", function (event) {
-    if (dragged && event.target.closest(".lead-column")) {
+    var column = event.target.closest(".lead-column");
+    if (dragged && column) {
       event.preventDefault();
+      if (!column.classList.contains("drop-ok")) {
+        clearHighlight();
+        column.classList.add("drop-ok");
+      }
+    }
+  });
+
+  board.addEventListener("dragleave", function (event) {
+    var column = event.target.closest(".lead-column");
+    if (column && !column.contains(event.relatedTarget)) {
+      column.classList.remove("drop-ok");
     }
   });
 
   board.addEventListener("drop", function (event) {
+    clearHighlight();
     var column = event.target.closest(".lead-column");
     if (!dragged || !column) {
       return;
@@ -102,5 +122,6 @@
   board.addEventListener("dragend", function () {
     dragged = null;
     origin = null;
+    clearHighlight();
   });
 })();

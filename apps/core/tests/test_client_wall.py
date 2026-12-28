@@ -128,7 +128,9 @@ class ClientWallTests(TestCase):
         response = self.client.get(reverse("report"), {"client": self.shop.pk, "month": "2026-10"})
         self.assertNotContains(response, "Loja Secreta")
         self.assertNotContains(response, "987654")
-        self.assertEqual(response.context["client"].pk, self.bakery.pk)
+        # MET-011: no fallback to a visible client; the report shows the client-required message instead.
+        self.assertIsNone(response.context["client"])
+        self.assertTrue(response.context["client_error"])
 
     def test_tasks_of_another_client_are_not_listed(self):
         self.sign_in_as_ana()

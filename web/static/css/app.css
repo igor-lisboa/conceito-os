@@ -367,6 +367,18 @@ button, .button { white-space: nowrap; }
 .filter-form input, .filter-form select { background: var(--color-surface); }
 .filter-actions { display: flex; justify-content: flex-end; align-items: center; gap: 9px; grid-column: 1 / -1; padding-top: 2px; }
 .filter-actions .button, .filter-actions button { min-height: 42px; padding: 9px 15px; font-size: 12px; }
+/* Filter bar component (components/filter_bar.html, NAV-014): fields in a responsive grid, actions on the last row. */
+.filter-bar-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: start; gap: 16px 18px; padding: 18px 20px 20px; border-top: 1px solid var(--color-border); }
+.filter-bar-form > .form-field { margin: 0; min-width: 0; }
+.filter-bar-form input:not([type="hidden"]), .filter-bar-form select { width: 100%; min-height: 44px; background: var(--color-surface); }
+.filter-bar-form label { color: var(--color-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+.filter-bar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; grid-column: 1 / -1; }
+.filter-bar-actions .button, .filter-bar-actions button { min-height: 44px; min-width: 110px; }
+@media (max-width: 640px) {
+  .filter-bar-form { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+  .filter-bar-actions { flex-direction: column-reverse; align-items: stretch; }
+  .filter-bar-actions .button, .filter-bar-actions button { width: 100%; }
+}
 .report-filters { border-radius: var(--radius-large); box-shadow: var(--shadow-soft); }
 
 .crud-form { max-width: 780px; margin: 0 auto; padding: 32px; border-radius: var(--radius-large); box-shadow: var(--shadow-soft); }
@@ -457,7 +469,9 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
   gap: 14px;
   overflow-wrap: anywhere;
 }
+.board { grid-template-columns: minmax(0, 1fr); } /* PRO-059: one list per column below 1024 px */
 .lead-column, .board .column { min-width: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 16px; background: color-mix(in srgb, var(--color-soft) 48%, var(--color-background)); }
+.lead-column.drop-ok { outline: 2px dashed var(--color-strong); outline-offset: 4px; }
 .lead-column > h2, .board .column > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; margin: 0 3px 10px; color: var(--color-text); font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .lead-column > h2 small, .board .column > h2 small { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 8px; background: var(--color-surface); color: var(--color-muted); font-size: 10px; }
 .lead-card { padding: 15px; margin-bottom: 10px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); box-shadow: 0 5px 16px rgba(16, 63, 73, .05); }
@@ -476,10 +490,15 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .board .column { min-height: 132px; }
 /* DLV-222 / UXC-46: desktop columns side by side, scrolling sideways when needed (Trello style).
    Phones keep one list per column (SCR-044); tablets keep the wrapping grid (no tablet layout). */
-/* Board columns side by side (DLV-222; Igor, 2026-12-23): from 1024 px, and on wider screens in landscape. */
+/* Board columns side by side (DLV-222, PRO-059): the content board from 1024 px (desktop) only; tablets and phones keep one list per column. */
+@media (min-width: 1024px) {
+  .board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+  .board .column { flex: 0 0 272px; min-width: 0; }
+}
+/* Lead board columns side by side (DLV-222): from 1024 px, and on wider screens in landscape. */
 @media (min-width: 1024px), (min-width: 640px) and (orientation: landscape) {
-  .board, .lead-board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
-  .board .column, .lead-board > .lead-column { flex: 0 0 272px; min-width: 0; }
+  .lead-board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+  .lead-board > .lead-column { flex: 0 0 272px; min-width: 0; }
 }
 /* Breadcrumbs (SCR-001): desktop only. The hidden default must come before the desktop rule, or it wins. */
 .breadcrumbs { display: none; }
@@ -521,20 +540,31 @@ select[data-country-picker][hidden] { display: none; }
 
 .calendar-header { margin-bottom: 18px; }
 .month-nav { display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
-.month-nav .button { width: 36px; height: 36px; min-height: 36px; padding: 0; }
+.month-nav > .button[aria-label] { width: 36px; height: 36px; min-height: 36px; padding: 0; } /* the arrows only; "Today" keeps its width (UXC-54) */
+.currency-title { margin: 1.5rem 0 0.5rem; } /* one section per currency (no conversion) */
+.currency-block + .currency-block { margin-top: 2rem; }
 .month-nav strong { min-width: 135px; text-align: center; font-size: 12px; text-transform: capitalize; }
+/* UXC-56 (boosts list, checked by screenshot 2026-12-28): the filter sits apart from the month bar, with its label, select and button in one row. */
+.month-nav + .filters.card { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin: 14px 0 26px; padding: 14px 16px; }
+.month-nav + .filters.card label { margin: 0; }
+.month-nav + .filters.card select { width: auto; min-width: 220px; }
 .calendar-shell { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-large); background: var(--color-surface); box-shadow: var(--shadow-soft); }
 .calendar-grid { table-layout: fixed; border-radius: 0; }
 .calendar-grid th { padding: 12px 8px; text-align: center; font-size: 12px; letter-spacing: 0; } /* UXC-40: no uppercase or spaced-out letters */
-.calendar-grid td { height: 118px; padding: 8px; vertical-align: top; border-right: 1px solid var(--color-border); }
+.calendar-grid td { height: 118px; padding: 10px; vertical-align: top; border-right: 1px solid var(--color-border); }
 .calendar-grid td:last-child { border-right: 0; }
 .calendar-grid .day-number { margin-bottom: 7px; color: var(--color-muted); font-size: 13px; font-weight: 650; } /* UXC-54 */
-.calendar-grid td.muted { background: color-mix(in srgb, var(--color-background) 78%, var(--color-surface)); opacity: .72; }
+.calendar-grid td.muted { background: color-mix(in srgb, var(--color-background) 78%, var(--color-surface)); }
+.calendar-grid td.muted .event { opacity: .72; } /* DLV-082: the day numbers keep full contrast; only the events fade */
 .calendar-grid .event { margin-bottom: 4px; padding: 5px 7px; overflow: hidden; border-radius: 7px; background: var(--color-soft); color: var(--color-link); font-size: 12px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; } /* UXC-40: readable task labels */
 .calendar-grid .event.planned { border-left-width: 2px; background: var(--color-background); }
 /* Calendar views (DLV-051, DLV-052): today's cell, the "+N more" and day buttons, the day pop-up preview. */
-.calendar-grid td.today { background: color-mix(in srgb, var(--color-link) 6%, var(--color-surface)); }
+.calendar-grid td.today { background: color-mix(in srgb, var(--color-link) 8%, var(--color-surface)); }
 .calendar-grid th.today { color: var(--color-link); }
+/* UXC-54: today's day number is a filled pill, so the day is found at a glance. Text is the surface colour on the link colour. */
+.calendar-grid td.today .day-number { display: inline-block; min-width: 26px; margin-bottom: 8px; padding: 2px 8px; border-radius: 999px; background: var(--color-link); color: var(--color-surface); text-align: center; }
+.calendar-grid td.today .day-number .day-open { color: var(--color-surface); }
+.calendar-grid .event { margin-bottom: 5px; }
 .calendar-days td { height: auto; min-height: 180px; }
 /* UXC-53: "Links for clients": the status, Copy link and Manage on one row per client. */
 .links-panel .links-row { display: grid; grid-template-columns: minmax(9rem, 1fr) auto auto auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border); }
@@ -594,7 +624,7 @@ dialog form { padding: 28px; }
   .data-table td.row-actions:empty { display: none; }
   .inline-editor { min-width: 0; }
   .entity-avatar { width: 32px; height: 32px; }
-  .calendar-shell { display: none; }
+  .calendar-shell:not(.calendar-people) { display: none; } /* the people view stays on phones (CAL-034) */
   .agenda { display: block; }
   .agenda h2 { margin: 24px 0 8px; font-size: 14px; }
   .agenda .card { padding: 15px; margin: 8px 0; }
@@ -788,7 +818,8 @@ dialog form { padding: 28px; }
 .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 8px 0 0; font-size: 13px; }
 .inline-form { display: inline; }
 .planned-date-panel { margin-bottom: 16px; }
-.form-field.full-width, .form-field:nth-child(3) { grid-column: 1 / -1; }
+.form-field.full-width { grid-column: 1 / -1; }
+.inquiry-form .form-field:nth-child(3) { grid-column: 1 / -1; } /* the inquiry form only; it used to span every form's third field */
 .inquiry-form > button { width: 100%; }
 .inquiry-form > .form-help:last-child { margin: 15px 0 0; text-align: center; }
 .contact-success h2 { margin: 24px 0 15px; }
@@ -898,7 +929,7 @@ dialog form { padding: 28px; }
   .public-site .language-menu .dropdown-panel { top: calc(100% + 4px); right: 14px; max-width: calc(100% - 28px); }
   .header-signin { font-size: 11px; padding: 8px 12px; gap: 6px; text-align: center; }
   .header-signin > .icon { display: none; }
-  .language-menu > summary, .public-site .theme-toggle { width: 38px; }
+  .language-menu > summary, .public-site .theme-toggle { width: 44px; } /* NFR-011: 44 px touch targets on phones */
   .hero .eyebrow { font-size: 8px; letter-spacing: .8px; }
   .hero h1 { font-size: 43px; }
   .hero-actions { gap: 20px; }
@@ -962,6 +993,12 @@ dialog form { padding: 28px; }
 .xray-item.is-done .xray-item-text { text-decoration: line-through; color: var(--color-muted); }
 .xray-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .xray-item-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* UXC-45 (checked by screenshot 2026-12-28): the X-ray is one column, left aligned, with room between the client choice, the brand form, the action plan and the task history. */
+.xray-page { display: flex; flex-direction: column; gap: 24px; max-width: 780px; }
+.xray-page > h2 { margin: 0; }
+.xray-page .crud-form { max-width: none; margin: 0; }
+.xray-page .xray-items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.xray-page .xray-items .xray-item { margin: 0; }
 .inline-form { display: inline; }
 
 /* Calendar status colours (CAL-012). The emoji carries the meaning; the colour is a quick second cue
@@ -1031,6 +1068,58 @@ dialog form { padding: 28px; }
 .planned-date-panel[open] > summary::after { content: "\2212"; }
 .planned-date-value { flex: 1 1 160px; min-width: 0; color: var(--color-muted); font-size: 13px; font-weight: 500; }
 .planned-date-body { margin-top: 16px; }
+/* DLV-223 (UXC-47 to UXC-49): the facts of a post, the planned-date control, the post tabs and the edit form inside its section. */
+.piece-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 16px 0 0; }
+.piece-facts > div { min-width: 0; }
+.piece-facts dt { color: var(--color-muted); font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.piece-facts dd { margin: 4px 0 0; font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
+.planned-date-change { flex: none; padding: 6px 12px; border-radius: 999px; background: var(--color-soft); color: var(--color-link); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.planned-date-panel[open] .planned-date-change { display: none; }
+.post-tabs { display: flex; gap: 4px; margin: 0 0 18px; overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+.post-tab { flex: none; padding: 10px 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--color-muted); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.post-tab:hover { color: var(--color-link); }
+.post-tab[aria-current="page"] { color: var(--color-strong); border-bottom-color: var(--color-link); }
+.piece-section > .crud-form { max-width: none; padding: 0; box-shadow: none; }
+/* DLV-224 (UXC-56): the boost form in three cards, with room between them. */
+.boost-form { display: grid; gap: 18px; max-width: 900px; margin: 0 auto; }
+.boost-form .boost-group { margin: 0; padding: 24px; }
+.boost-form .boost-group > h2 { margin: 0 0 16px; font-size: 16px; }
+.boost-form .form-grid { margin-bottom: 0; }
+.boost-form .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.boost-form .helptext { display: block; margin-top: 6px; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+/* UXC-58 (checked by screenshot 2026-12-28): the boost's tasks card sits in the same column as the form, with room above it. */
+.boost-form + .boost-group { max-width: 900px; margin: 50px auto 0; }
+.form-page-header:has(+ .boost-form) { max-width: 900px; } /* the boost heading lines up with its 900 px form */ /* 50 px: the action bar hangs 32 px below the form (.form-actions) */
+@media (max-width: 640px) { .boost-form .form-grid { grid-template-columns: 1fr; } }
+/* DLV-225 (UXC-01, UXC-16, UXC-18, UXC-19): form sections, segmented tabs and filters, room between blocks. */
+.form-section-title { margin: 28px 0 14px; padding-top: 18px; border-top: 1px solid var(--color-border); font-size: 15px; }
+.crud-form > .form-section-title:first-child, .crud-form > .form-section-title:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; width: max-content; max-width: 100%; margin: 0 0 20px; padding: 4px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-soft); }
+.segmented a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; color: var(--color-strong); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.segmented a:hover { background: var(--color-surface); }
+.segmented a[aria-current="page"] { background: var(--color-surface); color: var(--color-link); box-shadow: var(--shadow-soft); }
+.segmented a:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }
+@media (max-width: 640px) { .segmented { display: grid; grid-template-columns: 1fr; width: 100%; border-radius: var(--radius-large); } .segmented a { justify-content: center; } }
+/* DLV-225 (UXC-20, UXC-21): grouped forms and the finance categories page. */
+.form-sections { display: grid; gap: 18px; max-width: 900px; margin: 0 auto; }
+.form-sections > .card { margin: 0; padding: 24px; }
+.form-sections > .card > h2 { margin: 0 0 16px; font-size: 16px; }
+.form-sections .form-grid { margin-bottom: 0; }
+.form-sections .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.form-sections .helptext { display: block; margin-top: 6px; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+@media (max-width: 640px) { .form-sections .form-grid { grid-template-columns: 1fr; } }
+.finance-admin { display: grid; gap: 18px; max-width: 900px; margin: 0 auto; }
+.finance-admin > .card { margin: 0; padding: 24px; }
+.finance-admin > .card > h2 { margin: 0 0 14px; font-size: 16px; }
+.finance-categories { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.finance-categories > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-small); background: var(--color-background); }
+.finance-categories > li.is-archived { opacity: .75; }
+.finance-categories > li > form { margin: 0; }
+/* DLV-224 (UXC-51): the approvals page has room between its parts: filters, views, columns and the links panel. */
+.approvals-page { display: grid; gap: 24px; }
+.approvals-page > .page-head { margin: 0; }
+.approvals-page .review-view { margin: 0; }
+.approvals-page .links-panel { margin: 0; }
 
 /* Lead details and account page. */
 .lead-facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 28px; margin: 0; }
@@ -1114,6 +1203,8 @@ dialog form { padding: 28px; }
 
 /* Time zone picker (DLV-016): search box above the select, count and browser-zone hint. */
 .timezone-search { display: block; width: 100%; margin-bottom: 8px; }
+.timezone-search[hidden], .timezone-count[hidden], .timezone-search-open[hidden] { display: none; }
+.timezone-search-open { margin-bottom: 8px; }
 .timezone-count { margin: 4px 0 0; }
 .timezone-suggestion { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
@@ -1199,3 +1290,11 @@ dialog form { padding: 28px; }
 .legend-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; }
 .legend-swatch.bar-income { background: var(--color-primary); }
 .legend-swatch.bar-expense { background: var(--color-danger); }
+
+/* Phone touch targets (NFR-011, DLV-082 follow-up): controls that were under 44 px tall on phones. */
+@media (max-width: 640px) {
+  .month-nav > .button[aria-label] { width: 44px; height: 44px; min-height: 44px; }
+  .segmented a, .chip, .page-note a, .back-link, .page-back, .review-view a { display: inline-flex; align-items: center; min-height: 44px; }
+  .view-switcher .button, .filter-bar-actions .button, .filter-bar-actions button, .filters .button, .filters button { min-height: 44px; height: 44px; }
+  .topbar .brand { min-height: 44px; align-items: center; }
+}

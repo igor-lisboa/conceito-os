@@ -8,8 +8,9 @@ import datetime as dt
 import hashlib
 
 from django.conf import settings
+from django.core.exceptions import DisallowedHost
 from django.db import connection
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -176,7 +177,7 @@ class ApprovalLinkTeamAccessTests(TestCase):
         self.assertEqual(ApprovalLink.objects.filter(client=self.client_record).count(), 1)
         link = ApprovalLink.objects.get(client=self.client_record)
         self.assertContains(response, "Approval link created.")
-        self.assertContains(response, links.link_url(link))
+        self.assertContains(response, links.link_url(link, response.wsgi_request))
         self.assertContains(response, 'class="approval-link-panel"')
 
     def test_an_assigned_account_manager_can_manage_the_link(self):
@@ -233,3 +234,46 @@ class ApprovalLinkTeamAccessTests(TestCase):
 
         self.assertEqual(len(page.context["approval_history"]), 2)
         self.assertContains(page, "Past links")
+
+
+@override_settings(SITE_URL="https://fallback.example")
+class ApprovalLinkHostTests(TestCase):
+    """D-155 (answer 2A): the address comes from the request's host; SITE_URL is the fallback (Claude's call)."""
+
+    def setUp(self):
+        self.agency = make_organization()
+        self.owner = make_owner(self.agency)
+        self.client_record = Client.objects.create(organization=self.agency, name="Padaria")
+        self.link = links.create_link(self.owner, self.client_record)
+
+    def test_without_a_request_the_site_url_setting_is_the_fallback(self):
+        self.assertEqual(links.link_url(self.link), f"https://fallback.example/review/{self.link.token}/")
+
+    def test_with_a_request_the_request_host_is_used(self):
+        request = RequestFactory().get("/", HTTP_HOST="localhost")
+
+        self.assertEqual(links.link_url(self.link, request), f"http://localhost/review/{self.link.token}/")
+
+    def test_behind_a_proxy_the_scheme_comes_from_the_trusted_ssl_header(self):
+        request = RequestFactory().get("/", HTTP_HOST="localhost", HTTP_X_FORWARDED_PROTO="https")
+
+        self.assertEqual(links.link_url(self.link, request), f"https://localhost/review/{self.link.token}/")
+
+    def test_a_forwarded_host_is_not_trusted(self):
+        request = RequestFactory().get("/", HTTP_HOST="localhost", HTTP_X_FORWARDED_HOST="evil.example")
+
+        self.assertEqual(links.link_url(self.link, request), f"http://localhost/review/{self.link.token}/")
+
+    def test_a_host_outside_allowed_hosts_is_refused(self):
+        request = RequestFactory().get("/", HTTP_HOST="evil.example")
+
+        with self.assertRaises(DisallowedHost):
+            links.link_url(self.link, request)
+
+    def test_the_team_copy_address_follows_the_request_host(self):
+        self.client.force_login(self.owner.user)
+
+        response = self.client.get(reverse("client_detail", args=[self.client_record.pk]))
+
+        self.assertContains(response, f"http://testserver/review/{self.link.token}/")
+        self.assertNotContains(response, f"https://fallback.example/review/{self.link.token}/")

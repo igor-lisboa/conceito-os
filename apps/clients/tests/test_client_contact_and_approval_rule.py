@@ -29,6 +29,7 @@ class ClientContactAndRuleTests(TestCase):
         return self.client.post(reverse("client_edit", args=[self.client_record.pk]), payload)
 
     def test_contact_email_is_stored_in_lower_case(self):
+        """DAT-020: the client contact email is stored in lower case."""
         self.save(email="  Contato@Padaria.COM ")
         self.client_record.refresh_from_db()
         self.assertEqual(self.client_record.email, "contato@padaria.com")

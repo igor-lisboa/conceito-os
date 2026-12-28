@@ -7,7 +7,14 @@
   <div class="page-header form-page-header"><div><h1>{% if lead %}{% trans "Edit lead" %}{% else %}{% trans "New lead" %}{% endif %}</h1></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    {# UXC-14: the lead form in sections, in the order the form declares them (same pattern as the client form, UXC-01). #}
+    {% for field in form %}
+      {% if field.name == "name" %}<h2 class="form-section-title" id="lead-section">{% trans "Lead details" %}</h2>{% endif %}
+      {% if field.name == "next_action" %}<h2 class="form-section-title" id="next-section">{% trans "Next step" %}</h2>{% endif %}
+      {% if field.name == "lookup_date" %}<h2 class="form-section-title" id="research-section">{% trans "Research" %}</h2>{% endif %}
+      {% if field.name == "notes" %}<h2 class="form-section-title" id="notes-section">{% trans "Notes" %}</h2>{% endif %}
+      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+    {% endfor %}
     <div class="form-actions"><a class="button button-secondary" href="{% if lead %}{% url 'lead_detail' lead.pk %}{% else %}{% url 'lead_board' %}{% endif %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save lead" %}</button></div>
   </form>
 {% endblock %}

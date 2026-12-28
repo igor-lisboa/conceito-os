@@ -115,12 +115,25 @@ def revoke_link(membership, client):
     return current
 
 
-def link_url(link):
+def site_origin(request=None):
+    """The scheme and host the link address is built from (D-155).
+
+    With a request, the request's own host: Django checks it against ALLOWED_HOSTS (get_host raises for any other)
+    and the scheme comes from SECURE_PROXY_SSL_HEADER. The proxy's forwarded host is not trusted, because
+    USE_X_FORWARDED_HOST is not set. Without a request (a background job or a management command), the
+    SITE_URL setting is the fallback (Claude's call, D-155).
+    """
+    if request is None:
+        return settings.SITE_URL
+    return f"{request.scheme}://{request.get_host()}"
+
+
+def link_url(link, request=None):
     """The address to copy. The team can always copy the active link again (G-29).
 
     The link page at this address is `link_views.LinkReviewView` (DLV-041); the review page is DLV-042.
     """
-    return f"{settings.SITE_URL}/review/{link.token}/"
+    return f"{site_origin(request)}/review/{link.token}/"
 
 
 def history(membership, client):

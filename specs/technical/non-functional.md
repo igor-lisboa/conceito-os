@@ -2,8 +2,8 @@
 id: nfr
 status: draft
 phase: all
-version: 1.4
-updated: 2026-12-15
+version: 1.5
+updated: 2026-12-28
 ---
 
 # Non-functional requirements
@@ -20,7 +20,7 @@ New in the review. The source spec states several qualities without targets; thi
 ## Accessibility
 
 - **NFR-010** Target WCAG 2.2 level AA. PROPOSAL — the source asks for "WCAG contrast", keyboard and touch targets without naming a level.
-- **NFR-011** Full keyboard operation, visible focus, touch targets suitable for mobile, no meaning by color alone.
+- **NFR-011** Full keyboard operation, visible focus, touch targets suitable for mobile, no meaning by color alone. *Partly built 2026-12-28:* controls under 44 px on phones fixed in the phone block of `web/static/css/app.css` (test: `apps/core/tests/test_ux_rework_styles.py`, PhoneTouchTargetTests). Open: inline prose links, the login "Forgot your password?" link, footer links, one client list row and the social-network checkbox labels.
 
 ## Compatibility
 

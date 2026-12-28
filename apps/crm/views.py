@@ -49,6 +49,11 @@ class LeadCreateView(CapabilityRequiredMixin, CreateView):
     form_class = LeadForm
     success_url = reverse_lazy("lead_board")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs((_("CRM"), reverse("lead_board")), (_("New lead"), None))
+        return context
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["membership"] = self.request.membership
@@ -74,6 +79,10 @@ class LeadDetailView(CapabilityRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
         context["moves"] = self.object.moves.select_related("moved_by")
+        # UXC-15: the open tasks of this lead, with their dates (the lead page is for CRM people only).
+        context["open_tasks"] = self.object.tasks.filter(done_at__isnull=True, canceled_at__isnull=True).order_by(
+            "due_date", "id"
+        )
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         context["breadcrumbs"] = crumbs((_("CRM"), reverse("lead_board")), (self.object.name, None))
         return context
@@ -214,6 +223,15 @@ class ProposalCreateView(CapabilityRequiredMixin, CreateView):
     template_name = "crm/proposal_form.html"
     form_class = ProposalForm
     success_url = reverse_lazy("proposal_list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["breadcrumbs"] = crumbs(
+            (_("CRM"), reverse("lead_board")),
+            (_("Proposals"), reverse("proposal_list")),
+            (_("New proposal"), None),
+        )
+        return context
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

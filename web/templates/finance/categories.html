@@ -4,8 +4,10 @@
 {% block title %}{% trans "Finance categories" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Finance categories" %}</h1><p class="muted-text">{% trans "Only the owner sees finance. An archived category stays on old entries and in totals." %}</p></div></div>
+  <div class="page-header"><div><h1>{% trans "Finance categories" %}</h1><p class="muted-text">{% trans "Only the owner sees finance. An archived category stays on old entries and in totals." %}</p></div><a class="button button-secondary button-small" href="{% url 'finance_settings' %}">{% trans "Finance settings" %}</a></div>
 
+  {# UXC-20: each type in its own card, the rows spaced out, archive and rename as buttons. #}
+  <div class="finance-admin">
   {% for type_value, type_label, categories in groups %}
     <section class="card" aria-labelledby="type-{{ type_value }}">
       <h2 id="type-{{ type_value }}">{{ type_label }}</h2>
@@ -23,7 +25,7 @@
               </form>
               <form method="post" action="{% url 'finance_category_archive' category.pk %}">
                 {% csrf_token %}
-                <button class="link-button">{% trans "Archive" %} <span class="visually-hidden">{{ category.name }}</span></button>
+                <button class="button-secondary button-small">{% trans "Archive" %} <span class="visually-hidden">{{ category.name }}</span></button>
               </form>
             {% endif %}
           </li>
@@ -49,4 +51,5 @@
       <button class="button-primary">{% trans "Add category" %}</button>
     </form>
   </section>
+  </div>
 {% endblock %}

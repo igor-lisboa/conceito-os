@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.10
-updated: 2026-12-23
+version: 1.12
+updated: 2026-12-28
 ---
 
 # Roles and permissions
@@ -57,15 +57,15 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Drag into Programado or Publicado (G-05) | Yes | Assigned, with the schedule permission | No | No | No | No |
 | Approval link: copy, revoke, regenerate; see link history and access log (G-09, POR-019, POR-022). Built 2026-12-18 (DLV-040, capability `MANAGE_APPROVAL_LINKS`); the access log is DLV-041 | Yes | Assigned | No | No | No | No |
 | Client approval settings: approval required, without login, rule, link expiry (D-61, D-62, G-30) | Yes | Assigned | No | No | No | No |
-| Delete a post: soft delete; refused while it is scheduled or published, or when the person cannot change every open task of it; its open tasks become canceled (D-137, D-147, PRO-057). Same rule as editing a post, plus the task check | Yes | Same as editing | Same as editing | Same as editing | No | No |
-| Undo the client's own approval within 2 minutes; never for a request for changes (D-142, D-143, POR-013) | — | — | — | — | Own approval only, inside the window | Own link's client only, inside the window, and only that link's approval |
+| Delete a post: soft delete; refused while it is scheduled or published, or when the person cannot change every open task of it; its open tasks become canceled (D-137, D-147, PRO-057). Same rule as editing a post, plus the task check. Owners and managers see the Deleted page and restore (PRO-058, answer 13A, 2026-12-28; Claude's call: managers = APPROVE_INTERNAL) | Yes | Same as editing | Same as editing | Same as editing | No | No |
+| Undo the client's own approval within 2 minutes; never for a request for changes (D-142, D-143, POR-013) | — | — | — | — | Own approval only, inside the window | No undo for link visitors (D-142 answer 11B, 2026-12-28) |
 | Approve or request an adjustment through the link (D-61, G-08) | — | — | — | — | Signs in instead when the client needs a login | Own link's client only, when "Allow approval without login" is ticked |
 | Post chat and client general chat: read and write (D-63, G-11) | Yes | Assigned | Assigned | Assigned posts only | Own client | Own link's client only |
 | Edit or delete a chat message (G-11) | Own messages | Own messages | Own messages | Own messages | Own messages | No |
 | Internal notes on a post (D-60, D-63) | Yes | Assigned | Assigned | Assigned posts only | No | No |
 | Client record, General and Social networks tabs (D-67, G-15) | Edit | Edit, assigned | View, assigned | No | No | No |
 | Client record, Administrative tab: plan, fee, contract, due day (G-15, D-38) | Yes | No | No | No | No | No |
-| Finance: entries, recurring entries, categories, opening balance, cash flow, annual view ([FIN](../modules/agency-finance.md), D-38, D-68 to D-71) | Yes | No | No | No | No | No |
+| Finance: entries, recurring entries, categories, opening balance (per currency), cash flow, annual view, finance settings (business-day country) ([FIN](../modules/agency-finance.md), D-38, D-68 to D-71, D-158) | Yes | No | No | No | No | No |
 | Paid boosts ledger: view and edit ([BST](../modules/paid-boosts.md), D-79, G-25) | Yes | Assigned | No | No | No | No |
 | Onboarding and offboarding: tick a step, add a note or a custom step ([ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23) | Yes | Assigned | No | No | No | No |
 | Start offboarding (G-23) | Yes | No | No | No | No | No |
@@ -117,7 +117,7 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - **PRM-012** Every row added on 2026-12-15 MUST keep the client wall ([SEC-017](../technical/security-privacy.md)): counts, lists, chats, profiles, birthdays and notifications include only clients the person can see, and another client's data is answered as not found (G-13, G-24).
 - **PRM-013** An approval-link visitor MUST reach only the link's own client, and only what G-10 lists (posts waiting for approval and approved ones, the post chat and the general chat). The rule is owned by [POR](../modules/client-portal.md); the server enforces it on every request (D-61, D-62, G-10).
 - **PRM-014** Only the owner and the client's account managers MAY move a card into or out of a non-work column (Aprovação, Ajuste, Aprovado, Programado, Publicado); creatives and freelancers MAY move cards only between work columns, and from Ajuste back into a work column to do the adjustment (G-04, G-33; detail in [PRO-035](../modules/production-approval.md)). The server MUST reject any other move.
-- **PRM-015** Finance and the client record's Administrative tab MUST be owner only (D-38, G-15). The client approval settings are edited by the owner and the client's account managers (G-30 Claude's call, [CLI-018](../modules/clients-briefing.md)). An account manager's request for them is answered as forbidden.
+- **PRM-015** Finance (every finance page, action and the finance settings) and the client record's Administrative tab MUST be owner only (D-38, G-15). Built: the single capability `MANAGE_FINANCE`, held by the owner role only; a platform administrator acting as owner has it too (AUTH-030). Tests: `apps/core/tests/test_role_access_matrix.py`. The client approval settings are edited by the owner and the client's account managers (G-30 Claude's call, [CLI-018](../modules/clients-briefing.md)). An account manager's request for them is answered as forbidden.
 
 ## Acceptance criteria
 
@@ -136,4 +136,4 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - SocialMind simplification decided 2026-12-15: D-54, D-55, D-61 to D-63, D-66, D-67, D-68, D-72, D-74 to D-80; G-02 to G-04, G-09, G-10, G-13 to G-15, G-20, G-23 to G-27 ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. Board column configuration being owner only is Claude's call (not in G-02).
 - D-16 Permission flag granularity.
 - D-20 Job function → role mapping.
-- D-38 Financeiro visibility: decided 2026-12-01 (answer 7A) — owner/admin only. Pending Beatriz's confirmation. Code not yet changed.
+- D-38 Financeiro visibility: decided 2026-12-01 (answer 7A) — owner/admin only. Pending Beatriz's confirmation. Checked 2026-12-28: the code already matches (`MANAGE_FINANCE` is held by the owner only in `apps/accounts/permissions.py`; account managers get forbidden on every finance page and action, tested in `apps/core/tests/test_role_access_matrix.py`, `test_finance_is_for_the_owner_only`). The earlier 'code not yet changed' note was stale.

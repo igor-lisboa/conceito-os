@@ -51,7 +51,7 @@ def _review_response(request, *, failed=None, status=200, tab=None, view=None, n
         network=network if network is not None else params.get("network", ""),
         failed=failed,
         viewer=request.user,
-        undo_as=(membership.user_id, None),
+        undo_user_id=membership.user_id,
     )
     context = {"page": page, "organization": membership.organization, "link_token": None}
     return render(request, REVIEW_TEMPLATE, context, status=status)

@@ -4,6 +4,7 @@
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Brand X-ray" %}</h1><p>{% trans "One page per client: the brand's diagnosis, persona, competition, objective, tone of voice and action plan." %}</p></div></div>
 
+  <div class="xray-page">
   <form method="get" class="card crud-form" action="{% url 'brand_xray' %}">
     <p><label for="xray-client">{% trans "Client" %}</label>
       <select id="xray-client" name="client">
@@ -71,4 +72,5 @@
       </form>
     {% endif %}
   {% endif %}
+  </div>
 {% endblock %}

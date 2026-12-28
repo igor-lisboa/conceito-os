@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.13
-updated: 2026-12-23
+version: 2.15
+updated: 2026-12-28
 ---
 
 # Authentication, organization and team administration
@@ -38,7 +38,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 ### Administration
 
-- **AUTH-020** Audit log view filterable by actor, action, client and period (owner only). *Implemented 2026-12-09: filters by actor ("who", listed from the people who appear in the log), client (the client record, its briefing and its pieces) and period (day, organization time zone), plus action (prefix).*
+- **AUTH-020** Audit log view filterable by actor, action, client and period (owner only). *Implemented 2026-12-09: filters by actor ("who", listed from the people who appear in the log), client (the client record, its briefing and its pieces) and period (day, organization time zone), plus action (prefix).* *Changed 2026-12-28 (UXC-09, UXC-10; D-157 open for Igor): nothing is listed on arrival; results come only after Filter, and the client and both dates are required. Who and action stay optional. Five events a page, the pagination always at the bottom. Built; `apps/core/tests/test_audit_filters.py` and `test_audit_view.py`.*
 - **AUTH-021** Integrations page: connected accounts, token status, reconnect, revoke ([INT](social-integrations.md)).
 - **AUTH-022** Webhook and policy configuration (P2+).
 - **AUTH-023** Every admin action returns to the originating area with confirmation.
@@ -77,7 +77,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 - **AUTH-045** A person MAY set their own time zone on their account; the default is "Use the company's time zone". It belongs to the person, not to one company. The profile suggests the time zone the browser reports. (D-89, Igor's request; G-40.)
 - **AUTH-046** Dates with a time (post date and time, scheduled time, history, chat, audit log, notification emails) MUST be shown in the viewer's time zone: their own when set, otherwise the company's. When it differs from the company's zone, the zone is named next to the time. Date-only business rules (due today, overdue, reminder day, month folders, finance months, shared calendar and agenda day boundaries) and approval-link visitors use the company's time zone. Storage stays UTC (DAT-008). (G-40.)
-- **AUTH-047** The company and personal time zone lists offer the full IANA list (Africa, America, Antarctica, Asia, Atlantic, Australia, Europe, Indian, Pacific, and UTC), without legacy aliases. Each option shows its current UTC offset and city, for example "(UTC−03:00) São Paulo"; Brazil's zones come first with their friendly names. The list is searchable. The backend refuses any value not in the list. Replaces the 8-entry list. (G-41.)
+- **AUTH-047** The company and personal time zone lists offer the full IANA list (Africa, America, Antarctica, Asia, Atlantic, Australia, Europe, Indian, Pacific, and UTC), without legacy aliases. Each option shows its current UTC offset and city, for example "(UTC−03:00) São Paulo"; Brazil's zones come first with their friendly names. The list is searchable; the search box is shown when the person asks for it (UXC-08, built 2026-12-28, `web/static/js/timezone-field.js`). The backend refuses any value not in the list. Replaces the 8-entry list. (G-41.)
 
 ## Data
 
@@ -103,10 +103,10 @@ Expired invitation; revoked user with an open session; email already a member; l
 - [ ] An activation link older than 7 days is refused (AUTH-033).
 - [ ] The welcome email is sent only after activation (AUTH-035).
 - [ ] Client people never receive team phones or birthdays from the backend (AUTH-039).
-- [ ] The support button is absent for client people and when `SUPPORT_WHATSAPP_NUMBER` is empty (AUTH-042).
-- [ ] On a birthday the person sees the animation (static banner with reduce motion; "Stop for today" works), others they may see get the 🎂, and client people never see it for team members (AUTH-043, AUTH-044).
-- [ ] A person in another time zone sees times in their zone, named; overdue and due-today still follow the company's zone (AUTH-045, AUTH-046).
-- [ ] The time zone list has every IANA zone with its offset, and a value outside it is refused (AUTH-047).
+- [x] The support button is absent for client people and when `SUPPORT_WHATSAPP_NUMBER` is empty (AUTH-042). *Evidence 2026-12-28: `apps/accounts/tests/test_support_and_legend.py` (client people, empty number, public sign-in page).*
+- [x] On a birthday the person sees the animation (static banner with reduce motion; "Stop for today" works), others they may see get the 🎂, and client people never see it for team members (AUTH-043, AUTH-044). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (celebration, cake, client viewers), `apps/core/tests/test_reduced_motion.py`. The "Stop for today" click itself is only checked as present in the page, not run in a browser.*
+- [x] A person in another time zone sees times in their zone, named; overdue and due-today still follow the company's zone (AUTH-045, AUTH-046). *Evidence 2026-12-28: `apps/accounts/tests/test_time_zone_note.py`, `test_profile_time_zones_birthdays.py` (company day unaffected by a person's zone).*
+- [x] The time zone list has every IANA zone with its offset, and a value outside it is refused (AUTH-047). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (full list, unknown zone refused, nothing changes).*
 
 ## Open decisions
 

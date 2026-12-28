@@ -9,15 +9,8 @@
       <h1 id="approvals-title">{% trans "Approvals" %}</h1>
     </header>
 
-    <form method="get" class="filters card" aria-label="{% trans 'Filters' %}">
-      {% for field in filters %}
-        {% include "components/field.html" with field=field %}
-      {% endfor %}
-      <div class="filter-actions">
-        {% if filters_active %}<a class="button button-secondary" href="{% url 'team_approvals' %}">{% trans "Clear filters" %}</a>{% endif %}
-        <button class="button-primary">{% trans "Filter" %}</button>
-      </div>
-    </form>
+    {% url 'team_approvals' as clear_url %}
+    {% include 'components/filter_bar.html' with fields=filters active=filters_active clear_url=clear_url %}
 
     <nav class="review-view" aria-label="{% trans 'View' %}">
       <a href="?view=grid{% if base_query %}&amp;{{ base_query }}{% endif %}"{% if view_mode == "grid" %} aria-current="page"{% endif %}>{% trans "Grid" %}</a>

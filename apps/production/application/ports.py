@@ -19,8 +19,11 @@ class ContentRepository(Protocol):
     def save(self, content: Content) -> None:
         """Insert or update. Sets `content.id` on the first save."""
 
-    def mark_deleted(self, organization_id: int, content_id: int, *, when) -> None:
-        """Soft delete: the row is kept and hidden from every screen (DAT-007)."""
+    def mark_deleted(self, organization_id: int, content_id: int, *, when, deleted_by_user_id=None) -> None:
+        """Soft delete: the row is kept and hidden from every screen (DAT-007), with who deleted it (D-137)."""
+
+    def restore(self, organization_id: int, content_id: int) -> bool:
+        """Undo a soft delete (D-137). False when no deleted piece has this id in this organization."""
 
     def client_approval_rule(self, organization_id: int, client_id: int) -> bool | None:
         """Whether the client needs approval. None if the client is not in this organization."""

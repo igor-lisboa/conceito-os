@@ -163,12 +163,15 @@ class RoleAccessMatrixTests(TestCase):
         self.run_cases([("GET", "lead_board", {}, expected)])
 
     def test_finance_is_for_the_owner_only(self):
+        # FIN-007, D-38 (answer 7A): every finance page and action is Capability.MANAGE_FINANCE, held by the owner only.
         expected = all_roles(DENY, owner=ALLOW)
         self.run_cases([
             ("GET", "finance_entries", {}, expected),
             ("GET", "finance_annual", {}, expected),
             ("GET", "finance_cash_flow", {}, expected),
             ("GET", "finance_categories", {}, expected),
+            ("GET", "finance_settings", {}, expected),
+            ("POST", "finance_opening_balance", {}, expected),
         ])
 
     def test_boosts_are_for_the_owner_and_account_managers(self):
