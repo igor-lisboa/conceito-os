@@ -31,4 +31,6 @@
     {% trans "No content found." as no_items %}{% trans "New content" as new_label %}{% url 'content_create' as create_url %}
     {% if can_create %}{% include 'components/empty_state.html' with icon='layers' heading=no_items action_url=create_url action_label=new_label %}{% else %}<div class="card empty-state"><h2>{{ no_items }}</h2></div>{% endif %}
   {% endif %}
+  {% trans "Content" as list_label %}
+  {% include "components/pagination.html" with page=page_obj label=list_label %}
 {% endblock %}

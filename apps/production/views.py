@@ -22,6 +22,7 @@ from apps.core.breadcrumbs import crumbs
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.models import AuditEvent
+from apps.core.pagination import LIST_PAGE_SIZE
 from apps.tasks.queries import visible_tasks
 
 from .approval_progress import team_progress
@@ -79,6 +80,7 @@ class ContentListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "production/content_list.html"
     context_object_name = "items"
+    paginate_by = LIST_PAGE_SIZE  # Igor, 2026-12-28: every post is reachable, a page at a time.
 
     def get_queryset(self):
         self.filter_form = ContentListFilterForm(self.request.GET or None, membership=self.request.membership)

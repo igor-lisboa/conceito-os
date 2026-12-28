@@ -6090,3 +6090,78 @@ msgstr "Nenhum feriado nacional público para este país no arquivo."
 
 msgid "Unknown holiday source."
 msgstr "Fonte de feriados desconhecida."
+
+msgid "Currencies"
+msgstr "Moedas"
+
+msgid "Choose at least one currency."
+msgstr "Escolha ao menos uma moeda."
+
+msgid ""
+"Choose at least one; several are allowed. Money is shown per currency and "
+"never converted."
+msgstr ""
+"Escolha ao menos uma; pode escolher várias. O dinheiro aparece por moeda e "
+"nunca é convertido."
+
+msgid "Countries for business days"
+msgstr "Países para dias úteis"
+
+msgid ""
+"Their holidays are not business days when a repeat counts business days. "
+"Leave empty to count Monday to Friday only."
+msgstr ""
+"Os feriados deles não são dias úteis quando uma repetição conta dias úteis. "
+"Deixe vazio para contar apenas de segunda a sexta."
+
+msgid "The finance pages use these. Only the owner can change them."
+msgstr ""
+"As telas financeiras usam estas opções. Só o proprietário pode alterá-las."
+
+msgid "Unknown currency."
+msgstr "Moeda desconhecida."
+
+msgid "Contract signed and declined"
+msgstr "Contrato fechado e declinado"
+
+msgid "No leads in this month."
+msgstr "Nenhum lead neste mês."
+
+msgid "Could not load this month. Open it again."
+msgstr "Não foi possível carregar este mês. Abra-o de novo."
+
+msgid "No lead has signed a contract or declined yet."
+msgstr "Nenhum lead fechou contrato ou declinou ainda."
+
+msgid "%(signed)s signed · %(declined)s declined"
+msgstr "%(signed)s fechado(s) · %(declined)s declinado(s)"
+
+msgid "Open this month"
+msgstr "Abrir este mês"
+
+msgid "No time zone found. Try a city or a country."
+msgstr "Nenhum fuso horário encontrado. Tente uma cidade ou um país."
+
+msgid "Search countries"
+msgstr "Buscar países"
+
+msgid "No country found. Try the name."
+msgstr "Nenhum país encontrado. Tente o nome."
+
+msgid "Company document"
+msgstr "Documento da empresa"
+
+msgid ""
+"For a Brazilian company, the CNPJ. For another country, any document number."
+msgstr ""
+"Para empresa brasileira, o CNPJ. Para outro país, qualquer número de "
+"documento."
+
+msgid "Country"
+msgstr "País"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Agency task"
+msgstr "Tarefa da agência"

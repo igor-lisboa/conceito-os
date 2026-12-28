@@ -24,7 +24,7 @@ from apps.holidays.business_days import nth_business_day
 
 from .entries import create_entry, scoped_entry
 from .models import EntryStatus, FinanceEntry, RecurringFrequency, RecurringSeries
-from .preferences import business_day_country
+from .preferences import business_day_countries
 
 SERIES_CREATED = "finance.series_created"
 SERIES_STOPPED = "finance.series_stopped"
@@ -59,7 +59,7 @@ def _weekly_dates(first_due, window_end, weekday):
     return dates
 
 
-def occurrence_dates(first_due, day_of_month, frequency, *, business_day=None, weekday=None, country=None):
+def occurrence_dates(first_due, day_of_month, frequency, *, business_day=None, weekday=None, countries=()):
     """The due dates of a series inside its 12-month window (FIN-014, D-156).
 
     Weekly: `weekday` (day_of_month is not used). Monthly with `business_day`: the n-th business day of the country
@@ -78,7 +78,7 @@ def occurrence_dates(first_due, day_of_month, frequency, *, business_day=None, w
             raise DomainError("Enter a business day between 1 and 23.")
 
         def candidate_for(year, month):
-            return nth_business_day(country, year, month, business_day)
+            return nth_business_day(countries, year, month, business_day)
     else:
         if not 1 <= (day_of_month or 0) <= 31:
             raise DomainError("Enter a day between 1 and 31.")
@@ -113,9 +113,9 @@ def create_recurring(membership, *, due_date, frequency, day_of_month=None, busi
         day_of_month = None
     elif business_day is not None:
         day_of_month = None
-    country = business_day_country(membership.organization) if business_day is not None else None
+    countries = business_day_countries(membership.organization) if business_day is not None else ()
     dates = occurrence_dates(
-        due_date, day_of_month, frequency, business_day=business_day, weekday=weekday, country=country,
+        due_date, day_of_month, frequency, business_day=business_day, weekday=weekday, countries=countries,
     )
     series = RecurringSeries.objects.create(
         organization=membership.organization,

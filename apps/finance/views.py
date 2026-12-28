@@ -24,13 +24,13 @@ from apps.core.choices import translated_choices
 from apps.core.currency import Currency, format_money
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import run_action, translated_message
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today
 
 from . import annual, cashflow, entries, services
-from .forms import EntryForm, FinanceSettingsForm
+from .forms import EntryForm
 from .models import CategoryType, FinanceCategory, RecurringFrequency
 from .money import format_brl, parse_balance
-from .preferences import business_day_country, save_business_day_country, settings_for
 from .recurring import create_recurring, stop_repeating, update_future
 
 
@@ -151,7 +151,8 @@ class EntriesView(CapabilityRequiredMixin, TemplateView):
             "month_key": _month_key(year, month),
             "previous_month": _month_key(*previous),
             "next_month": _month_key(*following),
-            "entries": rows,
+            # The totals use every entry of the month; only the table is paged (Igor, 2026-12-28).
+            "entries": paged(self.request, rows, "page", LIST_PAGE_SIZE),
             "status_filter": status_filter,
             "status_filters": [(value, label) for value, label in (
                 ("all", _("All")), ("pending", _("Pending")), ("paid", _("Paid")), ("overdue", _("Overdue")),
@@ -339,30 +340,23 @@ class OpeningBalanceView(CapabilityRequiredMixin, View):
         return redirect(f"{reverse('finance_cash_flow')}?month={_month_key(year, month)}")
 
 
-class FinanceSettingsView(CapabilityRequiredMixin, FormView):
-    """The finance settings: the business-day country (D-156, CAL-043). Owner only."""
+class FinanceSettingsView(CapabilityRequiredMixin, View):
+    """The finance settings moved to the company settings (Igor, 2026-12-28). The old address leads there."""
 
     required_capability = Capability.MANAGE_FINANCE
-    form_class = FinanceSettingsForm
-    template_name = "finance/settings.html"
+    http_method_names = ["get"]
 
-    def get_initial(self):
-        return {"business_day_country": business_day_country(self.request.membership.organization)}
+    def get(self, request):
+        return redirect(reverse("organization_settings") + "#finance-settings")
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["breadcrumbs"] = crumbs((_("Finance"), reverse("finance_entries")), (_("Settings"), None))
-        context["settings_row"] = settings_for(self.request.membership.organization)
-        return context
 
-    def form_valid(self, form):
-        try:
-            save_business_day_country(self.request.membership, form.cleaned_data["business_day_country"])
-        except DomainError as error:
-            form.add_error(None, translated_message(error))
-            return self.form_invalid(form)
-        messages.success(self.request, gettext("Finance settings saved."))
-        return redirect(reverse("finance_settings"))
+def _currency_choices(membership, current_entry):
+    """The company's currencies, plus the one an old entry already has (so it still shows), as (code, label)."""
+    labels = dict(translated_choices(Currency))
+    codes = list(membership.organization.currencies or [])
+    if current_entry is not None and current_entry.currency not in codes:
+        codes.append(current_entry.currency)
+    return [(code, labels[code]) for code in codes if code in labels]
 
 
 class ScopedView(View):
@@ -393,6 +387,7 @@ class _EntryFormView(CapabilityRequiredMixin, ScopedView, FormView):
             )
         kwargs["categories"] = categories
         kwargs["clients"] = visible_clients(membership, include_archived=True)
+        kwargs["currencies"] = _currency_choices(membership, self.current_entry)
         kwargs["creating"] = self.current_entry is None
         kwargs["repeating"] = self.current_entry is not None and self.current_entry.series_id is not None
         return kwargs

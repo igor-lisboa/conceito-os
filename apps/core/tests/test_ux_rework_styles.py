@@ -89,10 +89,10 @@ class NavigationItemTests(TestCase):
         self.assertIsNotNone(link)
         self.assertIn("#icon-boost", link.group(0))
 
-    def test_the_client_choice_is_on_the_brand_xray_page(self):
+    def test_the_brand_xray_page_has_no_client_picker(self):
         response = self.client.get(reverse("brand_xray"))
 
-        self.assertContains(response, 'id="xray-client"')
+        self.assertRedirects(response, reverse("client_list"))
 
 
 class PhoneTouchTargetTests(SimpleTestCase):
@@ -106,7 +106,9 @@ class PhoneTouchTargetTests(SimpleTestCase):
         return self.css[start:]
 
     def test_the_month_arrows_are_44_px_on_phones(self):
-        self.assertIn(".month-nav > .button[aria-label] { width: 44px; height: 44px; min-height: 44px; }", self.phone_block())
+        self.assertIn(
+            ".month-nav > .button[aria-label] { width: 44px; height: 44px; min-height: 44px; }", self.phone_block()
+        )
 
     def test_the_view_tabs_and_filter_buttons_are_44_px_tall_on_phones(self):
         block = self.phone_block()

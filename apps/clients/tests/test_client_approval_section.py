@@ -25,6 +25,17 @@ class ClientApprovalSectionTests(TestCase):
         payload.update(data)
         return self.client.post(reverse("client_edit", args=[self.client_record.pk]), payload)
 
+    def test_the_without_login_switch_is_outside_the_who_must_approve_group(self):
+        # Igor, 2026-12-28: checking "without login" hid the switch itself, because the group that hides
+        # with "Who must approve" held it. The group holds only the rule and its number now.
+        response = self.client.get(reverse("client_edit", args=[self.client_record.pk]))
+        names = list(response.context["form"].fields)
+
+        mode = names.index("approval_mode")
+        self.assertEqual(names[mode + 1], "approval_minimum")
+        for name in ("approval_without_login", "link_expires", "link_valid_days"):
+            self.assertGreater(names.index(name), names.index("approval_minimum"))
+
     def test_the_link_expires_in_thirty_days_by_default(self):
         client = Client.objects.create(organization=self.agency, name="Nova")
 

@@ -2,7 +2,7 @@
 id: acc
 status: draft
 phase: MVP
-version: 1.10
+version: 1.14
 updated: 2026-12-28
 ---
 
@@ -18,7 +18,7 @@ Tick `[x]` only with evidence (test/PR) recorded in the corresponding module.
 | [x] Kanban changes state with permission checks and an audit trail | [PRO](../modules/production-approval.md) |
 | [ ] Content has briefing, artwork/file, script, caption, CTA and versions | [PRO](../modules/production-approval.md) |
 | [x] Client sees only their pieces, approves or requests changes, and comments | [POR](../modules/client-portal.md) |
-| [ ] Notifications work and don't duplicate events | [NTF](../modules/notifications.md) |
+| [x] Notifications work and don't duplicate events (evidence: `apps/notifications/tests/test_adapters.py` `test_the_same_event_is_never_written_twice`, `test_assignee_notifications.py` `test_a_creative_named_on_a_new_post_is_told_once`, `test_task_and_email_settings.py` `test_running_it_twice_sends_one_reminder`; the daily run in production is DLV-080) | [NTF](../modules/notifications.md) |
 | [x] Report identifies source, dates and missing metrics; no fictitious numbers shown as real | [MET](../modules/metrics-reports.md) |
 | [ ] Private upload and short-lived URLs respect permissions | [CLI](../modules/clients-briefing.md), [SEC](../technical/security-privacy.md) |
 | [ ] Critical flows have tests, error handling and verified backup/restore | [ARC](../technical/architecture.md) |
@@ -37,19 +37,19 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 | [x] Approval by link (no login) approves with one decision and records typed name, time, IP, device, link and version; an expired or revoked link shows the "no longer valid" page; the link reaches one client only (D-61, D-62, G-08 to G-10) | [POR](../modules/client-portal.md), [SEC](../technical/security-privacy.md) |
 | [x] The post chat and the client's general chat are shared by the client and the team members who see that client; internal notes never reach the client; chats refresh every `REALTIME_POLL_SECONDS` (D-63, D-64) | [POR](../modules/client-portal.md), [ARC](../technical/architecture.md) |
 | [x] Finance (entries, recurring entries, categories, cash flow, annual view, opening balance) shows Realized and Forecast and is reachable by the owner only; the client's fee creates its recurring income (D-38, D-67 to D-71) | [FIN](../modules/agency-finance.md), [CLI](../modules/clients-briefing.md) |
-| [ ] The team agenda has people × days and month views, six tagged colours with labels, person and client filters, and a one-click done tick; the content calendar shows no tasks (D-72, D-73) | [CAL](../modules/calendar-seasonal.md), [DSG](../ux/design-system.md) |
-| [ ] The content calendar has month, week (Sunday to Saturday) and five-day views, the client filter and "More filters", stage colours with a legend, "+N more" and the day pop-up (D-73) | [CAL](../modules/calendar-seasonal.md) |
+| [x] The team agenda has people × days and month views, six tagged colours with labels, person and client filters, and a one-click done tick. Tasks show on the calendar on their dates (D-133, D-141, D-161, Igor 2026-12-28). The done tick is on the people × days grid, in the day pop-up (desktop) and in the agenda's Details (phones) (evidence: `apps/production/tests/test_calendar_tasks.py`, `test_calendar_people.py`, `apps/production/tests/test_calendar_status_icons.py`) | [CAL](../modules/calendar-seasonal.md), [DSG](../ux/design-system.md) |
+| [x] The content calendar has month, week (Sunday to Saturday) and five-day views, the client filter and "More filters", stage colours with a legend, "+N more" and the day pop-up (D-73) (evidence: `apps/production/tests/test_calendar_views.py`, `test_calendar_status_icons.py`) | [CAL](../modules/calendar-seasonal.md) |
 | [x] Onboarding starts when a client is created; the owner starts offboarding; steps in four areas are ticked by the owner or the client's account managers, with who, when, note and progress (D-75, G-23) | [ONB](../modules/proposals-contracts-onboarding.md) |
 | [x] Each client has a Brand X-ray (five cards and an action plan) seen only by team members with access; the old briefing text is carried over (D-78, G-27) | [CLI](../modules/clients-briefing.md) |
 | [x] The boosts ledger filters by month and client, computes new results and cost per result (`N/D` when not computable) and a totals row; only the owner and the client's account managers reach it (D-79, G-25) | [BST](../modules/paid-boosts.md) |
 | [ ] The CRM board has six columns with counts, free drag with a move log, opt-out still blocks contact, and Contrato fechado offers "make a client and start onboarding" (D-74) | [CRM](../modules/crm-prospecting.md) |
 | [x] Every new account gets an activation email to set its own password (7 days, once); nobody sets a password for anyone; no social network or tool password is stored anywhere (D-80, G-26) | [AUTH](../modules/auth-organization.md), [SEC](../technical/security-privacy.md) |
-| [ ] The WhatsApp support button shows bottom right for team users only, from `SUPPORT_WHATSAPP_NUMBER`, hidden when empty and in the portal (D-66, G-14) | [NAV](../ux/navigation-responsive.md) |
+| [x] The WhatsApp support button shows bottom right for team users only, from `SUPPORT_WHATSAPP_NUMBER`, hidden when empty and in the portal (D-66, G-14) (evidence: `apps/core/tests/test_whatsapp_placement.py`, `apps/accounts/tests/test_support_and_legend.py`) | [NAV](../ux/navigation-responsive.md) |
 | [x] People profiles (job title, birthday day and month, phone, responsibilities, notes) are edited by the person and the owner; client people never see team phones or birthdays; the team page shows the role legend (D-76, D-77, G-24) | [AUTH](../modules/auth-organization.md), [PRM](../product/01-roles-permissions.md) |
 | [x] Each person may set their own time zone; times show in the viewer's zone (named when it differs), date-only rules follow the company's; the list is the full IANA list (D-89). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py`, `test_time_zone_note.py`, `test_throttle_and_timezone.py` (ran, passing).* | [AUTH](../modules/auth-organization.md) |
 | [x] On a person's birthday they see the celebration (static with reduce motion, "Stop for today"), and allowed viewers see a 🎂 after their name (D-87). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (celebration, cake, client viewers get none, "Stop for today" in the page); `apps/core/tests/test_reduced_motion.py`.* | [AUTH](../modules/auth-organization.md) |
 | [x] The dashboard shows the greeting and date, five counters, today's posts with a quick preview, my agenda tasks today with the overdue count and today's birthdays, all within the client wall (D-65, G-13) | [SCR](../ux/screens.md) |
-| [ ] The sidebar is one flat list in the G-01 order with the current look; the phone bottom bar is Home, Clients, Calendar, Agenda, More (D-53, G-01) | [NAV](../ux/navigation-responsive.md) |
+| [x] The sidebar is one flat list in the NAV-021 order (Agenda after Approvals; Onboarding not a sidebar item, D-162) with the current look; the phone bottom bar is Home, Clients, Agenda, More (D-53, G-01, D-141, D-149, D-162) (evidence: `apps/core/tests/test_navigation_flat.py` `test_owner_sees_the_built_items_in_spec_order`, `test_phone_bar_is_home_clients_agenda_then_more`) | [NAV](../ux/navigation-responsive.md) |
 | [ ] Every new screen has empty, loading, success, recoverable-error and forbidden states (SCR-001) | [SCR](../ux/screens.md) |
 
 ## Responsive screens

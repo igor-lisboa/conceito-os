@@ -21,6 +21,7 @@ from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import NotFound
+from apps.core.pagination import LIST_PAGE_SIZE
 from apps.crm.models import Lead
 from apps.production.queries import visible_content
 
@@ -227,6 +228,7 @@ class DeletedTaskListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.APPROVE_INTERNAL
     template_name = "tasks/deleted_tasks.html"
     context_object_name = "tasks"
+    paginate_by = LIST_PAGE_SIZE
 
     def get_queryset(self):
         return deleted_tasks(self.request.membership).select_related("client", "owner", "deleted_by").order_by(

@@ -76,6 +76,8 @@ class EntryCurrencyTests(EntryBase):
         self.assertContains(response, "Each currency stands alone: nothing is converted.")
 
     def test_the_entry_form_saves_the_chosen_currency(self):
+        self.agency.currencies = ["BRL", "EUR"]  # Igor, 2026-12-28: entries use the company's currencies
+        self.agency.save(update_fields=["currencies"])
         self.client.force_login(self.owner.user)
         response = self.client.post(reverse("finance_entry_create"), {
             "description": "Licença de software",

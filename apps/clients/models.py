@@ -35,6 +35,8 @@ class Client(UUIDModel):
     company_name = models.CharField(max_length=120, blank=True, default="")
     legal_name = models.CharField(max_length=150, blank=True, default="")
     cnpj = models.CharField(max_length=18, blank=True, default="")
+    # The company's country (Igor, 2026-12-28): Brazil's document is the CNPJ mask; others are free text.
+    country = models.CharField(max_length=2, default="BR")
     address = models.CharField(max_length=255, blank=True, default="")
     postal_code = models.CharField(max_length=20, blank=True, default="")
     logo_url = models.URLField(max_length=500, blank=True, default="")

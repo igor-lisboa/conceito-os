@@ -351,6 +351,32 @@ NEW = {
     "At least one work column must remain.": "Deve restar pelo menos uma coluna de trabalho.",
     "Column not found.": "Coluna não encontrada.",
     "%(count)s pieces": "%(count)s peças",
+
+    # Finance settings in the company settings (Igor, 2026-12-28)
+    "Currencies": "Moedas",
+    "Choose at least one currency.": "Escolha ao menos uma moeda.",
+    "Choose at least one; several are allowed. Money is shown per currency and never converted.": "Escolha ao menos uma; pode escolher várias. O dinheiro aparece por moeda e nunca é convertido.",
+    "Countries for business days": "Países para dias úteis",
+    "Their holidays are not business days when a repeat counts business days. Leave empty to count Monday to Friday only.": "Os feriados deles não são dias úteis quando uma repetição conta dias úteis. Deixe vazio para contar apenas de segunda a sexta.",
+    "The finance pages use these. Only the owner can change them.": "As telas financeiras usam estas opções. Só o proprietário pode alterá-las.",
+    "Unknown currency.": "Moeda desconhecida.",
+    # CRM: contract signed and declined by month (Igor, 2026-12-28)
+    "Contract signed and declined": "Contrato fechado e declinado",
+    "No leads in this month.": "Nenhum lead neste mês.",
+    "Could not load this month. Open it again.": "Não foi possível carregar este mês. Abra-o de novo.",
+    "No lead has signed a contract or declined yet.": "Nenhum lead fechou contrato ou declinou ainda.",
+    "%(signed)s signed · %(declined)s declined": "%(signed)s fechado(s) · %(declined)s declinado(s)",
+    "Open this month": "Abrir este mês",
+    # Organization finance, time zone and client company fields (Igor, 2026-12-28)
+    "No time zone found. Try a city or a country.": "Nenhum fuso horário encontrado. Tente uma cidade ou um país.",
+    "Search countries": "Buscar países",
+    "Country": "País",
+    "No country found. Try the name.": "Nenhum país encontrado. Tente o nome.",
+    "Company document": "Documento da empresa",
+    # Task preview on the calendar (Igor, 2026-12-28)
+    "Details": "Detalhes",
+    "Agency task": "Tarefa da agência",
+    "For a Brazilian company, the CNPJ. For another country, any document number.": "Para empresa brasileira, o CNPJ. Para outro país, qualquer número de documento.",
 }
 
 

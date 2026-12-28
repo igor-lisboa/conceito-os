@@ -42,6 +42,8 @@
     {% else %}
       {% for item in page.items %}{% include "portal/review_item.html" %}{% empty %}{% include "portal/review_empty.html" %}{% endfor %}
     {% endif %}
+    {% trans "Posts" as list_label %}
+    {% include "components/pagination.html" with page=page.listing label=list_label %}
 
     {% for chat in page.general_chats %}{% include "portal/general_chat.html" %}{% endfor %}
   </section>

@@ -21,12 +21,13 @@
       <div class="approvals-columns">
         {% for column in columns %}
           <section class="approvals-column" aria-labelledby="column-{{ forloop.counter }}">
-            <h2 id="column-{{ forloop.counter }}">{{ column.label }} <small class="muted-text">{{ column.items|length }}</small></h2>
+            <h2 id="column-{{ forloop.counter }}">{{ column.label }} <small class="muted-text">{{ column.total }}</small></h2>
             {% for item in column.items %}
               {% include "production/approval_card.html" %}
             {% empty %}
               <p class="muted-text">{{ column.empty }}</p>
             {% endfor %}
+            {% include "components/pagination.html" with page=column.items label=column.label %}
           </section>
         {% endfor %}
       </div>
@@ -45,6 +46,8 @@
             {% endfor %}
           </tbody>
         </table>
+        {% trans "Approvals" as list_label %}
+        {% include "components/pagination.html" with page=items label=list_label %}
       {% else %}
         <p class="muted-text">{% trans "No posts in these columns yet." %}</p>
       {% endif %}

@@ -39,7 +39,13 @@ class DeepPageTrailTests(TestCase):
         self.assertEqual(trail[0]["url"], reverse("client_list"))
 
     def test_brand_xray_goes_back_to_the_clients(self):
-        self.assert_trail("brand_xray", current="Brand X-ray")
+        # Brand X-ray opens from a client (Igor, 2026-12-28), so the trail is checked with the client chosen.
+        url = reverse("brand_xray") + f"?client={self.client_record.pk}"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        trail = response.context["breadcrumbs"]
+        self.assertEqual(str(trail[-1]["label"]), "Brand X-ray")
+        self.assertEqual(trail[0]["url"], reverse("client_list"))
 
     def test_client_tabs_go_back_to_the_client(self):
         for url_name, label in (("client_edit_networks", "Social networks"), ("client_edit_admin", "Administrative")):

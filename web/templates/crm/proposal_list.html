@@ -41,4 +41,6 @@
   {% else %}
     <div class="card empty-state">{% include 'components/icon.html' with name='trend' %}<h2>{% trans "No proposals yet." %}</h2><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}</a></div>
   {% endif %}
+  {% trans "Proposals" as list_label %}
+  {% include "components/pagination.html" with page=page_obj label=list_label %}
 {% endblock %}

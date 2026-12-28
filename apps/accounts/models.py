@@ -38,11 +38,19 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
 
+def default_currencies():
+    return ["BRL"]
+
+
 class Organization(UUIDModel):
     """A company using the platform (an agency). All business data belongs to one organization."""
 
     name = models.CharField(max_length=120)
     timezone = models.CharField(max_length=60, default="America/Sao_Paulo")
+    # Finance settings of the company (Igor, 2026-12-28): the currencies it uses (at least one, several allowed)
+    # and the countries whose holidays set its business days (none means weekdays only).
+    currencies = models.JSONField(default=default_currencies)
+    business_day_countries = models.JSONField(default=list, blank=True)
     # How many days before a task's due date its responsible person is reminded (NTF-007). PROPOSAL: 1 to 30 days.
     task_reminder_days = models.PositiveSmallIntegerField(
         default=3, validators=[MinValueValidator(1), MaxValueValidator(30)]

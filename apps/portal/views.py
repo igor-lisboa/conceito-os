@@ -52,6 +52,7 @@ def _review_response(request, *, failed=None, status=200, tab=None, view=None, n
         failed=failed,
         viewer=request.user,
         undo_user_id=membership.user_id,
+        page_number=params.get("page", 1),
     )
     context = {"page": page, "organization": membership.organization, "link_token": None}
     return render(request, REVIEW_TEMPLATE, context, status=status)

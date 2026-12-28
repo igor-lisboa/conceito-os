@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}
+  Page links for one list. Pass `page` (from apps.core.pagination.paged) and `label` (the list's name for screen readers).
+  Shown only when the list has more than one page. The current filters stay in the link.
+{% endcomment %}
+{% if page.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="{{ label }}">
+    {% if page.has_previous %}<a class="button button-secondary button-small" href="{% if page.prev_href %}{{ page.prev_href }}{% else %}?{% querystring page=page.previous_page_number %}{% endif %}">{% trans "Previous page" %}</a>{% endif %}
+    <span class="muted-text">{% blocktrans with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}</span>
+    {% if page.has_next %}<a class="button button-secondary button-small" href="{% if page.next_href %}{{ page.next_href }}{% else %}?{% querystring page=page.next_page_number %}{% endif %}">{% trans "Next page" %}</a>{% endif %}
+  </nav>
+{% endif %}

@@ -121,9 +121,16 @@ class BusinessDayTests(TestCase):
     def test_a_day_past_the_last_business_day_falls_on_it(self):
         self.assertEqual(nth_business_day("BR", 2027, 1, 23), date(2027, 1, 29))
 
-    def test_a_blank_country_is_refused(self):
-        with self.assertRaisesMessage(DomainError, "Choose the country for business days in the finance settings."):
-            nth_business_day("", 2027, 1, 5)
+    def test_no_country_counts_monday_to_friday_only(self):
+        # Igor, 2026-12-28: an empty country list means no holiday question; 1 Jan 2027 (Friday) counts.
+        self.assertEqual(nth_business_day([], 2027, 1, 5), date(2027, 1, 7))
+        self.assertTrue(is_business_day([], date(2027, 1, 1)))
+        self.assertFalse(is_business_day([], date(2027, 1, 2)))
+
+    def test_a_holiday_of_any_named_country_is_not_a_business_day(self):
+        Holiday.objects.create(country="US", date=date(2027, 1, 4), name="Test holiday", source="test")
+        self.assertFalse(is_business_day(["BR", "US"], date(2027, 1, 4)))
+        self.assertEqual(nth_business_day(["BR", "US"], 2027, 1, 1), date(2027, 1, 5))
 
     def test_a_year_without_imported_holidays_is_refused(self):
         with self.assertRaisesMessage(DomainError, "No holidays are imported for this country and year."):

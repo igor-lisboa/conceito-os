@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.12
+version: 2.15
 updated: 2026-12-28
 ---
 
@@ -102,7 +102,7 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 
 ### Dashboard: today first (SCR-040, changed 2026-12-15)
 
-*Changed 2026-12-15 by D-65 (answer 14A by Igor Lisboa) and G-13 (Claude's call); pending Beatriz's confirmation. Not built.* The Mia Insights, "clients that need attention" and content performance chart blocks are removed, and the D-37 dashboard formulas are no longer needed for the MVP. The period selector goes too, because every block is about today or this month (PROPOSAL, follows from D-65).
+*Changed 2026-12-15 by D-65 (answer 14A by Igor Lisboa) and G-13 (Claude's call); pending Beatriz's confirmation. Built: `apps/core/dashboard.py`, tests `apps/core/tests/test_dashboard_today.py`.* *Changed 2026-12-28 (Igor, long lists): today's posts and today's tasks page at twenty a page (`posts_page`, `tasks_page`); tests `apps/core/tests/test_dashboard_paging.py`.* The Mia Insights, "clients that need attention" and content performance chart blocks are removed, and the D-37 dashboard formulas are no longer needed for the MVP. The period selector goes too, because every block is about today or this month (PROPOSAL, follows from D-65).
 
 | Block | Content | Rules |
 | --- | --- | --- |
@@ -193,7 +193,7 @@ List: three counters, search, chips, one card per client. Record: tabs General, 
 - Recoverable error: a failed save keeps what was typed (CLI-014).
 - Forbidden: the Administrative tab is not shown to non-owners and its route answers forbidden (CLI-017); another client is not found.
 
-### Brand X-ray (SCR-049) · `/clients/xray/?client=:id` (selector on the page; built 2026-12-16 as a call, see [CLI-020](../modules/clients-briefing.md)) · [CLI-020 to CLI-024](../modules/clients-briefing.md)
+### Brand X-ray (SCR-049) · `/clients/xray/?client=:id` (opened from the client record since 2026-12-28, no selector; built 2026-12-16 as a call, see [CLI-020](../modules/clients-briefing.md)) · [CLI-020 to CLI-024](../modules/clients-briefing.md)
 
 Five cards (Diagnosis, Persona, Competition analysis, Objective, Tone of voice) and the action plan (To do → In progress → Done). The sidebar item opens a client selector first (CLI-020).
 

@@ -28,11 +28,11 @@
 
   <h2>{% trans "People who approve" %}</h2>
   <p class="form-help">{% trans "The people of this client who can approve or ask for changes to its content. They sign in to the client portal." %}</p>
-  {% if contacts %}
+  {% if contacts_page.paginator.count %}
     <div class="table-shell"><table aria-label="{% trans "People who approve" %}" class="data-table">
       <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Email" %}</th></tr></thead>
       <tbody>
-        {% for contact in contacts %}
+        {% for contact in contacts_page %}
           <tr>
             <td data-label="{% trans 'Name' %}">{{ contact.user.get_full_name|default:contact.user.get_username }}</td>
             <td data-label="{% trans 'Email' %}">{{ contact.user.email }}</td>
@@ -40,6 +40,8 @@
         {% endfor %}
       </tbody>
     </table></div>
+    {% trans "People who approve" as list_label %}
+    {% include "components/pagination.html" with page=contacts_page label=list_label %}
   {% else %}
     <p class="card">{% trans "No one can approve this client's content yet." %}</p>
   {% endif %}
@@ -49,19 +51,21 @@
 
   <h2>{% trans "Library" %}</h2>
   <p><a class="button button-secondary" href="{% url 'client_asset_create' client.pk %}">{% trans "Add link" %}</a></p>
-  {% for asset in client.assets.all %}
+  {% for asset in library_page %}
     <p class="card"><span class="state-badge">{{ asset.get_kind_display }}</span>
       <a href="{{ asset.url }}" rel="noopener">{{ asset.title }}</a></p>
   {% empty %}
     <p class="card">{% trans "No links in the library yet." %}</p>
   {% endfor %}
+  {% trans "Library" as list_label %}
+  {% include "components/pagination.html" with page=library_page label=list_label %}
 
   <h2>{% trans "Content" %}</h2>
-  {% if content_items %}
+  {% if content_page.paginator.count %}
     <div class="table-shell"><table aria-label="{% trans "Content" %}" class="data-table">
       <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Stage" %}</th></tr></thead>
       <tbody>
-        {% for item in content_items %}
+        {% for item in content_page %}
           <tr>
             <td data-label="{% trans 'Title' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
             <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
@@ -69,6 +73,8 @@
         {% endfor %}
       </tbody>
     </table></div>
+    {% trans "Content" as list_label %}
+    {% include "components/pagination.html" with page=content_page label=list_label %}
   {% else %}
     <p class="card">{% trans "No content for this client yet." %}</p>
   {% endif %}
@@ -108,12 +114,12 @@
         <button class="button">{% trans "Create approval link" %}</button>
       </form>
     {% endif %}
-    {% if approval_history %}
+    {% if approval_history_page.paginator.count %}
       <h3>{% trans "Past links" %}</h3>
       <div class="table-shell"><table aria-label="{% trans "Past approval links" %}" class="data-table">
         <thead><tr><th>{% trans "Created" %}</th><th>{% trans "By" %}</th><th>{% trans "Status" %}</th><th>{% trans "Revoked" %}</th></tr></thead>
         <tbody>
-          {% for item in approval_history %}
+          {% for item in approval_history_page %}
             <tr>
               <td data-label="{% trans 'Created' %}">{{ item.created_at|date:"DATETIME_FORMAT" }}</td>
               <td data-label="{% trans 'By' %}">{{ item.created_by|default:"N/D" }}</td>
@@ -123,14 +129,16 @@
           {% endfor %}
         </tbody>
       </table></div>
+      {% trans "Past links" as list_label %}
+      {% include "components/pagination.html" with page=approval_history_page label=list_label %}
     {% endif %}
-    {% if approval_accesses %}
+    {% if approval_access_page.paginator.count %}
       <h3>{% trans "Access log" %}</h3>
       <p class="form-help">{% trans "Each opening of an approval link: when, from which address and browser, and the name typed on the page, when one was given." %}</p>
       <div class="table-shell"><table aria-label="{% trans "Approval link access log" %}" class="data-table">
         <thead><tr><th>{% trans "Date and time" %}</th><th>{% trans "IP address" %}</th><th>{% trans "Device and browser" %}</th><th>{% trans "Typed name" %}</th></tr></thead>
         <tbody>
-          {% for access in approval_accesses %}
+          {% for access in approval_access_page %}
             <tr>
               <td data-label="{% trans 'Date and time' %}">{{ access.at|date:"DATETIME_FORMAT" }}</td>
               <td data-label="{% trans 'IP address' %}">{{ access.ip_address|default:"N/D" }}</td>
@@ -140,6 +148,8 @@
           {% endfor %}
         </tbody>
       </table></div>
+      {% trans "Access log" as list_label %}
+      {% include "components/pagination.html" with page=approval_access_page label=list_label %}
     {% else %}
       <p class="muted-text">{% trans "No one has opened a link yet." %}</p>
     {% endif %}

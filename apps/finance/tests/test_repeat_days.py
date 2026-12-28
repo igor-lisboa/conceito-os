@@ -7,8 +7,8 @@ from django.urls import reverse
 
 from apps.core.exceptions import DomainError
 from apps.core.models import AuditEvent
-from apps.finance import preferences, recurring
-from apps.finance.models import FinanceSettings, RecurringSeries
+from apps.finance import recurring
+from apps.finance.models import RecurringSeries
 from apps.holidays.models import Holiday
 
 from .test_entries import EntryBase
@@ -41,7 +41,7 @@ class WeeklyRepeatTests(HolidayBase):
 class BusinessDayRepeatTests(HolidayBase):
     def test_monthly_repeats_on_the_nth_business_day_of_the_country(self):
         # 2027-01-01 is a holiday (Friday). January's 5th business day is Jan 8; February's is Feb 5.
-        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, country="BR")
+        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=["BR"])
 
         self.assertEqual(dates[0], date(2027, 1, 8))
         self.assertEqual(dates[1], date(2027, 2, 5))
@@ -50,16 +50,19 @@ class BusinessDayRepeatTests(HolidayBase):
         self.assertEqual(dates[-1], date(2028, 1, 7))
         self.assertEqual(len(dates), 13)
 
-    def test_a_business_day_needs_a_country(self):
-        with self.assertRaisesMessage(DomainError, "Choose the country for business days in the finance settings."):
-            recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, country="")
+    def test_no_country_counts_monday_to_friday(self):
+        # Igor, 2026-12-28: an empty country list is allowed; February 2027's 5th weekday is Friday 5 Feb.
+        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=())
+
+        self.assertEqual(dates[1], date(2027, 2, 5))
 
     def test_a_business_day_can_only_repeat_monthly(self):
         with self.assertRaisesMessage(DomainError, "A business day can only repeat monthly."):
-            recurring.occurrence_dates(date(2027, 1, 8), None, "quarterly", business_day=5, country="BR")
+            recurring.occurrence_dates(date(2027, 1, 8), None, "quarterly", business_day=5, countries=["BR"])
 
     def test_creating_a_business_day_series_stores_the_rule_and_its_entries(self):
-        preferences.save_business_day_country(self.owner, "BR")
+        self.agency.business_day_countries = ["BR"]
+        self.agency.save(update_fields=["business_day_countries"])
         created = recurring.create_recurring(
             self.owner, due_date=date(2027, 1, 8), frequency="monthly", business_day=5,
             description="Aluguel", entry_type="expense", category_pk=self.expense.pk, amount=Decimal("900"),
@@ -110,15 +113,15 @@ class RepeatFormTests(HolidayBase):
         self.assertContains(response, "Choose a day of the week.")
         self.assertFalse(RecurringSeries.objects.exists())
 
-    def test_a_business_day_repeat_without_a_country_says_so(self):
+    def test_a_business_day_repeat_without_a_country_counts_weekdays(self):
         response = self.post_entry(frequency="monthly", repeat_on="business_day", repeat_business_day="5")
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Choose the country for business days in the finance settings.")
-        self.assertFalse(RecurringSeries.objects.exists())
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(RecurringSeries.objects.exists())
 
     def test_a_business_day_repeat_creates_the_series_once_a_country_is_set(self):
-        preferences.save_business_day_country(self.owner, "BR")
+        self.agency.business_day_countries = ["BR"]
+        self.agency.save(update_fields=["business_day_countries"])
 
         response = self.post_entry(frequency="monthly", repeat_on="business_day", repeat_business_day="5")
 
@@ -133,26 +136,67 @@ class RepeatFormTests(HolidayBase):
 
 
 class FinanceSettingsTests(HolidayBase):
-    def test_the_owner_saves_the_business_day_country_and_it_is_audited(self):
-        """FIN-030: the owner saves the business-day country and the change is audited."""
+    """The finance settings are the company settings now (Igor, 2026-12-28): currencies and business-day countries."""
+
+    def settings_post(self, **data):
+        payload = {
+            "name": "Agência Sol", "timezone": "America/Sao_Paulo", "task_reminder_days": "3",
+            "currencies": ["BRL"], "business_day_countries": [],
+        }
+        payload.update(data)
+        return self.client.post(reverse("organization_settings"), payload)
+
+    def test_the_old_finance_settings_address_leads_to_the_company_settings(self):
         self.client.force_login(self.owner.user)
 
-        response = self.client.post(reverse("finance_settings"), {"business_day_country": "BR"})
+        response = self.client.get(reverse("finance_settings"))
 
-        self.assertRedirects(response, reverse("finance_settings"))
-        self.assertEqual(preferences.business_day_country(self.agency), "BR")
-        self.assertTrue(AuditEvent.objects.filter(action="finance.settings_changed").exists())
+        target = reverse("organization_settings") + "#finance-settings"
+        self.assertRedirects(response, target, fetch_redirect_response=False)
 
-    def test_a_blank_country_is_allowed_and_an_unknown_one_is_not(self):
-        preferences.save_business_day_country(self.owner, "BR")
-        preferences.save_business_day_country(self.owner, "")
-        self.assertEqual(preferences.business_day_country(self.agency), "")
-        with self.assertRaisesMessage(DomainError, "Unknown country code."):
-            preferences.save_business_day_country(self.owner, "ZZ")
-        self.assertEqual(FinanceSettings.objects.get().business_day_country, "")
-
-    def test_an_account_manager_is_forbidden_the_settings(self):
+    def test_an_account_manager_is_forbidden_the_old_settings_address(self):
         self.client.force_login(self.manager.user)
 
         self.assertEqual(self.client.get(reverse("finance_settings")).status_code, 403)
-        self.assertEqual(self.client.post(reverse("finance_settings"), {"business_day_country": "BR"}).status_code, 403)
+
+    def test_the_owner_saves_currencies_and_countries_and_it_is_audited(self):
+        self.client.force_login(self.owner.user)
+
+        response = self.settings_post(currencies=["BRL", "USD"], business_day_countries=["BR", "US"])
+
+        self.assertRedirects(response, reverse("organization_settings"), fetch_redirect_response=False)
+        self.agency.refresh_from_db()
+        self.assertEqual(self.agency.currencies, ["BRL", "USD"])
+        self.assertEqual(self.agency.business_day_countries, ["BR", "US"])
+        event = AuditEvent.objects.get(action="organization.finance_settings_changed")
+        self.assertEqual(event.metadata["changes"]["currencies"], {"from": ["BRL"], "to": ["BRL", "USD"]})
+
+    def test_at_least_one_currency_is_required(self):
+        self.client.force_login(self.owner.user)
+
+        response = self.settings_post(currencies=[])
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose at least one currency.")
+        self.agency.refresh_from_db()
+        self.assertEqual(self.agency.currencies, ["BRL"])
+
+    def test_no_country_is_allowed_and_an_unknown_one_is_not(self):
+        from apps.accounts.company_settings import save_finance_settings
+
+        save_finance_settings(self.owner, ["BRL"], ["BR"])
+        save_finance_settings(self.owner, ["BRL"], [])
+        self.agency.refresh_from_db()
+        self.assertEqual(self.agency.business_day_countries, [])
+        with self.assertRaisesMessage(DomainError, "Unknown country code."):
+            save_finance_settings(self.owner, ["BRL"], ["ZZ"])
+
+    def test_the_finance_pages_take_their_currencies_from_the_company(self):
+        self.agency.currencies = ["BRL", "EUR"]
+        self.agency.save(update_fields=["currencies"])
+        self.client.force_login(self.owner.user)
+
+        response = self.client.get(reverse("finance_entry_create"))
+
+        self.assertContains(response, 'value="EUR"')
+        self.assertNotContains(response, 'value="MXN"')

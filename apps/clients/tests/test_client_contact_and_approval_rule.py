@@ -138,10 +138,10 @@ class ClientContactAndRuleTests(TestCase):
 
         response = self.client.get(reverse("client_detail", args=[self.client_record.pk]))
 
-        self.assertEqual(len(response.context["contacts"]), 2)
+        self.assertEqual(len(response.context["contacts_page"]), 2)
         self.assertNotContains(response, removed.user.email)
 
     def test_contacts_are_listed_on_the_client_page(self):
         response = self.client.get(reverse("client_detail", args=[self.client_record.pk]))
-        for membership in response.context["contacts"]:
+        for membership in response.context["contacts_page"]:
             self.assertContains(response, membership.user.email)

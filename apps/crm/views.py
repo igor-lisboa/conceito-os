@@ -1,7 +1,10 @@
+import datetime
+
 from django.contrib import messages
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.formats import date_format
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -12,12 +15,14 @@ from apps.accounts.permissions import Capability, has_capability
 from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
 from apps.core.http import run_action, translated_message
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 
 from .anonymize import anonymize_lead
 from .conversion import convert_lead
 from .forms import LeadForm, ProposalForm
 from .models import Lead, LeadMove, LeadStage, Proposal, ProposalStatus
 from .moves import move_lead
+from .outcomes import month_groups, month_leads, parse_month
 
 
 class LeadBoardView(CapabilityRequiredMixin, ListView):
@@ -32,14 +37,30 @@ class LeadBoardView(CapabilityRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        leads = list(context["leads"])
+        queryset = Lead.objects.filter(organization=self.request.membership.organization).order_by("-updated_at", "-id")
+        # Each column reads its own leads and pages through them (Igor, 2026-12-28): a big pipeline stays usable.
         # The stage names are English in the domain; the web edge translates them (gettext) for the page.
-        context["columns"] = [
-            (stage, [lead for lead in leads if lead.stage == stage.value], gettext(stage.label))
-            for stage in LeadStage
-        ]
+        context["columns"] = []
+        for stage in LeadStage:
+            column_leads = queryset.filter(stage=stage.value)
+            context["columns"].append((
+                stage,
+                paged(self.request, column_leads, f"{stage.value}_page", LIST_PAGE_SIZE),
+                gettext(stage.label),
+                column_leads.count(),
+            ))
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        # Contract signed and declined, by month: the counts only; a month's leads load when it is opened.
+        context["outcome_groups"] = [
+            {
+                "label": date_format(group["month"], "F Y"),
+                "signed": group["signed"],
+                "declined": group["declined"],
+                "url": reverse("lead_outcome_month", args=[group["month"].strftime("%Y-%m")]),
+            }
+            for group in month_groups(self.request.membership.organization)
+        ]
         return context
 
 
@@ -202,15 +223,37 @@ class LeadStageView(CapabilityRequiredMixin, View):
         return redirect("lead_board")
 
 
+class LeadOutcomeMonthView(CapabilityRequiredMixin, View):
+    """The leads that signed a contract or declined in one month. A fetch gets the list only; a page gets the page."""
+
+    required_capability = Capability.MANAGE_CRM
+    http_method_names = ["get"]
+
+    def get(self, request, month):
+        parsed = parse_month(month)
+        if parsed is None:
+            raise Http404("Month not found.")
+        year, number = parsed
+        context = {
+            "leads": month_leads(request.membership.organization, year, number),
+            "label": date_format(datetime.date(year, number, 1), "F Y"),
+        }
+        if request.headers.get("X-Requested-With") == "fetch":
+            return render(request, "crm/_outcome_list.html", context)
+        context["breadcrumbs"] = crumbs((_("CRM"), reverse("lead_board")), (context["label"], None))
+        return render(request, "crm/outcome_month.html", context)
+
+
 class ProposalListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.MANAGE_CRM
     template_name = "crm/proposal_list.html"
     context_object_name = "proposals"
+    paginate_by = LIST_PAGE_SIZE
 
     def get_queryset(self):
         return Proposal.objects.filter(organization=self.request.membership.organization).select_related(
             "lead", "client"
-        )
+        ).order_by("-updated_at", "-id")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -333,12 +333,13 @@ class OwnerEditsProfileTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
-    def test_the_time_zone_field_is_marked_for_search_and_browser_suggestion(self):
+    def test_the_time_zone_field_is_the_searchable_picker_with_browser_suggestion(self):
+        # Igor, 2026-12-28: the time zone is the same searchable component as the country picker.
         self.client.force_login(self.target.user)
 
         response = self.client.get(reverse("account"))
 
-        self.assertContains(response, "data-timezone-field")
+        self.assertContains(response, "data-country-picker")
         self.assertContains(response, "data-suggest-browser")
 
 

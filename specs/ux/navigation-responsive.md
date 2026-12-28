@@ -2,7 +2,7 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.8
+version: 2.11
 updated: 2026-12-28
 ---
 
@@ -125,7 +125,7 @@ English labels and routes below are PROPOSAL and follow the English-route rule.
 
 Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-14 Claude's calls; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **Not built.**
 
-- **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Dashboard, Clients, CRM, Finance, Onboarding, Team, Agenda, Brand X-ray, Board, Approvals, Boosts, Reports (Calendar is merged into Agenda, D-141). It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.)
+- **NAV-021** The desktop sidebar MUST be one flat list (no group headings) in this order: Home (the dashboard), Clients, CRM, Finance, Team, Board, Approvals, Agenda, Boosts, Reports (Calendar is merged into Agenda, D-141). Agenda sits after Approvals (D-162, Igor 2026-12-28, answer 1A). Onboarding is not a sidebar item: it is reached from the CRM contract step and the client record (D-162, answer 2B). It MUST show only items that are built and that the person may open (NAV-019, [PRM](../product/01-roles-permissions.md)); the server still blocks the routes (NAV-007). (D-53, G-01.) *Changed 2026-12-28 at Igor's request: Brand X-ray is no longer in the sidebar. It opens from a client's record (CLI-020). Confirmed by Igor 2026-12-28; Beatriz's own confirmation is still to be recorded.*
 - **NAV-022** Settings, the audit log, companies (platform administrator only) and the account page MUST sit in the person menu at the bottom of the sidebar, not in the list. (G-01.)
 - **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Agenda, More (changed 2026-12-23 by D-141: Calendar is merged into Agenda; the fourth slot stays empty: confirmed by Igor 2026-12-23, answer 3A, D-149). More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
 - *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
@@ -138,7 +138,7 @@ Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-
 | 2 | Clients | `/clients` | Built | All team roles (assigned clients) |
 | 3 | CRM | `/crm/leads/` | Built; columns change per D-74 (route kept, G-35) | Owner; account manager with CRM access |
 | 4 | Finance | `/finance` | Not built | Owner only (D-38) |
-| 5 | Onboarding | `/onboarding` | Not built | Owner, account managers |
+| 5 | Onboarding | `/onboarding` | Built; not a sidebar item (D-162) | Owner, account managers |
 | 6 | Team | `/accounts/team/` | Built (route kept, G-35) | Owner manages; team roles see profiles (G-24) |
 | 7 | Agenda | `/tasks/` | Tasks built; becomes the Agenda per D-72 (route kept, G-35) | All team roles |
 | 8 | Brand X-ray | `/clients/:id/xray` (the item opens it for the selected client, or a client picker; PROPOSAL) | Not built (briefing built) | Team roles with access to the client (G-27) |

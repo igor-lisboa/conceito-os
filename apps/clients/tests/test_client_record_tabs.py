@@ -158,6 +158,13 @@ class ClientRecordTabsTests(TestCase):
         self.assertNotContains(response, reverse("client_edit_admin", args=[self.client_record.pk]))
         self.assertContains(response, reverse("client_edit_networks", args=[self.client_record.pk]))
 
+    def test_the_tabs_use_the_same_segmented_control_as_finance(self):
+        # Igor, 2026-12-28: the client record tabs follow the tab pattern of the other pages.
+        response = self.client.get(reverse("client_edit", args=[self.client_record.pk]))
+
+        self.assertContains(response, 'class="segmented"')
+        self.assertNotContains(response, "client-tabs")
+
     def test_the_owner_sees_the_administrative_tab(self):
         response = self.client.get(reverse("client_edit", args=[self.client_record.pk]))
 

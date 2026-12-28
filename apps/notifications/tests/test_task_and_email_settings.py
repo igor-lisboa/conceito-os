@@ -119,6 +119,7 @@ class TaskDueSoonTests(TestCase):
         self.client.force_login(self.owner.user)
         response = self.client.post(reverse("organization_settings"), {
             "name": self.agency.name, "timezone": "America/Sao_Paulo", "task_reminder_days": "5",
+            "currencies": ["BRL"],
         })
 
         self.assertEqual(response.status_code, 302)

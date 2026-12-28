@@ -170,7 +170,6 @@ class RoleAccessMatrixTests(TestCase):
             ("GET", "finance_annual", {}, expected),
             ("GET", "finance_cash_flow", {}, expected),
             ("GET", "finance_categories", {}, expected),
-            ("GET", "finance_settings", {}, expected),
             ("POST", "finance_opening_balance", {}, expected),
         ])
 

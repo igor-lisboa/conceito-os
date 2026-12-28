@@ -29,6 +29,7 @@ from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today, company_zone
 from apps.tasks.queries import visible_tasks
 
@@ -255,7 +256,8 @@ def _calendar_entries(membership, filters, first, last):
 
 
 def _task_chip(task, today):
-    """One task as the calendar shows it: its status (canceled, done, overdue or open) and its edit link."""
+    """One task as the calendar shows it: its status (canceled, done, overdue or open), its edit link and the
+    fields its preview shows (Igor, 2026-12-28: tasks on the calendar can be checked without opening them)."""
     if task.canceled_at:
         key, icon, label = "task-canceled", "×", _("Task canceled")
     elif task.done_at:
@@ -268,7 +270,10 @@ def _task_chip(task, today):
         pk=task.pk, title=task.title, client=task.client, url=reverse("task_edit", args=[task.pk]),
         display_at=None, sort_time=dt.time.max, is_planned=False, can_move=False, is_task=True,
         status_key=key, status_icon=icon, status_label=gettext(label), latest_version=None,
-        tag_key=task.tag or "none",
+        tag_key=task.tag or "none", tag_label=task.get_tag_display() if task.tag else "",
+        can_toggle=key in ("task-open", "task-overdue"),
+        owner_name=(task.owner.get_full_name() or task.owner.username) if task.owner else "",
+        due_date=task.due_date, deadline=task.deadline, notes=task.notes,
     )
 
 
@@ -334,7 +339,7 @@ def _task_entries(membership, filters, today, first, last, by_day):
     if scope is None:
         return by_day
     cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
-    tasks = visible_tasks(membership).filter(due_date__gte=first, due_date__lte=last).select_related("client")
+    tasks = visible_tasks(membership).filter(due_date__gte=first, due_date__lte=last).select_related("client", "owner")
     tasks = tasks.filter(**scope)
     if cleaned.get("assignee"):
         tasks = tasks.filter(owner=cleaned["assignee"])
@@ -354,7 +359,7 @@ def _undated_tasks(membership, filters):
     if scope is None:
         return []
     cleaned = filters.cleaned_data if filters.is_bound and filters.is_valid() else {}
-    tasks = visible_tasks(membership).filter(due_date__isnull=True).select_related("client")
+    tasks = visible_tasks(membership).filter(due_date__isnull=True).select_related("client", "owner")
     tasks = tasks.filter(**scope)
     if cleaned.get("assignee"):
         tasks = tasks.filter(owner=cleaned["assignee"])
@@ -561,12 +566,18 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
                 unset.append(item)
         today = company_today(membership.organization)
         context["filters"] = filters
-        context["board_columns"] = [
-            {"pk": column.pk, "label": column_label(column), "kind": kinds[column.pk].value,
-             "items": placed[column.pk],
-             "folders": _month_folders(placed[column.pk], kinds[column.pk], membership.organization, today)}
-            for column in columns
-        ]
+        context["board_columns"] = []
+        for column in columns:
+            column_items = placed[column.pk]
+            folders = _month_folders(column_items, kinds[column.pk], membership.organization, today)
+            # A flat column pages through its cards (Igor, 2026-12-28); a month-folded column keeps its months.
+            shown = column_items if folders is not None else paged(
+                self.request, column_items, f"col_{column.pk}_page", LIST_PAGE_SIZE
+            )
+            context["board_columns"].append({
+                "pk": column.pk, "label": column_label(column), "kind": kinds[column.pk].value,
+                "items": shown, "total": len(column_items), "folders": folders,
+            })
         context["unset_items"] = unset
         # D-132 / SCR-044: a board with no post (and no filter applied) shows the empty state with a button.
         context["board_empty"] = not items and not filters.active

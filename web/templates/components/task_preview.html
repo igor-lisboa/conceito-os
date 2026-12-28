@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}
+  Read-only preview of one task on the calendar (Igor, 2026-12-28). `item` is the calendar item of the task.
+  Empty fields show N/D (never a made-up value). With `toggle`, an open task gets a one-click done button
+  (not used inside the day pop-up, which is a form already).
+{% endcomment %}
+<dl class="post-preview task-preview">
+<dt>{% trans "Status" %}</dt><dd><span class="state-badge">{{ item.status_label }}</span></dd>
+<dt>{% trans "Client" %}</dt><dd>{% if item.client %}{{ item.client.name }}{% else %}{% trans "Agency task" %}{% endif %}</dd>
+<dt>{% trans "Owner" %}</dt><dd>{% if item.owner_name %}{{ item.owner_name }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Due" %}</dt><dd>{% if item.due_date %}{{ item.due_date|date:"j M Y" }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Deadline" %}</dt><dd>{% if item.deadline %}{{ item.deadline|date:"j M Y" }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Tag" %}</dt><dd>{% if item.tag_label %}{{ item.tag_label }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+<dt>{% trans "Notes" %}</dt><dd>{% if item.notes %}{{ item.notes|linebreaksbr }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+</dl>
+{% if toggle and item.pk and item.status_key == "task-open" or toggle and item.pk and item.status_key == "task-overdue" %}
+<form method="post" action="{% url 'task_toggle' item.pk %}" class="inline-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="button-secondary button-small">{% trans "Mark as done" %}</button>
+</form>
+{% endif %}

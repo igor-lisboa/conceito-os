@@ -22,7 +22,7 @@ class BoardColumnTitlesTests(TestCase):
         with translation.override("pt-br"):
             response = self.client.get(reverse("lead_board"), HTTP_ACCEPT_LANGUAGE="pt-br")
 
-        titles = [str(title) for _stage, _leads, title in response.context["columns"]]
+        titles = [str(title) for _stage, _leads, title, _total in response.context["columns"]]
         self.assertEqual(titles, PT_TITLES)
         self.assertNotContains(response, ">To contact<")
 
@@ -30,5 +30,5 @@ class BoardColumnTitlesTests(TestCase):
         with translation.override("en"):
             response = self.client.get(reverse("lead_board"))
 
-        titles = [str(title) for _stage, _leads, title in response.context["columns"]]
+        titles = [str(title) for _stage, _leads, title, _total in response.context["columns"]]
         self.assertEqual(titles, ["To contact", "Cold", "Warm", "Hot", "Contract signed", "Declined"])

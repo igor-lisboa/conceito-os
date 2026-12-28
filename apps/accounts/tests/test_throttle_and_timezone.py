@@ -102,7 +102,7 @@ class OrganizationSettingsTests(TestCase):
         self.client.force_login(self.owner.user)
         self.client.post(
             reverse("organization_settings"),
-            {"name": "Conceito Co", "timezone": "America/Fortaleza", "task_reminder_days": "3"},
+            {"name": "Conceito Co", "timezone": "America/Fortaleza", "task_reminder_days": "3", "currencies": ["BRL"]},
         )
         self.agency.refresh_from_db()
         self.assertEqual(self.agency.timezone, "America/Fortaleza")

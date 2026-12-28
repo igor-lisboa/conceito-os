@@ -34,6 +34,33 @@
     });
   }
 
+  // The board and the outcome months come from the server again, so the buttons, the stage menu, the
+  // convert button and the counts match the saved state without a page reload (Igor, 2026-12-28).
+  function refreshFromServer() {
+    return fetch(window.location.href, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+      .then(function (response) {
+        return response.ok ? response.text() : "";
+      })
+      .then(function (html) {
+        if (!html) {
+          return;
+        }
+        var fresh = new DOMParser().parseFromString(html, "text/html");
+        var freshBoard = fresh.querySelector(".lead-board");
+        var freshOutcomes = fresh.getElementById("outcome-months");
+        var outcomes = document.getElementById("outcome-months");
+        if (freshBoard) {
+          board.innerHTML = freshBoard.innerHTML;
+        }
+        if (freshOutcomes && outcomes) {
+          outcomes.innerHTML = freshOutcomes.innerHTML;
+        }
+      })
+      .catch(function () {
+        // The move itself was saved; if the refresh fails the page still shows what was sent.
+      });
+  }
+
   function putBack(card, column) {
     column.insertBefore(card, column.querySelector(".column-empty"));
     refreshColumns();
@@ -57,6 +84,7 @@
       .then(function (result) {
         if (result.ok) {
           say(result.data.message, false);
+          refreshFromServer();
           return;
         }
         putBack(card, column);
@@ -67,6 +95,25 @@
         say(errorText, true);
       });
   }
+
+  // The stage form on each card: the same move as the drag, without a page reload.
+  board.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form.classList || !form.classList.contains("lead-stage-form")) {
+      return;
+    }
+    var card = form.closest(".lead-card");
+    var select = form.querySelector("select[name=stage]");
+    if (!card || !select || !window.fetch) {
+      return;
+    }
+    event.preventDefault();
+    var column = card.parentNode;
+    if (select.value === column.getAttribute("data-stage")) {
+      return;
+    }
+    send(card, column, select.value);
+  });
 
   board.addEventListener("dragstart", function (event) {
     var card = event.target.closest(".lead-card[draggable='true']");

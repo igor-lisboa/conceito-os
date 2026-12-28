@@ -126,6 +126,8 @@
           {% endfor %}
         </tbody>
       </table>
+    {% trans "Entries" as list_label %}
+    {% include "components/pagination.html" with page=entries label=list_label %}
     </div>
   {% else %}
     <div class="empty-state">

@@ -19,6 +19,7 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today, company_zone
 from apps.portal import links as approval_links
 from apps.portal.models import ApprovalLink
@@ -163,8 +164,11 @@ class ApprovalsView(CapabilityRequiredMixin, TemplateView):
                                    "empty": gettext("No approved post yet.")}),
             )
         )
+        # Each column counts all its posts and pages through them on its own (Igor, 2026-12-28).
         for status, column in columns.items():
-            column["items"] = [item for item in items if item.state == STATE_FOR_STATUS[status]]
+            matching = [item for item in items if item.state == STATE_FOR_STATUS[status]]
+            column["total"] = len(matching)
+            column["items"] = paged(self.request, matching, f"{status}_page", LIST_PAGE_SIZE)
 
         view_mode = self.request.GET.get("view", VIEW_GRID)
         if view_mode not in (VIEW_GRID, VIEW_LIST):
@@ -183,7 +187,7 @@ class ApprovalsView(CapabilityRequiredMixin, TemplateView):
             "filters_active": filters.active,
             "view_mode": view_mode,
             "columns": list(columns.values()),
-            "items": items,
+            "items": paged(self.request, items, "list_page", LIST_PAGE_SIZE),
             "any_items": bool(items),
             "can_manage_links": can_manage_links,
             "link_rows": link_rows(clients, self.request),

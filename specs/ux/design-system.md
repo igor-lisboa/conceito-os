@@ -2,7 +2,7 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.10
+version: 1.12
 updated: 2026-12-28
 ---
 
@@ -185,3 +185,7 @@ Loading rule (proposal, open in D-159): a list loads at once when a sensible def
 - D-33 Which visual identity is binding (approved lilac direction, MídiaOS candidate, or a separate agency brand).
 - D-34 Font pair (Playfair Display + Montserrat, or Plus Jakarta Sans + Inter).
 - SocialMind simplification decided 2026-12-15: D-52 layout patterns (stage colours), D-54 board columns, D-72 agenda tags ([plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. Colours decided by D-84 (2026-12-15); the designer approves the dark values and the Publicado blue (DLV-004).
+
+## Long lists: paging (Igor, 2026-12-28)
+
+A list that can grow past one screen is paged, so a big client sees all of its information. Lists on a record page each have their own page parameter (`content_page`, `people_page`, `library_page`, `links_page`, `access_page`) and ten rows a page; section lists use twenty (`apps/core/pagination.py`: `PAGE_SIZE`, `LIST_PAGE_SIZE`, `paged()`). The shared component is `web/templates/components/pagination.html`. Totals and counters always come from the whole list, never the page. Paged: the client list, client record sub-lists, content list, team, proposals, deleted tasks, finance entries, boosts, the approvals columns and list, the content board and the CRM board (each column pages on its own parameter, `<stage>_page` or `col_<id>_page`, so a move or a page change in one column leaves the others), the client review page (`page`, ten posts a page), and today's posts and tasks on the home dashboard (`posts_page`, `tasks_page`, twenty a page). Claude's calls, to confirm: the calendar view of the review page groups the posts of the page shown, so a day that continues on the next page repeats its heading; the home list of the coming days and the month-folded columns of the content board stay whole. The audit log keeps its five events a page (UXC-10, AUTH-020), a rule Igor has not changed.

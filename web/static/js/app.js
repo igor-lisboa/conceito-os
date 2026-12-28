@@ -247,6 +247,8 @@
         item.setAttribute("aria-selected", String(item.dataset.value === select.value));
       });
     }
+    // A value set by a script (for example the time zone hint) shows in the box too.
+    select.addEventListener("change", showSelected);
     function visibleItems() {
       return items.filter(function (item) { return !item.hidden; });
     }
@@ -336,5 +338,51 @@
       showSelected();
     });
     showSelected();
+  });
+})();
+
+/* Multi-country picker (Igor, 2026-12-28): a search box above a scrollable list of checkboxes, in place of a long
+   multiple select. The select stays in the form (hidden); each checkbox sets its option, so the values submitted
+   are the select's own. Labels come from data attributes so they stay translatable. */
+(function () {
+  document.querySelectorAll("select[data-country-multi]").forEach(function (select) {
+    if (select.dataset.multiReady) return;
+    select.dataset.multiReady = "1";
+    const wrapper = document.createElement("div");
+    wrapper.className = "multi-picker";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "multi-picker-search";
+    search.placeholder = select.dataset.multiPlaceholder || "";
+    search.setAttribute("aria-label", select.dataset.multiPlaceholder || "");
+    const list = document.createElement("ul");
+    list.className = "multi-picker-list";
+    const rows = Array.from(select.options).map(function (option) {
+      const item = document.createElement("li");
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = option.selected;
+      box.addEventListener("change", function () {
+        option.selected = box.checked;
+      });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" " + option.textContent));
+      item.appendChild(label);
+      list.appendChild(item);
+      return { item: item, text: option.textContent.toLowerCase(), box: box, option: option };
+    });
+    search.addEventListener("input", function () {
+      const needle = search.value.trim().toLowerCase();
+      rows.forEach(function (row) {
+        row.item.hidden = needle !== "" && row.text.indexOf(needle) === -1;
+      });
+    });
+    wrapper.appendChild(search);
+    wrapper.appendChild(list);
+    select.parentNode.insertBefore(wrapper, select);
+    select.hidden = true;
+    select.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
   });
 })();

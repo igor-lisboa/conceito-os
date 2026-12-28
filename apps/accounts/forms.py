@@ -5,6 +5,8 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.countries import COUNTRIES
+from apps.core.currency import Currency
 from apps.core.phone import PhoneField
 from apps.core.timezones import zone_choices
 
@@ -15,12 +17,12 @@ from .roles import Role
 
 # Company and personal time zones: the full IANA list, Brazil first (D-89, AUTH-047).
 def timezone_widget(suggest_browser=False):
-    """A select that can be searched by typing, and can suggest the browser's zone (AUTH-045, DLV-016)."""
+    """The time zone picker: the searchable combobox of the country picker (Igor, 2026-12-28). It can also suggest
+    the browser's zone on the personal field (AUTH-045, DLV-016)."""
     attrs = {
-        "data-timezone-field": "",
-        "data-search-label": _("Search time zones"),
-        "data-search-placeholder": _("Type a city or a country, e.g. Lisbon"),
-        "data-count-text": _("%(count)d time zones shown"),
+        "data-country-picker": "",
+        "data-country-no-results": _("No time zone found. Try a city or a country."),
+        "aria-label": _("Time zone"),
         "data-suggest-text": _("Your browser is set to %(zone)s."),
         "data-suggest-button": _("Use this zone"),
     }
@@ -167,7 +169,30 @@ class OrganizationCreateForm(forms.Form):
 
 
 class OrganizationForm(forms.ModelForm):
+    """The company settings. The finance fields (Igor, 2026-12-28) are saved by apps/accounts/company_settings.py
+    and only for a person who may manage finance; for anyone else they show and cannot change."""
+
     timezone = forms.ChoiceField(label=_("Time zone"), choices=zone_choices, widget=timezone_widget())
+    currencies = forms.MultipleChoiceField(
+        label=_("Currencies"),
+        choices=translated_choices(Currency),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        error_messages={"required": _("Choose at least one currency.")},
+        help_text=_("Choose at least one; several are allowed. Money is shown per currency and never converted."),
+    )
+    business_day_countries = forms.MultipleChoiceField(
+        label=_("Countries for business days"),
+        choices=[(code, name) for code, _calling, name in COUNTRIES],
+        required=False,
+        widget=forms.SelectMultiple(attrs={
+            "data-country-multi": "",
+            "data-multi-placeholder": _("Search countries"),
+            "aria-label": _("Countries for business days"),
+        }),
+        help_text=_("Their holidays are not business days when a repeat counts business days. "
+                    "Leave empty to count Monday to Friday only."),
+    )
 
     class Meta:
         model = Organization
@@ -176,6 +201,17 @@ class OrganizationForm(forms.ModelForm):
             "name": _("Organization name"),
             "task_reminder_days": _("Remind about tasks this many days before they are due"),
         }
+
+    def __init__(self, *args, can_finance=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.can_finance = can_finance
+        self.initial["currencies"] = list(self.instance.currencies or [])
+        self.initial["business_day_countries"] = list(self.instance.business_day_countries or [])
+        if can_finance:
+            self.fields["currencies"].required = True
+        else:
+            self.fields["currencies"].disabled = True
+            self.fields["business_day_countries"].disabled = True
 
 
 class MembershipProfileForm(forms.ModelForm):

@@ -134,17 +134,3 @@ class MonthOpeningBalance(UUIDModel):
                 fields=["organization", "year", "month", "currency"], name="uniq_finance_opening_month_currency",
             ),
         ]
-
-
-class FinanceSettings(UUIDModel):
-    """Finance settings of one organization (D-156, CAL-043). Blank country: no business-day repeat is allowed.
-
-    The country names the holiday calendar used for business days (apps/holidays). It is not hard-coded anywhere.
-    """
-
-    organization = models.OneToOneField("accounts.Organization", on_delete=models.CASCADE, related_name="+")
-    business_day_country = models.CharField(max_length=2, blank=True, default="")
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "finance_settings"

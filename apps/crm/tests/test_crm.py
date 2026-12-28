@@ -34,9 +34,9 @@ class LeadTests(TestCase):
         response = self.client.get(reverse("lead_board"))
         self.assertEqual(len(response.context["columns"]), len(LeadStage))
         new_column = next(
-            leads for stage, leads, _title in response.context["columns"] if stage == LeadStage.TO_CONTACT
+            leads for stage, leads, _title, _total in response.context["columns"] if stage == LeadStage.TO_CONTACT
         )
-        self.assertEqual(new_column, [self.lead])
+        self.assertEqual(list(new_column), [self.lead])
 
     def test_moving_a_lead_to_another_stage(self):
         self.client.force_login(self.manager.user)

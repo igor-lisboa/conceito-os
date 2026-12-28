@@ -29,10 +29,11 @@ class BrandXrayTests(TestCase):
         pk = (client_record or self.client_record).pk
         return reverse("brand_xray") + f"?client={pk}"
 
-    def test_the_page_shows_an_empty_state_until_a_client_is_chosen(self):
+    def test_without_a_client_the_page_goes_to_the_client_list(self):
+        # Igor, 2026-12-28: Brand X-ray opens from a client's page only, so there is no client picker here.
         response = self.client.get(reverse("brand_xray"))
 
-        self.assertContains(response, "Choose a client to see its brand X-ray.")
+        self.assertRedirects(response, reverse("client_list"))
 
     def test_the_page_lists_the_five_cards(self):
         response = self.client.get(self.page())
@@ -60,11 +61,8 @@ class BrandXrayTests(TestCase):
         hidden = Client.objects.create(organization=self.agency, name="Oculta")
         self.client.force_login(manager.user)
 
-        response = self.client.get(reverse("brand_xray"))
-
-        self.assertContains(response, "Padaria")
-        self.assertNotContains(response, "Oculta")
         self.assertEqual(self.client.get(self.page(hidden)).status_code, 404)
+        self.assertEqual(self.client.get(self.page()).status_code, 200)
 
     def test_a_client_person_is_forbidden(self):
         contact = make_membership(self.agency, Role.CLIENT)
@@ -83,12 +81,13 @@ class BrandXrayTests(TestCase):
             self.client.post(self.page(), {"client": str(self.client_record.pk), "diagnosis": "x"}).status_code, 403
         )
 
-    def test_the_sidebar_shows_brand_xray_to_the_team_only(self):
-        self.assertContains(self.client.get(reverse("home")), reverse("brand_xray"))
-
-        contact = make_membership(self.agency, Role.CLIENT)
-        self.client.force_login(contact.user)
-        self.assertNotContains(self.client.get(reverse("portal_list")), reverse("brand_xray"))
+    def test_the_menu_does_not_list_brand_xray_but_the_client_page_links_to_it(self):
+        # Igor, 2026-12-28: Brand X-ray is opened per client, not from the menu.
+        self.assertNotContains(self.client.get(reverse("home")), reverse("brand_xray"))
+        self.assertContains(
+            self.client.get(reverse("client_detail", args=[self.client_record.pk])),
+            reverse("brand_xray") + f"?client={self.client_record.pk}",
+        )
 
 
 class ActionPlanTests(TestCase):

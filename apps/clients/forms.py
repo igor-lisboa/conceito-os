@@ -4,6 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.countries import COUNTRIES
 from apps.core.numbers import parse_money
 from apps.core.phone import PhoneField
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
@@ -27,12 +28,31 @@ class ClientForm(forms.Form):
     niche = forms.CharField(required=False, max_length=120, label=_("Niche"))
     company_name = forms.CharField(required=False, max_length=120, label=_("Company name"))
     legal_name = forms.CharField(required=False, max_length=150, label=_("Legal name"))
+    # The company's country (Igor, 2026-12-28): the document mask is the CNPJ only for Brazil; any other is free text.
+    country = forms.ChoiceField(
+        label=_("Country"),
+        choices=[(iso, name) for iso, _dial, name in COUNTRIES],
+        initial="BR",
+        required=False,  # empty means Brazil, as before this field existed
+        widget=forms.Select(attrs={
+            "data-country-picker": "",
+            "data-country-no-results": _("No country found. Try the name."),
+            "aria-label": _("Country"),
+        }),
+    )
     cnpj = forms.CharField(
         required=False,
         max_length=18,
-        label=_("CNPJ"),
+        label=_("Company document"),
+        help_text=_("For a Brazilian company, the CNPJ. For another country, any document number."),
         widget=forms.TextInput(
-            attrs={"data-mask": "cnpj", "inputmode": "numeric", "placeholder": _("Ex: 12.345.678/0001-90")}
+            attrs={
+                "data-mask": "cnpj",
+                "data-mask-country": "country",
+                "data-mask-country-value": "BR",
+                "inputmode": "text",
+                "placeholder": _("Ex: 12.345.678/0001-90"),
+            }
         ),
     )
     address = forms.CharField(required=False, max_length=255, label=_("Address"))
@@ -81,6 +101,11 @@ class ClientForm(forms.Form):
         # The number runs from 1 to the people with access to the client (CLI-010). Nobody yet: no maximum here,
         # and the service refuses the setting with a message that says to add people first.
         self.fields["approval_minimum"] = _minimum_field(approver_count)
+        # "How many people" sits right after "Who must approve", so the group that hides with the rule
+        # holds only those two rows; the without-login switch and the link options stay visible (UXC-06).
+        names = [name for name in self.fields if name != "approval_minimum"]
+        names.insert(names.index("approval_mode") + 1, "approval_minimum")
+        self.order_fields(names)
 
     def clean(self):
         cleaned = super().clean()

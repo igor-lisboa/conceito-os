@@ -90,9 +90,18 @@
           {% for cell in row.cells %}
             <td class="{% if cell.is_today %}today{% endif %}{% if not cell.items %} is-empty{% endif %}" data-day="{{ cell.date|date:'D j M' }}">
               {% for item in cell.items %}
-                <a class="event task-chip tag-{{ item.tag_key }} status-{{ item.status_key }}" href="{{ item.url }}" title="{{ item.status_label }}">
-                  <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.title }}
-                </a>
+                <div class="event task-chip people-task tag-{{ item.tag_key }} status-{{ item.status_key }}">
+                  {% if item.can_toggle %}
+                    <form method="post" action="{% url 'task_toggle' item.pk %}" class="people-task-tick">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button class="task-toggle" aria-label="{% trans 'Mark as done' %}: {{ item.title }}">{% include 'components/icon.html' with name='box' %}</button>
+                    </form>
+                  {% endif %}
+                  <a href="{{ item.url }}" title="{{ item.status_label }}">
+                    <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.title }}
+                  </a>
+                </div>
               {% endfor %}
             </td>
           {% endfor %}
@@ -133,6 +142,7 @@
       <h2>{{ day|date:"l, j F" }}</h2>
       {% for item in items %}
         <p class="card agenda-item"><a href="{{ item.url }}">{% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}{{ item.display_at|time:"H:i" }} · {{ item.title }}</a><br><small><span class="state-badge">{{ item.status_label }}</span> · {{ item.client.name }}</small></p>
+        {% if item.is_task %}<details class="task-details"><summary>{% trans "Details" %}</summary>{% include "components/task_preview.html" with item=item toggle=True %}</details>{% endif %}
       {% endfor %}
     {% empty %}
       {% if view == "month" or view == "people" %}<p class="card">{% trans "Nothing scheduled this month." %}</p>{% else %}<p class="card">{% trans "Nothing scheduled in this period." %}</p>{% endif %}
@@ -141,18 +151,18 @@
 
   {% for cell in dialog_days %}
     <dialog id="day-{{ cell.date|date:'Y-m-d' }}" class="day-dialog" aria-labelledby="day-{{ cell.date|date:'Y-m-d' }}-title">
-      <form method="dialog">
+      <div class="day-dialog-body">
         <h2 id="day-{{ cell.date|date:'Y-m-d' }}-title">{% trans "Posts of the day" %}: {{ cell.date|date:"l, j F" }}</h2>
         <ul class="day-posts">
           {% for item in cell.items %}
             <li class="day-post status-{{ item.status_key }}">
               <p><a href="{{ item.url }}">{% if item.display_at %}{{ item.display_at|time:"H:i" }} · {% endif %}{{ item.title }}</a></p>
-              {% if not item.is_task %}{% include "components/post_preview.html" with item=item %}{% endif %}
+              {% if item.is_task %}{% include "components/task_preview.html" with item=item toggle=True %}{% else %}{% include "components/post_preview.html" with item=item %}{% endif %}
             </li>
           {% endfor %}
         </ul>
-        <p class="actions"><button type="submit" class="button-secondary">{% trans "Close" %}</button></p>
-      </form>
+        <p class="actions"><button type="button" class="button-secondary" data-close-dialog>{% trans "Close" %}</button></p>
+      </div>
     </dialog>
   {% endfor %}
 
@@ -178,6 +188,12 @@
 
   <script>
     (function () {
+      document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var dialog = button.closest('dialog');
+          if (dialog && dialog.close) { dialog.close(); }
+        });
+      });
       document.querySelectorAll('[data-day-dialog]').forEach(function (button) {
         button.addEventListener('click', function () {
           var day = document.getElementById(button.dataset.dayDialog);

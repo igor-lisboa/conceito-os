@@ -44,11 +44,45 @@
 
   var MASKS = { phone: phone, cnpj: cnpj, money: money };
 
+  // Phone shapes by calling code (Igor, 2026-12-28: the mask follows the country selected). "#" takes a digit;
+  // the other characters show only when a digit follows them. These are a proposal (PROPOSAL): Brazil keeps its
+  // own shape, and a country with no entry is typed as plain digits. Mobile shapes are approximate.
+  var PHONE_PATTERNS = {
+    "1": "(###) ###-####", "44": "#### ######", "351": "### ### ###", "34": "### ### ###",
+    "33": "# ## ## ## ##", "49": "### #######", "39": "### ### ####", "54": "## ####-####",
+    "56": "# #### ####", "57": "### ### ####", "52": "## #### ####"
+  };
+
+  function byPattern(digits, pattern) {
+    var out = "";
+    var used = 0;
+    for (var i = 0; i < pattern.length && used < digits.length; i++) {
+      if (pattern.charAt(i) === "#") {
+        out += digits.charAt(used);
+        used++;
+      } else {
+        out += pattern.charAt(i);
+      }
+    }
+    return out;
+  }
+
+  // The mask for a calling code, or null when the country has no shape (its numbers are typed as they are).
+  function phoneFor(dial) {
+    if (dial === "55") return phone;
+    var pattern = PHONE_PATTERNS[dial];
+    if (!pattern) return null;
+    return function (value) {
+      return byPattern(digitsOf(value), pattern);
+    };
+  }
+
+
   function counterText(template, count) {
     return template.replace("__COUNT__", String(count));
   }
 
-  var api = { phone: phone, cnpj: cnpj, money: money, counterText: counterText };
+  var api = { phone: phone, cnpj: cnpj, money: money, counterText: counterText, byPattern: byPattern, phoneFor: phoneFor };
 
   if (typeof document === "undefined") {
     // Loaded by the test runner, not by a page.
@@ -64,25 +98,45 @@
     return select && select.tagName === "SELECT" ? select : null;
   }
 
+  // A field can be masked only while another field of its form says so (Igor, 2026-12-28): the company
+  // document is the CNPJ mask only when the company's country is Brazil (data-mask-country names the field,
+  // data-mask-country-value is the value that turns the mask on). Any other country keeps plain text.
+  function gateOf(input) {
+    var name = input.getAttribute("data-mask-country");
+    if (!name || !input.form) return null;
+    return input.form.querySelector('[name="' + name + '"]');
+  }
+
   function applyMask(input) {
     var mask = MASKS[input.getAttribute("data-mask")];
     if (!mask) return;
     var country = brazilSelector(input);
+    var gate = gateOf(input);
+    var gateValue = input.getAttribute("data-mask-country-value");
+    // The mask in use: a phone follows the country selector; any other field has one fixed mask.
+    function current() {
+      return country ? phoneFor(country.value) : mask;
+    }
     function active() {
-      if (country && country.value !== "55") return false;
-      return input.value.trim().charAt(0) !== "+";
+      if (gate && gate.value !== gateValue) return false;
+      return input.value.trim().charAt(0) !== "+" && current() !== null;
     }
     input.addEventListener("input", function () {
       if (!active()) return;
-      var formatted = mask(input.value);
+      var formatted = current()(input.value);
       if (formatted !== input.value) input.value = formatted;
     });
     if (country) {
       country.addEventListener("change", function () {
-        if (country.value === "55" && active()) input.value = mask(input.value);
+        if (active()) input.value = current()(input.value);
       });
     }
-    if (input.value && active()) input.value = mask(input.value);
+    if (gate) {
+      gate.addEventListener("change", function () {
+        if (active()) input.value = current()(input.value);
+      });
+    }
+    if (input.value && active()) input.value = current()(input.value);
   }
 
   function applyCounter(textarea) {

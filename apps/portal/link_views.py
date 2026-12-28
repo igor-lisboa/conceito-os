@@ -77,6 +77,7 @@ def _review_context(request, link, token, *, failed=None):
         network=request.GET.get("network", ""),
         failed=failed,
         undo_user_id=None,  # link visitors cannot undo their approval (D-142, answer 11B)
+        page_number=request.GET.get("page", 1),
     )
     _mark_own_messages(request, page, token)
     return {"page": page, "organization": link.organization, "link_token": token}

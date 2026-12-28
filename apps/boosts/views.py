@@ -18,6 +18,7 @@ from apps.core.breadcrumbs import crumbs
 from apps.core.currency import format_money
 from apps.core.exceptions import NotFound
 from apps.core.http import run_action
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today
 from apps.tasks.queries import visible_tasks
 
@@ -105,7 +106,8 @@ class BoostListView(_BoostMixin, TemplateView):
             "next_month": _month_key(*following),
             "client_pk": client_pk,
             "clients": services.boost_clients(membership),
-            "rows": rows,
+            # Totals above come from every boost of the month; only the table is paged (Igor, 2026-12-28).
+            "rows": paged(self.request, rows, "page", LIST_PAGE_SIZE),
             "totals": {
                 "budget": _money_lines(figures["budget"]),
                 "budget_missing": figures["budget_missing"],

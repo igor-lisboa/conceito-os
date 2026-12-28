@@ -18,10 +18,11 @@ from django.views.generic import FormView, ListView, TemplateView, UpdateView
 from django.views.i18n import set_language
 
 from apps.accounts.mixins import CapabilityRequiredMixin
-from apps.accounts.permissions import Capability
+from apps.accounts.permissions import Capability, has_capability
 from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
-from apps.core.http import client_address, run_action
+from apps.core.http import client_address, run_action, translated_message
+from apps.core.pagination import LIST_PAGE_SIZE
 
 from . import activation, emails, mfa_views, team, throttle
 from .admin_view import (
@@ -31,6 +32,7 @@ from .admin_view import (
     open_company,
     open_company_id,
 )
+from .company_settings import save_finance_settings
 from .forms import (
     AccountPasswordForm,
     AccountProfileForm,
@@ -106,12 +108,14 @@ class TeamListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.MANAGE_TEAM
     template_name = "accounts/team_list.html"
     context_object_name = "members"
+    paginate_by = LIST_PAGE_SIZE  # Igor, 2026-12-28: a big team pages through its people.
 
     def get_queryset(self):
         return (
             Membership.objects.filter(organization=self.request.membership.organization)
             .select_related("user")
             .prefetch_related("client_accesses__client")
+            .order_by("user__first_name", "user__email", "pk")
         )
 
     def get_context_data(self, **kwargs):
@@ -534,7 +538,22 @@ class OrganizationSettingsView(CapabilityRequiredMixin, UpdateView):
     def get_object(self, queryset=None):
         return self.request.membership.organization
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["can_finance"] = has_capability(self.request.membership, Capability.MANAGE_FINANCE)
+        return kwargs
+
     def form_valid(self, form):
+        if form.can_finance:
+            try:
+                save_finance_settings(
+                    self.request.membership,
+                    form.cleaned_data["currencies"],
+                    form.cleaned_data["business_day_countries"],
+                )
+            except DomainError as error:
+                form.add_error(None, translated_message(error))
+                return self.form_invalid(form)
         messages.success(self.request, gettext("Settings saved."))
         return super().form_valid(form)
 

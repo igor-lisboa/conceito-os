@@ -86,6 +86,8 @@
           </tr>
         </tfoot>
       </table>
+    {% trans "Boosts" as list_label %}
+    {% include "components/pagination.html" with page=rows label=list_label %}
     </div>
     <p class="muted-text"><small>{% trans "N/D means the value is not known yet. Rows with N/D are left out of the sums they lack." %}</small></p>
   {% else %}

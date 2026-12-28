@@ -36,4 +36,6 @@
   {% else %}
     <div class="card empty-state"><p>{% trans "No deleted tasks." %}</p></div>
   {% endif %}
+  {% trans "Deleted tasks" as list_label %}
+  {% include "components/pagination.html" with page=page_obj label=list_label %}
 {% endblock %}

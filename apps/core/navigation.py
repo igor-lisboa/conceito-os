@@ -43,8 +43,8 @@ def navigation(request):
             items.append(item("finance_entries", _("Finance"), "chart", "/finance/"))
         if has_capability(membership, Capability.MANAGE_TEAM):
             items.append(item("team_list", _("Team"), "users", "/accounts/team/"))
-        items += [item("brand_xray", _("Brand X-ray"), "spark"),
-                  item("content_board", _("Board"), "board"),
+        # Brand X-ray is not in the menu: it opens from a client's page (Igor, 2026-12-28).
+        items += [item("content_board", _("Board"), "board"),
                   item("team_approvals", _("Approvals"), "check"),
                   calendar]
         if has_capability(membership, Capability.MANAGE_BOOSTS):

@@ -232,7 +232,7 @@ class ApprovalLinkTeamAccessTests(TestCase):
 
         page = self.client.get(reverse("client_detail", args=[self.client_record.pk]))
 
-        self.assertEqual(len(page.context["approval_history"]), 2)
+        self.assertEqual(len(page.context["approval_history_page"]), 2)
         self.assertContains(page, "Past links")
 
 

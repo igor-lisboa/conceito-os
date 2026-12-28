@@ -107,4 +107,6 @@
       <p>{% trans "No removed people." %}</p>
     {% endif %}
   </section>
+  {% trans "Team" as list_label %}
+  {% include "components/pagination.html" with page=page_obj label=list_label %}
 {% endblock %}

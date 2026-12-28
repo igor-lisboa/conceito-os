@@ -144,6 +144,20 @@ def history(membership, client):
     return [(link, status_of(link, client, now)) for link in links]
 
 
+def history_links(membership, client):
+    """The client's links, newest first, as a queryset to page through (POR-022). Status is added to each page."""
+    require_capability(membership, Capability.MANAGE_APPROVAL_LINKS)
+    return ApprovalLink.objects.filter(client=client).select_related("created_by", "revoked_by").order_by(
+        "-created_at", "-id"
+    )
+
+
+def with_status(links, client):
+    """(link, status) pairs for one page of links."""
+    now = timezone.now()
+    return [(link, status_of(link, client, now)) for link in links]
+
+
 def find_valid_link(token, now=None):
     """The link for a token a visitor sent, or None when it is unknown, revoked, expired or its client is archived.
 
@@ -168,6 +182,14 @@ def record_access(link, *, address, user_agent, typed_name=""):
         user_agent=user_agent[:300],
         typed_name=typed_name[:160],
     )
+
+
+def access_log(membership, client):
+    """Every opening of any link of the client, newest first, as a queryset to page through (POR-022, SEC-021)."""
+    require_capability(membership, Capability.MANAGE_APPROVAL_LINKS)
+    return ApprovalLinkAccess.objects.filter(approval_link__client=client).select_related(
+        "approval_link"
+    ).order_by("-at", "-id")
 
 
 def recent_accesses(membership, client, limit=50):

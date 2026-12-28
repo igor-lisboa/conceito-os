@@ -7,6 +7,7 @@ nothing internal. A decision goes through the content service, so the same rules
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
@@ -16,6 +17,7 @@ from django.utils.translation import gettext
 from apps.accounts.roles import Role
 from apps.core.actor import Actor
 from apps.core.choices import translated_choices
+from apps.core.pagination import PAGE_SIZE
 from apps.core.timezones import company_today, company_zone
 from apps.production.comments import add_chat_message, mark_post_messages
 from apps.production.composition import build_content_service
@@ -71,6 +73,7 @@ class ReviewPage:
     items: list
     groups: list
     networks: list
+    listing: object = None  # the page of posts shown (paged in the database, PAGE_SIZE a page)
     failed: dict = field(default_factory=dict)
     general_chats: list = field(default_factory=list)
 
@@ -128,7 +131,7 @@ def undo(actor, content_id):
 
 
 def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network="", failed=None, viewer=None,
-                undo_user_id=None):
+                undo_user_id=None, page_number=1):
     """The review page data for this visitor (POR-013). Unknown tab, view or network fall back to the default.
 
     `undo_user_id` is the signed-in person's id; only she can undo her own approval (D-126, D-142)."""
@@ -151,10 +154,13 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
     if network:
         queryset = queryset.filter(networks__network=network).distinct()
 
+    # Long lists are paged in the database; the calendar groups the posts of the page shown (a day can continue
+    # on the next page, where its heading repeats).
+    listing = Paginator(queryset.order_by("planned_for", "created_at", "id"), PAGE_SIZE).get_page(page_number)
     zone = company_zone(organization)
     today = company_today(organization)
     items = []
-    for item in queryset.order_by("planned_for", "created_at"):
+    for item in listing.object_list:
         item.latest = _latest(item)
         item.thread = mark_post_messages(item.chat_messages, viewer, item) if viewer is not None else item.chat_messages
         when = item.planned_for.astimezone(zone).date() if item.planned_for else None
@@ -180,7 +186,7 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
     ]
     return ReviewPage(
         tab=tab, view=view, network=network, waiting_count=waiting_count,
-        items=items, groups=groups, networks=networks, failed=failed or {},
+        items=items, groups=groups, networks=networks, listing=listing, failed=failed or {},
         general_chats=general_chats(actor, organization, viewer),
     )
 

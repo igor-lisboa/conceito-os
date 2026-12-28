@@ -13,6 +13,7 @@ from django.urls import reverse
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.testing import make_membership, make_organization, make_owner
+from apps.production.planning import AGENCY_TASKS
 from apps.tasks.models import Task
 
 MONTH = "2030-03"
@@ -41,6 +42,54 @@ class CalendarTasksTests(TestCase):
 
         self.assertContains(response, "Mandar briefing")
         self.assertContains(response, reverse("task_edit", args=[task.pk]))
+
+    def test_the_contents_of_a_task_can_be_checked_on_the_calendar(self):
+        # Igor, 2026-12-28: from the calendar the contents of a task are visible, not only its title (D-133).
+        self.make_task("Mandar briefing", dt.date(2030, 3, 14), notes="Levar as fotos da loja", tag="")
+
+        response = self.calendar()
+
+        self.assertContains(response, "task-preview")
+        self.assertContains(response, "Levar as fotos da loja")
+        self.assertContains(response, "Padaria")
+
+    def test_an_open_task_can_be_marked_done_from_the_agenda_and_the_day_pop_up(self):
+        open_task = self.make_task("Aberta", dt.date(2030, 3, 14))
+        done = self.make_task("Pronta", dt.date(2030, 3, 15), done_at=dt.datetime(2030, 3, 15, 9, 0, tzinfo=dt.UTC))
+
+        response = self.calendar()
+
+        # Once in the agenda's Details and once in the day pop-up (desktop), never for a done task.
+        self.assertContains(response, reverse("task_toggle", args=[open_task.pk]), count=2)
+        self.assertNotContains(response, reverse("task_toggle", args=[done.pk]))
+
+    def test_an_open_task_in_the_people_grid_can_be_marked_done(self):
+        open_task = self.make_task("Na grade", dt.date(2030, 3, 14))
+        done = self.make_task(
+            "Grade feita", dt.date(2030, 3, 15), done_at=dt.datetime(2030, 3, 15, 9, 0, tzinfo=dt.UTC),
+        )
+
+        response = self.calendar(view="people", client=self.padaria.pk)
+
+        self.assertContains(response, 'class="people-task-tick"')
+        self.assertContains(response, reverse("task_toggle", args=[open_task.pk]))
+        self.assertNotContains(response, reverse("task_toggle", args=[done.pk]))
+
+    def test_a_task_without_notes_or_owner_shows_n_d(self):
+        self.make_task("Sem detalhes", dt.date(2030, 3, 14))
+
+        response = self.calendar()
+
+        self.assertContains(response, "task-preview")
+        self.assertContains(response, "N/D")
+
+    def test_an_agency_task_says_so_in_its_preview(self):
+        Task.objects.create(organization=self.agency, title="Interna", due_date=dt.date(2030, 3, 14),
+                            created_by=self.owner.user)
+
+        response = self.calendar(client=AGENCY_TASKS)
+
+        self.assertContains(response, "Agency task")
 
     def test_a_done_task_shows_as_done_and_an_overdue_one_as_overdue(self):
         # Overdue means before today, so this uses a month in the past.

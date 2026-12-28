@@ -5,18 +5,7 @@
   <div class="page-header"><div><h1>{% trans "Brand X-ray" %}</h1><p>{% trans "One page per client: the brand's diagnosis, persona, competition, objective, tone of voice and action plan." %}</p></div></div>
 
   <div class="xray-page">
-  <form method="get" class="card crud-form" action="{% url 'brand_xray' %}">
-    <p><label for="xray-client">{% trans "Client" %}</label>
-      <select id="xray-client" name="client">
-        <option value="">{% trans "Choose a client" %}</option>
-        {% for option in clients %}<option value="{{ option.pk }}"{% if client and option.pk == client.pk %} selected{% endif %}>{{ option.name }}</option>{% endfor %}
-      </select></p>
-    <div class="form-actions"><button type="submit" class="button-secondary">{% trans "Open" %}</button></div>
-  </form>
-
-  {% if not client %}
-    <div class="card empty-state"><h2>{% trans "Choose a client to see its brand X-ray." %}</h2></div>
-  {% else %}
+  {% if client %}
     <h2>{{ client.name }}</h2>
     <form method="post" action="{% url 'brand_xray' %}?client={{ client.pk }}" class="card crud-form xray-cards">
       {% csrf_token %}

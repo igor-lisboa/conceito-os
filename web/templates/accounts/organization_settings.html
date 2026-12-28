@@ -4,11 +4,20 @@
 {% block title %}{% trans "Organization settings" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Organization settings" %}</h1>
-  <form method="post" class="card">
+  <div class="page-header form-page-header"><div><h1>{% trans "Organization settings" %}</h1></div></div>
+  <form method="post" class="card crud-form form-sections-form">
     {% csrf_token %}
-    {{ form.as_p }}
-    <p><small>{% trans "Dates on screen follow this time zone. Times are stored in UTC." %}</small></p>
-    <button type="submit">{% trans "Save" %}</button>
+    {{ form.non_field_errors }}
+    <h2 class="form-section-title">{% trans "Company" %}</h2>
+    {% include "components/field.html" with field=form.name %}
+    {% include "components/field.html" with field=form.task_reminder_days %}
+    <h2 class="form-section-title">{% trans "Time zone" %}</h2>
+    <p class="form-help">{% trans "Dates on screen follow this time zone. Times are stored in UTC." %}</p>
+    {% include "components/field.html" with field=form.timezone %}
+    <h2 class="form-section-title" id="finance-settings">{% trans "Finance" %}</h2>
+    <p class="form-help">{% trans "The finance pages use these. Only the owner can change them." %}</p>
+    {% include "components/field.html" with field=form.currencies %}
+    {% include "components/field.html" with field=form.business_day_countries %}
+    <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
   </form>
 {% endblock %}

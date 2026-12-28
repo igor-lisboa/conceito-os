@@ -13,6 +13,7 @@ from apps.accounts.models import Role
 from apps.accounts.permissions import Capability
 from apps.clients.models import ClientBriefing
 from apps.core import dashboard
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.production.models import ContentItem
 
 from .forms import AuditFilterForm, ContactForm
@@ -62,7 +63,11 @@ class HomeView(LoginRequiredMixin, View):
         if membership.role == Role.CLIENT:
             return redirect("portal_list")
 
-        return render(request, "core/dashboard.html", dashboard.build(membership, request.user))
+        context = dashboard.build(membership, request.user)
+        # Today's lists are paged, so a busy day shows every post and task (Igor, 2026-12-28).
+        context["posts"] = paged(request, context["posts"], "posts_page", LIST_PAGE_SIZE)
+        context["tasks_today"] = paged(request, context["tasks_today"], "tasks_page", LIST_PAGE_SIZE)
+        return render(request, "core/dashboard.html", context)
 
 
 def _client_events_q(organization, client):
@@ -82,7 +87,7 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.VIEW_AUDIT
     template_name = "core/audit.html"
     context_object_name = "events"
-    paginate_by = 5
+    paginate_by = 5  # UXC-10: five events a page (AUTH-020); a question for Igor, not changed here
 
     def get_queryset(self):
         organization = self.request.membership.organization

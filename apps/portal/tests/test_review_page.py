@@ -293,3 +293,30 @@ class LinkPageCsrfTests(ReviewTestBase):
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(self.state_of(self.bakery_piece), ContentState.CLIENT_REVIEW.value)
+
+
+class PortalReviewPagingTests(ReviewTestBase):
+    """Long lists are paged, so a client with many posts sees all of them (Igor, 2026-12-28)."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.person.user)
+        for number in range(11):  # 12 posts waiting for the bakery in all (one from setUp)
+            piece = self.create_piece(self.bakery, f"Post extra {number:02d}")
+            self.send_to_client_review(piece)
+
+    def test_the_waiting_posts_are_paged_and_every_post_is_reachable(self):
+        first = self.client.get(reverse("portal_list"))
+        second = self.client.get(reverse("portal_list"), {"page": 2})
+
+        self.assertEqual(len(first.context["page"].items), 10)
+        self.assertEqual(len(second.context["page"].items), 2)
+        self.assertContains(first, "Page 1 of 2")
+        self.assertContains(second, "Page 2 of 2")
+        self.assertEqual(first.context["page"].waiting_count, 12)
+
+    def test_a_bad_page_number_shows_the_first_page(self):
+        response = self.client.get(reverse("portal_list"), {"page": "x"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["page"].listing.number, 1)

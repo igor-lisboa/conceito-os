@@ -8,22 +8,11 @@ from apps.core.exceptions import DomainError
 
 from .models import CategoryType, EntryStatus, FinanceCategory, RecurringFrequency
 from .money import parse_amount
-from .preferences import country_choices
 
 WEEKDAY_CHOICES = [
     ("0", _("Monday")), ("1", _("Tuesday")), ("2", _("Wednesday")), ("3", _("Thursday")),
     ("4", _("Friday")), ("5", _("Saturday")), ("6", _("Sunday")),
 ]
-
-
-class FinanceSettingsForm(forms.Form):
-    """The business-day country (D-156, CAL-043). Blank means no business-day repeat."""
-
-    business_day_country = forms.ChoiceField(
-        label=_("Country for business days"), required=False,
-        choices=[("", _("None (no business-day repeat)"))] + country_choices(),
-        help_text=_("Its imported holidays decide which days are business days."),
-    )
 
 
 class EntryForm(forms.Form):
@@ -70,10 +59,15 @@ class EntryForm(forms.Form):
         choices=[("one", _("This entry only")), ("future", _("This entry and the future pending ones"))],
     )
 
-    def __init__(self, *args, categories, clients, creating=True, repeating=False, **kwargs):
+    def __init__(self, *args, categories, clients, creating=True, repeating=False, currencies=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].queryset = categories
         self.fields["client"].queryset = clients
+        if currencies:
+            # The company's currencies (Igor, 2026-12-28): a new entry starts in the first one.
+            self.fields["currency"].choices = currencies
+            if creating:
+                self.fields["currency"].initial = currencies[0][0]
         if not creating:
             for name in ("repeats", "repeat_day", "frequency", "repeat_on", "repeat_business_day", "repeat_weekday"):
                 del self.fields[name]

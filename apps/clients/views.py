@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView, FormView, ListView, View
@@ -13,6 +14,7 @@ from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
 from apps.core.http import run_action
+from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.portal import links as approval_links
 from apps.production.queries import visible_content
 from apps.tasks.queries import visible_tasks
@@ -40,6 +42,7 @@ def _client_fields(data):
         "company_name": data.get("company_name") or "",
         "legal_name": data.get("legal_name") or "",
         "cnpj": data.get("cnpj") or "",
+        "country": data.get("country") or "BR",
         "address": data.get("address") or "",
         "postal_code": data.get("postal_code") or "",
         "logo_url": data.get("logo_url") or "",
@@ -64,6 +67,7 @@ class ClientListView(CapabilityRequiredMixin, ListView):
     required_capability = Capability.ACCESS_INTERNAL
     template_name = "clients/client_list.html"
     context_object_name = "clients"
+    paginate_by = LIST_PAGE_SIZE  # Igor, 2026-12-28: a big agency sees every client, a page at a time.
 
     def _status(self):
         value = self.request.GET.get("status", "all")
@@ -137,9 +141,16 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
             (_("Clients"), reverse("client_list")),
             (self.object.name, None),
         )
-        context["content_items"] = visible_content(actor_for(self.request.membership)).filter(client=self.object)
+        # Each long list has its own page (Igor, 2026-12-28): a big client shows all of its information.
+        request = self.request
+        content = visible_content(actor_for(request.membership)).filter(client=self.object).order_by(
+            "-updated_at", "-id"
+        )
+        context["content_page"] = paged(request, content, "content_page")
         # The people who can approve this brand's content: end-client members with access to it.
-        context["contacts"] = approvers(self.object).select_related("user")
+        contacts = approvers(self.object).select_related("user").order_by("created_at", "pk")
+        context["contacts_page"] = paged(request, contacts, "people_page")
+        context["library_page"] = paged(request, self.object.assets.order_by("kind", "title", "pk"), "library_page")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         context["can_manage_team"] = has_capability(self.request.membership, Capability.MANAGE_TEAM)
         context["can_manage_links"] = has_capability(self.request.membership, Capability.MANAGE_APPROVAL_LINKS)
@@ -149,13 +160,17 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
 
     def _approval_link_panel(self):
         """The approval link panel (DLV-040): the current link with its address, and every past link (POR-022)."""
-        history = approval_links.history(self.request.membership, self.object)
         labels = {
             approval_links.STATUS_ACTIVE: gettext("Active"),
             approval_links.STATUS_EXPIRED: gettext("Expired"),
             approval_links.STATUS_REVOKED: gettext("Revoked"),
         }
-        current = next(((link, status) for link, status in history if link.revoked_at is None), None)
+        # The current link is the newest one not revoked; it is found in the database, not in a page.
+        current_link = approval_links.history_links(self.request.membership, self.object).filter(
+            revoked_at__isnull=True
+        ).first()
+        current = (current_link, approval_links.status_of(current_link, self.object, timezone.now())) \
+            if current_link is not None else None
         approval = None
         if current is not None:
             link, status = current
@@ -165,7 +180,10 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
                 "expires": approval_links.expires_at(link, self.object),
                 "url": approval_links.link_url(link, self.request) if status == approval_links.STATUS_ACTIVE else "",
             }
-        past = [
+        links_page = paged(
+            self.request, approval_links.history_links(self.request.membership, self.object), "links_page"
+        )
+        links_page.object_list = [
             {
                 "created_at": link.created_at,
                 "created_by": link.created_by.email if link.created_by else "",
@@ -173,9 +191,12 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
                 "revoked_at": link.revoked_at,
                 "revoked_by": link.revoked_by.email if link.revoked_by else "",
             }
-            for link, status in history
+            for link, status in approval_links.with_status(links_page.object_list, self.object)
         ]
-        accesses = [
+        access_page = paged(
+            self.request, approval_links.access_log(self.request.membership, self.object), "access_page"
+        )
+        access_page.object_list = [
             {
                 "at": access.at,
                 "ip_address": access.ip_address,
@@ -183,9 +204,13 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
                 "typed_name": access.typed_name,
                 "link_created_at": access.approval_link.created_at,
             }
-            for access in approval_links.recent_accesses(self.request.membership, self.object)
+            for access in access_page.object_list
         ]
-        return {"approval": approval, "approval_history": past, "approval_accesses": accesses}
+        return {
+            "approval": approval,
+            "approval_history_page": links_page,
+            "approval_access_page": access_page,
+        }
 
 
 class BriefingRedirectView(CapabilityRequiredMixin, View):
@@ -224,7 +249,10 @@ class BrandXrayView(CapabilityRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         client = self._selected()
-        xray = brand_xray_of(client) if client else None
+        if client is None:
+            # Brand X-ray opens from a client's page only (Igor, 2026-12-28): without a client, go to the client list.
+            return redirect("client_list")
+        xray = brand_xray_of(client)
         cards = []
         for name in services.XRAY_CARD_FIELDS:
             cards.append({"name": name, "label": _CARD_LABELS[name], "value": getattr(xray, name, "") if xray else ""})
@@ -237,7 +265,6 @@ class BrandXrayView(CapabilityRequiredMixin, View):
             request,
             self.template_name,
             {
-                "clients": visible_clients(request.membership).order_by("name"),
                 "client": client,
                 "breadcrumbs": crumbs((_("Clients"), reverse("client_list")), (_("Brand X-ray"), None)),
                 "cards": cards,
@@ -250,7 +277,7 @@ class BrandXrayView(CapabilityRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         client = self._selected()
         if client is None:
-            return redirect("brand_xray")
+            return redirect("client_list")
         fields = {name: request.POST.get(name, "") for name in services.XRAY_CARD_FIELDS}
         run_action(
             request,
@@ -396,6 +423,7 @@ class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
             "company_name": self.client_record.company_name,
             "legal_name": self.client_record.legal_name,
             "cnpj": self.client_record.cnpj,
+            "country": self.client_record.country,
             "address": self.client_record.address,
             "postal_code": self.client_record.postal_code,
             "logo_url": self.client_record.logo_url,

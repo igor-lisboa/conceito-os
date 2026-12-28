@@ -2,7 +2,7 @@
 id: por
 status: partially-implemented
 phase: MVP (approvals, review page, approval link, chats) / P2 (rest)
-version: 1.18
+version: 1.19
 updated: 2026-12-28
 ---
 
@@ -34,7 +34,7 @@ The portal needs a sign-in with portal access (`apps/portal/views.py`). It lists
 
 ### Review page (SocialMind style)
 
-- **POR-013** The same review page serves signed-in client people and the approval link (POR-018), and works on a 360 px wide screen (POR-007). *Changed 2026-12-22 by D-126: Approve and Request adjustment ask for a short confirmation first ("Approve this post?"), and the client gets an undo for a few minutes after the decision. Built 2026-12-23 (UXC-30): the confirmation (`apps/portal/tests/test_decision_confirm.py`). Undo built 2026-12-23 (D-142, D-143): the window is 2 minutes after the client's decision, and only the client's own approval can be undone, and only while no other person has approved the post. A request for changes cannot be undone; it already sends the post back to production and needs a text (D-143). Link visitors get the same undo (confirmed by Igor 2026-12-23, answer 4A, D-150). *Changed 2026-12-28 by D-142 (answer 11B): only a signed-in client person can undo her approval. A link visitor cannot undo (D-150 is superseded for links): the link page shows no undo, and the link undo address is gone. Tests: `apps/portal/tests/test_undo_approval.py` (8).* It MUST show (layout PROPOSAL accepted with D-52; pending Beatriz's confirmation):
+- **POR-013** The same review page serves signed-in client people and the approval link (POR-018), and works on a 360 px wide screen (POR-007). *Changed 2026-12-22 by D-126: Approve and Request adjustment ask for a short confirmation first ("Approve this post?"), and the client gets an undo for a few minutes after the decision. Built 2026-12-23 (UXC-30): the confirmation (`apps/portal/tests/test_decision_confirm.py`). Undo built 2026-12-23 (D-142, D-143): the window is 2 minutes after the client's decision, and only the client's own approval can be undone, and only while no other person has approved the post. A request for changes cannot be undone; it already sends the post back to production and needs a text (D-143). Link visitors get the same undo (confirmed by Igor 2026-12-23, answer 4A, D-150). *Changed 2026-12-28 by D-142 (answer 11B): only a signed-in client person can undo her approval. A link visitor cannot undo (D-150 is superseded for links): the link page shows no undo, and the link undo address is gone. Tests: `apps/portal/tests/test_undo_approval.py` (8).* *Changed 2026-12-28 (Igor, long lists): the review page pages its posts (`page`, ten a page, in the database); the totals and the Waiting count are for the whole list. Tests: `apps/portal/tests/test_review_page.py` (PortalReviewPagingTests).* It MUST show (layout PROPOSAL accepted with D-52; pending Beatriz's confirmation):
   - a greeting with the **agency's** name (and its logo once the agency can set one, PROPOSAL), never the platform's brand;
   - a counter of posts waiting for approval;
   - two tabs: Waiting (n) and Approved;
