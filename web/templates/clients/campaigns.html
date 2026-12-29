@@ -4,30 +4,29 @@
 {% block title %}{% trans "Campaigns" %} · {{ client.name }} · MídiaOS{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'client_detail' client.pk %}">&larr; {{ client.name }}</a></p>
-  <h1>{% trans "Campaigns" %}</h1>
+  <div class="page-header"><div><h1>{% trans "Campaigns" %}</h1><p>{{ client.name }}</p></div>
+    {% if can_edit %}<div class="page-actions"><a class="button button-primary" href="#new-campaign">{% trans "New campaign" %}</a></div>{% endif %}
+  </div>
+
+  <nav class="segmented campaign-tabs" aria-label="{% trans 'Campaigns by moment' %}">
+    {% for tab in tabs %}<a href="?show={{ tab.key }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }} <small>{{ tab.total }}</small></a>{% endfor %}
+  </nav>
 
   {% if campaigns %}
-    <table aria-label="{% trans "Campaigns" %}">
-      <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Starts on" %}</th><th scope="col">{% trans "Ends on" %}</th></tr></thead>
-      <tbody>
-        {% for campaign in campaigns %}
-          <tr>
-            <th scope="row">{{ campaign.name }}</th>
-            <td>{{ campaign.starts_on|default:"" }}</td>
-            <td>{{ campaign.ends_on|default:"" }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <ul class="campaign-list">{% for campaign in campaigns %}{% include "clients/_campaign_card.html" %}{% endfor %}</ul>
   {% else %}
-    <p class="card">{% trans "No campaigns for this client yet." %}</p>
+    <p class="card muted-text">{{ empty_text }}</p>
   {% endif %}
+  <p class="form-help">{% trans "Past and deleted campaigns cannot be chosen on a post or a filter. Open one to see its posts and its chat." %}</p>
 
-  <form method="post" class="card">
-    {% csrf_token %}
-    <h2>{% trans "New campaign" %}</h2>
-    {{ form.as_p }}
-    <button>{% trans "Create campaign" %}</button>
-  </form>
+  {% if can_edit %}
+    <section id="new-campaign" class="campaign-new" aria-labelledby="new-campaign-title">
+      <form method="post" class="card crud-form">
+        {% csrf_token %}
+        <h2 id="new-campaign-title">{% trans "New campaign" %}</h2>
+        {% include "clients/_campaign_fields.html" %}
+        <div class="form-actions"><button class="button-primary">{% trans "Create campaign" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
 {% endblock %}

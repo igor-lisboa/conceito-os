@@ -6,6 +6,7 @@ A client the person cannot see is 404 (SEC-017), a person without the capability
 
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views import View
 
@@ -36,4 +37,8 @@ class ClientApprovalLinkView(CapabilityRequiredMixin, View):
         if action in calls:
             call, message = calls[action]
             run_action(request, call, success_message=message)
+        # The approvals page creates links too (PRO-055, D-171) and comes back to itself.
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(f"{next_url}#links")
         return redirect(reverse("client_detail", args=[client.pk]))

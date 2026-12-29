@@ -26,16 +26,19 @@
   function refreshColumns() {
     board.querySelectorAll(".lead-column").forEach(function (column) {
       var cards = column.querySelectorAll(".lead-card");
-      column.querySelector(".column-count").textContent = cards.length;
+      var count = column.querySelector(".column-count"); // Contract signed and Declined have none (D-165)
+      if (count) {
+        count.textContent = cards.length;
+      }
       var empty = column.querySelector(".column-empty");
       if (empty) {
-        empty.hidden = cards.length > 0;
+        empty.hidden = cards.length > 0 || !!column.querySelector(".outcome-month");
       }
     });
   }
 
-  // The board and the outcome months come from the server again, so the buttons, the stage menu, the
-  // convert button and the counts match the saved state without a page reload (Igor, 2026-12-28).
+  // The board comes from the server again, so the buttons, the stage menu, the convert button, the months
+  // and the counts match the saved state without a page reload (Igor, 2026-12-28).
   function refreshFromServer() {
     return fetch(window.location.href, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
       .then(function (response) {
@@ -47,22 +50,26 @@
         }
         var fresh = new DOMParser().parseFromString(html, "text/html");
         var freshBoard = fresh.querySelector(".lead-board");
-        var freshOutcomes = fresh.getElementById("outcome-months");
-        var outcomes = document.getElementById("outcome-months");
-        if (freshBoard) {
-          board.innerHTML = freshBoard.innerHTML;
+        if (!freshBoard) {
+          return;
         }
-        if (freshOutcomes && outcomes) {
-          outcomes.innerHTML = freshOutcomes.innerHTML;
-        }
+        var open = Array.from(board.querySelectorAll(".outcome-month[open]")).map(function (month) {
+          return month.getAttribute("data-load-url");
+        });
+        board.innerHTML = freshBoard.innerHTML;
+        // The months that were open stay open (lead-outcomes.js loads them again).
+        board.querySelectorAll(".outcome-month").forEach(function (month) {
+          month.open = open.indexOf(month.getAttribute("data-load-url")) !== -1;
+        });
       })
       .catch(function () {
         // The move itself was saved; if the refresh fails the page still shows what was sent.
       });
   }
 
-  function putBack(card, column) {
-    column.insertBefore(card, column.querySelector(".column-empty"));
+  // A card sits in its column, or in an open month of it.
+  function putBack(card, home) {
+    home.insertBefore(card, home.querySelector(".column-empty"));
     refreshColumns();
   }
 
@@ -108,11 +115,11 @@
       return;
     }
     event.preventDefault();
-    var column = card.parentNode;
-    if (select.value === column.getAttribute("data-stage")) {
+    var column = card.closest(".lead-column");
+    if (!column || select.value === column.getAttribute("data-stage")) {
       return;
     }
-    send(card, column, select.value);
+    send(card, card.parentNode, select.value);
   });
 
   board.addEventListener("dragstart", function (event) {
@@ -158,7 +165,7 @@
       return;
     }
     event.preventDefault();
-    if (column === origin) {
+    if (column === origin.closest(".lead-column")) {
       return;
     }
     column.insertBefore(dragged, column.querySelector(".column-empty"));

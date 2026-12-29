@@ -2,8 +2,8 @@
 id: sec
 status: draft
 phase: all
-version: 1.9
-updated: 2026-12-28
+version: 1.10
+updated: 2026-12-29
 ---
 
 # Security, multi-tenancy and privacy (LGPD)
@@ -28,7 +28,7 @@ LGPD = Lei Geral de Proteção de Dados, Brazil's data protection law.
 - **SEC-014** Never collect or store social network passwords. *Changed 2026-12-15 by D-80: no password of a social network or of any other tool (ads, analytics, design, site or store tools) is asked for or stored anywhere, and there is no "Logins e Senhas" page. Client people use their own login.*
 - **SEC-015** Uploaded files are validated (type, size) and served from an isolated domain or with safe content headers. PROPOSAL.
 - **SEC-016** Audit events are append-only; no user, including the owner, can edit or delete them. PROPOSAL.
-- **SEC-017** The client wall: a person sees only the clients they have access to, on every screen, list, count, search, notification, export and link. Owners see all clients of their organization. Another client's data is answered as not found, never as forbidden, and every screen is covered by a test (decided 2026-11-16, "chinese wall"). *Exception (D-49, 2026-12-10): a platform administrator may open one company at a time and see all of it (AUTH-030). Every other person keeps the wall, and the opening is audited (SEC-010). Pending Beatriz's confirmation.* *Note 2026-12-15 (D-62, D-63): the wall also covers the chats (messages, counts and their notifications) and the approval links (the link panel, link history and access log list only clients the person can see; a link opens only its own client).*
+- **SEC-017** The client wall: a person sees only the clients they have access to, on every screen, list, count, search, notification, export and link. Owners see all clients of their organization. Another client's data is answered as not found, never as forbidden, and every screen is covered by a test (decided 2026-11-16, "chinese wall"). *Exception (D-49, 2026-12-10): a platform administrator may open one company at a time and see all of it (AUTH-030). Every other person keeps the wall, and the opening is audited (SEC-010). Pending Beatriz's confirmation.* *Note 2026-12-15 (D-62, D-63): the wall also covers the chats (messages, counts and their notifications) and the approval links (the link panel, link history and access log list only clients the person can see; a link opens only its own client).* *Note 2026-12-29: the focus client (NAV-026) and campaigns (CLI-025) follow the wall; a client chosen in focus mode is looked up again on every request.*
 
 ### Approval links without login (D-61, D-62)
 

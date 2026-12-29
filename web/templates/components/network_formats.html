@@ -1,0 +1,20 @@
+{% load i18n %}{% comment %}
+  The formats of each network, under the network's name (PRO-047, PRO-056, D-170).
+  With JavaScript only the chosen networks show; without it all of them do, and the server ignores the rest.
+  Usage: {% include "components/network_formats.html" with form=form %}
+{% endcomment %}
+<fieldset class="form-field form-chip-group network-formats" data-network-formats>
+  <legend>{{ form.formats.label }}</legend>
+  <span class="helptext">{{ form.formats.help_text }}</span>
+  <p class="helptext" data-formats-empty hidden>{% trans "Choose a network above to see its formats." %}</p>
+  {% for group in form.format_groups %}
+    <fieldset class="network-formats-group" data-network="{{ group.code }}">
+      <legend>{{ group.label }}</legend>
+      <div class="form-chip-list">
+        {% for item in group.formats %}<label class="form-chip"><input type="checkbox" name="formats" value="{{ item.value }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}
+      </div>
+      {% if group.formats|length > 1 %}<button type="button" class="link-button" data-select-formats hidden data-all="{% trans 'Select all' %}" data-none="{% trans 'Clear' %}" aria-label="{% blocktrans with network=group.label %}Select or clear all formats of {{ network }}{% endblocktrans %}">{% trans "Select all" %}</button>{% endif %}
+    </fieldset>
+  {% endfor %}
+  {{ form.formats.errors }}
+</fieldset>

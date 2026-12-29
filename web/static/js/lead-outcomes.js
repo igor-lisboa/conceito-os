@@ -1,5 +1,6 @@
 // CRM outcomes by month (Igor, 2026-12-28): a month's leads load the first time the month is opened.
-// Without this script the month still links to its own page, which lists the same leads.
+// The months sit inside the Contract signed and Declined columns (D-165). Without this script each month
+// links to its own page, which lists the same leads.
 (function () {
   "use strict";
   if (!window.fetch) {
@@ -15,7 +16,7 @@
       return;
     }
     list.setAttribute("data-loaded", "1");
-    list.textContent = "";
+    list.textContent = list.getAttribute("data-loading") || "";
     fetch(month.getAttribute("data-load-url"), {
       credentials: "same-origin",
       headers: { "X-Requested-With": "fetch" }

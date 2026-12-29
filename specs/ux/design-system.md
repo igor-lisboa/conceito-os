@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.12
-updated: 2026-12-28
+version: 1.13
+updated: 2026-12-29
 ---
 
 # Conceito OS visual identity and design system
@@ -41,6 +41,8 @@ Beatriz sent a second identity package with 10 images (logo system, palette, typ
 | `color.background` | `#FAF9F6` | Off-white | Page background |
 | Heading and UI font | Plus Jakarta Sans | Tipografia primária | Titles, highlights, brand communication |
 | Body font | Inter | Tipografia de apoio | Interface and long text |
+
+*Light theme changed 2026-12-29 (D-163, Igor: the light mode was too light to use): page background `#E8EFF0` (was `#FAF9F6`), panel fill `#D6E6E8`, accent fill `#C7DEE1`, borders `#AEC6CA`, input borders `#587479`, secondary text `#3F585D`, stronger shadows. Cards stay white. The dark theme did not change. PROPOSAL values, for the designer or Beatriz to confirm; every pair in `apps/core/tests/test_theme_contrast.py` passes. The ratios below that use the old background are history.*
 
 ### Candidate contrast (WCAG 2.x, computed 2026-12-01)
 

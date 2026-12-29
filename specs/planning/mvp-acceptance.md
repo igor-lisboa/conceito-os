@@ -2,8 +2,8 @@
 id: acc
 status: draft
 phase: MVP
-version: 1.14
-updated: 2026-12-28
+version: 1.15
+updated: 2026-12-29
 ---
 
 # MVP acceptance criteria
@@ -32,7 +32,7 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 | [x] A new organization's board has the 12 standard columns; the owner renames, reorders, adds and removes work columns and restores the standard; removed columns' cards show in Unset; Publicado is locked (D-54) | [PRO](../modules/production-approval.md), [DAT](../technical/data-model.md) |
 | [x] Every drag is logged (who, when, from, to, note); a manual move into Ajuste or Aprovado needs a reason; a creative's drop outside the work columns is refused by the server (D-55, G-04) | [PRO](../modules/production-approval.md), [PRM](../product/01-roles-permissions.md) |
 | [x] A failed publication shows in Ajuste with "Publishing failed" and its reason, keeps its approval, notifies, and never shows as published (D-85) | [PRO](../modules/production-approval.md), [states](../technical/states-events.md) |
-| [x] A post needs a date, at least one network, one format and at least one assignee, and is edited in the four-tab modal; the client never receives card text, art reference, internal notes, moves or assignees (D-56 to D-60) | [PRO](../modules/production-approval.md) |
+| [x] A post needs a date, at least one network, at least one format per network (D-170) and at least one assignee, and is edited in the four-tab modal; the client never receives card text, art reference, internal notes, moves or assignees (D-56 to D-60) | [PRO](../modules/production-approval.md) |
 | [x] Approval by login applies the client's rule and the card shows "X of N approved", who approved, who asked for changes and who saw it (D-55, D-61) | [PRO](../modules/production-approval.md), [POR](../modules/client-portal.md) |
 | [x] Approval by link (no login) approves with one decision and records typed name, time, IP, device, link and version; an expired or revoked link shows the "no longer valid" page; the link reaches one client only (D-61, D-62, G-08 to G-10) | [POR](../modules/client-portal.md), [SEC](../technical/security-privacy.md) |
 | [x] The post chat and the client's general chat are shared by the client and the team members who see that client; internal notes never reach the client; chats refresh every `REALTIME_POLL_SECONDS` (D-63, D-64) | [POR](../modules/client-portal.md), [ARC](../technical/architecture.md) |

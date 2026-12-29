@@ -7,6 +7,7 @@
     {% if can_edit %}<div class="page-actions"><a class="button button-primary" href="{% url 'client_create' %}">{% trans "New client" %}{% include 'components/icon.html' with name='arrow' %}</a></div>{% endif %}
   </div>
 
+  {% include "components/only_client.html" with client=only_client %}
   <ul class="client-counters" aria-label="{% trans 'Counters' %}">
     <li><strong>{{ counts.total }}</strong> {% trans "total" %}</li>
     <li><strong>{{ counts.active }}</strong> {% trans "active" %}</li>

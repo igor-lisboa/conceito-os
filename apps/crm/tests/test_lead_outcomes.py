@@ -1,6 +1,6 @@
 """Contract signed and declined leads, grouped by the month of their outcome (CRM outcomes; Igor, 2026-12-28).
 
-The board shows one row per month with the counts. A month's leads load only when the month is opened.
+The months sit inside the board's own columns (D-165). A month's leads load only when the month is opened.
 The outcome date is the lead's last move into its stage, or its creation date when it was made in that stage.
 """
 
@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.accounts.roles import Role
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.crm.models import Lead, LeadMove, LeadStage
-from apps.crm.outcomes import month_groups, parse_month
+from apps.crm.outcomes import outcome_months, parse_month
 
 
 def at(year, month, day=10):
@@ -37,48 +37,39 @@ class LeadOutcomeTestBase(TestCase):
         return lead
 
 
-class MonthGroupTests(LeadOutcomeTestBase):
-    def test_leads_are_grouped_by_the_month_of_their_last_move_into_the_stage(self):
+class OutcomeMonthsOfAStageTests(LeadOutcomeTestBase):
+    def months(self, stage):
+        return [(month.year, month.month) for month in outcome_months(self.agency, stage)]
+
+    def test_months_follow_the_last_move_into_the_stage_newest_first_and_per_stage(self):
         self.lead("Ana", LeadStage.CLOSED.value, moved_on=at(2026, 11))
-        self.lead("Bruno", LeadStage.DECLINED.value, moved_on=at(2026, 12))
+        self.lead("Bruno", LeadStage.DECLINED.value, moved_on=at(2026, 10))
         self.lead("Carla", LeadStage.CLOSED.value, moved_on=at(2026, 12, 20))
+        self.lead("Caio", LeadStage.CLOSED.value, moved_on=at(2026, 12, 2))
 
-        groups = month_groups(self.agency)
-
-        counts = {(g["month"].year, g["month"].month): (g["signed"], g["declined"]) for g in groups}
-        self.assertEqual(counts, {(2026, 11): (1, 0), (2026, 12): (1, 1)})
+        self.assertEqual(self.months(LeadStage.CLOSED.value), [(2026, 12), (2026, 11)])
+        self.assertEqual(self.months(LeadStage.DECLINED.value), [(2026, 10)])
 
     def test_a_lead_that_moved_out_and_back_uses_the_latest_move_into_the_stage(self):
         lead = self.lead("Ana", LeadStage.CLOSED.value, moved_on=at(2026, 10))
-        LeadMove.objects.create(
-            organization_id=self.agency.pk, lead=lead, from_stage=LeadStage.CLOSED.value,
-            to_stage=LeadStage.HOT.value, moved_by=self.owner.user,
-        )
         LeadMove.objects.create(
             organization_id=self.agency.pk, lead=lead, from_stage=LeadStage.HOT.value,
             to_stage=LeadStage.CLOSED.value, moved_by=self.owner.user,
         )
 
-        groups = month_groups(self.agency)
-
-        self.assertEqual(len(groups), 1)
-        self.assertEqual(groups[0]["signed"], 1)
+        today = timezone.localdate()
+        self.assertEqual(self.months(LeadStage.CLOSED.value), [(today.year, today.month)])
 
     def test_a_lead_created_in_the_stage_uses_its_creation_date(self):
         self.lead("Dani", LeadStage.DECLINED.value)
 
-        groups = month_groups(self.agency)
+        today = timezone.localdate()
+        self.assertEqual(self.months(LeadStage.DECLINED.value), [(today.year, today.month)])
 
-        self.assertEqual(len(groups), 1)
-        self.assertEqual(groups[0]["declined"], 1)
-        self.assertEqual(groups[0]["month"].date(), timezone.localdate().replace(day=1))
+    def test_other_organizations_are_not_listed(self):
+        Lead.objects.create(organization=make_organization("Outra"), name="Estranha", stage=LeadStage.CLOSED.value)
 
-    def test_other_columns_and_other_organizations_are_not_counted(self):
-        self.lead("Ana", LeadStage.HOT.value, moved_on=at(2026, 12))
-        other = make_organization("Outra")
-        Lead.objects.create(organization=other, name="Estranha", stage=LeadStage.CLOSED.value)
-
-        self.assertEqual(month_groups(self.agency), [])
+        self.assertEqual(self.months(LeadStage.CLOSED.value), [])
 
     def test_parse_month_accepts_only_year_and_month(self):
         self.assertEqual(parse_month("2026-12"), (2026, 12))
@@ -87,57 +78,74 @@ class MonthGroupTests(LeadOutcomeTestBase):
 
 
 class OutcomeBoardTests(LeadOutcomeTestBase):
-    def test_the_board_lists_months_with_counts_and_no_lead_rows(self):
+    """D-165: the months live inside the Contract signed and Declined columns, with no counter and no lead loaded."""
+
+    def column(self, html, stage):
+        start = html.index(f'data-stage="{stage}"')
+        return html[start:html.index("</section>", start)]
+
+    def test_the_month_is_inside_its_own_column_with_no_count_and_no_lead(self):
         self.lead("Ana Silva", LeadStage.CLOSED.value, moved_on=at(2026, 12))
 
-        response = self.client.get(reverse("lead_board"))
+        html = self.client.get(reverse("lead_board")).content.decode()
 
-        self.assertContains(response, 'class="outcome-month"')
-        self.assertContains(response, "1 signed")
-        self.assertContains(response, reverse("lead_outcome_month", args=["2026-12"]))
-        # The lead appears in the board's own column, but the outcome section has no list of its own yet.
-        self.assertContains(response, 'class="outcome-list" data-error=')
-        self.assertIn('<div class="outcome-list" data-error=', response.content.decode())
+        closed = self.column(html, "closed")
+        self.assertIn("December 2026", closed)
+        self.assertIn(reverse("lead_outcome_month", args=["closed", "2026-12"]), closed)
+        self.assertNotIn("column-count", closed)
+        self.assertNotIn("Ana Silva", html)
+        self.assertNotIn("December 2026", self.column(html, "declined"))
 
-    def test_an_empty_board_says_no_outcome_yet(self):
-        response = self.client.get(reverse("lead_board"))
+    def test_the_other_columns_keep_their_cards_and_counter(self):
+        self.lead("Hugo", LeadStage.HOT.value)
 
-        self.assertContains(response, "No lead has signed a contract or declined yet.")
+        hot = self.column(self.client.get(reverse("lead_board")).content.decode(), "hot")
+
+        self.assertIn("Hugo", hot)
+        self.assertIn('<small class="column-count">1</small>', hot)
 
 
 class OutcomeMonthTests(LeadOutcomeTestBase):
-    def test_a_fetch_gets_only_the_leads_of_that_month(self):
-        self.lead("Ana Silva", LeadStage.CLOSED.value, moved_on=at(2026, 12))
-        self.lead("Bruno Lima", LeadStage.DECLINED.value, moved_on=at(2026, 11))
+    def get(self, stage, month, **extra):
+        return self.client.get(reverse("lead_outcome_month", args=[stage, month]), **extra)
 
-        response = self.client.get(
-            reverse("lead_outcome_month", args=["2026-12"]), HTTP_X_REQUESTED_WITH="fetch"
-        )
+    def test_a_fetch_gets_only_the_cards_of_that_stage_and_month(self):
+        self.lead("Ana Silva", LeadStage.CLOSED.value, moved_on=at(2026, 12))
+        self.lead("Bruno Lima", LeadStage.CLOSED.value, moved_on=at(2026, 11))
+        self.lead("Caio Reis", LeadStage.DECLINED.value, moved_on=at(2026, 12))
+
+        response = self.get("closed", "2026-12", HTTP_X_REQUESTED_WITH="fetch")
 
         self.assertContains(response, "Ana Silva")
         self.assertNotContains(response, "<html")
         self.assertNotContains(response, "Bruno Lima")
+        self.assertNotContains(response, "Caio Reis")
+
+    def test_a_signed_lead_can_still_become_a_client_and_move_from_its_month(self):
+        lead = self.lead("Ana Silva", LeadStage.CLOSED.value, moved_on=at(2026, 12))
+
+        response = self.get("closed", "2026-12", HTTP_X_REQUESTED_WITH="fetch")
+
+        self.assertContains(response, reverse("lead_convert", args=[lead.pk]))
+        self.assertContains(response, reverse("lead_stage", args=[lead.pk]))
 
     def test_a_page_request_gets_the_full_page(self):
         self.lead("Ana Silva", LeadStage.CLOSED.value, moved_on=at(2026, 12))
 
-        response = self.client.get(reverse("lead_outcome_month", args=["2026-12"]))
+        response = self.get("closed", "2026-12")
 
         self.assertContains(response, "Ana Silva")
         self.assertContains(response, "<html")
 
     def test_a_month_with_no_leads_says_so(self):
-        response = self.client.get(
-            reverse("lead_outcome_month", args=["2020-01"]), HTTP_X_REQUESTED_WITH="fetch"
-        )
+        self.assertContains(self.get("declined", "2020-01", HTTP_X_REQUESTED_WITH="fetch"), "No leads in this month.")
 
-        self.assertContains(response, "No leads in this month.")
-
-    def test_a_bad_month_is_not_found(self):
-        self.assertEqual(self.client.get(reverse("lead_outcome_month", args=["2026-13"])).status_code, 404)
+    def test_a_bad_month_or_a_stage_that_is_not_an_outcome_is_not_found(self):
+        self.assertEqual(self.get("closed", "2026-13").status_code, 404)
+        self.assertEqual(self.get("hot", "2026-12").status_code, 404)
 
     def test_a_person_without_crm_access_is_forbidden(self):
         creative = make_membership(self.agency, Role.CREATIVE)
         self.client.force_login(creative.user)
 
-        self.assertEqual(self.client.get(reverse("lead_outcome_month", args=["2026-12"])).status_code, 403)
+        self.assertEqual(self.get("closed", "2026-12").status_code, 403)

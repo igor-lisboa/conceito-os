@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Edit campaign" %} · {{ campaign.name }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% trans "Edit campaign" %}</h1><p>{{ client.name }}</p></div></div>
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    {% include "clients/_campaign_fields.html" %}
+    <div class="form-actions"><a class="button button-secondary" href="{{ detail_url }}">{% trans "Cancel" %}</a><button class="button-primary">{% trans "Save campaign" %}</button></div>
+  </form>
+{% endblock %}

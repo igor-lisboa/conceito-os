@@ -7,6 +7,8 @@ This is a weaker proof of authorship than an account, and the decision accepts t
 
 from django.urls import reverse
 
+from apps.core.chat import set_controls
+
 SESSION_KEY = "link_chat_messages"
 LIMIT = 200  # the most recent messages a session remembers
 
@@ -30,10 +32,10 @@ def mark(request, messages, kind, token, edit_name, delete_name):
     """Give each link message its own edit and delete controls, only for the browser that wrote it."""
     marked = list(messages)
     for message in marked:
-        message.can_manage = bool(
-            message.author_id is None and message.approval_link_id and owns(request, kind, message.pk)
+        set_controls(
+            message,
+            mine=bool(message.author_id is None and message.approval_link_id and owns(request, kind, message.pk)),
+            edit_url=reverse(edit_name, args=[token, message.pk]),
+            delete_url=reverse(delete_name, args=[token, message.pk]),
         )
-        if message.can_manage:
-            message.edit_url = reverse(edit_name, args=[token, message.pk])
-            message.delete_url = reverse(delete_name, args=[token, message.pk])
     return marked

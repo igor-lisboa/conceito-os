@@ -12,12 +12,12 @@
   </div>
 
   {# What each field needs and how the piece changes afterwards (PRO-023). Text only: no rule is set here. #}
-  <section class="content-guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">{% trans "How content works" %}</h2>
+  <details class="content-guide">
+    <summary>{% trans "How content works" %}</summary>
     <div class="content-guide-grid">
       <div class="content-guide-item">
         <h3>{% trans "Required to save" %}</h3>
-        <p>{% trans "Client, title, planned date, at least one network, one format and at least one person responsible. The client list only shows the clients you can see." %}</p>
+        <p>{% trans "Client, title, planned date, at least one network, at least one format for each network and at least one person responsible. The client list only shows the clients you can see." %}</p>
       </div>
       <div class="content-guide-item">
         <h3>{% trans "Optional, now or later" %}</h3>
@@ -36,7 +36,7 @@
         <p>{% trans "Set on the piece page after the piece is approved. It must be a future date. Nothing is published without the approval recorded." %}</p>
       </div>
     </div>
-  </section>
+  </details>
 
   <form method="post" class="card crud-form content-form">
     {% csrf_token %}
@@ -49,7 +49,7 @@
         {% include "components/field.html" with field=form.title %}
         {% include "components/field.html" with field=form.planned_for %}
         {% include "components/chips.html" with field=form.networks %}
-        {% include "components/chips.html" with field=form.content_format %}
+        {% include "components/network_formats.html" with form=form %}
         {% include "components/people_picker.html" with field=form.assignees %}
       </div>
     </section>

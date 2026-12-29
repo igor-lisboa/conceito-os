@@ -10,7 +10,6 @@ from django.urls import reverse
 
 from apps.clients.models import Client
 from apps.core.testing import make_organization, make_owner
-from apps.production.domain.content import ContentFormat
 from apps.production.models import ContentItem, ContentVersion
 from apps.production.tests.post_data import PLANNED_FOR
 
@@ -28,7 +27,7 @@ class PostFormRequirementTests(TestCase):
             "title": "Carrossel",
             "planned_for": PLANNED_FOR.strftime("%Y-%m-%dT%H:%M"),
             "networks": ["instagram"],
-            "content_format": ContentFormat.CAROUSEL.value,
+            "formats": ["instagram:carousel"],
             "assignees": [self.owner.user_id],
             "caption": "Legenda",
         }
@@ -36,10 +35,10 @@ class PostFormRequirementTests(TestCase):
         return {key: value for key, value in data.items() if value is not None}
 
     def test_a_post_without_a_format_is_not_saved(self):
-        response = self.client.post(reverse("content_create"), self.payload(content_format=None))
+        response = self.client.post(reverse("content_create"), self.payload(formats=None))
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("content_format", response.context["form"].errors)
+        self.assertIn("formats", response.context["form"].errors)
         self.assertFalse(ContentItem.objects.filter(title="Carrossel").exists())
 
     def test_the_media_link_is_optional(self):

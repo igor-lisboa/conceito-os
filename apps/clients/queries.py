@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+
 from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
@@ -34,3 +36,18 @@ def visible_clients(membership, *, include_archived=False):
         return queryset
     # Revoked access is soft-deleted: it must not count (AUTH-012 / team removal).
     return queryset.filter(accesses__membership=membership, accesses__deleted_at__isnull=True)
+
+
+def pick(queryset, pk):
+    """The row of the queryset with this id, or None: no id, a malformed id, or a row outside the queryset."""
+    if not pk:
+        return None
+    try:
+        return queryset.filter(pk=pk).first()
+    except (ValueError, ValidationError):
+        return None
+
+
+def client_from_query(request, name="client"):
+    """The client named in the address, only when this person may see it (SEC-017)."""
+    return pick(visible_clients(request.membership), request.GET.get(name))

@@ -54,7 +54,7 @@ class ClientWallTests(TestCase):
                 "client": client_record.pk,
                 "title": title,
                 "networks": ["instagram"], "assignees": [self.owner.user.pk], "planned_for": "2026-12-20T12:00",
-                "content_format": "static",
+                "formats": ["instagram:static"],
                 "caption": "Legenda",
             },
         )

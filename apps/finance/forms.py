@@ -44,7 +44,7 @@ class EntryForm(forms.Form):
         label=_("Frequency"), required=False, choices=translated_choices(RecurringFrequency),
     )
     repeat_on = forms.ChoiceField(
-        label=_("Monthly on"), required=False, initial="day_of_month",
+        label=_("Monthly on"), required=False, initial="day_of_month", widget=forms.RadioSelect,
         choices=[("day_of_month", _("A day of the month")), ("business_day", _("A business day of the month"))],
     )
     repeat_business_day = forms.IntegerField(
@@ -90,6 +90,15 @@ class EntryForm(forms.Form):
                 self.add_error("repeat_business_day", gettext("Enter the business day of the month."))
             if cleaned.get("status") == EntryStatus.PAID.value:
                 self.add_error("status", gettext("A repeating entry starts pending."))
+            # D-166: only the day field of the chosen rule counts; anything typed in another one is dropped.
+            used = "repeat_day"
+            if frequency == RecurringFrequency.WEEKLY.value:
+                used = "repeat_weekday"
+            elif frequency == RecurringFrequency.MONTHLY.value and cleaned.get("repeat_on") == "business_day":
+                used = "repeat_business_day"
+            for name in ("repeat_day", "repeat_business_day", "repeat_weekday"):
+                if name != used:
+                    cleaned[name] = None
         return cleaned
 
     def clean_amount(self):

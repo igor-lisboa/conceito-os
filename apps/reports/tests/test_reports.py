@@ -100,7 +100,12 @@ class ReportFilterFirstTests(TestCase):
         self.bakery = Client.objects.create(organization=self.agency, name="Padaria")
         self.client.force_login(self.owner.user)
 
+    def test_a_person_with_one_client_opens_the_report_on_it(self):
+        # D-173: with only one client there is nothing to choose.
+        self.assertEqual(self.client.get(reverse("report")).context["client"], self.bakery)
+
     def test_the_report_opens_empty_until_the_person_presses_show(self):
+        Client.objects.create(organization=self.agency, name="Loja")
         response = self.client.get(reverse("report"))
         self.assertContains(response, "Choose a client and a month, then press Show")
         self.assertFalse(response.context["submitted"])

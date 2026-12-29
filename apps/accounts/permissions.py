@@ -36,6 +36,7 @@ class Capability:
     EDIT_BOARD_COLUMNS = "edit_board_columns"  # column settings of the board: owner only (PRO-028)
     MANAGE_FINANCE = "manage_finance"  # agency finance: owner only (FIN-007, PRM-015)
     MANAGE_APPROVAL_LINKS = "manage_approval_links"  # copy, revoke, regenerate a client's link (POR-019, G-09)
+    SEE_DELETED_MESSAGES = "see_deleted_messages"  # deleted chat messages, on team pages: owner only (D-168)
     MANAGE_BOOSTS = "manage_boosts"  # paid boosts ledger, for the clients the person can see (BST-009, G-25)
 
 
@@ -58,6 +59,7 @@ ROLE_CAPABILITIES = {
         Capability.EDIT_BOARD_COLUMNS,
         Capability.MANAGE_APPROVAL_LINKS,
         Capability.MANAGE_FINANCE,
+        Capability.SEE_DELETED_MESSAGES,
         Capability.MANAGE_BOOSTS,
     },
     Role.ACCOUNT_MANAGER: {

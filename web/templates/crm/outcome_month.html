@@ -4,9 +4,9 @@
 {% block title %}{{ label }} · {% trans "Leads" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Contract signed and declined" %}</h1><p>{{ label }}</p></div>
+  <div class="page-header"><div><h1>{{ stage_title }}</h1><p>{{ label }}</p></div>
     <div class="page-actions"><a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Back to leads" %}</a></div></div>
-  <section class="card" aria-label="{{ label }}">
+  <section class="outcome-page" aria-label="{{ label }}">
     {% include "crm/_outcome_list.html" %}
   </section>
 {% endblock %}

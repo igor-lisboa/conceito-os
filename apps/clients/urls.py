@@ -1,8 +1,10 @@
 from django.urls import path
 
-from . import approval_link_views, campaign_views, chat_views, views
+from . import approval_link_views, campaign_views, chat_views, focus, views
 
 urlpatterns = [
+    path("focus/", focus.FocusStartView.as_view(), name="focus_start"),
+    path("focus/leave/", focus.FocusLeaveView.as_view(), name="focus_leave"),
     path("", views.ClientListView.as_view(), name="client_list"),
     path("new/", views.ClientCreateView.as_view(), name="client_create"),
     path("<uuid:pk>/", views.ClientDetailView.as_view(), name="client_detail"),
@@ -16,6 +18,22 @@ urlpatterns = [
     path("xray/items/<uuid:pk>/delete/", views.XrayItemDeleteView.as_view(), name="xray_item_delete"),
     path("<uuid:pk>/library/new/", views.AssetCreateView.as_view(), name="client_asset_create"),
     path("<uuid:pk>/campaigns/", campaign_views.ClientCampaignsView.as_view(), name="client_campaigns"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/", campaign_views.CampaignDetailView.as_view(),
+         name="campaign_detail"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/edit/", campaign_views.CampaignEditView.as_view(),
+         name="campaign_edit"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/delete/", campaign_views.CampaignDeleteView.as_view(),
+         name="campaign_delete"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/restore/", campaign_views.CampaignRestoreView.as_view(),
+         name="campaign_restore"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/chat/", campaign_views.CampaignChatView.as_view(),
+         name="campaign_chat"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/chat/thread/", campaign_views.CampaignChatThreadView.as_view(),
+         name="campaign_chat_thread"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/chat/<uuid:message_pk>/edit/",
+         campaign_views.CampaignChatEditView.as_view(), name="campaign_chat_edit"),
+    path("<uuid:pk>/campaigns/<uuid:campaign_pk>/chat/<uuid:message_pk>/delete/",
+         campaign_views.CampaignChatDeleteView.as_view(), name="campaign_chat_delete"),
     path("<uuid:pk>/chat/", chat_views.ClientChatView.as_view(), name="client_chat"),
     path("<uuid:pk>/chat/thread/", chat_views.ClientChatThreadView.as_view(), name="client_chat_thread"),
     path("<uuid:pk>/chat/<uuid:message_pk>/edit/", chat_views.ClientChatEditView.as_view(), name="client_chat_edit"),

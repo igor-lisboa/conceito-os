@@ -64,14 +64,23 @@ class LinksPanelTests(TestCase):
         Client.objects.create(organization=self.agency, name="Padaria")
         self.client.force_login(self.owner.user)
 
-    def test_each_client_row_shows_its_status_as_a_badge_and_a_manage_button(self):
-        # UXC-53: the link status is a badge, Copy link is the action, Manage is a button.
-        response = self.client.get(reverse("team_approvals"))
+    def test_each_client_row_has_one_action_and_opens_the_client(self):
+        # D-171 (was UXC-53): the client, the status in words and one button, "Create link" or "Copy link".
+        client = Client.objects.get()
+        url = reverse("team_approvals")
+        response = self.client.get(url)
 
-        self.assertContains(response, 'class="links-row"')
-        self.assertContains(response, 'class="state-badge"')
-        self.assertContains(response, 'class="button button-secondary"')
-        self.assertContains(response, "Manage</a>")
+        self.assertContains(response, reverse("client_detail", args=[client.pk]))
+        self.assertContains(response, "No link")
+        self.assertContains(response, "Create link")
+
+        created = self.client.post(
+            reverse("client_approval_link", args=[client.pk]), {"action": "create", "next": url}, follow=True
+        )
+
+        self.assertEqual(created.request["PATH_INFO"], url)
+        self.assertContains(created, "Link active")
+        self.assertContains(created, "data-copy-value=")
 
 
 class NavigationItemTests(TestCase):
@@ -112,7 +121,7 @@ class PhoneTouchTargetTests(SimpleTestCase):
 
     def test_the_view_tabs_and_filter_buttons_are_44_px_tall_on_phones(self):
         block = self.phone_block()
-        self.assertIn(".view-switcher .button", block)
+        self.assertIn(".view-switcher a", block)
         self.assertIn(".filters .button, .filters button { min-height: 44px; height: 44px; }", block)
 
     def test_the_phone_block_sits_inside_a_phone_breakpoint(self):

@@ -1,0 +1,10 @@
+{{ form.non_field_errors }}
+{% include "components/field.html" with field=form.name %}
+<div class="task-dates">
+  {% include "components/field.html" with field=form.starts_on %}
+  {% include "components/field.html" with field=form.ends_on %}
+</div>
+{% include "components/field.html" with field=form.objective %}
+{% include "components/field.html" with field=form.brief %}
+{% include "components/field.html" with field=form.audience %}
+{% include "components/field.html" with field=form.reference_url %}

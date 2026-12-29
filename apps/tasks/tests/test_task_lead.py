@@ -46,10 +46,12 @@ class TaskLeadTests(TestCase):
         self.assertIn("lead", TaskForm(membership=self.owner).fields)
         self.assertNotIn("lead", TaskForm(membership=self.creative).fields)
 
-    def test_the_task_page_shows_the_lead_field_to_crm_people_only(self):
-        # The field is set up in the form class; the page must also render it (checked by screenshot 2026-12-28).
-        response = self.client.get(reverse("task_create"))
-        self.assertContains(response, 'name="lead"')
+    def test_the_task_page_carries_the_lead_for_crm_people_only_and_never_as_a_choice(self):
+        # D-167: the lead comes from the lead page as a hidden value; it is not a list to choose from.
+        response = self.client.get(reverse("task_create"), {"lead": str(self.lead.pk)})
+        self.assertContains(response, f'<input type="hidden" name="lead" value="{self.lead.pk}"')
+        self.assertNotContains(response, '<select name="lead"')
+        self.assertContains(response, "Clínica Sol")
 
         self.client.force_login(self.creative.user)
         response = self.client.get(reverse("task_create"))

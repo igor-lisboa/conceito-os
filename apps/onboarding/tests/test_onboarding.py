@@ -247,6 +247,7 @@ class PermissionTests(OnboardingBase):
 
 class PageTests(OnboardingBase):
     def test_the_page_without_a_client_shows_the_empty_state(self):
+        create_client(self.owner, name="Outra marca")  # with only one client, that client opens (D-173)
         self.client.force_login(self.owner.user)
 
         response = self.client.get(reverse("onboarding"))

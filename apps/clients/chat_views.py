@@ -11,6 +11,8 @@ from django.views import View
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability
 from apps.core.breadcrumbs import crumbs
+from apps.core.chat import deleted_view
+from apps.core.http import run_action
 from apps.portal.general_chat import (
     add_general_message,
     delete_general_message,
@@ -34,7 +36,10 @@ class ClientChatView(CapabilityRequiredMixin, View):
 
     def get(self, request, pk):
         client = _client(request, pk)
-        thread = mark_general_messages(general_messages(client), request.user, "team")
+        deleted = deleted_view(request, ClientChatMessage.all_objects.filter(client=client))
+        thread = mark_general_messages(
+            general_messages(client, with_deleted=deleted["showing_deleted"]), request.user, "team"
+        )
         breadcrumbs = crumbs(
             (_("Clients"), reverse("client_list")),
             (client.name, reverse("client_detail", args=[client.pk])),
@@ -43,7 +48,7 @@ class ClientChatView(CapabilityRequiredMixin, View):
         return render(
             request,
             "clients/client_chat.html",
-            {"client": client, "thread_messages": thread, "breadcrumbs": breadcrumbs},
+            {"client": client, "thread_messages": thread, "breadcrumbs": breadcrumbs, **deleted},
         )
 
     def post(self, request, pk):
@@ -64,7 +69,9 @@ class ClientChatThreadView(CapabilityRequiredMixin, View):
     http_method_names = ["get"]
 
     def get(self, request, pk):
-        thread = mark_general_messages(general_messages(_client(request, pk)), request.user, "team")
+        client = _client(request, pk)
+        showing = deleted_view(request, ClientChatMessage.all_objects.filter(client=client))["showing_deleted"]
+        thread = mark_general_messages(general_messages(client, with_deleted=showing), request.user, "team")
         return render(request, "components/chat_thread.html", {"thread_messages": thread})
 
 
@@ -88,8 +95,7 @@ class ClientChatEditView(CapabilityRequiredMixin, View):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            update_general_message(message, body)
-            messages.success(request, gettext("Comment updated."))
+            run_action(request, lambda: update_general_message(message, body), "Message updated.")
         return redirect(reverse("client_chat", args=[client.pk]))
 
 

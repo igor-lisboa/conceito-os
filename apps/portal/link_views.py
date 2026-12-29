@@ -17,7 +17,7 @@ from django.views import View
 
 from apps.accounts import throttle
 from apps.core.exceptions import DomainError, NotFound
-from apps.core.http import client_address, translated_message
+from apps.core.http import client_address, run_action, translated_message
 from apps.production.comments import add_chat_message, chat_messages, delete_comment, update_comment
 from apps.production.models import Comment, CommentKind
 from apps.production.queries import visible_content
@@ -312,8 +312,7 @@ class LinkCommentEditView(_OwnLinkMessageView):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            update_comment(comment, body)
-            messages.success(request, gettext("Comment updated."))
+            run_action(request, lambda: update_comment(comment, body), "Message updated.")
         return _secured(redirect(reverse("approval_link_page", args=[token])))
 
 
@@ -343,8 +342,7 @@ class LinkGeneralEditView(_OwnLinkMessageView):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            update_general_message(message, body)
-            messages.success(request, gettext("Comment updated."))
+            run_action(request, lambda: update_general_message(message, body), "Message updated.")
         return _secured(redirect(reverse("approval_link_page", args=[token])))
 
 

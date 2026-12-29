@@ -25,7 +25,7 @@
         </div>
         <div>
           <dt>{% trans "Format" %}</dt>
-          <dd>{{ object.get_content_format_display|default:"N/D" }}</dd>
+          <dd>{{ object.formats_display|default:"N/D" }}</dd>
         </div>
         <div>
           <dt>{% trans "Assignees" %}</dt>
@@ -174,7 +174,7 @@
           <p>{{ comment.body|linebreaksbr }}</p>
           {% if comment.mine %}
             <p class="comment-actions">
-              <a href="{% url 'content_comment_edit' object.pk comment.pk %}">{% trans "Edit comment" %}</a>
+              {% if comment.can_edit %}<a href="{% url 'content_comment_edit' object.pk comment.pk %}">{% trans "Edit comment" %}</a>{% endif %}
               <form method="post" action="{% url 'content_comment_delete' object.pk comment.pk %}" class="inline-form">
                 {% csrf_token %}
                 <button class="link-button">{% trans "Delete comment" %}</button>

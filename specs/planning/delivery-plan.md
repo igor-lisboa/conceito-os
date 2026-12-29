@@ -2,8 +2,8 @@
 id: dlv
 status: draft
 phase: all
-version: 1.83
-updated: 2026-12-28
+version: 1.84
+updated: 2026-12-29
 ---
 
 # Delivery plan: every item, in order
@@ -163,6 +163,7 @@ Planned from the decisions D-124 to D-135 and the owner's concern lists in the U
 | [x] | DLV-227 | Client undoes her own approval within 2 minutes; a request for changes cannot be undone | D-126 (Igor's answers to questions 7 and 8); POR-013 | Built 2026-12-23 (auto mode): domain rule, the APPROVED to CLIENT_REVIEW edge, portal undo (signed-in clients only, D-142 11B; link visitors cannot undo). Tests: `apps/portal/tests/test_undo_approval.py` (4). Claude's call: the window applies to link visitors too. Browser not tried yet |
 | [x] | DLV-228 | Phone country picker with all countries, flags and typing to search | UXC-02; answer 4B to the questions | Built 2026-12-23: `apps/core/countries.py` (205 entries), `web/static/js/app.js` combobox. Flags are emoji: on Windows they can show as letters. Not tried in a browser yet |
 | [x] | DLV-229 | Client CEP becomes a generic postal code (migration `clients.0010`); back link on pages with a breadcrumb trail | answers 9 and 12A to the questions; CLI-015 | Built 2026-12-23. Claude's calls: the postal code is free text, max 20 characters, no Brazil mask. The back link covers only pages that already have breadcrumbs (client, post, boost, task, team); other deep pages still need one (DLV-225) |
+| [x] | DLV-230 | Phone rework, campaigns inside the client, chat rules, formats per network, calendar client first, focus mode, light theme | Igor's feedback of 2026-12-29; D-163 to D-173 | Built 2026-12-29 (auto mode). Evidence in the module specs. Open: PostgreSQL run, a real iPhone, Beatriz's confirmation |
 
 ## Phase 2: operations and intelligent strategy
 

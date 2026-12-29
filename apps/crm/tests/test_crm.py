@@ -34,7 +34,7 @@ class LeadTests(TestCase):
         response = self.client.get(reverse("lead_board"))
         self.assertEqual(len(response.context["columns"]), len(LeadStage))
         new_column = next(
-            leads for stage, leads, _title, _total in response.context["columns"] if stage == LeadStage.TO_CONTACT
+            column["leads"] for column in response.context["columns"] if column["stage"] == LeadStage.TO_CONTACT
         )
         self.assertEqual(list(new_column), [self.lead])
 

@@ -171,6 +171,9 @@ class _BoostFormView(_BoostMixin, FormView):
 class BoostCreateView(_BoostFormView):
     success_message = _("Boost saved.")
 
+    def get_initial(self):
+        return {**super().get_initial(), "client_pk": self.request.GET.get("client", "")}
+
     def _save(self, values):
         return services.create_boost(self.request.membership, **values)
 

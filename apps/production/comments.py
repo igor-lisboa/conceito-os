@@ -15,6 +15,7 @@ from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
 from apps.core.actors import actor_for
+from apps.core.chat import require_editable, set_controls
 from apps.notifications.adapters import DjangoNotifier
 
 from .models import Comment, CommentKind
@@ -172,25 +173,26 @@ def mark_post_messages(messages, user, content, side="portal"):
 
     The portal and the team's Feedbacks tab each have their own routes; both allow only the author.
     """
-    from django.urls import reverse
-
     edit_name, delete_name = (
         ("content_comment_edit", "content_comment_delete") if side == "team"
         else ("portal_chat_edit", "portal_chat_delete")
     )
     marked = list(messages)
     for message in marked:
-        message.can_manage = bool(user.is_authenticated and message.author_id and message.author_id == user.pk)
-        if message.can_manage:
-            message.edit_url = reverse(edit_name, args=[content.pk, message.pk])
-            message.delete_url = reverse(delete_name, args=[content.pk, message.pk])
+        set_controls(
+            message,
+            mine=bool(user.is_authenticated and message.author_id and message.author_id == user.pk),
+            edit_url=reverse(edit_name, args=[content.pk, message.pk]),
+            delete_url=reverse(delete_name, args=[content.pk, message.pk]),
+        )
     return marked
 
 
-def chat_messages(content):
+def chat_messages(content, *, with_deleted=False):
     """The post chat in the order it was written. Internal notes are never in it (D-63)."""
+    rows = Comment.all_objects if with_deleted else Comment.objects
     return (
-        Comment.objects.filter(content=content, kind=CommentKind.CHAT)
+        rows.filter(content=content, kind=CommentKind.CHAT)
         .select_related("author")
         .order_by("created_at", "id")
     )
@@ -206,7 +208,10 @@ def update_comment(comment, body):
 
     Decided 2026-11-16 (question 3, option B): a person who is mentioned for the first time
     by an edit is notified. People already mentioned before the edit are not notified again.
+    A chat message can change only in its first minute (D-168); an internal note has no limit.
     """
+    if comment.kind == CommentKind.CHAT:
+        require_editable(comment)
     previous = mentioned_emails(comment.body)
     comment.body = body.strip()
     comment.edited_at = timezone.now()

@@ -106,6 +106,7 @@ MIDDLEWARE = [
     "apps.accounts.middleware.OrganizationTimezoneMiddleware",
     "apps.accounts.middleware.MFAEnforcementMiddleware",
     "apps.accounts.middleware.IdleTimeoutMiddleware",
+    "apps.clients.focus.FocusMiddleware",  # focus mode: the whole platform on one client (NAV-026)
     "apps.core.middleware.DailyJobsMiddleware",
     "apps.core.db_routing.PrimaryAfterWriteMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

@@ -40,7 +40,7 @@ class Network(LabeledEnum):
 
 
 class ContentFormat(LabeledEnum):
-    """The one format of a post (PRO-047, G-06). Codes as in the data model spec (DAT, G-06)."""
+    """The formats a post can take on a network (PRO-047, D-170). Codes as in the data model spec (DAT, G-06)."""
 
     FEED = ("static", "Static")
     CAROUSEL = ("carousel", "Carousel")
@@ -98,6 +98,36 @@ def check_network_formats(networks, content_format):
         )
 
 
+def network_formats_in_order(networks, network_formats, content_format=""):
+    """The formats of each network as {network code: [format codes]}, in the order of the enums (PRO-047, D-170).
+
+    A post from before D-170 has only one format: then every network has that one.
+    """
+    result = {}
+    for network in Network:
+        if network not in networks:
+            continue
+        chosen = network_formats.get(network.value) if network_formats else [content_format]
+        result[network.value] = [item.value for item in ContentFormat if item.value in (chosen or [])]
+    return result
+
+
+def check_formats_by_network(formats_by_network):
+    """Each network needs one format or more, and each format must be allowed on that network (PRO-047, PRO-056)."""
+    empty = [Network(code).label for code, formats in formats_by_network.items() if not formats]
+    if empty:
+        raise DomainError("Choose at least one format for: {networks}.", networks=", ".join(empty))
+    for item in ContentFormat:
+        check_network_formats(
+            [Network(code) for code, formats in formats_by_network.items() if item.value in formats], item
+        )
+
+
+def main_format(formats_by_network):
+    """The first format of the first network. Kept in `content_format` for old records and simple readers."""
+    return ContentFormat(next(iter(formats_by_network.values()))[0])
+
+
 class ApprovalStage(LabeledEnum):
     """Which approval stage a piece is in: the team's internal review, or the client's."""
     INTERNAL = ("internal", "Internal review")
@@ -133,6 +163,8 @@ class VersionData:
     title: str = ""
     content_format: str = ""
     networks: tuple = ()
+    # {network code: [format codes]} (PRO-047, D-170).
+    network_formats: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -243,11 +275,19 @@ def _normalized_networks(networks):
 
 def _with_what_the_client_sees(data, content):
     """Fill the blanks of a version with the piece's current title, format and networks."""
+    networks = tuple(data.networks) or tuple(network.value for network in content.networks)
+    chosen = data.network_formats
+    if not chosen and not data.content_format:
+        # Nothing said about formats: each network keeps its own, and a new network starts with the main one.
+        chosen = {code: content.network_formats.get(code) or [content.content_format.value] for code in networks}
+    formats = network_formats_in_order([Network(code) for code in networks], chosen, data.content_format)
+    check_formats_by_network(formats)
     return replace(
         data,
         title=data.title or content.title,
-        content_format=data.content_format or content.content_format.value,
-        networks=tuple(data.networks) or tuple(network.value for network in content.networks),
+        networks=networks,
+        network_formats=formats,
+        content_format=main_format(formats).value,
     )
 
 
@@ -266,8 +306,9 @@ class Content:
     client_id: int
     title: str
     networks: list
-    content_format: ContentFormat
     client_approval_required: bool
+    content_format: ContentFormat | None = None  # the main format, set from network_formats (D-170)
+    network_formats: dict = field(default_factory=dict)
     assignee_ids: list = field(default_factory=list)
     campaign_id: int | None = None
     # Internal fields (PRO-048): changing them never makes a version (PRO-051).
@@ -301,7 +342,10 @@ class Content:
         fields["networks"] = _normalized_networks(fields["networks"])
         fields["assignee_ids"] = _unique_ids(fields["assignee_ids"])
         content = cls(**fields)
-        check_network_formats(content.networks, ContentFormat(content.content_format))
+        only_format = ContentFormat(content.content_format).value if content.content_format else ""
+        content.network_formats = network_formats_in_order(content.networks, content.network_formats, only_format)
+        check_formats_by_network(content.network_formats)
+        content.content_format = main_format(content.network_formats)
         first_version = _with_what_the_client_sees(first_version, content)
         content.versions.append(Version(number=1, data=first_version, created_by_user_id=created_by_user_id))
         content._emit("content.created", {"title": content.title, "client_id": str(content.client_id)})
@@ -340,10 +384,8 @@ class Content:
 
         new_state = state_after_edit(self.state)
         data = _with_what_the_client_sees(data, self)
-        check_network_formats(
-            [Network(network) for network in data.networks], ContentFormat(data.content_format)
-        )
         self.title = data.title
+        self.network_formats = data.network_formats
         self.content_format = ContentFormat(data.content_format)
         self.networks = [Network(network) for network in data.networks]
         number = len(self.versions) + 1
@@ -749,6 +791,7 @@ class Content:
             "client_id": str(self.client_id),
             "networks": [getattr(network, "value", network) for network in self.networks],
             "content_format": getattr(self.content_format, "value", self.content_format),
+            "network_formats": self.network_formats,
             "planned_for": self.planned_for.isoformat() if self.planned_for else "",
             "state": getattr(self.state, "value", self.state),
             "versions": len(self.versions),

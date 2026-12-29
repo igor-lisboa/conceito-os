@@ -7,58 +7,27 @@
   <div class="page-header"><div><h1>{% trans "Leads" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'proposal_list' %}">{% trans "Proposals" %}</a><a class="button button-primary" href="{% url 'lead_create' %}">{% trans "New lead" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
   <p id="board-status" class="message" role="status" aria-live="polite" hidden></p>
-  <p class="muted-text">{% trans "Drag a card to another column, or choose a stage on the card and press Move." %}</p>
+  <p class="muted-text">{% trans "Drag a card to another column (on a phone, press and hold it first), or choose a stage on the card and press Move." %}</p>
 
-  <div class="lead-board" role="region" aria-label="{% trans 'Leads' %}" tabindex="0" data-error-text="{% trans 'The move did not save. The card is back in its column.' %}">{% for stage, leads, title, total in columns %}
-    <section class="lead-column" data-stage="{{ stage.value }}" aria-labelledby="column-{{ stage.value }}">
-      <h2 id="column-{{ stage.value }}"><span>{{ title }}</span><small class="column-count">{{ total }}</small></h2>
-      {% for lead in leads %}
-        <article class="lead-card" data-move-url="{% url 'lead_stage' lead.pk %}" data-lead-id="{{ lead.pk }}"{% if not lead.is_anonymized %} draggable="true"{% endif %}>
-          <div class="lead-card-heading"><span class="entity-avatar">{{ lead.name|first|upper }}</span><strong><a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a></strong></div>
-          {% if lead.opted_out %}<p><span class="state-badge">{% trans "Opted out" %}</span></p>{% endif %}
-          {% if lead.next_action %}<p class="lead-next"><small>{% trans "Next action" %}</small>{{ lead.next_action }}{% if lead.next_action_date %}<time>{{ lead.next_action_date }}</time>{% endif %}</p>{% endif %}
-          {% if not lead.is_anonymized %}
-          <form method="post" action="{% url 'lead_stage' lead.pk %}" class="inline-editor lead-stage-form">
-            {% csrf_token %}
-            <label class="visually-hidden" for="stage-{{ lead.pk }}">{% trans "Stage" %}</label>
-            <select name="stage" id="stage-{{ lead.pk }}">
-              {% for value, label in stage_choices %}
-                <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
-            <button class="button-secondary button-small">{% trans "Move" %}</button>
-          </form>
-          {% if can_convert and stage.value == 'closed' and not lead.client_id %}
-          <form method="post" action="{% url 'lead_convert' lead.pk %}" class="lead-convert-form">
-            {% csrf_token %}
-            <button class="button-primary button-small">{% trans "Create client and start onboarding" %}</button>
-          </form>
-          {% endif %}
-          <form method="post" action="{% url 'lead_anonymize' lead.pk %}" class="lead-danger-action" data-confirm="{% trans "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone." %}">
-            {% csrf_token %}
-            <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
-          </form>
-          {% endif %}
-        </article>
-      {% endfor %}
-      {% include 'components/pagination.html' with page=leads label=title %}
-      <div class="column-empty"{% if total %} hidden{% endif %}>{% include 'components/icon.html' with name='user' %}<small class="column-empty-text">{% trans "No prospects" %}</small></div>
+  <div class="lead-board" role="region" aria-label="{% trans 'Leads' %}" tabindex="0" data-error-text="{% trans 'The move did not save. The card is back in its column.' %}">{% for column in columns %}
+    <section class="lead-column" data-stage="{{ column.stage.value }}" aria-labelledby="column-{{ column.stage.value }}">
+      <h2 id="column-{{ column.stage.value }}"><span>{{ column.title }}</span>{% if column.months is None %}<small class="column-count">{{ column.total }}</small>{% endif %}</h2>
+      {% if column.months is None %}
+        {% for lead in column.leads %}{% include "crm/_lead_card.html" %}{% endfor %}
+        {% include 'components/pagination.html' with page=column.leads label=column.title %}
+      {% else %}
+        {# A finished lead is filed under its month. The month's leads load when it is opened (D-165). #}
+        {% for month in column.months %}
+          <details class="outcome-month" data-load-url="{{ month.url }}">
+            <summary>{{ month.label }}</summary>
+            <div class="outcome-list" data-loading="{% trans 'Loading…' %}" data-error="{% trans 'Could not load this month. Open it again.' %}"><a href="{{ month.url }}">{% trans "Open this month" %}</a></div>
+          </details>
+        {% endfor %}
+      {% endif %}
+      <div class="column-empty"{% if column.total or column.months %} hidden{% endif %}>{% include 'components/icon.html' with name='user' %}<small class="column-empty-text">{% trans "No prospects" %}</small></div>
     </section>
   {% endfor %}</div>
-  <section class="outcome-section" aria-labelledby="outcome-title">
-    <h2 id="outcome-title">{% trans "Contract signed and declined" %}</h2>
-    <div id="outcome-months">
-      {% for group in outcome_groups %}
-        <details class="outcome-month" data-load-url="{{ group.url }}">
-          <summary>{{ group.label }} <small class="muted-text">{% blocktrans with signed=group.signed declined=group.declined %}{{ signed }} signed · {{ declined }} declined{% endblocktrans %}</small></summary>
-          <div class="outcome-list" data-error="{% trans 'Could not load this month. Open it again.' %}"></div>
-          <a class="outcome-open-link" href="{{ group.url }}">{% trans "Open this month" %}</a>
-        </details>
-      {% empty %}
-        <p class="muted-text">{% trans "No lead has signed a contract or declined yet." %}</p>
-      {% endfor %}
-    </div>
-  </section>
+  <script src="{% static 'js/touch-drag.js' %}" defer></script>
   <script src="{% static 'js/lead-board.js' %}" defer></script>
   <script src="{% static 'js/lead-outcomes.js' %}" defer></script>
 {% endblock %}

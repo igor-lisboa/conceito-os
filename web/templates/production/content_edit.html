@@ -8,7 +8,7 @@
     <div>
       <p><a href="{% url 'content_detail' object.pk %}">&larr; {% trans "Back to the post" %}</a></p>
       <h1>{{ object.title }}</h1>
-      <p class="piece-meta">{{ object.client.name }} · {{ object.networks_display }} · {{ object.get_content_format_display }}</p>
+      <p class="piece-meta">{{ object.client.name }} · {{ object.formats_display }}</p>
     </div>
     <div class="page-actions"><span class="state-badge">{{ object.get_state_display }}</span></div>
   </div>
@@ -23,7 +23,7 @@
   {% if tab == 'information' %}
     <section class="card piece-section" aria-labelledby="information-title">
       <h2 id="information-title">{% trans "Information" %}</h2>
-      <p class="muted-text">{% trans "Client, title, networks, format, caption, CTA and script are shown to the client. Card text, art reference, campaign and people responsible are internal." %}</p>
+      <p class="muted-text">{% trans "Client, title, networks, formats, caption, CTA and script are shown to the client. Card text, art reference, campaign and people responsible are internal." %}</p>
       {% if not can_edit %}
         <p class="message message-error">{% trans "You can read this post but not change it." %}</p>
       {% else %}
@@ -35,7 +35,7 @@
         <div class="form-grid">
           {% include "components/field.html" with field=information_form.title %}
           {% include "components/chips.html" with field=information_form.networks %}
-          {% include "components/chips.html" with field=information_form.content_format %}
+          {% include "components/network_formats.html" with form=information_form %}
           {% include "components/people_picker.html" with field=information_form.assignees %}
           {% include "components/field.html" with field=information_form.campaign %}
           {% include "components/field.html" with field=information_form.card_text %}
@@ -157,14 +157,15 @@
     <section class="card piece-section" aria-labelledby="feedbacks-title">
       <h2 id="feedbacks-title">{% trans "Feedbacks" %}</h2>
       <p class="muted-text">{% trans "The post chat. The client sees these messages. Internal notes are on the Status tab." %}</p>
-      <div data-poll-url="{% url 'content_chat_thread' object.pk %}" data-thread>
+      {% include "components/chat_deleted_switch.html" with base_url=feedbacks_url join="&amp;" %}
+      <div data-poll-url="{% url 'content_chat_thread' object.pk %}{% if showing_deleted %}?deleted=1{% endif %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
         {% include "components/chat_thread.html" with thread_messages=chat_messages %}
       </div>
-      <form method="post" action="{% url 'content_chat' object.pk %}" class="piece-subform">
+      <form method="post" action="{% url 'content_chat' object.pk %}" class="chat-composer">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ comments_next }}">
-        <label for="chat-team-body">{% trans "Write a message for the client" %}</label>
-        <textarea name="body" id="chat-team-body" rows="3" maxlength="2000" required></textarea>
+        <label class="visually-hidden" for="chat-team-body">{% trans "Write a message for the client" %}</label>
+        <textarea name="body" id="chat-team-body" rows="2" maxlength="2000" required placeholder="{% trans 'Write a message for the client' %}"></textarea>
         <button>{% trans "Send message" %}</button>
       </form>
     </section>

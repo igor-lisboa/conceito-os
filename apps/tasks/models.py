@@ -91,6 +91,7 @@ class Task(SoftDeleteModel):
 
         from apps.production.domain.content import ContentFormat, Network
         from apps.production.domain.states import ContentState
+        from apps.production.models import formats_as_text
 
         details = self.cancel_details or {}
 
@@ -109,7 +110,8 @@ class Task(SoftDeleteModel):
             (_("Client"), details.get("client_name")),
             (_("Planned for"), details.get("planned_for")),
             (_("Networks"), ", ".join(label_of(Network, value) for value in details.get("networks", []))),
-            (_("Format"), label_of(ContentFormat, details.get("content_format"))),
+            (_("Format"), formats_as_text(details.get("network_formats") or {})
+                or label_of(ContentFormat, details.get("content_format"))),
             (_("State when deleted"), label_of(ContentState, details.get("state"))),
             (_("Versions"), details.get("versions")),
             (_("Approvals"), details.get("approvals")),

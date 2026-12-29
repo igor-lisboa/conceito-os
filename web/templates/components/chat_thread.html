@@ -1,25 +1,32 @@
 {% load i18n birthdays %}
 {% for message in thread_messages %}
-  <div class="comment chat-message" id="chat-{{ message.pk }}">
-    <p><strong>{% if message.author_id %}{{ message.author.get_full_name|default:message.author.email }}{% user_birthday_marker message.author %}{% else %}{{ message.typed_name }} <span class="muted-text">{% trans "via link" %}</span>{% endif %}</strong>
-      <small>{{ message.created_at|date:"d M, H:i" }}</small>{% if message.edited_at %} <small class="muted-text">{% trans "edited" %}</small>{% endif %}</p>
-    <p>{{ message.body|linebreaksbr }}</p>
+  <article class="chat-message{% if message.is_mine %} is-mine{% endif %}{% if message.deleted_at %} is-deleted{% endif %}" id="chat-{{ message.pk }}">
+    <header class="chat-meta">
+      <strong>{% if message.author_id %}{{ message.author.get_full_name|default:message.author.email }}{% user_birthday_marker message.author %}{% else %}{{ message.typed_name|default:"—" }} <span class="muted-text">{% trans "via link" %}</span>{% endif %}</strong>
+      <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"d M, H:i" }}</time>{% if message.edited_at %} <span class="muted-text">{% trans "edited" %}</span>{% endif %}
+      {% if message.deleted_at %}<span class="state-badge chat-deleted-badge">{% blocktrans with when=message.deleted_at|date:"d M, H:i" %}Deleted {{ when }}{% endblocktrans %}</span>{% endif %}
+    </header>
+    <div class="chat-bubble">{{ message.body|linebreaksbr }}</div>
     {% if message.can_manage %}
-    <details class="chat-own">
-      <summary>{% trans "Edit or delete" %}</summary>
-      <form method="post" action="{{ message.edit_url }}">
-        {% csrf_token %}
-        <label for="edit-chat-{{ message.pk }}">{% trans "Edit your message" %}</label>
-        <textarea id="edit-chat-{{ message.pk }}" name="body" rows="2" maxlength="2000" required>{{ message.body }}</textarea>
-        <button type="submit" class="button button-secondary">{% trans "Save" %}</button>
-      </form>
-      <form method="post" action="{{ message.delete_url }}" class="inline-form">
-        {% csrf_token %}
-        <button type="submit" class="button button-secondary">{% trans "Delete" %}</button>
-      </form>
-    </details>
+      <div class="chat-actions">
+        {% if message.can_edit %}
+          <details class="chat-own">
+            <summary>{% trans "Edit" %}</summary>
+            <form method="post" action="{{ message.edit_url }}">
+              {% csrf_token %}
+              <label class="visually-hidden" for="edit-chat-{{ message.pk }}">{% trans "Edit your message" %}</label>
+              <textarea id="edit-chat-{{ message.pk }}" name="body" rows="2" maxlength="2000" required>{{ message.body }}</textarea>
+              <div class="chat-edit-actions"><small class="muted-text">{% trans "You can edit for 1 minute after sending." %}</small><button type="submit" class="button-small">{% trans "Save" %}</button></div>
+            </form>
+          </details>
+        {% endif %}
+        <form method="post" action="{{ message.delete_url }}" data-confirm="{% trans 'Delete this message? It leaves the conversation for everyone.' %}">
+          {% csrf_token %}
+          <button type="submit" class="link-button">{% trans "Delete" %}</button>
+        </form>
+      </div>
     {% endif %}
-  </div>
+  </article>
 {% empty %}
-  <p class="muted-text">{% trans "No messages yet." %}</p>
+  <p class="chat-empty muted-text">{% trans "No messages yet." %}</p>
 {% endfor %}

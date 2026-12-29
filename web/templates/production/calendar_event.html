@@ -1,0 +1,6 @@
+{% load i18n %}<a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{{ item.url }}"
+   title="{{ item.status_label }}{% if not item.can_move and not item.is_task %} · {% trans 'Date locked' %}{% endif %}"
+   {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
+  {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
+  <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.display_at|time:"H:i" }} {{ item.title }}
+</a>

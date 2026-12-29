@@ -65,6 +65,24 @@
       <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="{% trans 'Dark mode' %}" title="{% trans 'Dark mode' %}" data-dark-label="{% trans 'Dark mode' %}" data-light-label="{% trans 'Light mode' %}"><span class="theme-moon">{% include 'components/icon.html' with name='moon' %}</span><span class="theme-sun">{% include 'components/icon.html' with name='sun' %}</span></button>
       {% if user.is_authenticated and not public_page %}
         <a class="icon-button notification-button{% if request.resolver_match.url_name == 'notification_list' %} active{% endif %}" href="{% url 'notification_list' %}" aria-label="{% trans 'Notifications' %}{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}" title="{% trans 'Notifications' %}">{% include 'components/icon.html' with name='bell' %}{% if unread_notification_count %}<span class="notification-dot"></span>{% endif %}</a>
+        {% if request.focus.can_choose %}
+          <details class="focus-switcher dropdown{% if request.focus.chosen %} is-on{% endif %}">
+            <summary aria-label="{% trans 'Focus mode' %}{% if request.focus.chosen %}: {{ request.focus.chosen.name }}{% endif %}" title="{% trans 'Focus mode' %}">{% include 'components/icon.html' with name='focus' %}<span class="focus-name">{% if request.focus.chosen %}{{ request.focus.chosen.name }}{% else %}{% trans "Focus mode" %}{% endif %}</span></summary>
+            <div class="dropdown-panel">
+              <form method="post" action="{% url 'focus_start' %}" class="focus-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label for="focus-client">{% trans "Work on one client only" %}</label>
+                <select id="focus-client" name="client" required>
+                  <option value="">{% trans "Choose a client" %}</option>
+                  {% for client in request.focus.clients %}<option value="{{ client.pk }}"{% if client == request.focus.chosen %} selected{% endif %}>{{ client.name }}</option>{% endfor %}
+                </select>
+                <small class="muted-text">{% trans "Every page opens with this client already filtered." %}</small>
+                <button class="button-primary">{% if request.focus.chosen %}{% trans "Change client" %}{% else %}{% trans "Start focus mode" %}{% endif %}</button>
+              </form>
+            </div>
+          </details>
+        {% endif %}
         {% if switchable_memberships %}
           <details class="org-switcher dropdown">
             <summary aria-label="{% trans 'Switch organization' %}" title="{% trans 'Switch organization' %}">{% include 'components/icon.html' with name='layers' %}<span class="org-name">{{ request.membership.organization.name }}</span>{% include 'components/icon.html' with name='chevron' %}</summary>
@@ -104,6 +122,12 @@
     <div class="platform-view-banner" role="status">
       <p>{% blocktrans with name=request.membership.organization.name %}You are viewing {{ name }} as platform administrator. Everything you do here is recorded.{% endblocktrans %}</p>
       <form method="post" action="{% url 'organization_close' %}">{% csrf_token %}<button class="button-secondary">{% trans "Leave company view" %}</button></form>
+    </div>
+  {% endif %}
+  {% if user.is_authenticated and request.focus.chosen and not public_page %}
+    <div class="focus-bar" role="status">
+      <p>{% include 'components/icon.html' with name='focus' %}<span>{% trans "Focus mode" %}: <strong>{{ request.focus.chosen.name }}</strong></span></p>
+      <form method="post" action="{% url 'focus_leave' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="button-secondary button-small">{% trans "Leave" %}<span class="visually-hidden"> {% trans "focus mode" %}</span></button></form>
     </div>
   {% endif %}
   <main id="conteudo" tabindex="-1" class="{% block main_class %}{% endblock %}">

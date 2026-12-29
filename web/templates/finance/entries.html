@@ -25,16 +25,16 @@
 
   <section class="card" aria-labelledby="totals-title">
     <h2 id="totals-title">{% trans "Totals" %}</h2>
-    <table>
+    <table class="data-table">
       <caption class="visually-hidden">{% trans "Realized and forecast totals of the month" %}</caption>
       <thead><tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th></tr></thead>
       <tbody>
         {% for row in totals %}
           <tr>
             <th scope="row">{{ row.label }}</th>
-            <td>{{ row.income }}</td>
-            <td>{{ row.expense }}</td>
-            <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+            <td data-label="{% trans 'Income' %}">{{ row.income }}</td>
+            <td data-label="{% trans 'Expenses' %}">{{ row.expense }}</td>
+            <td data-label="{% trans 'Profit' %}">{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -42,16 +42,16 @@
     {# UXC-24, D-130: each currency stands alone. Reais are in the table above; other currencies are shown here, never added to reais. #}
     {% for block in other_totals %}
       <h3>{{ block.name }} <small class="muted-text">{{ block.code }}</small></h3>
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "Totals in" %} {{ block.name }}</caption>
         <thead><tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th></tr></thead>
         <tbody>
           {% for row in block.rows %}
             <tr>
               <th scope="row">{{ row.label }}</th>
-              <td>{{ row.income }}</td>
-              <td>{{ row.expense }}</td>
-              <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+              <td data-label="{% trans 'Income' %}">{{ row.income }}</td>
+              <td data-label="{% trans 'Expenses' %}">{{ row.expense }}</td>
+              <td data-label="{% trans 'Profit' %}">{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -72,7 +72,7 @@
 
   {% if entries %}
     <div class="table-wrap">
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "Entries of the month" %}</caption>
         <thead>
           <tr>
@@ -89,12 +89,12 @@
         <tbody>
           {% for entry in entries %}
             <tr>
-              <td><a href="{% url 'finance_entry_edit' entry.pk %}">{{ entry.description }}</a>{% if entry.series_id %} <small class="state-badge">{% trans "Repeats" %}</small>{% endif %}</td>
-              <td>{{ entry.get_type_display }}</td>
-              <td>{{ entry.category.name }}{% if entry.category.is_archived %} <small class="state-badge">{% trans "Archived" %}</small>{% endif %}</td>
-              <td>{{ entry.amount_display }}</td>
-              <td><time datetime="{{ entry.due_date|date:'Y-m-d' }}">{{ entry.due_date|date:"d/m/Y" }}</time></td>
-              <td>
+              <td data-label="{% trans 'Description' %}"><a href="{% url 'finance_entry_edit' entry.pk %}">{{ entry.description }}</a>{% if entry.series_id %} <small class="state-badge">{% trans "Repeats" %}</small>{% endif %}</td>
+              <td data-label="{% trans 'Type' %}">{{ entry.get_type_display }}</td>
+              <td data-label="{% trans 'Category' %}">{{ entry.category.name }}{% if entry.category.is_archived %} <small class="state-badge">{% trans "Archived" %}</small>{% endif %}</td>
+              <td data-label="{% trans 'Amount (R$)' %}">{{ entry.amount_display }}</td>
+              <td data-label="{% trans 'Due date' %}"><time datetime="{{ entry.due_date|date:'Y-m-d' }}">{{ entry.due_date|date:"d/m/Y" }}</time></td>
+              <td data-label="{% trans 'Status' %}">
                 {% if entry.overdue %}<span class="state-badge">{% trans "Overdue" %}</span>
                 {% else %}{{ entry.get_status_display }}{% endif %}
                 <form method="post" action="{% url 'finance_entry_status' entry.pk %}" class="inline-editor">
@@ -108,8 +108,8 @@
                   <button class="button-secondary button-small">{% trans "Save status" %}</button>
                 </form>
               </td>
-              <td>{% if entry.client %}{{ entry.client.name }}{% else %}{% trans "No client" %}{% endif %}</td>
-              <td>
+              <td data-label="{% trans 'Client' %}">{% if entry.client %}{{ entry.client.name }}{% else %}{% trans "No client" %}{% endif %}</td>
+              <td class="row-actions">
                 <a href="{% url 'finance_entry_edit' entry.pk %}">{% trans "Edit" %}</a>
                 {% if entry.series_id %}
                   <form method="post" action="{% url 'finance_entry_stop' entry.pk %}" data-confirm="{% trans 'Stop repeating? The future pending entries of this series are deleted. Paid entries stay.' %}">

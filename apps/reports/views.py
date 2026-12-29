@@ -120,6 +120,9 @@ class MetricEntryView(CapabilityRequiredMixin, FormView):
         kwargs["membership"] = self.request.membership
         return kwargs
 
+    def get_initial(self):
+        return {**super().get_initial(), "client": self.request.GET.get("client")}
+
     def form_valid(self, form):
         data = form.cleaned_data
         entry, created = MetricEntry.objects.update_or_create(

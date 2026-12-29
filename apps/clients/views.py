@@ -15,11 +15,13 @@ from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
 from apps.core.http import run_action
 from apps.core.pagination import LIST_PAGE_SIZE, paged
+from apps.core.timezones import company_today
 from apps.portal import links as approval_links
 from apps.production.queries import visible_content
 from apps.tasks.queries import visible_tasks
 
 from . import services
+from .campaigns import ACTIVE, UPCOMING, campaigns_by_moment
 from .forms import (
     BrandAssetForm,
     ClientAdministrativeForm,
@@ -27,7 +29,7 @@ from .forms import (
     ClientNetworksForm,
 )
 from .models import NETWORK_CHOICES, Client, ClientNetworkHandle, XrayActionItem
-from .queries import approvers, visible_clients
+from .queries import approvers, client_from_query, visible_clients
 from .services import brand_xray_of
 
 
@@ -78,6 +80,9 @@ class ClientListView(CapabilityRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = visible_clients(self.request.membership, include_archived=True)
+        self.only_client = client_from_query(self.request)
+        if self.only_client:
+            queryset = queryset.filter(pk=self.only_client.pk)
         status = self._status()
         if status == "active":
             queryset = queryset.filter(archived_at__isnull=True)
@@ -99,6 +104,7 @@ class ClientListView(CapabilityRequiredMixin, ListView):
             "active": everything.filter(archived_at__isnull=True).count(),
             "inactive": everything.filter(archived_at__isnull=False).count(),
         }
+        context["only_client"] = self.only_client
         context["status"] = self._status()
         context["query"] = self._query()
         context["filtered"] = bool(self._query()) or self._status() != "all"
@@ -150,6 +156,9 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
         # The people who can approve this brand's content: end-client members with access to it.
         contacts = approvers(self.object).select_related("user").order_by("created_at", "pk")
         context["contacts_page"] = paged(request, contacts, "people_page")
+        groups = campaigns_by_moment(self.object, company_today(request.membership.organization))
+        context["open_campaigns"] = groups[ACTIVE] + groups[UPCOMING]
+        context["can_add_campaign"] = has_capability(request.membership, Capability.CREATE_CONTENT)
         context["library_page"] = paged(request, self.object.assets.order_by("kind", "title", "pk"), "library_page")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         context["can_manage_team"] = has_capability(self.request.membership, Capability.MANAGE_TEAM)

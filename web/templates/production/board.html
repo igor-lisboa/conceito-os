@@ -1,13 +1,14 @@
 {% extends "base.html" %}
-{% load i18n birthdays %}
+{% load filters i18n birthdays static %}
 
 {% block title %}{% trans "Board" %} · MídiaOS{% endblock %}
 
 {% block content %}
   <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "List view" %}</a></div></div>
 
-  <details class="filters card"{% if filters.active %} open{% endif %}>
-    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
+  {% filters_in_use filters as in_use %}
+  <details class="filters card"{% if filters.active and not request.focus.chosen or in_use|length > 1 %} open{% endif %}>
+    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}{% include 'components/filters_in_use.html' %}</summary>
     <form method="get" class="filter-form filter-form-wide">
       {{ filters.as_p }}
       <div class="filter-actions">{% if filters.active %}<a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-primary">{% trans "Filter" %}</button></div>
@@ -45,7 +46,7 @@
       </section>
     {% endif %}
   </div>
-  <p class="page-note"><small>{% trans "Drag a card to another column. Each move is recorded with who made it and when. Some columns ask for a reason, a date, a link or the client's approvers." %}</small></p>
+  <p class="page-note"><small>{% trans "Drag a card to another column (on a phone, press and hold it first). Each move is recorded with who made it and when. Some columns ask for a reason, a date, a link or the client's approvers." %}</small></p>
 
   <dialog id="move-dialog" class="move-dialog" aria-labelledby="move-dialog-title">
     <form method="post" id="move-form">
@@ -193,4 +194,5 @@
       });
     })();
   </script>
+  <script src="{% static 'js/touch-drag.js' %}" defer></script>
 {% endblock %}

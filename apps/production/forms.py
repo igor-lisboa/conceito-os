@@ -1,5 +1,4 @@
 import datetime as dt
-import json
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -11,33 +10,89 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
-from apps.clients.models import Campaign
+from apps.clients.campaigns import selectable_campaigns
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
-from .domain.content import ALLOWED_FORMATS, ApprovalDecision, ApprovalStage, ContentFormat, Network
+from .domain.content import (
+    ALLOWED_FORMATS,
+    ApprovalDecision,
+    ApprovalStage,
+    ContentFormat,
+    Network,
+    network_formats_in_order,
+)
 from .domain.states import ContentState
 from .models import Approval, ContentVersion
 
 User = get_user_model()
 
 
-def network_format_help():
-    """PRO-056: the formats each network allows, shown under the networks so nobody picks a format by mistake."""
-    parts = []
-    for network in Network:
-        formats = [gettext(item.label) for item in ContentFormat if item in ALLOWED_FORMATS[network]]
-        parts.append(f"{network.label}: {', '.join(formats)}")
-    return " · ".join(parts)
+def format_values(formats_by_network):
+    """The stored formats as the values of the `formats` field: ["instagram:static", "facebook:story"]."""
+    return [f"{network}:{item}" for network, formats in formats_by_network.items() for item in formats]
 
 
-def format_widget_attrs():
-    """PRO-056: each format radio carries the formats every network allows, so the form can hide the rest.
+class NetworkFormatsForm(forms.Form):
+    """The networks of a post and, for each one, its formats (PRO-046, PRO-047, PRO-056, D-170).
 
-    The server still refuses a format a network does not allow; this only keeps the form honest.
+    Each network lists only the formats it allows. Without JavaScript every network's list is on the page, and the
+    formats of a network that is not chosen are ignored.
     """
-    allowed = {network.value: sorted(item.value for item in ALLOWED_FORMATS[network]) for network in Network}
-    return {"data-formats-by-network": json.dumps(allowed)}
+
+    # Several networks, one approval for all of them (PRO-046). Chips work without JavaScript.
+    networks = forms.MultipleChoiceField(
+        label=_("Networks"),
+        choices=translated_choices(Network),
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Choose at least one network.")},
+    )
+    formats = forms.MultipleChoiceField(
+        label=_("Formats"), required=False, widget=forms.CheckboxSelectMultiple,
+        help_text=_("Choose the formats of each network. You can choose more than one."),
+        choices=[
+            (f"{network.value}:{item.value}", item.label)
+            for network in Network for item in ContentFormat if item in ALLOWED_FORMATS[network]
+        ],
+    )
+
+    def format_groups(self):
+        """The format chips under the network they belong to, for the template."""
+        chosen = set(self["networks"].value() or [])
+        ticked = set(self["formats"].value() or [])
+        format_labels = dict(translated_choices(ContentFormat))
+        return [
+            {
+                "code": network.value,
+                "label": network.label,
+                "chosen": network.value in chosen,
+                "formats": [
+                    {
+                        "value": f"{network.value}:{item.value}",
+                        "label": format_labels[item.value],
+                        "checked": f"{network.value}:{item.value}" in ticked,
+                    }
+                    for item in ContentFormat if item in ALLOWED_FORMATS[network]
+                ],
+            }
+            for network in Network
+        ]
+
+    def clean(self):
+        data = super().clean()
+        networks = [Network(code) for code in data.get("networks") or []]
+        ticked = {}
+        for value in data.get("formats") or []:
+            network, _colon, item = value.partition(":")
+            ticked.setdefault(network, []).append(item)
+        by_network = {network.value: ticked.get(network.value, []) for network in networks}
+        data["network_formats"] = network_formats_in_order(networks, by_network)
+        missing = [Network(code).label for code, formats in data["network_formats"].items() if not formats]
+        if missing and "formats" not in self.errors:
+            self.add_error("formats", gettext("Choose at least one format for: %(networks)s.") % {
+                "networks": ", ".join(missing),
+            })
+        return data
 
 
 class ContentVersionForm(forms.Form):
@@ -59,20 +114,11 @@ class ContentVersionForm(forms.Form):
     media_url = forms.URLField(label=_("Media link (optional)"), max_length=500, required=False)
 
 
-def _visible_campaigns(membership):
-    """Campaigns of the clients this person can see (SEC-017)."""
-    from apps.clients.models import Campaign
-
-    return Campaign.objects.filter(
-        organization=membership.organization, client__in=visible_clients(membership)
-    )
-
-
-class ContentForm(ContentVersionForm):
+class ContentForm(NetworkFormatsForm, ContentVersionForm):
     """Creates a piece together with its first version."""
 
     field_order = [
-        "client", "title", "planned_for", "networks", "content_format", "assignees",
+        "client", "title", "planned_for", "networks", "formats", "assignees",
         "campaign", "card_text", "art_reference", "caption", "cta", "script", "media_url",
     ]
 
@@ -83,20 +129,6 @@ class ContentForm(ContentVersionForm):
         label=_("Planned date"),
         input_formats=["%Y-%m-%dT%H:%M"],
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
-    )
-    # Several networks, one approval for all of them (PRO-046). Chips work without JavaScript.
-    networks = forms.MultipleChoiceField(
-        label=_("Networks"),
-        choices=translated_choices(Network),
-        widget=forms.CheckboxSelectMultiple,
-        error_messages={"required": _("Choose at least one network.")},
-    )
-    # One format per post (PRO-047). The first choice is preselected, as before.
-    content_format = forms.ChoiceField(
-        label=_("Format"),
-        choices=translated_choices(ContentFormat),
-        initial=ContentFormat.values()[0],
-        widget=forms.RadioSelect(attrs=format_widget_attrs()),
     )
     # At least one person, several allowed, all notified (PRO-049).
     assignees = forms.ModelMultipleChoiceField(
@@ -122,30 +154,21 @@ class ContentForm(ContentVersionForm):
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = visible_clients(membership)
-        self.fields["campaign"].queryset = _visible_campaigns(membership)
+        self.fields["campaign"].queryset = selectable_campaigns(membership).select_related("client")
+        # Several clients in one list: each campaign says whose it is (D-169).
+        self.fields["campaign"].label_from_instance = lambda campaign: f"{campaign.client.name} · {campaign.name}"
         # End customers cannot be responsible for content.
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
-        self.fields["networks"].help_text = network_format_help()
 
 
-class PostInformationForm(forms.Form):
+class PostInformationForm(NetworkFormatsForm):
     """The Information tab of a post (PRO-050). Client-visible fields and internal fields in one form;
     the view saves them separately, because only client-visible changes make a version (PRO-051)."""
 
     # PRO-011 (D-122, 2A): the version the person opened. A save made from an older version is refused.
     base_version = forms.IntegerField(required=False, widget=forms.HiddenInput)
     title = forms.CharField(label=_("Title"), max_length=160)
-    networks = forms.MultipleChoiceField(
-        label=_("Networks"),
-        choices=translated_choices(Network),
-        widget=forms.CheckboxSelectMultiple,
-        error_messages={"required": _("Choose at least one network.")},
-    )
-    content_format = forms.ChoiceField(
-        label=_("Format"), choices=translated_choices(ContentFormat),
-        widget=forms.RadioSelect(attrs=format_widget_attrs()),
-    )
     caption = forms.CharField(
         label=_("Caption"),
         required=False,
@@ -181,9 +204,8 @@ class PostInformationForm(forms.Form):
         super().__init__(*args, **kwargs)
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
-        self.fields["networks"].help_text = network_format_help()
-        self.fields["campaign"].queryset = Campaign.objects.filter(
-            organization=membership.organization, client_id=content.client_id
+        self.fields["campaign"].queryset = selectable_campaigns(membership, keep=content.campaign_id).filter(
+            client_id=content.client_id
         )
 
 

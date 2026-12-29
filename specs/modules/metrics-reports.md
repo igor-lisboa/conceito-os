@@ -2,8 +2,8 @@
 id: met
 status: draft
 phase: MVP (manual entry) / P2 (imports and reports) — see D-01
-version: 1.3
-updated: 2026-12-28
+version: 1.4
+updated: 2026-12-29
 ---
 
 # Metrics and reports
@@ -20,7 +20,7 @@ updated: 2026-12-28
 - **MET-008** End of month: import metrics and draft the report; a human checks the numbers ([AUT-017](automations.md)).
 - **MET-009** The end client only sees metrics for their own accounts.
 - **MET-010** Re-importing the same window MUST NOT duplicate snapshots. PROPOSAL.
-- **MET-011** The monthly report is **filter first** (answer 7B, Igor Lisboa, 2026-12-28): it opens with no client chosen and shows the empty state "Choose a client and a month, then press Show" until the person submits the form. The client is required: a submit without one, or with a client outside the person's scope, shows "Choose a client to see the report." and no fallback client. The month defaults to the current month once a client is chosen (Claude's call). Built 2026-12-28: `apps/reports/views.py` (`ReportView`), `web/templates/reports/report.html`; tests `apps/reports/tests/test_reports.py` (`ReportFilterFirstTests`). The shared filter bar is not used: its button is labelled "Filter", and this page's button is "Show".
+- **MET-011** The monthly report is **filter first** (answer 7B, Igor Lisboa, 2026-12-28): it opens with no client chosen and shows the empty state "Choose a client and a month, then press Show" until the person submits the form. The client is required: a submit without one, or with a client outside the person's scope, shows "Choose a client to see the report." and no fallback client. The month defaults to the current month once a client is chosen (Claude's call). Built 2026-12-28: `apps/reports/views.py` (`ReportView`), `web/templates/reports/report.html`; tests `apps/reports/tests/test_reports.py` (`ReportFilterFirstTests`). The shared filter bar is not used: its button is labelled "Filter", and this page's button is "Show". *Changed 2026-12-29 (D-173, Igor): in focus mode the report opens on the focus client, and a person with only one client gets that client directly. For everyone else it still opens empty, so answer 7B stands.*
 
 ## MVP vs P2 (pending D-01)
 

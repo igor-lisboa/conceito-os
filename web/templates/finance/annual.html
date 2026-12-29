@@ -43,7 +43,7 @@
   <section class="card" aria-labelledby="year-title-{{ section.code }}">
     <h2 id="year-title-{{ section.code }}">{% trans "Year totals" %}</h2>
     <div class="table-wrap">
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "Yearly totals, Realized and Forecast" %} ({{ section.code }})</caption>
         <thead>
           <tr><th scope="col">{% trans "Totals" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Profit" %}</th><th scope="col">{% trans "Closing balance" %}</th></tr>
@@ -51,17 +51,17 @@
         <tbody>
           <tr>
             <th scope="row">{% trans "Realized" %}</th>
-            <td>{{ section.year_totals.realized.income }}</td>
-            <td>{{ section.year_totals.realized.expense }}</td>
-            <td>{{ section.year_totals.realized.profit }}</td>
-            <td>{{ section.year_totals.realized.closing }}</td>
+            <td data-label="{% trans 'Income' %}">{{ section.year_totals.realized.income }}</td>
+            <td data-label="{% trans 'Expenses' %}">{{ section.year_totals.realized.expense }}</td>
+            <td data-label="{% trans 'Profit' %}">{{ section.year_totals.realized.profit }}</td>
+            <td data-label="{% trans 'Closing balance' %}">{{ section.year_totals.realized.closing }}</td>
           </tr>
           <tr>
             <th scope="row">{% trans "Forecast" %}</th>
-            <td>{{ section.year_totals.forecast.income }}</td>
-            <td>{{ section.year_totals.forecast.expense }}</td>
-            <td>{{ section.year_totals.forecast.profit }}</td>
-            <td>{{ section.year_totals.forecast.closing }}</td>
+            <td data-label="{% trans 'Income' %}">{{ section.year_totals.forecast.income }}</td>
+            <td data-label="{% trans 'Expenses' %}">{{ section.year_totals.forecast.expense }}</td>
+            <td data-label="{% trans 'Profit' %}">{{ section.year_totals.forecast.profit }}</td>
+            <td data-label="{% trans 'Closing balance' %}">{{ section.year_totals.forecast.closing }}</td>
           </tr>
         </tbody>
       </table>
@@ -71,7 +71,7 @@
   <section class="card" aria-labelledby="months-title-{{ section.code }}">
     <h2 id="months-title-{{ section.code }}">{% trans "Month by month" %}</h2>
     <div class="table-wrap">
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "The twelve months of the year, Realized and Forecast" %} ({{ section.code }})</caption>
         <thead>
           <tr>
@@ -87,18 +87,18 @@
           {% for month in section.months %}
             <tr>
               <th scope="row" rowspan="2">{{ month.month_date|date:"F" }}</th>
-              <td>{% trans "Realized" %}</td>
-              <td>{{ month.cells.realized.income }}</td>
-              <td>{{ month.cells.realized.expense }}</td>
-              <td>{% if month.cells.realized.profit_negative %}<span class="state-badge">{{ month.cells.realized.profit }}</span>{% else %}{{ month.cells.realized.profit }}{% endif %}</td>
-              <td>{{ month.cells.realized.closing }}</td>
+              <td data-label="{% trans 'Basis' %}"><span class="phone-only">{{ month.month_date|date:'F' }} · </span>{% trans "Realized" %}</td>
+              <td data-label="{% trans 'Income' %}">{{ month.cells.realized.income }}</td>
+              <td data-label="{% trans 'Expenses' %}">{{ month.cells.realized.expense }}</td>
+              <td data-label="{% trans 'Profit' %}">{% if month.cells.realized.profit_negative %}<span class="state-badge">{{ month.cells.realized.profit }}</span>{% else %}{{ month.cells.realized.profit }}{% endif %}</td>
+              <td data-label="{% trans 'Closing balance' %}">{{ month.cells.realized.closing }}</td>
             </tr>
             <tr>
-              <td>{% trans "Forecast" %}</td>
-              <td>{{ month.cells.forecast.income }}</td>
-              <td>{{ month.cells.forecast.expense }}</td>
-              <td>{% if month.cells.forecast.profit_negative %}<span class="state-badge">{{ month.cells.forecast.profit }}</span>{% else %}{{ month.cells.forecast.profit }}{% endif %}</td>
-              <td>{{ month.cells.forecast.closing }}</td>
+              <td data-label="{% trans 'Basis' %}"><span class="phone-only">{{ month.month_date|date:'F' }} · </span>{% trans "Forecast" %}</td>
+              <td data-label="{% trans 'Income' %}">{{ month.cells.forecast.income }}</td>
+              <td data-label="{% trans 'Expenses' %}">{{ month.cells.forecast.expense }}</td>
+              <td data-label="{% trans 'Profit' %}">{% if month.cells.forecast.profit_negative %}<span class="state-badge">{{ month.cells.forecast.profit }}</span>{% else %}{{ month.cells.forecast.profit }}{% endif %}</td>
+              <td data-label="{% trans 'Closing balance' %}">{{ month.cells.forecast.closing }}</td>
             </tr>
           {% endfor %}
         </tbody>

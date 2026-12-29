@@ -46,7 +46,7 @@
   <section class="card" aria-labelledby="cash-title-{{ section.code }}">
     <h2 id="cash-title-{{ section.code }}">{% trans "Cash flow" %}</h2>
     <div class="table-wrap">
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "Realized and forecast cash flow of the month" %} ({{ section.code }})</caption>
         <thead>
           <tr>
@@ -62,11 +62,11 @@
           {% for row in section.cash_rows %}
             <tr>
               <th scope="row">{{ row.label }}</th>
-              <td>{{ row.opening }}</td>
-              <td>{{ row.income }}</td>
-              <td>{{ row.expense }}</td>
-              <td>{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
-              <td>{% if row.closing_negative %}<span class="state-badge">{{ row.closing }}</span>{% else %}{{ row.closing }}{% endif %}</td>
+              <td data-label="{% trans 'Opening balance' %}">{{ row.opening }}</td>
+              <td data-label="{% trans 'Income' %}">{{ row.income }}</td>
+              <td data-label="{% trans 'Expenses' %}">{{ row.expense }}</td>
+              <td data-label="{% trans 'Profit' %}">{% if row.profit_negative %}<span class="state-badge">{{ row.profit }}</span>{% else %}{{ row.profit }}{% endif %}</td>
+              <td data-label="{% trans 'Closing balance' %}">{% if row.closing_negative %}<span class="state-badge">{{ row.closing }}</span>{% else %}{{ row.closing }}{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -79,7 +79,7 @@
     <h2 id="category-title-{{ section.code }}">{% trans "By category" %}</h2>
     {% if section.categories %}
       <div class="table-wrap">
-        <table>
+        <table class="data-table">
           <caption class="visually-hidden">{% trans "Income and expenses by category of the month" %} ({{ section.code }})</caption>
           <thead>
             <tr>
@@ -92,10 +92,10 @@
           <tbody>
             {% for item in section.categories %}
               <tr>
-                <td>{{ item.type_label }}</td>
+                <td data-label="{% trans 'Type' %}">{{ item.type_label }}</td>
                 <th scope="row">{{ item.name }}</th>
-                <td>{{ item.realized }}</td>
-                <td>{{ item.forecast }}</td>
+                <td data-label="{% trans 'Realized' %}">{{ item.realized }}</td>
+                <td data-label="{% trans 'Forecast' %}">{{ item.forecast }}</td>
               </tr>
             {% endfor %}
           </tbody>

@@ -1,59 +1,60 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n filters %}
 
 {% block title %}{% trans "Calendar" %} · MídiaOS{% endblock %}
 
 {% block content %}
   <div class="page-header calendar-header"><div><h1>{% trans "Calendar" %}</h1></div>
+    {% if not needs_client %}<div class="page-actions">
+      {% if can_create_task %}<a class="button button-secondary" href="{% url 'task_create' %}?client={{ chosen_client.pk }}">{% trans "New task" %}</a>{% endif %}
+      {% if can_create_post and chosen_client %}<a class="button button-primary" href="{% url 'content_create' %}?client={{ chosen_client.pk }}">{% trans "New post" %}</a>{% endif %}
+    </div>{% endif %}
+  </div>
+
+  {% filters_in_use filters "client" as in_use %}
+  <form method="get" class="card calendar-filters{% if not needs_client %} is-chosen{% endif %}" aria-label="{% trans 'Filters' %}">
+    {% for name, value in hidden_params %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <div class="calendar-client">
+      <label for="id_client">{% trans "Client" %}</label>
+      <select name="client" id="id_client" required>
+        <option value="">{% trans "Choose a client" %}</option>
+        {% for client in client_options %}<option value="{{ client.pk }}"{% if client == chosen_client %} selected{% endif %}>{{ client.name }}</option>{% endfor %}
+        <option value="{{ agency_value }}"{% if agency_tasks %} selected{% endif %}>{% trans "Agency tasks (no client)" %}</option>
+      </select>
+      <button class="button-primary">{% if needs_client %}{% trans "Open calendar" %}{% else %}{% trans "Show" %}{% endif %}</button>
+    </div>
+    {% if not needs_client %}
+    <details class="more-filters"{% if filters.more_active %} open{% endif %}>
+      <summary>{% trans "More filters" %}{% include "components/filters_in_use.html" %}</summary>
+      <div class="more-filters-fields">
+        {% for field in filters %}{% if field.name != "client" %}{% include "components/field.html" with field=field %}{% endif %}{% endfor %}
+      </div>
+      <div class="filter-actions">{% if filters.more_active %}<a class="button button-secondary" href="{{ clear_url }}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-secondary">{% trans "Filter" %}</button></div>
+    </details>
+    {% endif %}
+  </form>
+
+  {% if needs_client %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='calendar' %}
+      <h2>{% trans "Choose a client to open its calendar" %}</h2>
+      <p class="muted-text">{% trans "The calendar shows one client at a time: its posts and its tasks, day by day." %}</p>
+    </div>
+  {% else %}
+
+  <div class="calendar-bar">
     <nav class="month-nav" aria-label="{% trans 'Periods' %}">
       <a class="button button-secondary" href="{{ previous_url }}" aria-label="{% trans 'Previous' %}">&larr;</a>
       <strong>{% if view == "month" or view == "people" %}{{ month|date:"F Y" }}{% else %}{{ first|date:"j M" }} – {{ last|date:"j M Y" }}{% endif %}</strong>
       <a class="button button-secondary" href="{{ next_url }}" aria-label="{% trans 'Next' %}">&rarr;</a>
       <a class="button button-secondary" href="{{ today_url }}">{% trans "Today" %}</a>
     </nav>
+    <nav class="view-switcher" aria-label="{% trans 'View' %}">
+      {% for option in view_options %}<a href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>{% endfor %}
+    </nav>
   </div>
 
-  <nav class="view-switcher" aria-label="{% trans 'View' %}">
-    {% for option in view_options %}
-      <a class="button {% if option.current %}button-primary{% else %}button-secondary{% endif %}" href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>
-    {% endfor %}
-  </nav>
-
-  {% if can_see_deleted %}<p class="page-note"><a href="{% url 'task_deleted' %}">{% trans "Deleted tasks" %}</a> · <a href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a></p>{% endif %}
-  <details class="filters card"{% if filters.active %} open{% endif %}>
-    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}</summary>
-    <form method="get" class="filter-form filter-form-wide">
-      {% for name, value in hidden_params %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-      <p>{{ filters.client.label_tag }} {{ filters.client }}</p>
-      <details class="more-filters"{% if filters.network.value or filters.assignee.value or filters.campaign.value %} open{% endif %}>
-        <summary>{% trans "More filters" %}</summary>
-        {% for field in filters %}{% if field.name != "client" %}<p>{{ field.label_tag }} {{ field }}</p>{% endif %}{% endfor %}
-      </details>
-      <div class="filter-actions">{% if filters.active %}<a class="button button-secondary" href="{{ clear_url }}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-primary">{% trans "Filter" %}</button></div>
-    </form>
-  </details>
-
-  <p class="page-note"><small>{% trans "The calendar shows pieces by their planned or scheduled date and tasks by their expected date. Each entry shows its status." %}</small></p>
-  <ul class="calendar-legend" aria-label="{% trans 'Legend' %}">
-    {% for entry in legend_content %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
-  </ul>
-  {% if tasks_need_client %}
-    <p class="page-note task-client-note" role="status"><small>{% trans "Choose a client to see its tasks. Tasks of different clients are not shown together." %} <a href="{{ agency_tasks_url }}">{% trans "Show the agency's own tasks" %}</a></small></p>
-  {% elif agency_tasks %}
-    <p class="page-note" role="status"><small>{% trans "Showing the agency's own tasks, which have no client." %}</small></p>
-  {% endif %}
-  {% if undated_tasks %}
-    <section class="card undated-tasks" aria-labelledby="undated-title">
-      <h2 id="undated-title">{% trans "Tasks without a date" %} <small class="muted-text">{{ undated_tasks|length }}</small></h2>
-      <ul>
-        {% for task in undated_tasks %}<li><a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a>{% if task.client %} <small class="muted-text">{{ task.client.name }}</small>{% endif %}</li>{% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-  <p class="page-note"><small>{% trans "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date." %}</small></p>
-
   {% if view == "month" %}
-  <div class="calendar-shell"><table class="calendar-grid" aria-label="{% trans 'Scheduled and planned content, month view' %}">
+  <div class="calendar-shell calendar-month"><table class="calendar-grid" aria-label="{% trans 'Scheduled and planned content, month view' %}">
     <thead>
       <tr>{% for name in weekday_names %}<th scope="col">{{ name }}</th>{% endfor %}</tr>
     </thead>
@@ -61,15 +62,10 @@
       {% for week in weeks %}
         <tr>
           {% for cell in week %}
-            <td class="{% if not cell.in_month %}muted{% endif %}{% if cell.is_today %} today{% endif %}" data-date="{{ cell.date|date:'Y-m-d' }}">
-              <div class="day-number">{% if cell.items %}<button type="button" class="day-open" data-day-dialog="day-{{ cell.date|date:'Y-m-d' }}" aria-label="{% trans 'Posts of the day' %}: {{ cell.date|date:'j F' }}">{{ cell.date|date:"j" }}</button>{% else %}{{ cell.date|date:"j" }}{% endif %}</div>
+            <td class="{% if not cell.in_month %}muted{% endif %}{% if cell.is_today %} today{% endif %}{% if cell.items %} has-items{% endif %}" data-date="{{ cell.date|date:'Y-m-d' }}">
+              <div class="day-number">{% if cell.items %}<button type="button" class="day-open" data-day-dialog="day-{{ cell.date|date:'Y-m-d' }}" aria-label="{{ cell.date|date:'j F' }}. {% trans 'Posts and tasks' %}: {{ cell.items|length }}"><span>{{ cell.date|date:"j" }}</span><span class="day-count">{{ cell.items|length }}</span></button>{% else %}<span>{{ cell.date|date:"j" }}</span>{% endif %}</div>
               {% for item in cell.shown %}
-                <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{{ item.url }}"
-                   title="{{ item.status_label }}{% if not item.can_move %} · {% trans 'Date locked' %}{% endif %}"
-                   {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
-                  {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
-                  <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.display_at|time:"H:i" }} {{ item.title }}
-                </a>
+                {% include "production/calendar_event.html" %}
               {% endfor %}
               {% if cell.more %}<button type="button" class="more-link" data-day-dialog="day-{{ cell.date|date:'Y-m-d' }}">{% blocktrans with count=cell.more %}+{{ count }} more{% endblocktrans %}</button>{% endif %}
             </td>
@@ -78,6 +74,7 @@
       {% endfor %}
     </tbody>
   </table></div>
+  {% if month_is_empty %}<p class="card">{% trans "Nothing scheduled this month." %}</p>{% else %}<p class="calendar-hint">{% trans "Tap a day to see its posts and tasks." %}</p>{% endif %}
   {% elif view == "people" %}
   <div class="calendar-shell calendar-people"><table class="calendar-grid people-grid" aria-label="{% trans 'Tasks by person and day, month' %}">
     <thead>
@@ -121,12 +118,7 @@
         {% for cell in days %}
           <td class="{% if cell.is_today %}today{% endif %}" data-date="{{ cell.date|date:'Y-m-d' }}">
             {% for item in cell.shown %}
-              <a class="event status-{{ item.status_key }}{% if item.is_planned %} planned{% endif %}{% if not item.can_move %} locked{% endif %}" href="{{ item.url }}"
-                 title="{{ item.status_label }}{% if not item.can_move %} · {% trans 'Date locked' %}{% endif %}"
-                 {% if item.can_move %}draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-time="{{ item.display_at|time:'H:i' }}"{% endif %}>
-                {% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}
-                <span class="event-status" aria-hidden="true">{{ item.status_icon }}</span><span class="visually-hidden">{{ item.status_label }}.</span> {{ item.display_at|time:"H:i" }} {{ item.title }}
-              </a>
+              {% include "production/calendar_event.html" %}
             {% empty %}
               <span class="muted-text">{% trans "Nothing scheduled." %}</span>
             {% endfor %}
@@ -135,36 +127,49 @@
       </tr>
     </tbody>
   </table></div>
-  {% endif %}
-
+  {# Phones read the same days as a list. #}
   <section class="agenda" aria-label="{% trans 'Agenda' %}">
     {% for day, items in agenda %}
       <h2>{{ day|date:"l, j F" }}</h2>
-      {% for item in items %}
-        <p class="card agenda-item"><a href="{{ item.url }}">{% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}{{ item.display_at|time:"H:i" }} · {{ item.title }}</a><br><small><span class="state-badge">{{ item.status_label }}</span> · {{ item.client.name }}</small></p>
-        {% if item.is_task %}<details class="task-details"><summary>{% trans "Details" %}</summary>{% include "components/task_preview.html" with item=item toggle=True %}</details>{% endif %}
-      {% endfor %}
+      <ul class="day-posts">{% for item in items %}{% include "production/calendar_day_item.html" %}{% endfor %}</ul>
     {% empty %}
-      {% if view == "month" or view == "people" %}<p class="card">{% trans "Nothing scheduled this month." %}</p>{% else %}<p class="card">{% trans "Nothing scheduled in this period." %}</p>{% endif %}
+      <p class="card">{% trans "Nothing scheduled in this period." %}</p>
     {% endfor %}
   </section>
+  {% endif %}
+
+  {% if undated_tasks %}
+    <details class="card undated-tasks">
+      <summary>{% trans "Tasks without a date" %} <small class="muted-text">{{ undated_tasks|length }}</small></summary>
+      <ul>
+        {% for task in undated_tasks %}<li><a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a></li>{% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+
+  <details class="card calendar-help">
+    <summary>{% trans "What the colors and icons mean" %}</summary>
+    <ul class="calendar-legend" aria-label="{% trans 'Legend' %}">
+      {% for entry in legend_content %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
+    </ul>
+    <p>{% trans "The calendar shows pieces by their planned or scheduled date and tasks by their expected date. Each entry shows its status." %}</p>
+    <p>{% trans "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date." %}</p>
+  </details>
 
   {% for cell in dialog_days %}
     <dialog id="day-{{ cell.date|date:'Y-m-d' }}" class="day-dialog" aria-labelledby="day-{{ cell.date|date:'Y-m-d' }}-title">
       <div class="day-dialog-body">
-        <h2 id="day-{{ cell.date|date:'Y-m-d' }}-title">{% trans "Posts of the day" %}: {{ cell.date|date:"l, j F" }}</h2>
-        <ul class="day-posts">
-          {% for item in cell.items %}
-            <li class="day-post status-{{ item.status_key }}">
-              <p><a href="{{ item.url }}">{% if item.display_at %}{{ item.display_at|time:"H:i" }} · {% endif %}{{ item.title }}</a></p>
-              {% if item.is_task %}{% include "components/task_preview.html" with item=item toggle=True %}{% else %}{% include "components/post_preview.html" with item=item %}{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-        <p class="actions"><button type="button" class="button-secondary" data-close-dialog>{% trans "Close" %}</button></p>
+        <header class="day-dialog-head">
+          <h2 id="day-{{ cell.date|date:'Y-m-d' }}-title">{{ cell.date|date:"l, j F" }}</h2>
+          <button type="button" class="icon-button" data-close-dialog aria-label="{% trans 'Close' %}">{% include 'components/icon.html' with name='close' %}</button>
+        </header>
+        <ul class="day-posts">{% for item in cell.items %}{% include "production/calendar_day_item.html" %}{% endfor %}</ul>
       </div>
     </dialog>
   {% endfor %}
+  {% endif %}
+
+  {% if can_see_deleted %}<p class="calendar-deleted"><a href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a> <a href="{% url 'task_deleted' %}">{% trans "Deleted tasks" %}</a></p>{% endif %}
 
   <dialog id="reschedule-dialog" aria-labelledby="reschedule-title" data-action-template="{% url 'content_reschedule' '00000000-0000-0000-0000-000000000000' %}">
     <form id="reschedule-form" method="post" action="">

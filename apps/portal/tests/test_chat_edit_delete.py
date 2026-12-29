@@ -132,7 +132,7 @@ class ChatEditDeleteTests(ReviewTestBase):
         add_general_message(self.bakery, "Da Ana", author=self.person.user)
         self.client.force_login(self.person.user)
         self.assertContains(self.client.get(reverse("portal_general_chat_thread", args=[self.bakery.pk])),
-                            "Edit or delete")
+                            "chat-actions")
         self.client.force_login(self.other.user)
         self.assertNotContains(self.client.get(reverse("portal_general_chat_thread", args=[self.bakery.pk])),
-                               "Edit or delete")
+                               "chat-actions")

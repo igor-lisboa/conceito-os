@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}
+  A page that shows one client says so, with the way back to all of them (D-173). In focus mode the bar at the top
+  already says it. Usage: {% include "components/only_client.html" with client=only_client %}
+{% endcomment %}
+{% if client and not request.focus.chosen %}
+  <p class="only-client" role="status">{% blocktrans with name=client.name %}Showing only {{ name }}.{% endblocktrans %} <a href="{{ request.path }}">{% trans "Show all clients" %}</a></p>
+{% endif %}

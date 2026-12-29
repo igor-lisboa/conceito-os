@@ -1,7 +1,7 @@
 {% load i18n %}
 <section class="card review-general-chat" aria-labelledby="general-chat-{{ chat.client.pk }}">
   <h2 id="general-chat-{{ chat.client.pk }}">{% trans "General chat" %}: {{ chat.client.name }}</h2>
-  <div data-poll-url="{% if link_token %}{% url 'approval_link_general_chat_thread' link_token chat.client.pk %}{% else %}{% url 'portal_general_chat_thread' chat.client.pk %}{% endif %}" data-thread>
+  <div data-poll-url="{% if link_token %}{% url 'approval_link_general_chat_thread' link_token chat.client.pk %}{% else %}{% url 'portal_general_chat_thread' chat.client.pk %}{% endif %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
     {% include "components/chat_thread.html" with thread_messages=chat.messages %}
   </div>
   <form method="post" action="{% if link_token %}{% url 'approval_link_general_chat' link_token chat.client.pk %}{% else %}{% url 'portal_general_comment' chat.client.pk %}{% endif %}" class="review-decision review-chat">

@@ -122,8 +122,7 @@ class PortalGeneralEditView(CapabilityRequiredMixin, View):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            update_general_message(message, body)
-            messages.success(request, gettext("Comment updated."))
+            run_action(request, lambda: update_general_message(message, body), "Message updated.")
         return redirect("portal_list")
 
 
@@ -159,8 +158,7 @@ class PortalChatEditView(CapabilityRequiredMixin, View):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
         else:
-            update_comment(comment, body)
-            messages.success(request, gettext("Comment updated."))
+            run_action(request, lambda: update_comment(comment, body), "Message updated.")
         return redirect("portal_detail", pk=content.pk)
 
 

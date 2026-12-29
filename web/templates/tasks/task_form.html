@@ -17,9 +17,17 @@
   <form method="post" class="card crud-form task-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
+    {# D-167: what the task belongs to comes from the page it was created from. It is shown, never chosen here. #}
+    {% for field in form.hidden_fields %}{{ field }}{% if field.errors %}<div class="message message-error" role="alert">{{ field.label }}: {{ field.errors.as_text }}</div>{% endif %}{% endfor %}
+    {% if form.linked_items %}
+      <dl class="task-context" aria-label="{% trans 'What this task is for' %}">
+        {% for label, text in form.linked_items %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}
+      </dl>
+    {% endif %}
     <fieldset class="task-group">
       <legend>{% trans "What needs doing" %}</legend>
       {% include "components/field.html" with field=form.title %}
+      {% if not form.linked_items %}{% include "components/field.html" with field=form.client %}{% endif %}
       {% include "components/field.html" with field=form.tag %}
       {% include "components/field.html" with field=form.notes %}
     </fieldset>
@@ -31,20 +39,10 @@
       </div>
     </fieldset>
     <fieldset class="task-group">
-      <legend>{% trans "Where it belongs" %}</legend>
-      {% include "components/field.html" with field=form.client %}
-      {% include "components/field.html" with field=form.content %}
-      {% include "components/field.html" with field=form.boost %}
-      {% include "components/field.html" with field=form.xray_item %}
-      {% if "lead" in form.fields %}{% include "components/field.html" with field=form.lead %}{% elif object.lead %}
-      <p class="task-lead-line"><strong>{% trans "Lead" %}:</strong> {{ object.lead.name }}</p>
-      {% endif %}
-    </fieldset>
-    <fieldset class="task-group">
       <legend>{% trans "Who does it" %}</legend>
       {% include "components/field.html" with field=form.owner %}
     </fieldset>
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'content_calendar' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save task" %}</button></div>
+    <div class="form-actions"><a class="button button-secondary" href="{% if back_url %}{{ back_url }}{% else %}{% url 'content_calendar' %}{% endif %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save task" %}</button></div>
   </form>
   {% if object and not task.is_canceled %}
   <form method="post" action="{% url 'task_delete' object.pk %}" class="piece-subform" data-confirm="{% trans 'Delete this task? Owners and managers can restore it from the Deleted page.' %}">

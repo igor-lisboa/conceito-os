@@ -17,8 +17,11 @@ from django.views.generic import DetailView, FormView, ListView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
+from apps.clients.campaigns import selectable_campaigns
+from apps.clients.queries import client_from_query, pick
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
+from apps.core.chat import can_edit_now, deleted_view
 from apps.core.choices import translated_choices
 from apps.core.http import run_action
 from apps.core.models import AuditEvent
@@ -38,7 +41,7 @@ from .comments import (
     update_comment,
 )
 from .composition import build_content_service
-from .domain.content import ContentFormat, Network, VersionData
+from .domain.content import Network, VersionData
 from .domain.states import ContentState
 from .forms import (
     BoardMoveForm,
@@ -50,6 +53,7 @@ from .forms import (
     PlannedDateForm,
     PostInformationForm,
     PostMediaForm,
+    format_values,
     with_client_approval,
 )
 from .models import CommentKind, ContentItem
@@ -115,6 +119,17 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
         kwargs["membership"] = self.request.membership
         return kwargs
 
+    def get_initial(self):
+        """The page the person came from fills its client and campaign. A value they cannot use is ignored."""
+        initial = super().get_initial()
+        client = client_from_query(self.request, "client")
+        if client is not None:
+            initial["client"] = client.pk
+            campaign = pick(selectable_campaigns(self.request.membership), self.request.GET.get("campaign"))
+            if campaign is not None and campaign.client_id == client.pk:
+                initial["campaign"] = campaign.pk
+        return initial
+
     def form_valid(self, form):
         data = form.cleaned_data
         created = run_action(
@@ -124,7 +139,7 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
                 client_id=data["client"].pk,
                 title=data["title"],
                 networks=data["networks"],
-                content_format=data["content_format"],
+                network_formats=data["network_formats"],
                 assignee_ids=[user.pk for user in data["assignees"]],
                 planned_for=data["planned_for"],
                 card_text=data["card_text"],
@@ -182,6 +197,8 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         comments = list(self.object.comments.select_related("author"))
         for comment in comments:
             comment.mine = comment.author_id == self.request.user.pk
+            # A chat message is final after a minute (D-168); an internal note can always be edited by its author.
+            comment.can_edit = comment.mine and (comment.kind != CommentKind.CHAT or can_edit_now(comment))
         context["comments"] = comments
         context["actions"] = _available_actions(actor_for(self.request.membership), self.object.state)
         context["can_edit"] = has_capability(actor_for(self.request.membership), Capability.EDIT_CONTENT)
@@ -190,14 +207,14 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         return context
 
 
-# Title, format and networks come first (G-51: every version keeps them). Format and networks show their labels.
-COMPARED_FIELDS = ("title", "content_format", "networks", "caption", "cta", "script", "media_url")
+# Title, networks and formats come first (G-51: every version keeps them). Networks and formats show their labels.
+COMPARED_FIELDS = ("title", "networks", "formats", "caption", "cta", "script", "media_url")
 
 
 def _compared_value(version, field):
+    if field == "formats":
+        return version.formats_display
     value = getattr(version, field)
-    if field == "content_format":
-        return dict(translated_choices(ContentFormat)).get(value, value)
     if field == "networks":
         names = dict(translated_choices(Network))
         return ", ".join(str(names.get(code, code)) for code in value.split(",") if code)
@@ -235,8 +252,8 @@ class ContentCompareView(CapabilityRequiredMixin, View):
         right = self._version(request.GET.get("to"), by_number, versions[-1])
         labels = {
             "title": gettext("Title"),
-            "content_format": gettext("Format"),
             "networks": gettext("Networks"),
+            "formats": gettext("Formats"),
             "caption": gettext("Caption"),
             "cta": gettext("Call to action (CTA)"),
             "script": gettext("Script"),
@@ -249,7 +266,7 @@ class ContentCompareView(CapabilityRequiredMixin, View):
                 "label": labels[field],
                 "left": _compared_value(left, field),
                 "right": _compared_value(right, field),
-                "changed": getattr(left, field) != getattr(right, field),
+                "changed": _compared_value(left, field) != _compared_value(right, field),
             }
             for field in COMPARED_FIELDS
         ]
@@ -387,7 +404,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
         visible = (
             data["title"] != content.title
             or sorted(data["networks"]) != sorted(n.network for n in content.networks.all())
-            or data["content_format"] != content.content_format
+            or data["network_formats"] != content.formats_by_network
             or data["caption"] != latest.caption
             or data["cta"] != latest.cta
             or data["script"] != latest.script
@@ -403,7 +420,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                     content.pk,
                     VersionData(
                         title=data["title"],
-                        content_format=data["content_format"],
+                        network_formats=data["network_formats"],
                         networks=tuple(sorted(data["networks"])),
                         caption=data["caption"],
                         cta=data["cta"],
@@ -452,7 +469,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                 content.pk,
                 VersionData(
                     title=content.title,
-                    content_format=content.content_format,
+                    network_formats=content.formats_by_network,
                     networks=tuple(sorted(n.network for n in content.networks.all())),
                     caption=latest.caption,
                     cta=latest.cta,
@@ -481,7 +498,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                 initial={
                     "title": content.title,
                     "networks": [n.network for n in content.networks.all()],
-                    "content_format": content.content_format,
+                    "formats": format_values(content.formats_by_network),
                     "base_version": latest.number,
                     "caption": latest.caption,
                     "cta": latest.cta,
@@ -514,7 +531,11 @@ class ContentEditView(CapabilityRequiredMixin, View):
             # Internal notes only: they are never in the chat the client sees (D-63).
             context["internal_notes"] = list(content.comments.filter(kind=CommentKind.NOTE).select_related("author"))
         if tab == "feedbacks":
-            context["chat_messages"] = mark_post_messages(chat_messages(content), request.user, content, "team")
+            deleted = deleted_view(request, chat_messages(content, with_deleted=True))
+            thread = chat_messages(content, with_deleted=deleted["showing_deleted"])
+            context.update(deleted)
+            context["chat_messages"] = mark_post_messages(thread, request.user, content, "team")
+            context["feedbacks_url"] = _edit_url(content.pk, "feedbacks")
         if tab == "status":
             actor_flags = {
                 "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
@@ -763,7 +784,8 @@ class ContentChatThreadView(CapabilityRequiredMixin, View):
 
     def get(self, request, pk):
         content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
-        thread = mark_post_messages(chat_messages(content), request.user, content, "team")
+        showing = deleted_view(request, chat_messages(content, with_deleted=True))["showing_deleted"]
+        thread = mark_post_messages(chat_messages(content, with_deleted=showing), request.user, content, "team")
         return render(request, "components/chat_thread.html", {"thread_messages": thread})
 
 
@@ -809,8 +831,7 @@ class ContentCommentEditView(CommentEditMixin, View):
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
             return render(request, self.template_name, {"content": content, "comment": comment}, status=400)
-        update_comment(comment, body)
-        messages.success(request, gettext("Comment updated."))
+        run_action(request, lambda: update_comment(comment, body), "Message updated.")
         return redirect("content_detail", pk=pk)
 
 

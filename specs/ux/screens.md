@@ -2,8 +2,8 @@
 id: scr
 status: draft
 phase: all
-version: 2.15
-updated: 2026-12-28
+version: 2.16
+updated: 2026-12-29
 ---
 
 # Screen inventory and behavior
@@ -58,6 +58,7 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/review/<token>/` | Approval link page, one client only (SCR-047) | MVP |
 | `/clients/:id/` | Client record: General, Social networks, Administrative (SCR-048) | MVP |
 | `/clients/:id/xray` | Brand X-ray and action plan (SCR-049) | MVP |
+| `/clients/:id/campaigns/`, `/clients/:id/campaigns/:campaign/` | Campaigns of a client by moment; one campaign with its posts and team chat ([CLI-025, CLI-026](../modules/clients-briefing.md)). Empty: each group says so. Error: the form keeps what was typed. Forbidden: another client's campaign is not found | MVP |
 | `/tasks/` | Team agenda: people × days and month (SCR-051; route kept, G-35) | MVP |
 | `/accounts/team/` | People profiles, role legend, activation status (SCR-055; route kept, G-35) | MVP |
 | `/boosts` | Paid boosts ledger (SCR-056) | MVP |
@@ -147,7 +148,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; G-NN Claude's calls; [
 
 ### Board (SCR-044) · `/content/board/` · [PRO-026 to PRO-045, PRO-053](../modules/production-approval.md)
 
-Today at `/content/board/`. Columns in the agency's order, each with its colour ([DSG-016](design-system.md)) and count; Unset only while it holds cards; Publicado grouped in month folders; filters (client, assignee, month) with "Clear filters"; cards with network icons, format, date, assignees, approval progress in Aprovação, and in Ajuste the latest adjustment message or "Publishing failed" (D-85). Phone: a list per column, no horizontal dragging (NAV).
+Today at `/content/board/`. Columns in the agency's order, each with its colour ([DSG-016](design-system.md)) and count; Unset only while it holds cards; Publicado grouped in month folders; filters (client, assignee, month) with "Clear filters"; cards with network icons, format, date, assignees, approval progress in Aprovação, and in Ajuste the latest adjustment message or "Publishing failed" (D-85). Phone: columns side by side, a card moves by press and hold (changed 2026-12-29, D-164, PRO-059).
 
 - Empty: each column says "0 posts"; a board with no post says "No post yet. Create the first post." with the New post button. *Built 2026-12-23 (DLV-217, D-132): the empty board shows the message and the "New content" button.*
 - Loading: column outlines with placeholder cards.
@@ -168,6 +169,8 @@ Four tabs with a fixed Save / Cancel footer: Information, Media links, Status (c
 ### Team approvals (SCR-046) · `/approvals` · [PRO-054, PRO-055](../modules/production-approval.md), [POR-019 to POR-022](../modules/client-portal.md) · *Built 2026-12-18 (DLV-048).*
 
 - **SCR-046** The team approvals screen shows a links panel per client, filters by client, month and status, a grid or list view, and each client's adjustment message on the card (D-62, D-55; DLV-048). *Built 2026-12-23 (UXC-52, UXC-53): Grid and List look like tabs with the current one marked; each client's link row shows its status as a badge, Copy link and Manage. Evidence: `apps/core/tests/test_ux_rework_styles.py`.*. *Built 2026-12-18.*
+
+*Changed 2026-12-29 (D-171): simpler cards and link rows; a link is created or copied with one button ([PRO-054, PRO-055](../modules/production-approval.md)).*
 
 Posts in Aprovação, Ajuste and Aprovado as a grid or a list (toggle), filtered by client, month and status; the "links for clients" panel (copy; revoke, regenerate, history and access log for the owner and the client's account managers).
 
@@ -231,6 +234,8 @@ Two views: people × days and month; filters by person and client; six coloured 
 
 *UXC-39, built 2026-12-23: tasks load only after a client is chosen, or with "Show the agency's own tasks" (no client). With several clients and no choice, the posts show and the tasks do not. The people × days view is the "People" month view (D-148).*
 
+*Changed 2026-12-29 (D-172, CAL-045): nothing shows until a client (or the agency's own tasks) is chosen; the empty page asks for one. Phone: a month grid with the number of items per day; tapping a day opens its list.*
+
 Month grid (default), week Sunday to Saturday, five days around today, four days (today and the three after; D-133, built 2026-12-23); tasks on their dates with their status (DLV-219); client filter first, auto-selected with one client; "More filters"; stage colours with the legend; "+N more"; "Posts of the day" pop-up with the quick preview. Phone: daily agenda. Today at `/content/calendar/`.
 
 - Empty: "No post in this period." with the New post button.
@@ -242,6 +247,8 @@ Month grid (default), week Sunday to Saturday, five days around today, four days
 ### CRM board (SCR-053) · `/crm/leads/` · [CRM-001, CRM-014 to CRM-017](../modules/crm-prospecting.md)
 
 Six columns with counts, free drag with a move log, "make a client and start onboarding" from Contrato fechado. Today at `/crm/leads/`. States: [CRM-017](../modules/crm-prospecting.md) ("No prospects" per empty column).
+
+*Changed 2026-12-29 (D-164, D-165): side by side on phones too; the two finished columns show months, without a count.*
 
 ### Onboarding and offboarding (SCR-054) · `/onboarding` · [ONB-011 to ONB-017](../modules/proposals-contracts-onboarding.md)
 

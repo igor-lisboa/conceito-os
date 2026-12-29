@@ -100,15 +100,18 @@
     });
   });
   // UXC-30 (D-126): approve and request-changes buttons ask first; a cancelled click sends nothing.
-  document.querySelectorAll("button[data-confirm]").forEach(function (button) {
-    button.addEventListener("click", function (event) {
-      if (!window.confirm(button.dataset.confirm)) event.preventDefault();
-    });
+  // One listener on the page, so forms that arrive later (chat messages, CRM months) ask too.
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-confirm]");
+    if (button && !window.confirm(button.dataset.confirm)) event.preventDefault();
   });
-  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-    form.addEventListener("submit", function (event) {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-    });
+  document.addEventListener("submit", function (event) {
+    const form = event.target.closest("form[data-confirm]");
+    if (form && !event.defaultPrevented && !window.confirm(form.dataset.confirm)) event.preventDefault();
+  });
+  // Phone lists: a cell with nothing in it takes no line in the card (D-164).
+  document.querySelectorAll(".data-table td").forEach(function (cell) {
+    if (!cell.textContent.trim() && !cell.querySelector("input, img, svg")) cell.classList.add("is-empty");
   });
   // Account page: ask for the current password only once the email is being changed.
   // The server still checks it (AUTH-025); without this script the field is shown after a failed save.
@@ -124,38 +127,39 @@
   });
 })();
 
-/* Post form (PRO-056): show only the formats that every selected network allows. The server checks it too. */
+/* Post form (PRO-047, PRO-056, D-170): each chosen network shows its own formats, with "Select all" for that
+   network. A network with only one format has it ticked. The server checks everything again. */
 (function () {
-  document.querySelectorAll('input[name="content_format"][data-formats-by-network]').forEach(function (radio) {
-    const form = radio.form;
+  document.querySelectorAll("[data-network-formats]").forEach(function (box) {
+    const form = box.closest("form");
     if (!form) return;
-    const allowedByNetwork = JSON.parse(radio.dataset.formatsByNetwork);
-    const formats = form.querySelectorAll('input[name="content_format"]');
+    const empty = box.querySelector("[data-formats-empty]");
+    const groups = Array.from(box.querySelectorAll("[data-network]"));
     function sync() {
-      const networks = Array.from(form.querySelectorAll('input[name="networks"]:checked')).map(function (box) {
-        return box.value;
+      let shown = 0;
+      groups.forEach(function (group) {
+        const chosen = form.querySelector('input[name="networks"][value="' + group.dataset.network + '"]').checked;
+        const formats = Array.from(group.querySelectorAll('input[name="formats"]'));
+        group.hidden = !chosen;
+        group.disabled = !chosen;
+        if (chosen) shown += 1;
+        if (chosen && formats.length === 1) formats[0].checked = true;
+        const all = group.querySelector("[data-select-formats]");
+        if (!all) return;
+        const full = formats.every(function (input) { return input.checked; });
+        all.hidden = false;
+        all.textContent = full ? all.dataset.none : all.dataset.all;
       });
-      let allowed = null;
-      networks.forEach(function (network) {
-        const formatsOfNetwork = allowedByNetwork[network] || [];
-        allowed = allowed === null ? formatsOfNetwork.slice() : allowed.filter(function (f) {
-          return formatsOfNetwork.indexOf(f) !== -1;
-        });
-      });
-      formats.forEach(function (input) {
-        const shown = allowed === null || allowed.indexOf(input.value) !== -1;
-        const row = input.closest("label") || input.parentElement;
-        row.hidden = !shown;
-        if (!shown) input.checked = false;
-      });
-      const none = form.querySelector('[data-no-common-format]');
-      if (none) none.hidden = !(allowed !== null && allowed.length === 0);
-      const checked = form.querySelector('input[name="content_format"]:checked');
-      if (!checked && allowed && allowed.length) {
-        const first = Array.from(formats).find(function (input) { return allowed.indexOf(input.value) !== -1; });
-        if (first) first.checked = true;
-      }
+      if (empty) empty.hidden = shown > 0;
     }
+    box.addEventListener("click", function (event) {
+      const all = event.target.closest("[data-select-formats]");
+      if (!all) return;
+      const formats = Array.from(all.closest("[data-network]").querySelectorAll('input[name="formats"]'));
+      const full = formats.every(function (input) { return input.checked; });
+      formats.forEach(function (input) { input.checked = !full; });
+      sync();
+    });
     form.addEventListener("change", sync);
     sync();
   });

@@ -7,12 +7,13 @@
   <section class="approvals-page" aria-labelledby="approvals-title">
     <header class="page-head">
       <h1 id="approvals-title">{% trans "Approvals" %}</h1>
+      <p class="muted-text">{% trans "See what each client still has to answer, what they asked to change and what is approved." %}</p>
     </header>
 
     {% url 'team_approvals' as clear_url %}
     {% include 'components/filter_bar.html' with fields=filters active=filters_active clear_url=clear_url %}
 
-    <nav class="review-view" aria-label="{% trans 'View' %}">
+    <nav class="view-switcher" aria-label="{% trans 'View' %}">
       <a href="?view=grid{% if base_query %}&amp;{{ base_query }}{% endif %}"{% if view_mode == "grid" %} aria-current="page"{% endif %}>{% trans "Grid" %}</a>
       <a href="?view=list{% if base_query %}&amp;{{ base_query }}{% endif %}"{% if view_mode == "list" %} aria-current="page"{% endif %}>{% trans "List" %}</a>
     </nav>
@@ -20,12 +21,12 @@
     {% if view_mode == "grid" %}
       <div class="approvals-columns">
         {% for column in columns %}
-          <section class="approvals-column" aria-labelledby="column-{{ forloop.counter }}">
-            <h2 id="column-{{ forloop.counter }}">{{ column.label }} <small class="muted-text">{{ column.total }}</small></h2>
+          <section class="approvals-column status-{{ column.key }}" aria-labelledby="column-{{ forloop.counter }}">
+            <h2 id="column-{{ forloop.counter }}">{{ column.label }} <span class="column-count">{{ column.total }}</span></h2>
             {% for item in column.items %}
               {% include "production/approval_card.html" %}
             {% empty %}
-              <p class="muted-text">{{ column.empty }}</p>
+              <p class="approvals-empty">{{ column.empty }}</p>
             {% endfor %}
             {% include "components/pagination.html" with page=column.items label=column.label %}
           </section>
@@ -54,21 +55,30 @@
     {% endif %}
 
     {% if can_manage_links %}
-      <section class="card links-panel" aria-labelledby="links-title">
+      <section class="card links-panel" id="links" aria-labelledby="links-title">
         <h2 id="links-title">{% trans "Links for clients" %}</h2>
+        <p class="muted-text">{% trans "Send the client their link. They open it and approve the posts, with no password." %}</p>
+        <ul class="links-list">
         {% for row in link_rows %}
-          <div class="links-row">
-            <strong>{{ row.client.name }}</strong>
-            <span class="state-badge">{{ row.status_label }}</span>
+          <li class="links-row">
+            <span class="links-client"><a href="{% url 'client_detail' row.client.pk %}">{{ row.client.name }}</a>
+              <small class="link-status{% if row.url %} is-on{% endif %}">{{ row.status_label }}</small></span>
             {% if row.url %}
-              <button type="button" class="button button-secondary" data-copy-value="{{ row.url }}">{% trans "Copy link" %}</button>
               <span role="status" class="muted-text" data-copied-message hidden>{% trans "Link copied" %}</span>
+              <button type="button" class="button button-primary button-small" data-copy-value="{{ row.url }}">{% trans "Copy link" %}<span class="visually-hidden">: {{ row.client.name }}</span></button>
+            {% else %}
+              <form method="post" action="{% url 'client_approval_link' row.client.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="button-secondary button-small">{% if row.had_link %}{% trans "Create a new link" %}{% else %}{% trans "Create link" %}{% endif %}<span class="visually-hidden">: {{ row.client.name }}</span></button>
+              </form>
             {% endif %}
-            <a class="button button-secondary" href="{% url 'client_detail' row.client.pk %}">{% trans "Manage" %}</a>
-          </div>
+          </li>
         {% empty %}
-          <p class="muted-text">{% trans "No client yet." %}</p>
+          <li class="muted-text">{% trans "No client yet." %}</li>
         {% endfor %}
+        </ul>
         <script>
           (function () {
             document.querySelectorAll('[data-copy-value]').forEach(function (button) {

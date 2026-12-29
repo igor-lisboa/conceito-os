@@ -1,0 +1,13 @@
+{% load i18n %}{% comment %} One post or task of a day: what it is, when and its status; the rest opens under "Details". {% endcomment %}
+<li class="day-post status-{{ item.status_key }}">
+  <p class="day-post-kind"><span aria-hidden="true">{{ item.status_icon }}</span> {% if item.is_task %}{% trans "Task" %}{% else %}{% trans "Post" %}{% endif %}{% if item.display_at %} · {{ item.display_at|time:"H:i" }}{% endif %} <span class="state-badge">{{ item.status_label }}</span></p>
+  <p class="day-post-title">{% if item.is_planned %}<span class="visually-hidden">{% trans "Planned:" %}</span>{% endif %}<a href="{{ item.url }}">{{ item.title }}</a></p>
+  <details><summary>{% trans "Details" %}</summary>{% if item.is_task %}{% include "components/task_preview.html" with item=item %}{% else %}{% include "components/post_preview.html" with item=item %}{% endif %}</details>
+  {% if item.can_toggle %}
+    <form method="post" action="{% url 'task_toggle' item.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="button-secondary button-small">{% trans "Mark as done" %}</button>
+    </form>
+  {% endif %}
+</li>

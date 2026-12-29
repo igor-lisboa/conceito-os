@@ -127,10 +127,15 @@ class ConvertViewTests(ConversionBase):
 
 
 class ConvertOfferTests(ConversionBase):
-    def test_the_board_offers_the_conversion_only_on_a_signed_lead(self):
+    def test_the_month_of_a_signed_lead_offers_the_conversion(self):
+        # D-165: the signed lead's card is inside its month of the Contract signed column.
         self.client.force_login(self.owner.user)
+        month = next(
+            column["months"][0] for column in self.client.get(reverse("lead_board")).context["columns"]
+            if column["months"]
+        )
 
-        response = self.client.get(reverse("lead_board"))
+        response = self.client.get(month["url"], HTTP_X_REQUESTED_WITH="fetch")
 
         self.assertContains(response, reverse("lead_convert", args=[self.lead.pk]))
         self.assertContains(response, "Create client and start onboarding")

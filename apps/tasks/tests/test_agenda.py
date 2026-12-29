@@ -133,18 +133,18 @@ class AgendaTests(TestCase):
 
 
 class TaskFormLayoutTests(TestCase):
-    """UXC-42: the task form is in four groups, with the expected date and the deadline side by side."""
+    """UXC-42: the task form is in three groups, with the expected date and the deadline side by side."""
 
     def setUp(self):
         self.agency = make_organization("Agência Sol")
         self.owner = make_owner(self.agency)
         self.client.force_login(self.owner.user)
 
-    def test_the_form_has_four_groups_and_the_date_pair(self):
+    def test_the_form_has_three_groups_and_the_date_pair(self):
         response = self.client.get(reverse("task_create"))
 
-        self.assertContains(response, 'class="task-group"', count=4)
+        self.assertContains(response, 'class="task-group"', count=3)
         self.assertContains(response, "What needs doing")
-        self.assertContains(response, "Where it belongs")
+        self.assertNotContains(response, "Where it belongs")  # D-167
         self.assertContains(response, 'class="task-dates"')
         self.assertContains(response, "The day the work is planned to be done.")

@@ -22,7 +22,7 @@ from .conversion import convert_lead
 from .forms import LeadForm, ProposalForm
 from .models import Lead, LeadMove, LeadStage, Proposal, ProposalStatus
 from .moves import move_lead
-from .outcomes import month_groups, month_leads, parse_month
+from .outcomes import OUTCOME_STAGES, month_leads, outcome_months, parse_month
 
 
 class LeadBoardView(CapabilityRequiredMixin, ListView):
@@ -42,25 +42,23 @@ class LeadBoardView(CapabilityRequiredMixin, ListView):
         # The stage names are English in the domain; the web edge translates them (gettext) for the page.
         context["columns"] = []
         for stage in LeadStage:
-            column_leads = queryset.filter(stage=stage.value)
-            context["columns"].append((
-                stage,
-                paged(self.request, column_leads, f"{stage.value}_page", LIST_PAGE_SIZE),
-                gettext(stage.label),
-                column_leads.count(),
-            ))
+            column = {"stage": stage, "title": gettext(stage.label), "months": None}
+            if stage.value in OUTCOME_STAGES:
+                # Contract signed and Declined hold months, not cards: a month's leads load when it is opened (D-165).
+                column["months"] = [
+                    {
+                        "label": date_format(month, "F Y"),
+                        "url": reverse("lead_outcome_month", args=[stage.value, month.strftime("%Y-%m")]),
+                    }
+                    for month in outcome_months(self.request.membership.organization, stage.value)
+                ]
+            else:
+                column_leads = queryset.filter(stage=stage.value)
+                column["leads"] = paged(self.request, column_leads, f"{stage.value}_page", LIST_PAGE_SIZE)
+                column["total"] = column_leads.count()
+            context["columns"].append(column)
         context["stage_choices"] = [(value, gettext(label)) for value, label in LeadStage.choices()]
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
-        # Contract signed and declined, by month: the counts only; a month's leads load when it is opened.
-        context["outcome_groups"] = [
-            {
-                "label": date_format(group["month"], "F Y"),
-                "signed": group["signed"],
-                "declined": group["declined"],
-                "url": reverse("lead_outcome_month", args=[group["month"].strftime("%Y-%m")]),
-            }
-            for group in month_groups(self.request.membership.organization)
-        ]
         return context
 
 
@@ -224,19 +222,22 @@ class LeadStageView(CapabilityRequiredMixin, View):
 
 
 class LeadOutcomeMonthView(CapabilityRequiredMixin, View):
-    """The leads that signed a contract or declined in one month. A fetch gets the list only; a page gets the page."""
+    """The leads that reached one outcome in one month. A fetch gets the cards only; a page gets the page."""
 
     required_capability = Capability.MANAGE_CRM
     http_method_names = ["get"]
 
-    def get(self, request, month):
+    def get(self, request, stage, month):
         parsed = parse_month(month)
-        if parsed is None:
+        if parsed is None or stage not in OUTCOME_STAGES:
             raise Http404("Month not found.")
         year, number = parsed
         context = {
-            "leads": month_leads(request.membership.organization, year, number),
+            "leads": month_leads(request.membership.organization, stage, year, number),
             "label": date_format(datetime.date(year, number, 1), "F Y"),
+            "stage_title": gettext(LeadStage(stage).label),
+            "stage_choices": [(value, gettext(label)) for value, label in LeadStage.choices()],
+            "can_convert": has_capability(request.membership, Capability.CREATE_CLIENT),
         }
         if request.headers.get("X-Requested-With") == "fetch":
             return render(request, "crm/_outcome_list.html", context)

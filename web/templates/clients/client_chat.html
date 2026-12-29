@@ -4,18 +4,23 @@
 {% block title %}{% trans "General chat" %} · {{ client.name }}{% endblock %}
 
 {% block content %}
-  <section class="card" aria-labelledby="client-chat-title">
-    <p><a href="{% url 'client_detail' client.pk %}">{{ client.name }}</a></p>
-    <h1 id="client-chat-title">{% trans "General chat" %}</h1>
-    <p class="muted-text">{% trans "The team and the client's people write here together. Internal notes are never shown." %}</p>
-    <div data-poll-url="{% url 'client_chat_thread' client.pk %}" data-thread>
+  <section class="chat-card card" aria-labelledby="client-chat-title">
+    <header class="chat-head">
+      <div>
+        <h1 id="client-chat-title">{% trans "General chat" %}</h1>
+        <p class="muted-text">{% blocktrans with name=client.name %}You and the people of {{ name }} write here. Internal notes are never shown.{% endblocktrans %}</p>
+      </div>
+      {% url 'client_chat' client.pk as chat_url %}
+      {% include "components/chat_deleted_switch.html" with base_url=chat_url %}
+    </header>
+    <div class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-poll-url="{% url 'client_chat_thread' client.pk %}{% if showing_deleted %}?deleted=1{% endif %}" data-thread>
       {% include "components/chat_thread.html" with thread_messages=thread_messages %}
     </div>
-    <form method="post" action="{% url 'client_chat' client.pk %}">
+    <form method="post" action="{% url 'client_chat' client.pk %}" class="chat-composer">
       {% csrf_token %}
-      <label for="client-chat-body">{% trans "Write a message" %}</label>
-      <textarea id="client-chat-body" name="body" rows="3" maxlength="2000" required></textarea>
-      <div class="actions"><button type="submit" class="button">{% trans "Send" %}</button></div>
+      <label class="visually-hidden" for="client-chat-body">{% trans "Write a message" %}</label>
+      <textarea id="client-chat-body" name="body" rows="2" maxlength="2000" required placeholder="{% trans 'Write a message' %}"></textarea>
+      <button type="submit">{% trans "Send" %}</button>
     </form>
   </section>
 {% endblock %}

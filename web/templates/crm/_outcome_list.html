@@ -1,14 +1,4 @@
 {% load i18n %}
-{% if leads %}
-<ul class="outcome-leads">
-  {% for lead in leads %}
-    <li class="outcome-lead">
-      <a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a>
-      <span class="state-badge">{{ lead.get_stage_display }}</span>
-      <small class="muted-text">{{ lead.outcome_at|date:"j M Y" }}</small>
-    </li>
-  {% endfor %}
-</ul>
-{% else %}
+{% for lead in leads %}{% include "crm/_lead_card.html" %}{% empty %}
 <p class="muted-text">{% trans "No leads in this month." %}</p>
-{% endif %}
+{% endfor %}

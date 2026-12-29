@@ -5,6 +5,11 @@
   "use strict";
   var seconds = parseInt(document.body.getAttribute("data-poll-seconds") || "5", 10);
   var threads = document.querySelectorAll("[data-poll-url]");
+  function toEnd(thread) {
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  threads.forEach(toEnd); // a conversation opens on its latest message
   if (!seconds || seconds <= 0 || !threads.length || !window.fetch) {
     return;
   }
@@ -22,8 +27,15 @@
         return response.ok ? response.text() : null;
       })
       .then(function (html) {
-        if (html !== null) {
+        // An unchanged thread is left alone, so focus and scroll stay where they are.
+        var text = html === null ? "" : html.replace(/value="[^"]*"/g, "");
+        if (html !== null && thread.lastText !== text) {
+          var atEnd = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
           thread.innerHTML = html;
+          thread.lastText = text;
+          if (atEnd) {
+            toEnd(thread);
+          }
         }
       })
       .catch(function () {

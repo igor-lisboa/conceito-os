@@ -142,7 +142,8 @@ class AuditFilterTests(TestCase):
         self.assertEqual(len(response.context["events"]), 0)
 
     def test_a_search_without_a_date_range_is_refused(self):
-        response = self.client.get(reverse("audit_log"), {"client": self.padaria.pk})
+        # The Filter button always sends every field, empty or not.
+        response = self.client.get(reverse("audit_log"), {"client": self.padaria.pk, "date_from": "", "date_to": ""})
 
         self.assertEqual(len(response.context["events"]), 0)
         self.assertContains(response, "Check the filters")

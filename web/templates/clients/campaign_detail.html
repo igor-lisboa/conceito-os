@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ campaign.name }} · {{ client.name }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div><h1>{{ campaign.name }}</h1><p>{{ client.name }} · {% include "clients/_campaign_dates.html" %} <span class="state-badge">{{ moment_label }}</span></p></div>
+    <div class="page-actions">
+      {% if moment == "deleted" %}
+        {% if can_restore %}<form method="post" action="{% url 'campaign_restore' client.pk campaign.pk %}">{% csrf_token %}<button class="button-secondary">{% trans "Restore" %}</button></form>{% endif %}
+      {% elif can_edit %}
+        <a class="button button-secondary" href="{% url 'campaign_edit' client.pk campaign.pk %}">{% trans "Edit" %}</a>
+        {% if moment != "past" %}<a class="button button-primary" href="{% url 'content_create' %}?client={{ client.pk }}&amp;campaign={{ campaign.pk }}">{% trans "New content" %}</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="campaign-layout">
+    <div>
+      <section class="card" aria-labelledby="campaign-about">
+        <h2 id="campaign-about">{% trans "About this campaign" %}</h2>
+        <dl class="campaign-facts">
+          <div><dt>{% trans "Objective" %}</dt><dd>{{ campaign.objective|default:"N/D" }}</dd></div>
+          <div><dt>{% trans "Audience" %}</dt><dd>{{ campaign.audience|default:"N/D" }}</dd></div>
+          <div><dt>{% trans "Reference link" %}</dt><dd>{% if campaign.reference_url %}<a href="{{ campaign.reference_url }}" target="_blank" rel="noopener">{{ campaign.reference_url }}</a>{% else %}N/D{% endif %}</dd></div>
+          <div class="full-width"><dt>{% trans "Campaign brief" %}</dt><dd>{{ campaign.brief|default:"N/D"|linebreaksbr }}</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="campaign-posts">
+        <h2 id="campaign-posts">{% trans "Posts of this campaign" %}</h2>
+        {% if posts.paginator.count %}
+          <div class="table-shell"><table class="data-table" aria-label="{% trans 'Posts of this campaign' %}">
+            <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Date" %}</th><th>{% trans "Stage" %}</th></tr></thead>
+            <tbody>{% for item in posts %}
+              <tr>
+                <td data-label="{% trans 'Title' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
+                <td data-label="{% trans 'Date' %}">{{ item.planned_for|date:"j M Y"|default:"N/D" }}</td>
+                <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
+              </tr>{% endfor %}
+            </tbody>
+          </table></div>
+          {% trans "Posts of this campaign" as list_label %}
+          {% include "components/pagination.html" with page=posts label=list_label %}
+        {% else %}
+          <p class="card muted-text">{% trans "No post in this campaign yet." %}</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="chat-card card" id="campaign-chat" aria-labelledby="campaign-chat-title">
+      <header class="chat-head">
+        <div>
+          <h2 id="campaign-chat-title">{% trans "Team chat" %}</h2>
+          <p class="muted-text">{% trans "Only the team sees this chat. The client never does." %}</p>
+        </div>
+        {% url 'campaign_detail' client.pk campaign.pk as chat_url %}
+        {% include "components/chat_deleted_switch.html" with base_url=chat_url %}
+      </header>
+      <div class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-poll-url="{% url 'campaign_chat_thread' client.pk campaign.pk %}{% if showing_deleted %}?deleted=1{% endif %}" data-thread>
+        {% include "components/chat_thread.html" with thread_messages=thread_messages %}
+      </div>
+      {% if moment != "deleted" %}
+        <form method="post" action="{% url 'campaign_chat' client.pk campaign.pk %}" class="chat-composer">
+          {% csrf_token %}
+          <label class="visually-hidden" for="campaign-chat-body">{% trans "Write a message" %}</label>
+          <textarea id="campaign-chat-body" name="body" rows="2" maxlength="2000" required placeholder="{% trans 'Write a message' %}"></textarea>
+          <button type="submit">{% trans "Send" %}</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if can_edit and moment != "deleted" %}
+    <form method="post" action="{% url 'campaign_delete' client.pk campaign.pk %}" class="campaign-delete" data-confirm="{% trans 'Delete this campaign? Its posts stay. It can no longer be chosen, and owners and managers can restore it.' %}">
+      {% csrf_token %}<button class="link-button danger-link">{% trans "Delete campaign" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -53,14 +53,13 @@ class CalendarTasksTests(TestCase):
         self.assertContains(response, "Levar as fotos da loja")
         self.assertContains(response, "Padaria")
 
-    def test_an_open_task_can_be_marked_done_from_the_agenda_and_the_day_pop_up(self):
+    def test_an_open_task_can_be_marked_done_from_the_day_pop_up(self):
         open_task = self.make_task("Aberta", dt.date(2030, 3, 14))
         done = self.make_task("Pronta", dt.date(2030, 3, 15), done_at=dt.datetime(2030, 3, 15, 9, 0, tzinfo=dt.UTC))
 
         response = self.calendar()
 
-        # Once in the agenda's Details and once in the day pop-up (desktop), never for a done task.
-        self.assertContains(response, reverse("task_toggle", args=[open_task.pk]), count=2)
+        self.assertContains(response, reverse("task_toggle", args=[open_task.pk]), count=1)
         self.assertNotContains(response, reverse("task_toggle", args=[done.pk]))
 
     def test_an_open_task_in_the_people_grid_can_be_marked_done(self):

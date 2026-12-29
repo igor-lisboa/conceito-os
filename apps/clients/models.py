@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -208,10 +209,35 @@ class Campaign(SoftDeleteModel):
     name = models.CharField(max_length=120)
     starts_on = models.DateField(null=True, blank=True)
     ends_on = models.DateField(null=True, blank=True)
+    # D-169 (Igor, 2026-12-29): what the campaign is for and its agenda. Audience and reference are a PROPOSAL.
+    objective = models.CharField(max_length=300, blank=True, default="")
+    brief = models.TextField(max_length=5000, blank=True, default="")
+    audience = models.CharField(max_length=300, blank=True, default="")
+    reference_url = models.URLField(max_length=500, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
         return self.name
+
+
+class CampaignMessage(SoftDeleteModel):
+    """The team's own chat about a campaign (D-169). Never shown to the client, in the portal or on a link."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="messages")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"Team chat of campaign {self.campaign_id}"

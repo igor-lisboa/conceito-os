@@ -68,7 +68,7 @@ class CampaignTests(TestCase):
             {
                 "client": self.bakery.pk, "campaign": self.bakery_campaign.pk, "title": "Ovo de Pascoa",
                 "networks": ["instagram"], "assignees": [self.owner.user.pk],
-                "planned_for": "2026-12-20T12:00", "content_format": "static", "caption": "Legenda",
+                "planned_for": "2026-12-20T12:00", "formats": ["instagram:static"], "caption": "Legenda",
             },
         )
         self.assertEqual(ContentItem.objects.get(title="Ovo de Pascoa").campaign_id, self.bakery_campaign.pk)
@@ -80,7 +80,7 @@ class CampaignTests(TestCase):
             {
                 "client": self.bakery.pk, "campaign": self.shop_campaign.pk, "title": "Misturado",
                 "networks": ["instagram"], "assignees": [self.owner.user.pk],
-                "planned_for": "2026-12-20T12:00", "content_format": "static", "caption": "Legenda",
+                "planned_for": "2026-12-20T12:00", "formats": ["instagram:static"], "caption": "Legenda",
             },
         )
         self.assertFalse(ContentItem.objects.filter(title="Misturado").exists())

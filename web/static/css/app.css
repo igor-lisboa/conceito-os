@@ -7,24 +7,24 @@
 /* Light is the default. Dark (D-23, answer 10B) is PROPOSAL: the values are checked for
    contrast by apps/core/tests/test_theme_contrast.py, but the designer has not confirmed them. */
 :root {
-  --color-background: #faf9f6;
+  --color-background: #e8eff0;
   --color-surface: #ffffff;
   --color-primary: #ff91b5;
-  --color-accent: #dce9e9;
-  --color-neutral: #e6efef;
+  --color-accent: #c7dee1;
+  --color-neutral: #d2e2e4;
   --color-text: #0e2f36;
   --color-link: #103f49;
   --color-danger: #8a1c3a;
   --radius: 12px;
   --sidebar-width: 244px;
-  --color-muted: #4d6468;
-  --color-border: #d5e3e4;
-  --color-soft: #eaf3f3;
+  --color-muted: #3f585d;
+  --color-border: #aec6ca;
+  --color-soft: #d6e6e8;
   --color-strong: #103f49;
   --color-on-strong: #faf9f6;
-  --color-input-border: #6e8b90;
-  --shadow: 0 8px 32px rgba(30, 30, 36, 0.05);
-  --shadow-soft: 0 18px 45px rgba(16, 63, 73, 0.08);
+  --color-input-border: #587479;
+  --shadow: 0 8px 28px rgba(14, 47, 54, 0.12);
+  --shadow-soft: 0 10px 28px rgba(14, 47, 54, 0.10);
   --shadow-lift: 0 12px 28px rgba(16, 63, 73, 0.12);
   --radius-small: 10px;
   --radius-large: 20px;
@@ -171,10 +171,11 @@ input, select, textarea {
 /* Phone width: stack tables into readable blocks, keep 16px side gutters. */
 @media (max-width: 600px) {
   main { padding: 16px; }
-  table, thead, tbody, th, td, tr { display: block; }
-  thead { display: none; }
-  tr { background: var(--color-surface); border-radius: var(--radius); margin-bottom: 12px; padding: 8px; }
-  td { border: 0; padding: 4px 0; }
+  /* Plain tables only: .data-table and .calendar-grid have their own phone layout below. */
+  :where(table:not(.data-table, .calendar-grid)), :where(table:not(.data-table, .calendar-grid)) :where(tbody, th, td, tr) { display: block; }
+  :where(table:not(.data-table, .calendar-grid)) thead { display: none; }
+  table:not(.data-table, .calendar-grid) tr { background: var(--color-surface); border-radius: var(--radius); margin-bottom: 12px; padding: 8px; }
+  table:not(.data-table, .calendar-grid) td { border: 0; padding: 4px 0; }
 }
 
 /* Skip link: hidden until a keyboard user focuses it (WCAG 2.4.1). */
@@ -204,6 +205,12 @@ a { text-underline-offset: 3px; }
 input, select, textarea { border-color: var(--color-input-border); min-height: 46px; }
 input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
 textarea { resize: vertical; }
+/* iPhone and iPad: a date field keeps its own width and ignores the box, so it ran over the border. */
+.form-field, .filter-form > p, .crud-form > p, .move-field { min-width: 0; }
+@supports (-webkit-touch-callout: none) {
+  input[type="date"], input[type="month"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; line-height: 1.4; }
+  input::-webkit-date-and-time-value { min-height: 1.4em; margin: 0; text-align: left; }
+}
 input:disabled, button:disabled { opacity: .6; cursor: not-allowed; }
 summary { cursor: pointer; }
 summary:focus-visible { outline: 3px solid var(--color-link); outline-offset: 3px; }
@@ -428,8 +435,11 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .empty-state > .icon { display: block; width: 34px; height: 34px; margin-bottom: 18px; padding: 7px; border-radius: 10px; background: var(--color-soft); }
 .empty-state h2 { max-width: 420px; margin-bottom: 18px; color: var(--color-muted); line-height: 1.5; }
 
-.view-switcher { display: flex; justify-content: flex-end; margin: -10px 0 18px; }
-.view-switcher .button { min-height: 38px; padding: 8px 13px; font-size: 11px; }
+/* One row of views, joined in one control. When they do not fit it scrolls inside itself, never the page. */
+.view-switcher { display: flex; gap: 4px; max-width: 100%; margin: 0; padding: 4px; overflow-x: auto; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
+.view-switcher a { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 36px; padding: 6px 14px; border-radius: 9px; color: var(--color-muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.view-switcher a:hover { background: var(--color-soft); color: var(--color-text); }
+.view-switcher a[aria-current="page"] { background: var(--color-strong); color: var(--color-on-strong); }
 .task-list { display: grid; gap: 10px; }
 .task-card { padding: 16px 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .task-card:hover { border-color: var(--color-input-border); box-shadow: var(--shadow-soft); transform: translateY(-1px); }
@@ -463,13 +473,23 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .legend-item.tag-planning, .legend-item.tag-art, .legend-item.tag-capture, .legend-item.tag-editing, .legend-item.tag-approval, .legend-item.tag-scheduling { border-left: 3px solid var(--tag); }
 .agenda-undated .task-list { display: block; }
 
+/* PRO-059 (D-164): the boards show their columns side by side on every screen, phones included, and scroll sideways
+   inside their own area. Columns stretch to the same height, so a card can be dropped anywhere along a column. */
 .lead-board, .board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 14px;
-  overflow-wrap: anywhere;
+  position: relative; /* keeps the hidden labels of off-screen cards inside, or they widen the page */
+  display: flex; align-items: stretch; gap: 14px; padding-bottom: 10px;
+  overflow-x: auto; overscroll-behavior-x: contain; overflow-wrap: anywhere; -webkit-overflow-scrolling: touch;
 }
-.board { grid-template-columns: minmax(0, 1fr); } /* PRO-059: one list per column below 1024 px */
+.lead-board > .lead-column, .board > .column { flex: 0 0 272px; }
+@media (max-width: 640px) {
+  /* The next column stays in view, so there is always somewhere to drop. */
+  .lead-board, .board { gap: 10px; margin-inline: -16px; padding-inline: 16px; }
+  .lead-board > .lead-column, .board > .column { flex-basis: min(66vw, 272px); }
+}
+/* Touch drag (web/static/js/touch-drag.js): press and hold a card, then move it. */
+.lead-card[draggable], .card-link[draggable] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.drag-ghost { position: fixed; z-index: 1000; margin: 0; pointer-events: none; opacity: .92; transform: rotate(2deg); box-shadow: var(--shadow-lift); }
+.is-dragging { opacity: .4; }
 .lead-column, .board .column { min-width: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 16px; background: color-mix(in srgb, var(--color-soft) 48%, var(--color-background)); }
 .lead-column.drop-ok { outline: 2px dashed var(--color-strong); outline-offset: 4px; }
 .lead-column > h2, .board .column > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; margin: 0 3px 10px; color: var(--color-text); font-size: 12px; font-weight: 700; letter-spacing: 0; }
@@ -488,18 +508,6 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .column-empty .icon { width: 22px; opacity: .6; }
 
 .board .column { min-height: 132px; }
-/* DLV-222 / UXC-46: desktop columns side by side, scrolling sideways when needed (Trello style).
-   Phones keep one list per column (SCR-044); tablets keep the wrapping grid (no tablet layout). */
-/* Board columns side by side (DLV-222, PRO-059): the content board from 1024 px (desktop) only; tablets and phones keep one list per column. */
-@media (min-width: 1024px) {
-  .board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
-  .board .column { flex: 0 0 272px; min-width: 0; }
-}
-/* Lead board columns side by side (DLV-222): from 1024 px, and on wider screens in landscape. */
-@media (min-width: 1024px), (min-width: 640px) and (orientation: landscape) {
-  .lead-board { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
-  .lead-board > .lead-column { flex: 0 0 272px; min-width: 0; }
-}
 /* Breadcrumbs (SCR-001): desktop only. The hidden default must come before the desktop rule, or it wins. */
 .breadcrumbs { display: none; }
 @media (min-width: 1024px) {
@@ -510,6 +518,10 @@ code { padding: 4px 7px; border-radius: 6px; background: var(--color-soft); colo
 .task-form .task-group legend { font-weight: 600; font-size: 13px; margin-bottom: 10px; padding: 0; }
 .task-form .form-field { margin: 0 0 16px; }
 .task-form .helptext { display: block; margin-top: 4px; font-size: 12px; color: var(--color-text); }
+.task-context { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 22px; padding: 14px 16px; border-radius: var(--radius-small); background: var(--color-soft); }
+.task-context > div { min-width: 0; }
+.task-context dt { color: var(--color-muted); font-size: 12px; }
+.task-context dd { margin: 2px 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .task-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 @media (max-width: 480px) { .task-dates { grid-template-columns: 1fr; } }
 .page-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; font-size: 0.9rem; color: var(--color-text); }
@@ -566,11 +578,6 @@ select[data-country-picker][hidden] { display: none; }
 .calendar-grid td.today .day-number .day-open { color: var(--color-surface); }
 .calendar-grid .event { margin-bottom: 5px; }
 .calendar-days td { height: auto; min-height: 180px; }
-/* UXC-53: "Links for clients": the status, Copy link and Manage on one row per client. */
-.links-panel .links-row { display: grid; grid-template-columns: minmax(9rem, 1fr) auto auto auto; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border); }
-.links-panel .links-row:first-of-type { border-top: 0; }
-.links-panel .links-row > a { font-size: 14px; }
-@media (max-width: 640px) { .links-panel .links-row { grid-template-columns: 1fr; } }
 /* People × days (CAL-024, Igor 2026-12-23): one row per person, days side by side, scrolling sideways. */
 .calendar-people { overflow-x: auto; }
 .people-grid { table-layout: auto; }
@@ -603,7 +610,6 @@ dialog form { padding: 28px; }
   .page-header { align-items: stretch; flex-direction: column; gap: 16px; margin-bottom: 22px; }
   .page-actions { justify-content: stretch; }
   .page-actions .button { flex: 1; }
-  .calendar-header { flex-direction: row; align-items: center; }
   .calendar-header > div { min-width: 0; }
   .month-nav { flex-shrink: 0; }
   .month-nav strong { min-width: 95px; }
@@ -615,32 +621,36 @@ dialog form { padding: 28px; }
   .form-actions { margin: 5px -22px -22px; padding: 17px 22px; }
   .form-actions > * { flex: 1; min-width: 0; }
   .table-shell { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  /* One card per row: the name on top, short "label: value" lines, the actions together at the bottom. */
+  .data-table, .data-table tbody, .data-table tr, .data-table th[scope="row"], .data-table td { display: block; width: 100%; }
+  .data-table { background: transparent; overflow: visible; }
   .data-table thead { display: none; }
-  .data-table tr { margin-bottom: 12px; padding: 7px 15px; border: 1px solid var(--color-border); border-radius: 15px; background: var(--color-surface); box-shadow: 0 6px 18px rgba(16, 63, 73, .05); }
-  .data-table td { display: grid; grid-template-columns: minmax(86px, .38fr) minmax(0, 1fr); align-items: center; gap: 14px; min-height: 48px; height: auto; padding: 10px 0; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
-  .data-table td::before { content: attr(data-label); color: var(--color-muted); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-  .data-table td:last-child { border-bottom: 0; }
-  .data-table td.row-actions:empty { display: none; }
+  .data-table tr { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
+  .data-table tbody tr:hover { background: var(--color-surface); }
+  .data-table td { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; height: auto; min-height: 0; padding: 6px 0; border: 0; font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+  .data-table td::before { content: attr(data-label); flex: 0 0 auto; max-width: 42%; color: var(--color-muted); font-size: 13px; font-weight: 500; text-align: left; }
+  .data-table td.is-empty { display: none; }
+  .data-table td:first-child:has(strong, a, .entity-cell) { display: block; padding: 0 0 8px; font-size: 15px; font-weight: 650; text-align: left; }
+  .data-table td:first-child:has(strong, a, .entity-cell)::before, .data-table td:not([data-label])::before { content: none; }
+  .data-table td:not([data-label]) { text-align: left; }
+  .data-table td.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 8px; padding: 12px 0 0; border-top: 1px solid var(--color-border); }
+  .data-table td.row-actions::before { content: none; }
+  .data-table td.row-actions > .button, .data-table td.row-actions > form > .button-small, .data-table td.row-actions button:not(.link-button) { min-height: 44px; }
+  .data-table td.row-actions form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+  .data-table td.row-actions .link-button { min-height: 44px; padding: 0 6px; font-size: 13px; }
   .inline-editor { min-width: 0; }
   .entity-avatar { width: 32px; height: 32px; }
-  .calendar-shell:not(.calendar-people) { display: none; } /* the people view stays on phones (CAL-034) */
+  .calendar-shell:not(.calendar-people, .calendar-month) { display: none; } /* the day views are a list on phones; the month and people grids stay (CAL-034, CAL-045) */
   .agenda { display: block; }
   .agenda h2 { margin: 24px 0 8px; font-size: 14px; }
-  .agenda .card { padding: 15px; margin: 8px 0; }
 }
 
 @media (max-width: 480px) {
   .page-header h1 { font-size: 27px; }
-  .board .column { min-height: 0; }
-  .calendar-header { flex-direction: column; align-items: stretch; }
   .month-nav { justify-content: space-between; }
   .month-nav strong { flex: 1; }
-  .data-table td { grid-template-columns: 78px minmax(0, 1fr); }
   .inline-editor { align-items: stretch; flex-direction: column; }
   .data-table .inline-editor select { flex-basis: auto; }
-  .view-switcher { justify-content: stretch; }
-  .view-switcher .button { width: 100%; }
 }
 
 /* Public landing: an editorial introduction with an illustrative product preview. */
@@ -775,7 +785,8 @@ dialog form { padding: 28px; }
 .content-disclosure[open] > summary { border-bottom: 1px solid var(--color-border); }
 .content-disclosure > .form-grid, .content-disclosure > .piece-subform { padding: 16px; margin: 0; }
 .content-guide { margin: 0 0 20px; padding: 20px 22px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
-.content-guide h2 { margin: 0 0 14px; font-size: 15px; }
+.content-guide > summary { display: flex; align-items: center; min-height: 44px; margin: -12px 0; font-size: 15px; font-weight: 650; cursor: pointer; }
+.content-guide[open] > summary { margin-bottom: 8px; }
 .content-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .content-guide-item { padding: 14px 16px; border-radius: 12px; background: var(--color-soft); }
 .content-guide-item h3 { margin: 0 0 6px; font-size: 13px; }
@@ -863,7 +874,7 @@ dialog form { padding: 28px; }
   .mobile-menu-toggle, .sidebar-close { display: inline-flex; flex-shrink: 0; }
   .workspace .topbar { height: 68px; padding: 0 20px; }
   .workspace main { padding: 30px 24px 110px; }
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--color-surface); border-top: 1px solid var(--color-border); box-shadow: 0 -6px 24px rgba(30, 30, 36, .04); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--color-surface); border-top: 1px solid var(--color-border); box-shadow: 0 -6px 24px rgba(30, 30, 36, .04); }
   .bottom-nav .nav-link, .bottom-nav button { margin: 0; flex-direction: column; gap: 5px; padding: 8px 3px; min-height: 54px; border-radius: 11px; font-size: 10px; line-height: 1.2; color: var(--color-muted); font-weight: 500; text-align: center; background: transparent; }
   .bottom-nav .nav-link.active { color: var(--color-link); background: var(--color-soft); }
   .bottom-nav .icon { width: 20px; height: 20px; }
@@ -1100,6 +1111,14 @@ dialog form { padding: 28px; }
 .segmented a[aria-current="page"] { background: var(--color-surface); color: var(--color-link); box-shadow: var(--shadow-soft); }
 .segmented a:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }
 @media (max-width: 640px) { .segmented { display: grid; grid-template-columns: 1fr; width: 100%; border-radius: var(--radius-large); } .segmented a { justify-content: center; } }
+/* A yes/no question that opens more fields (D-166). */
+.switch-row { display: flex; align-items: center; gap: 14px; min-height: 52px; margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-small); background: var(--color-background); cursor: pointer; }
+.switch-row input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: var(--color-strong); }
+.switch-row strong, .switch-row small { display: block; }
+.switch-row small { margin-top: 2px; color: var(--color-muted); font-size: 12px; font-weight: 400; }
+.repeat-fields { margin-top: 20px; }
+.form-grid > div, .form-grid > fieldset { min-width: 0; }
+.form-grid > .full-width { grid-column: 1 / -1; }
 /* DLV-225 (UXC-20, UXC-21): grouped forms and the finance categories page. */
 .form-sections { display: grid; gap: 18px; max-width: 900px; margin: 0 auto; }
 .form-sections > .card { margin: 0; padding: 24px; }
@@ -1276,7 +1295,52 @@ dialog form { padding: 28px; }
 .review-thread { border-top: 1px solid var(--color-border); padding-top: 8px; }
 .review-thread > summary { cursor: pointer; font-weight: 600; }
 .review-chat { margin-top: 8px; }
-.chat-message { margin: 8px 0; }
+/* Chats (D-168): the other side on the left, your messages on the right, small actions under your own. */
+.chat-card { display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
+.chat-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 20px; }
+.chat-head h1, .chat-head h2 { margin: 0 0 4px; font-size: 20px; }
+.chat-head p { margin: 0; font-size: 13px; }
+.chat-thread { display: flex; flex-direction: column; gap: 14px; max-height: min(60vh, 560px); padding: 16px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background); }
+.chat-message { display: flex; flex-direction: column; align-items: flex-start; max-width: min(85%, 560px); margin: 0; }
+.chat-message.is-mine { align-self: flex-end; align-items: flex-end; }
+.chat-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 4px 4px; font-size: 12px; }
+.chat-meta time { color: var(--color-muted); }
+.chat-bubble { padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 4px 16px 16px 16px; background: var(--color-surface); font-size: 15px; overflow-wrap: anywhere; }
+.chat-message.is-mine .chat-bubble { border-color: transparent; border-radius: 16px 4px 16px 16px; background: var(--color-accent); }
+.chat-message.is-deleted .chat-bubble { border: 1px dashed var(--color-input-border); background: transparent; color: var(--color-muted); }
+.chat-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; width: 100%; margin-top: 2px; font-size: 12px; }
+.chat-actions form { margin: 0; }
+.chat-actions .link-button, .chat-own > summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; color: var(--color-muted); font-size: 12px; font-weight: 600; text-decoration: none; list-style: none; }
+.chat-actions .link-button:hover, .chat-own > summary:hover { color: var(--color-link); text-decoration: underline; }
+.chat-own > summary::-webkit-details-marker { display: none; }
+.chat-own[open] { flex: 1 0 100%; order: 2; }
+.chat-own[open] > summary { display: none; }
+.chat-own textarea { min-width: min(70vw, 320px); }
+.chat-edit-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.chat-empty { margin: auto; padding: 24px 0; }
+.chat-composer { display: flex; align-items: flex-end; gap: 10px; }
+.chat-composer textarea { flex: 1; min-width: 0; min-height: 48px; }
+.chat-thread + .chat-composer { margin-top: 12px; }
+.chat-card .chat-thread + .chat-composer { margin-top: 0; }
+@media (max-width: 640px) { .chat-actions .link-button, .chat-own > summary { min-height: 44px; } }
+/* Campaigns of a client (D-169). */
+.campaign-list { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.campaign-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
+.campaign-card-link { display: grid; gap: 3px; flex: 1; min-width: 0; min-height: 44px; align-content: center; color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
+.campaign-card-link:hover strong { text-decoration: underline; }
+.campaign-dates, .campaign-objective { color: var(--color-muted); font-size: 13px; }
+.campaign-tabs small { margin-left: 6px; color: var(--color-muted); }
+.campaign-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.campaign-new { margin-top: 36px; scroll-margin-top: 100px; }
+.campaign-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .8fr); gap: 24px; align-items: start; }
+.campaign-layout .card:first-child, .campaign-layout > .card { margin-top: 0; }
+.campaign-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 0; }
+.campaign-facts .full-width { grid-column: 1 / -1; }
+.campaign-facts dt { color: var(--color-muted); font-size: 12px; }
+.campaign-facts dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.campaign-delete { margin-top: 28px; }
+@media (max-width: 960px) { .campaign-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .segmented.campaign-tabs { grid-template-columns: 1fr 1fr; } }
 
 /* Annual view bar chart (DLV-075, FIN-026). The table beside it carries the same figures as text. */
 .bar-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 12rem; padding: 0.5rem 0; }
@@ -1295,7 +1359,7 @@ dialog form { padding: 28px; }
 @media (max-width: 640px) {
   .month-nav > .button[aria-label] { width: 44px; height: 44px; min-height: 44px; }
   .segmented a, .chip, .page-note a, .back-link, .page-back, .review-view a { display: inline-flex; align-items: center; min-height: 44px; }
-  .view-switcher .button, .filter-bar-actions .button, .filter-bar-actions button, .filters .button, .filters button { min-height: 44px; height: 44px; }
+  .view-switcher a, .filter-bar-actions .button, .filter-bar-actions button, .filters .button, .filters button { min-height: 44px; height: 44px; }
   .topbar .brand { min-height: 44px; align-items: center; }
 }
 
@@ -1315,3 +1379,173 @@ dialog form { padding: 28px; }
 .people-task-tick .task-toggle { width: 24px; height: 24px; min-height: 24px; }
 .people-task-tick .task-toggle .icon { width: 14px; height: 14px; }
 
+@media (max-width: 1023px) { .workspace .support-whatsapp { bottom: calc(84px + env(safe-area-inset-bottom)); } } /* above the bottom bar */
+
+/* CRM: finished leads are filed by month inside their column (D-165). */
+.outcome-month { margin: 0 0 8px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.outcome-month > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; list-style: none; font-size: 14px; font-weight: 650; }
+.outcome-month > summary::-webkit-details-marker { display: none; }
+.outcome-month > summary::after { content: ""; width: 8px; height: 8px; border: solid var(--color-link); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }
+.outcome-month[open] > summary { border-bottom: 1px solid var(--color-border); }
+.outcome-month[open] > summary::after { transform: rotate(-135deg); }
+.outcome-list { padding: 10px; font-size: 13px; }
+.outcome-list .lead-card { padding: 12px; box-shadow: none; }
+.outcome-list .lead-card:last-child { margin-bottom: 0; }
+.outcome-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: start; }
+.lead-outcome-date { margin: 8px 0 12px; color: var(--color-muted); font-size: 12px; }
+
+/* Formats of each network (PRO-047, D-170): one box per chosen network, named, with its own chips. */
+.network-formats { grid-column: 1 / -1; }
+.network-formats-group { position: relative; margin: 10px 0 0; padding: 12px 14px 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-background); }
+.network-formats-group[hidden] { display: none; }
+.network-formats-group > legend { float: left; width: 100%; margin: 0 0 10px; padding: 0 96px 0 0; font-size: 14px; font-weight: 650; }
+.network-formats-group > .form-chip-list { clear: both; }
+.network-formats-group > [data-select-formats] { position: absolute; top: 6px; right: 14px; min-height: 32px; color: var(--color-link); font-size: 13px; }
+.form-chip input:not(:checked) + span { box-shadow: inset 0 0 0 1px var(--color-input-border); }
+@media (max-width: 760px) { .form-chip span { padding: 11px 16px; } .network-formats-group > [data-select-formats] { top: 0; min-height: 44px; } .network-formats-group > legend { padding-top: 2px; margin-bottom: 14px; } }
+
+/* Filters in use, named on the filter card itself (NAV-014, D-173). */
+.filters-in-use { display: inline-flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin-left: 10px; }
+.filter-in-use { padding: 3px 10px; border-radius: 999px; background: var(--color-soft); color: var(--color-text); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.only-client { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; background: var(--color-soft); font-size: 14px; }
+
+/* Focus mode (NAV-026, D-173): the selector in the top bar and the bar that says which client is in focus. */
+.focus-switcher { position: relative; }
+.focus-switcher > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 220px; padding: 0 10px; border-radius: 10px; font-size: 13px; cursor: pointer; list-style: none; }
+.focus-switcher > summary::-webkit-details-marker { display: none; }
+.focus-switcher > summary > .icon { width: 20px; height: 20px; flex: 0 0 auto; color: var(--color-link); }
+.focus-switcher.is-on > summary { background: var(--color-soft); font-weight: 650; }
+.focus-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-switcher .dropdown-panel { width: 290px; }
+.focus-form { display: grid; gap: 10px; padding: 8px; }
+.focus-form label { font-size: 14px; font-weight: 650; }
+.focus-form select { width: 100%; min-height: 44px; }
+.focus-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 6px 36px; background: var(--color-strong); color: var(--color-on-strong); font-size: 14px; }
+.focus-bar p { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; }
+.focus-bar p > .icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.focus-bar span { min-width: 0; overflow-wrap: anywhere; }
+.focus-bar form { margin: 0; }
+.focus-bar button { min-height: 36px; }
+@media (max-width: 760px) {
+  .focus-name { display: none; }
+  .focus-switcher > summary { width: 44px; padding: 0; justify-content: center; }
+  .focus-switcher .dropdown-panel { position: fixed; top: 72px; right: 12px; left: 12px; width: auto; }
+  .focus-bar { padding: 4px 16px; }
+  .focus-bar button { min-height: 44px; }
+}
+
+/* Calendar (CAL-045, D-172): the client comes first, then the period and the views. */
+.calendar-filters { margin: 0 0 18px; padding: 16px 18px; }
+.calendar-client { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.calendar-client label { margin: 0; font-weight: 650; }
+.calendar-client select { flex: 1 1 200px; width: auto; max-width: 420px; min-height: 44px; }
+.calendar-client button { min-height: 44px; }
+.calendar-filters .more-filters { margin-top: 12px; }
+.calendar-filters .more-filters > summary { display: flex; flex-wrap: wrap; align-items: center; min-height: 32px; cursor: pointer; font-size: 14px; }
+.more-filters-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 18px; margin: 12px 0; }
+.more-filters-fields > .form-field { margin: 0; }
+.calendar-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.calendar-grid .day-open { display: inline-flex; align-items: center; gap: 6px; }
+.calendar-grid .day-count, .calendar-hint { display: none; }
+.calendar-help, .undated-tasks { margin-top: 18px; }
+.calendar-help > summary, .undated-tasks > summary { min-height: 32px; cursor: pointer; font-weight: 600; }
+.calendar-help .calendar-legend { margin: 14px 0; }
+.calendar-help p { margin: 0 0 8px; color: var(--color-muted); font-size: 13px; }
+.calendar-deleted { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 22px 0 0; font-size: 13px; }
+.day-dialog-body { padding: 20px; }
+.day-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.day-dialog-head h2 { margin: 0; font-size: 18px; }
+.day-dialog-head h2::first-letter, .agenda h2::first-letter { text-transform: uppercase; }
+.day-dialog .day-post form { padding: 0; }
+.day-post { border-left: 4px solid var(--status, var(--color-border)); background: var(--color-surface); }
+.day-post .day-post-kind { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 4px; color: var(--color-muted); font-size: 13px; }
+.day-post .day-post-kind .state-badge { margin-left: auto; }
+.day-post .day-post-title { margin: 0 0 6px; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.day-post > details > summary { min-height: 32px; color: var(--color-link); font-size: 14px; cursor: pointer; }
+.day-post form { margin: 8px 0 0; }
+@media (max-width: 760px) {
+  .calendar-client select { flex-basis: 100%; max-width: none; }
+  .calendar-client button { flex: 1; }
+  .calendar-bar { flex-direction: column; align-items: stretch; }
+  .calendar-bar .month-nav { justify-content: space-between; }
+  .calendar-bar .month-nav strong { flex: 1; font-size: 14px; }
+  .view-switcher a { flex: 1 0 auto; padding: 6px 12px; }
+  /* The month: a number of items on each day, and the whole day is the button. */
+  .calendar-month .calendar-grid th { padding: 8px 0; font-size: 11px; }
+  .calendar-month .calendar-grid td { height: 58px; padding: 0; vertical-align: middle; text-align: center; }
+  .calendar-month .event, .calendar-month .more-link { display: none; }
+  .calendar-month .calendar-grid .day-number, .calendar-month .calendar-grid td.today .day-number { display: grid; place-items: center; min-width: 0; height: 58px; margin: 0; padding: 0; border-radius: 0; background: none; color: var(--color-muted); font-size: 14px; }
+  .calendar-month .calendar-grid td.today .day-number, .calendar-month .calendar-grid td.today .day-open { color: var(--color-link); font-weight: 800; }
+  .calendar-month .calendar-grid td.today { box-shadow: inset 0 0 0 2px var(--color-link); }
+  .calendar-month .calendar-grid .day-open { flex-direction: column; justify-content: center; gap: 3px; width: 100%; height: 58px; min-height: 0; color: var(--color-text); font-size: 14px; text-decoration: none; }
+  .calendar-month .calendar-grid .day-count { display: grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--color-strong); color: var(--color-on-strong); font-size: 12px; font-weight: 700; }
+  .calendar-month .calendar-grid td.muted .day-count { background: var(--color-soft); color: var(--color-text); }
+  .calendar-hint { display: block; margin: 10px 0 0; color: var(--color-muted); font-size: 13px; text-align: center; }
+  .day-post > details > summary, .calendar-help > summary, .undated-tasks > summary, .calendar-filters .more-filters > summary, .calendar-deleted a { display: flex; align-items: center; min-height: 44px; }
+  .day-post form button { width: 100%; min-height: 44px; }
+}
+
+/* Approvals (PRO-054, PRO-055, D-171): three groups with their colour, plain cards, then one line per client link. */
+.approvals-page .page-head p { margin: 6px 0 0; }
+.approvals-page .view-switcher { justify-self: start; }
+.approvals-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.approvals-column { min-width: 0; padding: 14px; border: 1px solid var(--color-border); border-top: 4px solid var(--status); border-radius: 14px; background: var(--color-background); }
+.approvals-column > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; font-size: 15px; }
+.column-count { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: var(--color-soft); color: var(--color-text); font-size: 13px; text-align: center; }
+.approvals-empty { margin: 0; padding: 14px 0; color: var(--color-muted); font-size: 14px; }
+.approval-card { margin: 0 0 10px; padding: 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.approval-card-title { margin: 0 0 6px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.approval-card-title a { color: var(--color-text); text-decoration: none; }
+.approval-card-title a:hover { color: var(--color-link); text-decoration: underline; }
+.approval-card-facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; color: var(--color-muted); font-size: 13px; }
+.approval-adjustment { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--status); background: var(--color-background); font-size: 14px; overflow-wrap: anywhere; }
+.approval-adjustment small { display: block; color: var(--color-muted); }
+.links-panel h2 { margin: 0 0 4px; font-size: 17px; }
+.links-panel > p { margin: 0 0 8px; }
+.links-list { margin: 0; padding: 0; list-style: none; }
+.links-row { display: flex; align-items: center; gap: 8px 14px; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.links-row:first-child { border-top: 0; }
+.links-client { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.links-client a { color: var(--color-text); font-weight: 650; }
+.link-status { display: block; color: var(--color-muted); font-size: 13px; }
+.link-status.is-on::before { content: "✓ "; color: var(--color-link); font-weight: 700; }
+.links-row form { margin: 0; }
+.links-row button { min-height: 44px; }
+@media (max-width: 900px) { .approvals-columns { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .approval-card-title a { display: flex; align-items: center; min-height: 44px; } .links-client a { display: inline-flex; align-items: center; min-height: 32px; } }
+
+/* Totals and month tables on phones: the row's name is the title of its card (D-164). */
+.phone-only { display: none; }
+@media (max-width: 760px) {
+  .phone-only { display: inline; }
+  .data-table tbody th[scope="row"], .data-table tfoot th[scope="row"] { padding: 0 0 6px; border: 0; background: none; color: var(--color-text); font-size: 15px; font-weight: 650; text-align: left; text-transform: none; letter-spacing: 0; }
+  .data-table th[rowspan] { display: none; }
+  .data-table tfoot, .data-table tfoot tr { display: block; }
+  .table-wrap { overflow: visible; }
+}
+
+/* Browser pass, 2026-12-29. */
+.calendar-shell { position: relative; } /* keeps the screen-reader text of a wide grid inside its own scroll area */
+.undated-tasks > summary small { margin-left: 8px; }
+.role-legend > summary { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-link); font-size: 14px; font-weight: 600; cursor: pointer; }
+.campaign-delete button { min-height: 44px; }
+@media (max-width: 760px) {
+  .calendar-filters.is-chosen { padding: 12px 14px; }
+  .calendar-filters.is-chosen .calendar-client { flex-wrap: nowrap; }
+  .calendar-filters.is-chosen .calendar-client label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .calendar-filters.is-chosen .calendar-client select { flex: 1 1 0; min-width: 0; }
+  .calendar-filters.is-chosen .calendar-client button { flex: 0 0 auto; }
+  .calendar-filters.is-chosen .more-filters { margin-top: 4px; }
+  .calendar-filters .filter-actions button, .calendar-filters .filter-actions .button { min-height: 44px; }
+  .role-legend > summary { min-height: 44px; }
+  .data-table tbody th[scope="row"], .data-table tfoot th[scope="row"] { height: auto; }
+  .people-grid .people-task { display: flex; align-items: center; gap: 8px; white-space: normal; }
+  .people-grid .people-task .task-toggle { width: 44px; height: 44px; min-height: 44px; }
+}
+@media (max-width: 760px) { .form-sections > .form-actions { margin: 0; padding: 12px 0; border: 0; background: none; } }
+/* A long action inside a board card wraps instead of leaving the card. */
+.lead-column .button, .lead-column button, .column .button { max-width: 100%; white-space: normal; }
+@media (max-width: 640px) {
+  .lead-stage-form select { min-height: 44px; }
+  .lead-danger-action .link-button { min-height: 44px; }
+}

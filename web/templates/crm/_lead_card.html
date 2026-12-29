@@ -1,0 +1,28 @@
+{% load i18n %}
+<article class="lead-card" data-move-url="{% url 'lead_stage' lead.pk %}" data-lead-id="{{ lead.pk }}"{% if not lead.is_anonymized %} draggable="true"{% endif %}>
+  <div class="lead-card-heading"><span class="entity-avatar">{{ lead.name|first|upper }}</span><strong><a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a></strong></div>
+  {% if lead.opted_out %}<p><span class="state-badge">{% trans "Opted out" %}</span></p>{% endif %}
+  {% if lead.outcome_at %}<p class="lead-outcome-date"><time datetime="{{ lead.outcome_at|date:'c' }}">{{ lead.outcome_at|date:"j M Y" }}</time></p>{% elif lead.next_action %}<p class="lead-next"><small>{% trans "Next action" %}</small>{{ lead.next_action }}{% if lead.next_action_date %}<time>{{ lead.next_action_date }}</time>{% endif %}</p>{% endif %}
+  {% if not lead.is_anonymized %}
+  <form method="post" action="{% url 'lead_stage' lead.pk %}" class="inline-editor lead-stage-form">
+    {% csrf_token %}
+    <label class="visually-hidden" for="stage-{{ lead.pk }}">{% trans "Stage" %}</label>
+    <select name="stage" id="stage-{{ lead.pk }}">
+      {% for value, label in stage_choices %}
+        <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="button-secondary button-small">{% trans "Move" %}</button>
+  </form>
+  {% if can_convert and lead.stage == 'closed' and not lead.client_id %}
+  <form method="post" action="{% url 'lead_convert' lead.pk %}" class="lead-convert-form">
+    {% csrf_token %}
+    <button class="button-primary button-small">{% trans "Create client and start onboarding" %}</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{% url 'lead_anonymize' lead.pk %}" class="lead-danger-action" data-confirm="{% trans "Anonymize this lead's data? Its name, contact, notes and next action are replaced with a marker. Its stage and dates stay, and the lead becomes read-only. This cannot be undone." %}">
+    {% csrf_token %}
+    <button class="link-button danger-link">{% trans "Anonymize personal data" %}</button>
+  </form>
+  {% endif %}
+</article>

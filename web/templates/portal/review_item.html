@@ -2,8 +2,7 @@
 <article class="card review-card" id="post-{{ item.pk }}">
   <header class="review-card-head">
     <time>{{ item.day_label }}</time>
-    <span class="review-networks-of-post">{{ item.networks_display }}</span>
-    <span class="review-format">{{ item.get_content_format_display }}</span>
+    <span class="review-networks-of-post">{{ item.formats_display }}</span>
   </header>
   <h2 class="review-title">{{ item.title }}</h2>
   {% if item.latest.caption %}<p class="review-caption">{{ item.latest.caption|linebreaksbr }}</p>{% endif %}
@@ -39,7 +38,7 @@
 
   <details class="review-thread" open>
     <summary>{% trans "Chat" %} <small class="muted-text">{{ item.thread|length }}</small></summary>
-    <div data-poll-url="{% if link_token %}{% url 'approval_link_chat_thread' link_token item.pk %}{% else %}{% url 'portal_chat_thread' item.pk %}{% endif %}" data-thread>
+    <div data-poll-url="{% if link_token %}{% url 'approval_link_chat_thread' link_token item.pk %}{% else %}{% url 'portal_chat_thread' item.pk %}{% endif %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
       {% include "components/chat_thread.html" with thread_messages=item.thread %}
     </div>
     <form method="post" action="{% if link_token %}{% url 'approval_link_chat' link_token item.pk %}{% else %}{% url 'portal_comment' item.pk %}{% endif %}" class="review-decision review-chat">

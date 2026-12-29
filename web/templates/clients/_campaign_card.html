@@ -1,0 +1,9 @@
+{% load i18n %}
+<li class="campaign-card">
+  <a class="campaign-card-link" href="{% url 'campaign_detail' client.pk campaign.pk %}">
+    <strong>{{ campaign.name }}</strong>
+    <span class="campaign-dates">{% include "clients/_campaign_dates.html" %}</span>
+    {% if campaign.objective %}<span class="campaign-objective">{{ campaign.objective }}</span>{% endif %}
+  </a>
+  {% if campaign.moment == "upcoming" %}<span class="state-badge">{% trans "Upcoming" %}</span>{% endif %}
+</li>

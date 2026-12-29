@@ -12,6 +12,7 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Role
 from apps.accounts.permissions import Capability
 from apps.clients.models import ClientBriefing
+from apps.clients.queries import client_from_query
 from apps.core import dashboard
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.production.models import ContentItem
@@ -63,7 +64,7 @@ class HomeView(LoginRequiredMixin, View):
         if membership.role == Role.CLIENT:
             return redirect("portal_list")
 
-        context = dashboard.build(membership, request.user)
+        context = dashboard.build(membership, request.user, client_from_query(request))
         # Today's lists are paged, so a busy day shows every post and task (Igor, 2026-12-28).
         context["posts"] = paged(request, context["posts"], "posts_page", LIST_PAGE_SIZE)
         context["tasks_today"] = paged(request, context["tasks_today"], "tasks_page", LIST_PAGE_SIZE)
@@ -93,8 +94,12 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
         organization = self.request.membership.organization
         queryset = AuditEvent.objects.filter(organization=organization).select_related("actor")
         # UXC-09: nothing is listed on arrival. Results come only after Filter, with a client and a date range.
-        self.searched = bool(self.request.GET)
-        self.filters = AuditFilterForm(self.request.GET or None, organization=organization)
+        # The client alone is not a search: focus mode fills it in (D-173), and the dates are still missing.
+        self.searched = bool(set(self.request.GET) - {"client"})
+        self.filters = AuditFilterForm(
+            self.request.GET if self.searched else None,
+            organization=organization, initial={"client": self.request.GET.get("client")},
+        )
         if not self.searched or not self.filters.is_valid():
             # Not searched yet, or an unknown "who" / a missing or wrong filter: nothing, rather than everything.
             return queryset.none()
@@ -116,6 +121,6 @@ class AuditLogView(CapabilityRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context["filters"] = self.filters
         names = ("who", "client", "action", "date_from", "date_to")
-        context["filtering"] = any(self.request.GET.get(name) for name in names)
+        context["filtering"] = self.searched and any(self.request.GET.get(name) for name in names)
         context["searched"] = self.searched
         return context

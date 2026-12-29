@@ -48,9 +48,9 @@ class TaskTests(TestCase):
         response = self.client.get(reverse("content_calendar"), {"client": ""})
 
         self.assertEqual(response.context["undated_tasks"], [])
-        self.assertTrue(response.context["tasks_need_client"])
-        self.assertContains(response, "Choose a client to see its tasks.")
-        self.assertContains(response, "client=agency")
+        self.assertTrue(response.context["needs_client"])
+        self.assertContains(response, "Choose a client to open its calendar")
+        self.assertContains(response, '<option value="agency">')
 
     def test_mine_filter_shows_only_tasks_owned_by_me(self):
         self.bakery_task.owner = self.manager.user

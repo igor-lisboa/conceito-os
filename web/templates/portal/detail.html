@@ -5,7 +5,7 @@
 
 {% block content %}
   <h1>{{ object.title }}</h1>
-  <p><small>{{ object.client.name }} · {{ object.networks_display }} · {{ object.get_content_format_display }}</small></p>
+  <p><small>{{ object.client.name }} · {{ object.formats_display }}</small></p>
 
   <section class="card">
     <h2>{% trans "Version" %} {{ latest.number }}</h2>
@@ -16,7 +16,7 @@
   </section>
 
   {% if object.state == 'client_review' %}
-    <div class="card" data-poll-url="{% url 'portal_approval_progress' object.pk %}" data-thread>
+    <div class="card" data-poll-url="{% url 'portal_approval_progress' object.pk %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
       {% include "portal/_approval_progress.html" %}
     </div>
     <form method="post" class="card">
@@ -37,10 +37,10 @@
     <div data-poll-url="{% url 'portal_chat_thread' object.pk %}" data-thread>
       {% include "components/chat_thread.html" with thread_messages=chat_messages %}
     </div>
-    <form method="post" action="{% url 'portal_comment' object.pk %}">
+    <form method="post" action="{% url 'portal_comment' object.pk %}" class="chat-composer">
       {% csrf_token %}
-      <label for="portal-comment-body">{% trans "Write a message for the team" %}</label>
-      <textarea name="body" id="portal-comment-body" rows="3" maxlength="2000" required></textarea>
+      <label class="visually-hidden" for="portal-comment-body">{% trans "Write a message for the team" %}</label>
+      <textarea name="body" id="portal-comment-body" rows="2" maxlength="2000" required placeholder="{% trans 'Write a message for the team' %}"></textarea>
       <button>{% trans "Send message" %}</button>
     </form>
   </section>

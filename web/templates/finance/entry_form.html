@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% if entry %}{% trans "Edit entry" %}{% else %}{% trans "New entry" %}{% endif %} · MídiaOS{% endblock %}
 
@@ -30,21 +30,27 @@
       <div class="form-grid">
         {% include "components/field.html" with field=form.due_date %}
         {% include "components/field.html" with field=form.status %}
-        {% include "components/field.html" with field=form.paid_on %}
-        {% include "components/field.html" with field=form.notes %}
+        <div data-show-when="status=paid">{% include "components/field.html" with field=form.paid_on %}</div>
+        <div class="full-width">{% include "components/field.html" with field=form.notes %}</div>
       </div>
     </section>
 
     {% if "repeats" in form.fields %}
       <section class="card" aria-labelledby="entry-repeat-title">
         <h2 id="entry-repeat-title">{% trans "Repeats" %}</h2>
-        <div class="form-grid">
-          {% include "components/field.html" with field=form.repeats %}
+        {# D-166: one question at a time, and only one day field. form-conditions.js hides and disables the others. #}
+        <label class="switch-row" for="{{ form.repeats.id_for_label }}">{{ form.repeats }}<span><strong>{% trans "This entry repeats" %}</strong><small>{% trans "Creates the entries of the next 12 months." %}</small></span></label>
+        {{ form.repeats.errors }}
+        <div class="form-grid repeat-fields" data-show-when="repeats=on">
           {% include "components/field.html" with field=form.frequency %}
-          {% include "components/field.html" with field=form.repeat_day %}
-          {% include "components/field.html" with field=form.repeat_on %}
-          {% include "components/field.html" with field=form.repeat_business_day %}
-          {% include "components/field.html" with field=form.repeat_weekday %}
+          <fieldset class="form-field form-chip-group" data-show-when="repeats=on; frequency=monthly">
+            <legend>{{ form.repeat_on.label }}</legend>
+            <div class="form-chip-list">{% for option in form.repeat_on %}<label class="form-chip" for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div>
+            {{ form.repeat_on.errors }}
+          </fieldset>
+          <div data-show-when="repeats=on; frequency=monthly; repeat_on=day_of_month || repeats=on; frequency=quarterly|yearly">{% include "components/field.html" with field=form.repeat_day %}</div>
+          <div data-show-when="repeats=on; frequency=monthly; repeat_on=business_day">{% include "components/field.html" with field=form.repeat_business_day %}</div>
+          <div data-show-when="repeats=on; frequency=weekly">{% include "components/field.html" with field=form.repeat_weekday %}</div>
         </div>
       </section>
     {% endif %}
@@ -62,4 +68,5 @@
       <button class="button-primary">{% trans "Save entry" %}</button>
     </div>
   </form>
+  <script src="{% static 'js/form-conditions.js' %}" defer></script>
 {% endblock %}

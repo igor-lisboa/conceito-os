@@ -42,7 +42,8 @@ class CalendarViewsTests(TestCase):
         return dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=ZONE)
 
     def view(self, **params):
-        return self.client.get(reverse("content_calendar"), params)
+        """The calendar open on the bakery, or on the client given (CAL-045)."""
+        return self.client.get(reverse("content_calendar"), {"client": self.padaria.pk, **params})
 
     def shown_titles(self, response):
         cells = response.context["days"] if "days" in response.context else [
@@ -52,6 +53,41 @@ class CalendarViewsTests(TestCase):
 
     def cells(self, response):
         return {cell["date"]: {item.title for item in cell["items"]} for cell in response.context["days"]}
+
+    # The client comes first (CAL-045, D-172)
+
+    def test_nothing_loads_before_a_client_is_chosen(self):
+        self.piece("Da padaria", self.at(dt.date(2030, 3, 14)))
+
+        for client in ("", "x", Client.objects.create(organization=make_organization("Outra"), name="De fora").pk):
+            response = self.view(month="2030-03", client=client)
+            self.assertContains(response, "Choose a client to open its calendar")
+            self.assertNotContains(response, "Da padaria")
+            self.assertEqual(self.shown_titles(response), set())
+
+    def test_the_agencys_own_calendar_has_no_client_posts_and_keeps_the_choice_when_the_month_changes(self):
+        self.piece("Da padaria", self.at(dt.date(2030, 3, 14)))
+
+        response = self.view(month="2030-03", client="agency")
+
+        self.assertNotContains(response, "Da padaria")
+        self.assertIn("client=agency", response.context["next_url"])
+
+    def test_each_day_says_how_many_items_it_has_and_opens_them(self):
+        for index in range(2):
+            self.piece(f"Post {index}", self.at(dt.date(2030, 3, 14), 9 + index))
+
+        response = self.view(month="2030-03")
+
+        self.assertContains(response, '<span class="day-count">2</span>', count=1)
+        self.assertContains(response, 'aria-label="14 March. Posts and tasks: 2"')
+        self.assertContains(response, 'data-day-dialog="day-2030-03-14"')
+
+    def test_clearing_the_other_filters_keeps_the_client(self):
+        response = self.view(month="2030-03", network="instagram")
+
+        self.assertIn(f"client={self.padaria.pk}", response.context["clear_url"])
+        self.assertNotIn("network", response.context["clear_url"])
 
     # Month grid (CAL-014, CAL-016)
 

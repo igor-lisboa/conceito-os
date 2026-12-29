@@ -156,9 +156,24 @@ class CampaignForm(forms.ModelForm):
 
     class Meta:
         model = Campaign
-        fields = ["name", "starts_on", "ends_on"]
-        labels = {"name": _("Name"), "starts_on": _("Starts on"), "ends_on": _("Ends on")}
+        fields = ["name", "starts_on", "ends_on", "objective", "brief", "audience", "reference_url"]
+        labels = {
+            "name": _("Name"),
+            "starts_on": _("Starts on"),
+            "ends_on": _("Ends on"),
+            "objective": _("Objective"),
+            "brief": _("Campaign brief"),
+            "audience": _("Audience"),
+            "reference_url": _("Reference link"),
+        }
+        help_texts = {
+            "ends_on": _("Leave empty for a campaign with no end date."),
+            "objective": _("What this campaign should achieve."),
+            "brief": _("The themes, messages and materials the team will work on."),
+            "reference_url": _("Optional. A folder, a document or a moodboard."),
+        }
         widgets = {
+            "brief": forms.Textarea(attrs={"rows": 6}),
             "starts_on": forms.DateInput(attrs={"type": "date"}),
             "ends_on": forms.DateInput(attrs={"type": "date"}),
         }

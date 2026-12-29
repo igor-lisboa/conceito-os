@@ -29,7 +29,7 @@ class InternalFlowTests(TestCase):
                 "client": self.client_record.pk,
                 "title": title,
                 "networks": ["instagram"],
-                "content_format": "static",
+                "formats": ["instagram:static"],
                 "assignees": [owner.pk if owner else membership.user_id],
                 "planned_for": "2026-12-20T12:00",
                 "caption": "Legenda",

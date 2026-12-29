@@ -34,7 +34,7 @@
 
   {% if rows %}
     <div class="table-wrap">
-      <table>
+      <table class="data-table">
         <caption class="visually-hidden">{% trans "Boosts of the month" %}</caption>
         <thead>
           <tr>
@@ -54,17 +54,17 @@
         <tbody>
           {% for row in rows %}
             <tr>
-              <td><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"d/m/Y" }}</time></td>
-              <td>{{ row.client }}</td>
-              <td>{{ row.metric }}</td>
-              <td>{{ row.budget }}</td>
-              <td>{{ row.spent }}</td>
-              <td>{{ row.new_results }}</td>
-              <td>{{ row.cost_per_result }}</td>
-              <td>{{ row.status }}</td>
-              <td>{{ row.phase }}</td>
-              <td>{{ row.result }}</td>
-              <td>
+              <td data-label="{% trans 'Date' %}"><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"d/m/Y" }}</time></td>
+              <td data-label="{% trans 'Client' %}">{{ row.client }}</td>
+              <td data-label="{% trans 'Metric' %}">{{ row.metric }}</td>
+              <td data-label="{% trans 'Budget' %}">{{ row.budget }}</td>
+              <td data-label="{% trans 'Total spent' %}">{{ row.spent }}</td>
+              <td data-label="{% trans 'New results' %}">{{ row.new_results }}</td>
+              <td data-label="{% trans 'Cost per result (R$)' %}">{{ row.cost_per_result }}</td>
+              <td data-label="{% trans 'Status' %}">{{ row.status }}</td>
+              <td data-label="{% trans 'Phase' %}">{{ row.phase }}</td>
+              <td data-label="{% trans 'Result' %}">{{ row.result }}</td>
+              <td class="row-actions">
                 <a href="{% url 'boosts_edit' row.boost.pk %}">{% trans "Edit" %}</a>
                 <form method="post" action="{% url 'boosts_delete' row.boost.pk %}" data-confirm="{% trans 'Delete this boost? It stays in the records as deleted.' %}">
                   {% csrf_token %}
@@ -77,12 +77,12 @@
         <tfoot>
           <tr>
             <th scope="row">{% trans "Totals" %}</th>
-            <td colspan="2"></td>
-            <td>{% for line in totals.budget %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.budget_missing %} <small>({% trans "rows left out" %}: {{ totals.budget_missing }})</small>{% endif %}</td>
-            <td>{% for line in totals.spent %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.spent_missing %} <small>({% trans "rows left out" %}: {{ totals.spent_missing }})</small>{% endif %}</td>
-            <td>{{ totals.new_results }}{% if totals.new_results_missing %} <small>({% trans "rows left out" %}: {{ totals.new_results_missing }})</small>{% endif %}</td>
-            <td>{% for line in totals.cost_per_result %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
-            <td colspan="4"></td>
+            <td data-label="{% trans 'Client' %}" colspan="2"></td>
+            <td data-label="{% trans 'Budget' %}">{% for line in totals.budget %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.budget_missing %} <small>({% trans "rows left out" %}: {{ totals.budget_missing }})</small>{% endif %}</td>
+            <td data-label="{% trans 'Total spent' %}">{% for line in totals.spent %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if totals.spent_missing %} <small>({% trans "rows left out" %}: {{ totals.spent_missing }})</small>{% endif %}</td>
+            <td data-label="{% trans 'New results' %}">{{ totals.new_results }}{% if totals.new_results_missing %} <small>({% trans "rows left out" %}: {{ totals.new_results_missing }})</small>{% endif %}</td>
+            <td data-label="{% trans 'Cost per result (R$)' %}">{% for line in totals.cost_per_result %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+            <td data-label="{% trans 'Status' %}" colspan="4"></td>
           </tr>
         </tfoot>
       </table>

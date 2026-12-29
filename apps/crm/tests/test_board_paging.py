@@ -18,8 +18,8 @@ class BoardPagingTests(TestCase):
 
     def column(self, response):
         return next(
-            (stage, leads, total) for stage, leads, _title, total in response.context["columns"]
-            if stage == LeadStage.HOT
+            (column["stage"], column["leads"], column["total"]) for column in response.context["columns"]
+            if column["stage"] == LeadStage.HOT
         )
 
     def test_the_column_shows_its_total_and_the_first_page(self):
@@ -39,5 +39,5 @@ class BoardPagingTests(TestCase):
     def test_another_column_stays_on_its_first_page(self):
         response = self.client.get(reverse("lead_board"), {f"{LeadStage.HOT.value}_page": 2})
 
-        cold = next(leads for stage, leads, _t, _n in response.context["columns"] if stage == LeadStage.COLD)
+        cold = next(column["leads"] for column in response.context["columns"] if column["stage"] == LeadStage.COLD)
         self.assertEqual(cold.number, 1)

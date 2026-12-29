@@ -65,6 +65,7 @@ class DjangoContentRepository:
         row.campaign_id = content.campaign_id
         row.title = content.title
         row.content_format = content.content_format.value
+        row.network_formats = content.network_formats
         row.card_text = content.card_text
         row.art_reference = content.art_reference
         row.state = content.state.value
@@ -189,6 +190,7 @@ class DjangoContentRepository:
                 media_url=version.data.media_url,
                 title=version.data.title,
                 content_format=version.data.content_format,
+                network_formats=version.data.network_formats,
                 networks=",".join(version.data.networks),
                 created_by_id=version.created_by_user_id,
             )
@@ -243,6 +245,7 @@ def _to_domain(row):
         title=row.title,
         networks=[Network(network.network) for network in row.networks.all()],
         content_format=ContentFormat(row.content_format),
+        network_formats=row.formats_by_network,
         card_text=row.card_text,
         art_reference=row.art_reference,
         client_approval_required=row.client_approval_required,
@@ -258,6 +261,7 @@ def _to_domain(row):
                     title=version.title,
                     content_format=version.content_format,
                     networks=tuple(filter(None, version.networks.split(","))),
+                    network_formats=version.formats_by_network,
                 ),
                 created_by_user_id=version.created_by_id,
             )

@@ -16,8 +16,8 @@
     </section>
   {% endif %}
 
-  <section class="role-legend" aria-labelledby="role-legend-title">
-    <h2 id="role-legend-title" class="visually-hidden">{% trans "Roles" %}</h2>
+  <details class="role-legend">
+    <summary>{% trans "What each role can do" %}</summary>
     <ul>
       <li><strong>{% trans "Owner / admin" %}</strong>: {% trans "everything in the company, including finance, team and settings." %}</li>
       <li><strong>{% trans "Account manager" %}</strong>: {% trans "the clients they are given; sends posts to the client and approves internally." %}</li>
@@ -25,7 +25,7 @@
       <li><strong>{% trans "Invited freelancer" %}</strong>: {% trans "only the posts and tasks assigned to them." %}</li>
       <li><strong>{% trans "End client" %}</strong>: {% trans "their own brand's posts, approvals, chats and reports." %}</li>
     </ul>
-  </section>
+  </details>
 
   <div class="table-shell"><table aria-label="{% trans "Team members" %}" class="data-table">
     <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th></th></tr></thead>
@@ -39,7 +39,7 @@
               {% for access in member.client_accesses.all %}{{ access.client.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None" %}{% endfor %}
             {% endif %}
           </td>
-          <td data-label="{% trans 'CRM' %}">
+          <td data-label="{% trans 'CRM' %}"{% if member.role != 'account_manager' and member.role != 'owner' %} class="is-empty"{% endif %}>
             {% if member.role == 'account_manager' %}
               <form method="post" action="{% url 'team_crm_access' member.pk %}">
                 {% csrf_token %}
@@ -87,7 +87,7 @@
               <td data-label="{% trans 'Email' %}">{% if anonymized %}{% trans "Anonymized" %}{% else %}{{ member.user.email }}{% endif %}</td>
               <td data-label="{% trans 'Role' %}">{{ member.get_role_display }}</td>
               <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
-              <td data-label="{% trans 'Action' %}">
+              <td class="row-actions" data-label="{% trans 'Action' %}">
                 {% if not anonymized %}
                   <form method="post" action="{% url 'team_restore' member.pk %}">
                     {% csrf_token %}

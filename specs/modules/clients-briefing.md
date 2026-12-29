@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.20
-updated: 2026-12-28
+version: 1.21
+updated: 2026-12-29
 ---
 
 # Clients, brands and briefing
@@ -40,6 +40,8 @@ Since 2026-12-15 (SocialMind simplification, [plan](../planning/simplification-s
 - **CLI-022** The existing briefing is carried into the X-ray: objective → Objective, audience → Persona, competitors → Competition analysis, tone of voice → Tone of voice, notes → Diagnosis. No text is lost. (G-27 Claude's call.)
 - **CLI-023** Team members who can see the client see the X-ray; editing it needs the same permission as editing the briefing today. Client people do not see it, and the no-login approval link does not show it. (G-27; G-10.)
 - **CLI-024** Every change to the X-ray and its action plan is audited (CLI-008). (G-27.)
+- **CLI-025** Campaigns are managed inside the client, at `/clients/:id/campaigns/`: name, start and end, objective and agenda. The page separates Running, Upcoming, Past and Deleted, worked out from the dates in the agency's time zone. A past or deleted campaign MUST NOT be offered in a form or filter; a post that already has it keeps it. (D-169, Igor 2026-12-29.) PROPOSAL: the audience and reference-link fields. Claude's calls: an upcoming campaign can be chosen; people who create content add, edit and delete campaigns; owners and account managers restore them. *Built 2026-12-29: `apps/clients/campaigns.py`, `campaign_views.py`, migration `clients/0012_campaign_details_and_chat`.*
+- **CLI-026** Each campaign has a chat for the team only. It MUST NOT reach the portal or the approval link. Its messages follow the edit and delete rules of [POR-024](client-portal.md). It sends no notification (Claude's call). (D-169.) *Built 2026-12-29.*
 
 ## Data
 
@@ -86,6 +88,7 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 - Client list (DLV-020, CLI-009, CLI-013): counters, search over name, contact and niche, All / Active / Inactive chips, cards with logo, contact, niche and the enabled networks as text chips (D-103; `apps/clients/tests/test_client_record_tabs.py`, `test_the_card_shows_enabled_networks_only`), client wall in the counters: `apps/clients/tests/test_client_list.py`. Network chips on the cards (enabled networks, text): `apps/clients/tests/test_client_record_tabs.py` (`ClientCardNetworksTests`). *Not yet: network icons (text chips are shown instead).*
 - Approval section (DLV-022, CLI-018, D-61, D-62, built 2026-12-16): approval without login fixes the rule at one approval; the link expiry is on by default with 30 days, 1 to 365; tests: `apps/clients/tests/test_client_approval_section.py`.
 - Brand X-ray (DLV-023, CLI-020 to CLI-024, D-78, G-27, built 2026-12-16): model `BrandXray` and `XrayActionItem`, migration 0009 copies every briefing field (`apps/clients/tests/test_brand_xray.py`). Team who see the client view it; editing needs the briefing permission; client people get 403; every change audited. The old briefing rows are kept, not deleted.
+- Campaigns and their team chat (CLI-025, CLI-026, DAT-012, D-169): `apps/clients/tests/test_campaign_pages.py`, `test_campaigns.py`.
 - Client record with three tabs (DLV-021, CLI-014 to CLI-017, built 2026-12-16): tab bar, each tab saved on its own, networks tab with one checkbox and handle per network (`ClientNetworkHandle`, no password field), Administrative tab owner only with the active switch that archives and restores (nothing deleted), company data on General (CLI-015). Tests: `apps/clients/tests/test_client_record_tabs.py` (the record tests: networks rules, handle format, audit, owner-only admin on the backend, archive and restore, scope). Full suite passes on SQLite (see apps/clients/tests/), ruff clean, makemigrations clean. Not verified: PostgreSQL run, browser check of the tabs.
 
 - General fields `contact_name`, `phone`, `niche`, `logo_url` (CLI-014 General tab fields): `apps/clients/tests/test_client_list.py` (`ClientGeneralFieldsTests`).

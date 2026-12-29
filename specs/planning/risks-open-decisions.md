@@ -2,8 +2,8 @@
 id: rsk
 status: draft
 phase: all
-version: 1.57
-updated: 2026-12-28
+version: 1.58
+updated: 2026-12-29
 ---
 
 # Risks and open decisions
@@ -106,6 +106,17 @@ Open, for Igor to confirm (Claude's calls, built 2026-12-23): the eight currenci
 | D-160 | Reports: which client and month show first (REP, UX loading rule) | 2026-12-28 | Open, for Igor. Today the report opens on the first client and the current month, with no filter needed. Options: a) keep it (loads at once); b) filter first: pick a client and a month, then Show (nothing shown before); c) keep the month and pick the client first. Answered 2026-12-28 by Igor (7B): reports filter first (choose client and month, then Show). Built 2026-12-28 (7B): no fallback client; client and month chosen, then Show (MET-011). |
 | D-161 | Tasks on the content calendar, and the phone bar (CAL-031, CAL-020, NAV-023, D-133, D-141) | 2026-12-28 | Igor, 2026-12-28. Answer 1A: tasks show on the calendar (CAL-020, which said they must not, is reversed by D-133 and stays reversed); the spec wording is updated to match the build. Condition: from the tasks, the contents must be checkable: built as a read-only preview (title, client or Agency task, owner, due and deadline, tag, notes; N/D where empty) in the day pop-up on desktop and in the agenda's Details on phones, with a one-click done button there. The people × days grid also has the done tick (added 2026-12-28 to finish the item); the month chips open the task's edit page, and their day pop-up has the preview. Answer 2A: the phone bar is Home, Clients, Agenda, More (NAV-023, already the rule; the acceptance row wording is corrected). Built 2026-12-28. |
 | D-162 | Sidebar order and Onboarding in the sidebar (NAV-021) | 2026-12-28 | Igor, 2026-12-28. Answer 1A: the sidebar order is as built (Agenda after Approvals, before nothing; the spec had it before Board). Answer 2B: Onboarding is not a sidebar item; it is reached from the CRM contract step ("make a client and start onboarding") and the client record. NAV-021 and the screens table are updated to match; the sidebar test `apps/core/tests/test_navigation_flat.py` asserts the order. Built 2026-12-28. |
+| D-163 | Light theme (DSG) | 2026-12-29 | Igor: the light mode is too light, the dark one is good. Built: darker background, fills, borders and secondary text; dark unchanged. The values are a PROPOSAL for the designer or Beatriz to confirm. Built 2026-12-29. |
+| D-164 | Boards and lists on phones (PRO-059, CRM-015) | 2026-12-29 | Igor: columns side by side on the phone, easy to drag. Replaces answer 10B (2026-12-28) and the "no horizontal dragging" rule. Lists show as cards on phones. Built 2026-12-29. |
+| D-165 | Finished leads (CRM-014, CRM-017) | 2026-12-29 | Igor: contracts signed and declined are grouped by month inside the columns, with no counters. Built 2026-12-29. |
+| D-166 | Repeat day on a finance entry (FIN-014) | 2026-12-29 | Igor: day of the month or business day; only the chosen one shows. Built 2026-12-29. |
+| D-167 | Tasks made from another record (CAL-022) | 2026-12-29 | Igor: a task made from a post, boost, X-ray item or lead comes filled in and hides "Where it belongs". Built 2026-12-29. |
+| D-168 | Chat messages (POR-024, POR-025) | 2026-12-29 | Igor: edit only for 1 minute; soft delete, visible to the owner. Claude's calls: account managers do not see deleted messages; internal notes have no limit. Built 2026-12-29. |
+| D-169 | Campaigns (CLI-025, CLI-026, DAT-012) | 2026-12-29 | Igor: managed inside the client with dates, objective, agenda, soft delete, separate lists, team chat; past and deleted ones cannot be chosen. Claude's calls are listed in CLI-025 and CLI-026. Built 2026-12-29. |
+| D-170 | Formats per network (PRO-047, PRO-056) | 2026-12-29 | Igor: several formats for each chosen network, with select all. Replaces "exactly one format" (D-59, D-135). Built 2026-12-29. |
+| D-171 | Approvals page and links (PRO-054, PRO-055) | 2026-12-29 | Igor: improve the page and make the client links simpler. The layout is Claude's call. Built 2026-12-29. |
+| D-172 | Calendar (CAL-033, CAL-045) | 2026-12-29 | Igor: the client filter is required; on phones the month shows the number of items per day and a tap opens the day. Built 2026-12-29. |
+| D-173 | Focus mode and filters in use (NAV-026, NAV-027, MET-011) | 2026-12-29 | Igor: one selector for the whole project, filters load with that client, every screen shows its filters, leaving keeps them, not offered to people with one client. Claude's calls are listed in NAV-026. Built 2026-12-29. |
 | D-154 | Approval link Referrer-Policy (SEC-022, CSRF on the link page) | 2026-12-28 | Answered 2026-12-28 by Igor (1A): `same-origin` on the approval link pages, so the POSTs from the link page work and no referrer leaves the site. |
 | D-155 | Approval link host | 2026-12-28 | Answered 2026-12-28 by Igor (2A): the host comes from the request. Where there is no request (emails from background jobs), a setting is the fallback (Claude's call). |
 | D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-15 | Closed. 12a: grace period is one environment variable, default 3 days (D-09 changed). 12b withdrawn: invoices stay two tables, one per financial context (D-11 stands; answer 7A). 12c superseded by D-54. 12d answered by D-84. 12e (D-25) and 12g (D-32 to D-38) confirmed. 12f closed by D-59: the four-tab post modal is the phone editor (answer 8A). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |

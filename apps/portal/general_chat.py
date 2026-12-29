@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
 from apps.clients.models import Client
+from apps.core.chat import require_editable, set_controls
 from apps.notifications.adapters import DjangoNotifier
 
 from .models import ClientChatMessage
@@ -21,8 +22,9 @@ def client_chats_for(actor, organization):
     return Client.objects.filter(organization_id=organization.pk, pk__in=actor.client_ids, archived_at__isnull=True)
 
 
-def general_messages(client):
-    return ClientChatMessage.objects.filter(client=client).select_related("author").order_by("created_at", "id")
+def general_messages(client, *, with_deleted=False):
+    rows = ClientChatMessage.all_objects if with_deleted else ClientChatMessage.objects
+    return rows.filter(client=client).select_related("author").order_by("created_at", "id")
 
 
 def add_general_message(client, body, *, author=None, typed_name="", approval_link=None):
@@ -83,7 +85,8 @@ def _notify(client, author, message):
 
 
 def update_general_message(message, body):
-    """The author changes their own message; it is marked as edited (POR-024)."""
+    """The author changes their own message in its first minute; it is marked as edited (POR-024, D-168)."""
+    require_editable(message)
     message.body = body.strip()
     message.edited_at = timezone.now()
     message.save(update_fields=["body", "edited_at"])
@@ -100,15 +103,14 @@ def mark_general_messages(messages, user, side):
 
     Only the author gets them. A link message has no account, so it never has them.
     """
+    prefix = "client_chat" if side == "team" else "portal_general"
     marked = list(messages)
     for message in marked:
-        message.can_manage = bool(user.is_authenticated and message.author_id and message.author_id == user.pk)
-        if not message.can_manage:
-            continue
-        if side == "team":
-            message.edit_url = reverse("client_chat_edit", args=[message.client_id, message.pk])
-            message.delete_url = reverse("client_chat_delete", args=[message.client_id, message.pk])
-        else:
-            message.edit_url = reverse("portal_general_edit", args=[message.client_id, message.pk])
-            message.delete_url = reverse("portal_general_delete", args=[message.client_id, message.pk])
+        args = [message.client_id, message.pk]
+        set_controls(
+            message,
+            mine=bool(user.is_authenticated and message.author_id and message.author_id == user.pk),
+            edit_url=reverse(f"{prefix}_edit", args=args),
+            delete_url=reverse(f"{prefix}_delete", args=args),
+        )
     return marked

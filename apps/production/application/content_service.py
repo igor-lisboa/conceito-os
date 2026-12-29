@@ -57,7 +57,8 @@ class ContentService:
         client_id,
         title,
         networks,
-        content_format,
+        content_format="",
+        network_formats=None,
         assignee_ids,
         planned_for,
         card_text="",
@@ -89,7 +90,8 @@ class ContentService:
             assignee_ids=list(assignee_ids or []),
             title=title,
             networks=[Network(network) for network in networks or []],
-            content_format=ContentFormat(content_format),
+            content_format=ContentFormat(content_format) if content_format else None,
+            network_formats=network_formats or {},
             client_approval_required=approval_required,
             planned_for=planned_for,
             card_text=card_text,
@@ -131,8 +133,9 @@ class ContentService:
             if not self.repository.is_internal_member(actor.organization_id, user_id):
                 raise DomainError("Each person responsible must be a member of the same organization.")
         previous_assignees = set(content.assignee_ids)
-        # A campaign of another client is "not found" (SEC-017), as on create.
-        if campaign_id is not None and not self.repository.campaign_belongs_to_client(
+        # A campaign of another client is "not found" (SEC-017), as on create. The one the piece already has stays
+        # valid even after it was deleted, so saving the piece never loses it (D-169).
+        if campaign_id not in (None, content.campaign_id) and not self.repository.campaign_belongs_to_client(
             actor.organization_id, content.client_id, campaign_id
         ):
             raise NotFound("Campaign not found.")

@@ -118,6 +118,7 @@ def link_rows(clients, request=None):
         approval_links.STATUS_ACTIVE: gettext("Link active"),
         approval_links.STATUS_EXPIRED: gettext("Link expired"),
     }
+    # `url` is set only while the link works; `action` is what the page offers otherwise.
     rows = []
     for client in clients:
         link = current.get(client.pk)
@@ -127,7 +128,7 @@ def link_rows(clients, request=None):
             status = approval_links.status_of(link, client, now)
             status_label = labels.get(status, gettext("No link"))
             url = approval_links.link_url(link, request) if status == approval_links.STATUS_ACTIVE else ""
-        rows.append({"client": client, "status_label": status_label, "url": url})
+        rows.append({"client": client, "status_label": status_label, "url": url, "had_link": link is not None})
     return rows
 
 
@@ -156,11 +157,11 @@ class ApprovalsView(CapabilityRequiredMixin, TemplateView):
 
         columns = OrderedDict(
             (
-                (STATUS_WAITING, {"label": gettext("Waiting for the client"),
+                (STATUS_WAITING, {"label": gettext("Waiting for the client"), "key": "client",
                                   "empty": gettext("No post is waiting for the client.")}),
-                (STATUS_ADJUSTMENT, {"label": gettext("Adjustment"),
+                (STATUS_ADJUSTMENT, {"label": gettext("Adjustment"), "key": "changes",
                                      "empty": gettext("No adjustment has been requested.")}),
-                (STATUS_APPROVED, {"label": gettext("Approved"),
+                (STATUS_APPROVED, {"label": gettext("Approved"), "key": "approved",
                                    "empty": gettext("No approved post yet.")}),
             )
         )
@@ -175,7 +176,11 @@ class ApprovalsView(CapabilityRequiredMixin, TemplateView):
             view_mode = VIEW_GRID
 
         can_manage_links = has_capability(membership, Capability.MANAGE_APPROVAL_LINKS)
-        clients = list(visible_clients(membership).order_by("name")) if can_manage_links else []
+        clients = visible_clients(membership).order_by("name") if can_manage_links else []
+        chosen = filters.cleaned_data.get("client") if filters.is_bound and filters.is_valid() else None
+        if can_manage_links and chosen:
+            clients = clients.filter(pk=chosen.pk)  # the links follow the client filter, like the posts
+        clients = list(clients)
         query = self.request.GET.copy()
         query.pop("view", None)
         status_labels = {STATE_FOR_STATUS[status]: column["label"] for status, column in columns.items()}

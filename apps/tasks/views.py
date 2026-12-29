@@ -1,10 +1,14 @@
 
+from urllib.parse import urlencode
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -23,6 +27,7 @@ from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import NotFound
 from apps.core.pagination import LIST_PAGE_SIZE
 from apps.crm.models import Lead
+from apps.production.planning import AGENCY_TASKS
 from apps.production.queries import visible_content
 
 from .models import Task, TaskTag
@@ -31,6 +36,10 @@ from .queries import deleted_tasks, visible_tasks
 from .services import delete_task, restore_task
 
 User = get_user_model()
+
+# What a task can be made from. The person never picks these on the form (D-167): the page the task is created
+# from fills them in, and the server checks them again.
+LINK_FIELDS = ("content", "boost", "xray_item", "lead")
 
 
 class TaskForm(forms.ModelForm):
@@ -91,23 +100,81 @@ class TaskForm(forms.ModelForm):
         self.fields["tag"].choices = [("", _("No tag"))] + list(TaskTag.choices)
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["owner"].queryset = User.objects.filter(memberships__in=internal).distinct()
+        self._hide_links()
+
+    def _hide_links(self):
+        """The links travel as hidden fields; a linked task also hides its client, which the link decides (D-167)."""
+        self.linked_items = []
+        for name in LINK_FIELDS:
+            if name not in self.fields:
+                continue
+            self.fields[name].widget = forms.HiddenInput()
+            item = self._linked(name)
+            if item is not None:
+                self.linked_items.append((self.fields[name].label, _link_text(name, item)))
+        if "lead" not in self.fields and self.instance.lead_id:
+            self.linked_items.append((_("Lead"), _link_text("lead", self.instance.lead)))
+        if self.linked_items:
+            self.fields["client"].widget = forms.HiddenInput()
+            client = self._linked("client")
+            if client is not None:
+                self.linked_items.insert(0, (_("Client"), client.name))
+
+    def _linked(self, name):
+        """The record a link field points at now, or None. Only records this person may use."""
+        value = self[name].value()
+        if not value:
+            return None
+        try:
+            return self.fields[name].queryset.filter(pk=value).first()
+        except (ValidationError, ValueError):
+            return None
 
     def clean(self):
         cleaned = super().clean()
         expected, deadline = cleaned.get("due_date"), cleaned.get("deadline")
         if expected and deadline and deadline < expected:
             self.add_error("deadline", _("The deadline cannot be before the expected date."))
-        client = cleaned.get("client")
         linked = {
             "content": lambda c: c.client_id,
             "boost": lambda b: b.client_id,
             "xray_item": lambda x: x.xray.client_id,
         }
+        client = cleaned.get("client")
+        if client is None and not self.errors.get("client"):
+            # A task made from a post, a boost or an X-ray action belongs to that client (D-167).
+            owner_ids = {client_of(cleaned[field]) for field, client_of in linked.items() if cleaned.get(field)}
+            if len(owner_ids) == 1:
+                client = self.fields["client"].queryset.filter(pk=owner_ids.pop()).first()
+                cleaned["client"] = client
         for field, client_of in linked.items():
             item = cleaned.get(field)
             if item and (client is None or client_of(item) != client.pk):
                 self.add_error(field, _("This must belong to the client of the task."))
         return cleaned
+
+
+def _link_text(name, item):
+    if name == "lead":
+        return gettext("Anonymized lead") if item.is_anonymized else item.name
+    if name == "xray_item":
+        return item.text
+    if name == "boost":
+        return item.theme or date_format(item.date, "SHORT_DATE_FORMAT")
+    return item.title
+
+
+def _back_url(request, linked):
+    """Where a new task came from: the post, boost, X-ray or lead page, or the agenda (D-167)."""
+    if linked.get("content"):
+        return reverse("content_detail", args=[linked["content"].pk])
+    if linked.get("boost") and has_capability(request.membership, Capability.MANAGE_BOOSTS):
+        return reverse("boosts_edit", args=[linked["boost"].pk])
+    if linked.get("xray_item"):
+        return f"{reverse('brand_xray')}?client={linked['xray_item'].xray.client_id}"
+    if linked.get("lead"):
+        return reverse("lead_detail", args=[linked["lead"].pk])
+    return reverse("content_calendar")
 
 
 class TaskListView(CapabilityRequiredMixin, View):
@@ -131,11 +198,14 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
     required_capability = Capability.EDIT_CONTENT
     template_name = "tasks/task_form.html"
     form_class = TaskForm
-    success_url = reverse_lazy("content_calendar")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["breadcrumbs"] = crumbs((_("Agenda"), reverse("content_calendar")), (_("New task"), None))
+        form = context["form"]
+        context["back_url"] = _back_url(
+            self.request, {name: form._linked(name) for name in LINK_FIELDS if name in form.fields}
+        )
         return context
 
     def get_form_kwargs(self):
@@ -147,7 +217,7 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
         # The person defaults to whoever creates the task (CAL-022). A link from a post, an X-ray action
         # or a boost prefills its client and link (UXC-45, UXC-58, UXC-62); the form checks them again.
         initial = {**super().get_initial(), "owner": self.request.user}
-        for name in ("client", "content", "boost", "xray_item", "lead"):
+        for name in ("client", *LINK_FIELDS):
             if self.request.GET.get(name):
                 initial[name] = self.request.GET[name]
         return initial
@@ -159,6 +229,17 @@ class TaskCreateView(CapabilityRequiredMixin, CreateView):
         response = super().form_valid(form)
         notify_task_assigned(self.object, self.request.user)
         return response
+
+    def get_success_url(self):
+        links = {name: getattr(self.object, name) for name in LINK_FIELDS}
+        if any(links.values()):
+            return _back_url(self.request, links)
+        # The agenda opens on the task just made: its client (or the agency's own tasks) and its month.
+        query = {
+            "client": self.object.client_id or AGENCY_TASKS,
+            "month": self.object.due_date.strftime("%Y-%m"),
+        }
+        return f"{reverse('content_calendar')}?{urlencode(query)}"
 
 
 class TaskUpdateView(CapabilityRequiredMixin, UpdateView):

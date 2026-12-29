@@ -1,0 +1,5 @@
+{% comment %}
+  The owner's switch for deleted messages on a team chat (D-168). Shown only when there is one to see.
+  Usage: include with base_url (the page without the switch) and join ("?" or "&amp;").
+{% endcomment %}
+{% load i18n %}{% if has_deleted %}<p class="chat-deleted-switch">{% if showing_deleted %}<a href="{{ base_url }}">{% trans "Hide deleted messages" %}</a>{% else %}<a href="{{ base_url }}{{ join|default:'?' }}deleted=1">{% trans "Show deleted messages" %}</a>{% endif %}</p>{% endif %}

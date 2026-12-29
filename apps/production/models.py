@@ -13,7 +13,14 @@ from apps.core.choices import translated_choices
 from apps.core.models import SoftDeleteModel, UUIDModel
 
 from .domain.board import ColumnKind
-from .domain.content import ApprovalDecision, ApprovalMethod, ApprovalStage, ContentFormat, Network
+from .domain.content import (
+    ApprovalDecision,
+    ApprovalMethod,
+    ApprovalStage,
+    ContentFormat,
+    Network,
+    network_formats_in_order,
+)
 from .domain.states import ContentState
 
 
@@ -39,6 +46,15 @@ class BoardColumn(UUIDModel):
         return self.name or self.standard_key
 
 
+def formats_as_text(formats_by_network):
+    """One line that says which network each format belongs to (PRO-047, D-170)."""
+    networks, formats = dict(translated_choices(Network)), dict(translated_choices(ContentFormat))
+    return " · ".join(
+        f"{networks.get(code, code)}: {', '.join(str(formats.get(item, item)) for item in chosen)}"
+        for code, chosen in formats_by_network.items() if chosen
+    )
+
+
 class ContentItem(SoftDeleteModel):
     # DAT-007: a deleted piece is kept (deleted_at) and hidden from every screen; its open tasks are canceled.
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
@@ -50,8 +66,10 @@ class ContentItem(SoftDeleteModel):
     # The people responsible for the post; at least one, all notified (PRO-049). Replaces the single owner.
     assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="assigned_content")
     title = models.CharField(max_length=160)
-    # The networks are in ContentNetwork (PRO-046). One format per post (PRO-047).
+    # The networks are in ContentNetwork (PRO-046). The formats of each one are in network_formats (PRO-047, D-170):
+    # {"instagram": ["static", "reels"]}. content_format is the first of them; posts from before D-170 have only it.
     content_format = models.CharField(max_length=20, choices=translated_choices(ContentFormat))
+    network_formats = models.JSONField(default=dict, blank=True)
     # Internal only: never shown to the client (PRO-048, PRO-052).
     card_text = models.TextField(blank=True)
     art_reference = models.CharField(max_length=500, blank=True)
@@ -94,6 +112,17 @@ class ContentItem(SoftDeleteModel):
         """The networks as one line, e.g. "Instagram, TikTok" (PRO-046)."""
         return ", ".join(network.get_network_display() for network in self.networks.all())
 
+    @property
+    def formats_by_network(self):
+        """{network code: [format codes]}, also for a post from before D-170."""
+        networks = [Network(network.network) for network in self.networks.all()]
+        return network_formats_in_order(networks, self.network_formats, self.content_format)
+
+    @property
+    def formats_display(self):
+        """The formats with their network, e.g. "Instagram: Static, Reels · Facebook: Static" (PRO-047)."""
+        return formats_as_text(self.formats_by_network)
+
 
 class ContentNetwork(UUIDModel):
     """One network a post goes to (PRO-046). A post has at least one; one approval covers all of them."""
@@ -124,6 +153,7 @@ class ContentVersion(UUIDModel):
     title = models.CharField(max_length=160, blank=True)
     content_format = models.CharField(max_length=20, blank=True)
     networks = models.CharField(max_length=200, blank=True)
+    network_formats = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -135,6 +165,16 @@ class ContentVersion(UUIDModel):
 
     def __str__(self):
         return f"{self.content} v{self.number}"
+
+    @property
+    def formats_by_network(self):
+        """{network code: [format codes]} of this version, also for one from before D-170."""
+        networks = [Network(code) for code in self.networks.split(",") if code]
+        return network_formats_in_order(networks, self.network_formats, self.content_format)
+
+    @property
+    def formats_display(self):
+        return formats_as_text(self.formats_by_network)
 
 
 class Approval(UUIDModel):

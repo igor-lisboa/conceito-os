@@ -128,6 +128,22 @@ class RepeatFormTests(HolidayBase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(RecurringSeries.objects.get().business_day, 5)
 
+    def test_only_the_day_field_of_the_chosen_rule_counts(self):
+        # D-166: both day fields sent, one used.
+        self.post_entry(frequency="monthly", repeat_on="business_day", repeat_business_day="5", repeat_day="20")
+
+        series = RecurringSeries.objects.get()
+        self.assertEqual((series.business_day, series.day_of_month, series.weekday), (5, None, None))
+
+    def test_the_page_shows_one_day_field_per_rule(self):
+        # D-166: each day field carries the answer it belongs to; the script hides and disables the others.
+        self.client.force_login(self.owner.user)
+        response = self.client.get(reverse("finance_entry_create"))
+
+        self.assertContains(response, 'data-show-when="repeats=on; frequency=monthly; repeat_on=business_day"')
+        self.assertContains(response, 'data-show-when="repeats=on; frequency=weekly"')
+        self.assertContains(response, "js/form-conditions.js")
+
     def test_a_day_of_the_month_repeat_still_keeps_its_day(self):
         response = self.post_entry(frequency="monthly", repeat_day="31", due_date="2027-01-31")
 

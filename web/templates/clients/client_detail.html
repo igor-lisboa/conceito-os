@@ -23,8 +23,17 @@
     {% if can_edit %}<a class="button button-secondary" href="{% url 'client_edit' client.pk %}">{% trans "Edit client" %}</a>{% endif %}
     <a class="button button-secondary" href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a>
     <a class="button button-secondary" href="{% url 'client_chat' client.pk %}">{% trans "General chat" %}</a>
-    <a class="button" href="{% url 'content_create' %}">{% trans "New content" %}</a>
+    <a class="button" href="{% url 'content_create' %}?client={{ client.pk }}">{% trans "New content" %}</a>
   </div>
+
+  <h2>{% trans "Campaigns" %}</h2>
+  {% if open_campaigns %}
+    <ul class="campaign-list">{% for campaign in open_campaigns %}{% include "clients/_campaign_card.html" %}{% endfor %}</ul>
+  {% else %}
+    <p class="card">{% trans "No active campaign." %}</p>
+  {% endif %}
+  <p class="campaign-links">{% if can_add_campaign %}<a class="button button-secondary" href="{% url 'client_campaigns' client.pk %}#new-campaign">{% trans "New campaign" %}</a>{% endif %}
+    <a class="button button-secondary" href="{% url 'client_campaigns' client.pk %}">{% trans "All campaigns" %}</a></p>
 
   <h2>{% trans "People who approve" %}</h2>
   <p class="form-help">{% trans "The people of this client who can approve or ask for changes to its content. They sign in to the client portal." %}</p>

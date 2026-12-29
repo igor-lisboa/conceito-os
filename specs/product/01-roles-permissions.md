@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.12
-updated: 2026-12-28
+version: 1.13
+updated: 2026-12-29
 ---
 
 # Roles and permissions
@@ -61,7 +61,12 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Undo the client's own approval within 2 minutes; never for a request for changes (D-142, D-143, POR-013) | — | — | — | — | Own approval only, inside the window | No undo for link visitors (D-142 answer 11B, 2026-12-28) |
 | Approve or request an adjustment through the link (D-61, G-08) | — | — | — | — | Signs in instead when the client needs a login | Own link's client only, when "Allow approval without login" is ticked |
 | Post chat and client general chat: read and write (D-63, G-11) | Yes | Assigned | Assigned | Assigned posts only | Own client | Own link's client only |
-| Edit or delete a chat message (G-11) | Own messages | Own messages | Own messages | Own messages | Own messages | No |
+| Edit a chat message, up to 1 minute after sending; delete it at any time (G-11, D-118, D-168) | Own messages | Own messages | Own messages | Own messages | Own messages | Own messages, same browser |
+| See deleted chat messages, on team pages (D-168, `SEE_DELETED_MESSAGES`) | Yes | No | No | No | No | No |
+| Campaigns of a client: add, edit, delete (D-169, CLI-025; Claude's call, `CREATE_CONTENT`) | Yes | Assigned | Assigned | No | No | No |
+| Restore a deleted campaign (D-169; Claude's call, `APPROVE_INTERNAL`) | Yes | Assigned | No | No | No | No |
+| Campaign team chat: read and write (D-169, CLI-026) | Yes | Assigned | Assigned | Assigned | No | No |
+| Focus mode (D-173, NAV-026): only with more than one visible client | Yes | Assigned | Assigned | Assigned | No | No |
 | Internal notes on a post (D-60, D-63) | Yes | Assigned | Assigned | Assigned posts only | No | No |
 | Client record, General and Social networks tabs (D-67, G-15) | Edit | Edit, assigned | View, assigned | No | No | No |
 | Client record, Administrative tab: plan, fee, contract, due day (G-15, D-38) | Yes | No | No | No | No | No |

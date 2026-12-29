@@ -2,8 +2,8 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.11
-updated: 2026-12-28
+version: 2.12
+updated: 2026-12-29
 ---
 
 # Navigation and responsiveness
@@ -33,7 +33,7 @@ updated: 2026-12-28
 - Compact top bar with organization/client context; notifications in the header.
 - Bottom bar (PROPOSAL per source §18.1, D-03): Home · Clients · Calendar · Tasks · More ("Início · Clientes · Calendário · Tarefas · Mais"); other modules under More. The source §15.1 had "Alerts" as a tab instead; the proposal keeps alerts in the header. *Changed 2026-12-15 by G-01: Tasks is renamed Agenda (NAV-023). *Changed 2026-12-23 by D-141: the Calendar item is merged into Agenda; the `/tasks/` address redirects to the calendar.*
 - Client page as tabs/segments: Summary, Strategy, Content, Metrics, Files, Approvals. *Changed 2026-12-15 by D-67 and D-78: the MVP client record has three tabs (General, Social networks, Administrative) plus the Brand X-ray page ([SCR](screens.md)).*
-- Kanban → list by selectable status; tables → cards; filters in a drawer; calendar as daily/weekly agenda.
+- Kanban → list by selectable status; tables → cards; filters in a drawer; calendar as daily/weekly agenda. *Changed 2026-12-29 (D-164, D-172, Igor): the boards stay side by side with press-and-hold drag, and the month calendar is a grid with the number of items per day.*
 - Post editor in steps: `Text → Media → Date/network → Review → Send for approval`.
 - Large, accessible approval buttons; summarized charts with details on tap.
 - Relevant actions require explicit confirmation.
@@ -131,6 +131,8 @@ Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-
 - *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
 - **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.)
 - **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
+- **NAV-026** Focus mode puts the whole workspace on one client. The selector sits in the top bar and MUST show only to team people who see more than one client. While it is on, a bar names the client, and every page with a client filter (home, clients, content, calendar, board, approvals, boosts, reports, onboarding, Brand X-ray, audit log) MUST open with that client in its address. Leaving MUST NOT remove the filters of the page. A person who sees one client is always on it, with no selector. The choice never gives access: the client is checked against the client wall on every request ([SEC-017](../technical/security-privacy.md)). (D-173, Igor 2026-12-29.) Claude's calls: another client in the address is replaced, with a message; the pages of one record stay reachable; finance, CRM and team have no client filter and are not changed; new-item forms (post, task, boost, metric) come with the client filled in and changeable; the choice lasts for the session, per organization. *Built 2026-12-29: `apps/clients/focus.py`; tests `apps/clients/tests/test_focus_mode.py`.*
+- **NAV-027** A page with filters MUST show which ones are in use, by name, without opening the filter panel. (D-173, Igor 2026-12-29.) *Built 2026-12-29: `web/templates/components/filters_in_use.html`; tests `apps/clients/tests/test_focus_mode.py`.*
 
 | # | Item | Route (target, English) | Today | Who sees it ([PRM](../product/01-roles-permissions.md)) |
 | --- | --- | --- | --- | --- |
@@ -166,11 +168,11 @@ Moving the built routes to the target paths is PROPOSAL (English-route rule); ol
 
 - **NAV-010** Filters reflected in the URL when possible.
 - **NAV-011** Back preserves context; navigation keeps the selected client.
-- **NAV-012** No unnecessary horizontal scrolling on desktop or mobile.
+- **NAV-012** No unnecessary horizontal scrolling on desktop or mobile. *Changed 2026-12-29 (D-164): the leads and production boards keep their columns side by side on phones and scroll inside their own area; the page does not.*
   Workspace menus fit within the viewport. The leads and production boards wrap
   their stage columns into rows as space narrows and stack them on phones.
 - **NAV-013** Forms, uploads, alerts and confirmations work by touch and keyboard.
-- **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible.
+- **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible. *Changed 2026-12-29: on the calendar the client is always visible and required (CAL-045); the other filters stay folded, and the ones in use are shown (NAV-027).*
 
 ## Main flow
 
@@ -213,9 +215,9 @@ APPROVAL LINK (/review/<token>/) → Waiting / Approved → Approve or request a
 ## Acceptance criteria
 
 - [ ] Login and dashboard work on desktop and mobile without unnecessary horizontal scrolling.
-- [ ] Desktop Kanban has columns; mobile has lists filterable by stage, no horizontal dragging.
+- [ ] Kanban has columns side by side on desktop and mobile, and a card can be dragged by touch (changed 2026-12-29, D-164). *Checked in an emulated phone only.*
 - [ ] A client approves/requests a revision on mobile in a few steps, with readable art/video and caption.
-- [ ] Calendar: month/week on desktop; daily agenda and compact filters on mobile.
+- [ ] Calendar: month/week on desktop; on mobile a month with the number of items per day, the day's list on tap, and compact filters (D-172). *Checked in an emulated phone only.*
 - [ ] Client context is kept while navigating and going back.
 - [ ] Forms, uploads, alerts and confirmations work by touch and keyboard.
 - [x] The sidebar is one flat list in the NAV-021 order, showing only built items the person may open; a creative never sees Finance or Boosts (NAV-021).

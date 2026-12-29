@@ -25,6 +25,8 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
+from apps.clients.campaigns import selectable_campaigns
+from apps.clients.focus import AGENCY as AGENCY_TASKS
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.choices import translated_choices
@@ -117,9 +119,7 @@ class PlanningFilterForm(forms.Form):
     def __init__(self, *args, membership, show_state=False, show_month=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = visible_clients(membership)
-        from apps.production.forms import _visible_campaigns
-
-        self.fields["campaign"].queryset = _visible_campaigns(membership)
+        self.fields["campaign"].queryset = selectable_campaigns(membership)
         if has_capability(membership, Capability.MANAGE_CRM):
             from apps.crm.models import Lead
 
@@ -143,6 +143,11 @@ class PlanningFilterForm(forms.Form):
     def active(self):
         """True when any filter is set, so the filter panel opens (NAV-014)."""
         return any(self.data.get(name) for name in self.fields)
+
+    @property
+    def more_active(self):
+        """True when a filter other than the client is set: the calendar keeps those under "More filters"."""
+        return any(self.data.get(name) for name in self.fields if name != "client")
 
     def clean_month(self):
         text = self.cleaned_data.get("month", "")
@@ -231,7 +236,10 @@ def _calendar_entries(membership, filters, first, last):
     """Pieces by day for the days from first to last, inclusive (CAL-011, D-89).
 
     Day boundaries are the company's time zone, so "a day" is the organization's day.
+    Posts load only for a chosen client (CAL-045, D-172): never for all clients together.
     """
+    if not _chosen_client(filters):
+        return defaultdict(list)
     zone = company_zone(membership.organization)
     actor = actor_for(membership)
     start = dt.datetime.combine(first, dt.time.min, tzinfo=zone)
@@ -312,7 +320,9 @@ def _people_rows(membership, filters, today, first, last):
     return rows
 
 
-AGENCY_TASKS = "agency"  # the client filter value for tasks with no client (the agency's own tasks)
+def _chosen_client(filters):
+    """The client the calendar is open on, or None: not chosen, or not one this person can see."""
+    return filters.cleaned_data.get("client") if filters.is_bound and filters.is_valid() else None
 
 
 def _task_scope(filters):
@@ -378,9 +388,10 @@ def _cell(day, items, today, in_month=True, limit=CHIPS_PER_DAY):
 
 
 class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
-    """Scheduled pieces by day: month grid, Sunday-to-Saturday week or five-day window (CAL-014, CAL-017, CAL-018).
+    """One client's posts and tasks by day (CAL-045, D-172): month, people, week, five-day and four-day views.
 
-    On phones the page shows the daily agenda instead of the grids.
+    Nothing loads before a client (or the agency's own tasks) is chosen. On phones the month grid shows how many
+    items each day has and a tap opens the day; the day views are a list.
     """
 
     required_capability = Capability.ACCESS_INTERNAL
@@ -398,9 +409,10 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
         view = query.get("view") if query.get("view") in CALENDAR_VIEWS else "month"
         # The agency's own tasks (no client) are a choice of the client filter; the form only knows clients.
         agency_tasks = query.get("client") == AGENCY_TASKS
+        form_data = query.copy()
         if agency_tasks:
-            query.pop("client")
-        filters = PlanningFilterForm(query or None, membership=membership)
+            form_data.pop("client")
+        filters = PlanningFilterForm(form_data or None, membership=membership)
         filters.agency_tasks = agency_tasks
         today = company_today(membership.organization)
         requested_month = _month_start(query.get("month", ""))
@@ -454,7 +466,7 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
                 "last": last,
                 "today": today,
                 "hidden_params": hidden,
-                "clear_url": "?" + urlencode(hidden),
+                "clear_url": "?" + urlencode([*hidden, ("client", query.get("client", ""))]),
                 "previous_url": _calendar_url(query, **previous),
                 "next_url": _calendar_url(query, **following),
                 "today_url": _calendar_url(query, **today_target),
@@ -462,13 +474,18 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
                 "weeks": weeks,
                 "days": days,
                 "people_rows": _people_rows(membership, filters, today, first, last) if view == "people" else [],
-                "dialog_days": [cell for week in weeks for cell in week if cell["items"]],
+                "dialog_days": [cell for week in weeks for cell in week if cell["items"]] if view == "month" else [],
                 "agenda": [(day, by_day[day]) for day in sorted(by_day) if by_day[day]],
                 "weekday_names": [gettext(name) for name in _weekday_names()],
                 "undated_tasks": _undated_tasks(membership, filters),
-                "tasks_need_client": _task_scope(filters) is None,
+                "needs_client": _task_scope(filters) is None,
+                "chosen_client": _chosen_client(filters),
+                "client_options": visible_clients(membership).order_by("name"),
                 "agency_tasks": filters.agency_tasks,
-                "agency_tasks_url": _calendar_url(query, client=AGENCY_TASKS),
+                "agency_value": AGENCY_TASKS,
+                "month_is_empty": not any(cell["items"] for week in weeks for cell in week if cell["in_month"]),
+                "can_create_post": has_capability(membership, Capability.CREATE_CONTENT),
+                "can_create_task": has_capability(membership, Capability.EDIT_CONTENT),
                 # The Deleted pages are for owners and managers (D-137).
                 "can_see_deleted": has_capability(membership, Capability.APPROVE_INTERNAL),
             }
@@ -620,7 +637,7 @@ class ContentDuplicateView(CapabilityRequiredMixin, View):
                 client_id=original.client_id,
                 title=f"{original.title} ({gettext('copy')})"[:160],
                 networks=[network.network for network in original.networks.all()],
-                content_format=original.content_format,
+                network_formats=original.formats_by_network,
                 assignee_ids=list(original.assignees.values_list("pk", flat=True)),
                 planned_for=original.planned_for,
                 card_text=original.card_text,

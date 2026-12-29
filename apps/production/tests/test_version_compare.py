@@ -26,7 +26,7 @@ class VersionCompareTests(TestCase):
                 "client": client_record.pk,
                 "title": title,
                 "networks": ["instagram"], "assignees": [self.owner.user.pk], "planned_for": "2026-12-20T12:00",
-                "content_format": "static",
+                "formats": ["instagram:static"],
                 "caption": "Legenda 1",
                 "cta": "Peça já",
             },
@@ -116,10 +116,10 @@ class VersionCompareTests(TestCase):
 
         rows = {row["label"]: row for row in response.context["rows"]}
         self.assertTrue(rows["Title"]["changed"])
-        self.assertTrue(rows["Format"]["changed"])
+        self.assertTrue(rows["Formats"]["changed"])
         self.assertTrue(rows["Networks"]["changed"])
         self.assertFalse(rows["Caption"]["changed"])
-        self.assertEqual(rows["Format"]["left"], "Static")
-        self.assertEqual(rows["Format"]["right"], "Reels")
+        self.assertEqual(rows["Formats"]["left"], "Instagram: Static")
+        self.assertEqual(rows["Formats"]["right"], "Instagram: Reels · TikTok: Reels")
         self.assertEqual(rows["Networks"]["left"], "Instagram")
         self.assertEqual(rows["Networks"]["right"], "Instagram, TikTok")

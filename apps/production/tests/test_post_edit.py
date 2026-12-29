@@ -55,7 +55,7 @@ class PostEditBase(TestCase):
             "tab": "information",
             "title": "Post original",
             "networks": ["instagram"],
-            "content_format": ContentFormat.FEED.value,
+            "formats": ["instagram:static"],
             "caption": "Legenda",
             "cta": "",
             "script": "",
@@ -131,7 +131,9 @@ class InformationTabTests(PostEditBase):
     def test_a_network_change_makes_a_version_with_the_networks_it_shows(self):
         self.client.post(
             reverse("content_edit", args=[self.piece_id]),
-            self.information(networks=["instagram", "linkedin"]),
+            self.information(
+                networks=["instagram", "linkedin"], formats=["instagram:static", "linkedin:static"]
+            ),
         )
         self.assertEqual(self.versions(), 2)
         self.assertEqual(self.latest().networks, "instagram,linkedin")
@@ -139,7 +141,7 @@ class InformationTabTests(PostEditBase):
     def test_a_format_change_makes_a_version(self):
         self.client.post(
             reverse("content_edit", args=[self.piece_id]),
-            self.information(content_format=ContentFormat.REELS.value),
+            self.information(formats=["instagram:reels"]),
         )
         self.assertEqual(self.versions(), 2)
         self.assertEqual(self.latest().content_format, ContentFormat.REELS.value)
@@ -172,7 +174,9 @@ class InformationTabTests(PostEditBase):
     def test_several_networks_are_saved(self):
         self.client.post(
             reverse("content_edit", args=[self.piece_id]),
-            self.information(networks=["tiktok", "youtube"], content_format=ContentFormat.SCRIPT.value, card_text="x"),
+            self.information(
+                networks=["tiktok", "youtube"], formats=["tiktok:script", "youtube:script"], card_text="x"
+            ),
         )
         self.assertEqual(
             sorted(self.item().networks.values_list("network", flat=True)), ["tiktok", "youtube"]

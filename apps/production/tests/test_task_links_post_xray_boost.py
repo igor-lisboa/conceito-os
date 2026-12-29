@@ -81,6 +81,35 @@ class PostTaskTests(TaskLinksSetup):
         self.assertEqual(response.context["form"].initial["content"], str(self.piece_id))
         self.assertEqual(response.context["form"].initial["client"], str(self.bakery.pk))
 
+    def test_the_form_from_a_post_shows_only_what_the_task_is_for(self):
+        # D-167: client and post are shown as text; no list of posts, boosts, X-ray actions, leads or clients.
+        response = self.client.get(reverse("task_create"), {"content": self.piece_id})
+
+        for name in ("client", "content", "boost", "xray_item", "lead"):
+            self.assertNotContains(response, f'<select name="{name}"')
+        self.assertContains(response, "Post da padaria")
+        self.assertNotContains(response, "Where it belongs")
+
+    def test_a_task_from_a_post_takes_the_posts_client_and_returns_to_the_post(self):
+        response = self.client.post(reverse("task_create"), {
+            "title": "Responder comentários", "owner": self.owner.user.pk, "due_date": DUE.isoformat(),
+            "content": self.piece_id, "client": "", "tag": "", "notes": "",
+        })
+
+        self.assertRedirects(response, reverse("content_detail", args=[self.piece_id]))
+        self.assertEqual(Task.objects.get().client, self.bakery)
+
+    def test_a_task_with_no_link_still_lets_the_person_choose_the_client(self):
+        response = self.client.get(reverse("task_create"))
+
+        self.assertContains(response, '<select name="client"')
+
+    def test_a_link_to_something_the_person_cannot_use_is_not_shown(self):
+        response = self.client.get(reverse("task_create"), {"content": "00000000-0000-0000-0000-000000000009"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["form"].linked_items, [])
+
     def test_the_post_page_lists_its_tasks_and_offers_a_new_one(self):
         Task.objects.create(
             organization=self.agency, client=self.bakery, title="Gravar bastidores",

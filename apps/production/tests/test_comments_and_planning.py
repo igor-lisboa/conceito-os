@@ -145,11 +145,10 @@ class CalendarAndBoardTests(ContentFixtureMixin, TestCase):
 
     def test_calendar_shows_the_scheduled_piece_in_its_month(self):
         self.client.force_login(self.owner.user)
-        month = timezone.localdate(self.future).strftime("%Y-%m")
-        response = self.client.get(reverse("content_calendar"), {"month": month})
-        self.assertContains(response, "Agendado")
         # A draft with a planned date is on the calendar too (D-58: the date is required at creation).
-        self.assertContains(response, "Rascunho")
+        for title, when in (("Agendado", self.future), ("Rascunho", self.draft.planned_for)):
+            month = timezone.localdate(when).strftime("%Y-%m")
+            self.assertContains(self.client.get(reverse("content_calendar"), {"month": month}), title)
 
     def test_calendar_month_without_pieces_is_empty(self):
         self.client.force_login(self.owner.user)
