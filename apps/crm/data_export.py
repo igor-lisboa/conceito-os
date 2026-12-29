@@ -28,6 +28,6 @@ def export_lead_data(membership, lead):
             Task.all_objects.filter(lead=lead).order_by("created_at").values("title", "notes", "due_date", "done_at")
         ),
         "proposals": list(
-            lead.proposals.order_by("created_at").values("title", "amount", "status", "created_at")
+            lead.proposals.order_by("created_at").values("title", "amount", "currency", "status", "created_at")
         ),
     }

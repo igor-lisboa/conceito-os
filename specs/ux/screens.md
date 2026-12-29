@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.19
+version: 2.20
 updated: 2026-12-29
 ---
 
@@ -72,7 +72,7 @@ Note: the client library lives both as the client's Files tab (MVP, [CLI-007](..
 
 ### Public entry (SCR-030)
 
-- **SCR-030** The public entry (landing, login entry and inquiry-to-email flow) follows NAV-015 and NAV-016 and uses the shared theme and language controls. Account data stays inside the authenticated area.
+- **SCR-030** The public entry (landing, login entry and inquiry-to-email flow) follows NAV-015 and NAV-016 and uses the shared theme and language controls. Account data stays inside the authenticated area. *Changed 2026-12-29 (D-195, Igor): new layout. The landing opens with a petrol band and a labelled example of the production board, then features, three steps and the two ways in; the access pages share one card (DSG-021).*
 
 The landing, login entry and inquiry-to-email flow follow NAV-015 and NAV-016 in
 [navigation-responsive.md](navigation-responsive.md). The public pages use the

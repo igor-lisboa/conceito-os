@@ -1,11 +1,8 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Link no longer valid" %} · MídiaOS{% endblock %}
-
-{% block content %}
-  <section class="card link-state" aria-labelledby="link-state-title">
-    <h1 id="link-state-title">{% trans "This link is no longer valid." %}</h1>
-    <p>{% trans "Please ask your agency for a new one." %}</p>
-  </section>
+{% block access_title %}{% trans "This link is no longer valid." %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "Please ask your agency for a new one." %}</p>
 {% endblock %}

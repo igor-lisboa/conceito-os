@@ -22,6 +22,7 @@
 
 - [ ] New state/transition → [states-events.md](technical/states-events.md)
 - [ ] New table/field → [data-model.md](technical/data-model.md) (with `organization_id`)
+- [ ] New table, or a new column with a secret → decide if it travels when a client is copied to another instance ([data-transfer.md](modules/data-transfer.md), DTR-003)
 - [ ] New permissioned action → [01-roles-permissions.md](product/01-roles-permissions.md)
 - [ ] New screen/route → [screens.md](ux/screens.md) and navigation, with empty/loading/error/forbidden states
 - [ ] Phase scope change → [roadmap.md](planning/roadmap.md)

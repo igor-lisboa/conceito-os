@@ -1,10 +1,9 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Access denied" %} · MídiaOS{% endblock %}
-
-{% block content %}
-  <h1>{% trans "Access denied" %}</h1>
-  <p class="card">{% trans "Your role does not allow this action. Ask an owner of the organization if you need access." %}</p>
-  <p><a class="button" href="{% url 'home' %}">{% trans "Back to home" %}</a></p>
+{% block access_title %}{% trans "Access denied" %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "Your role does not allow this action. Ask an owner of the organization if you need access." %}</p>
+    <a class="button button-primary" href="{% url 'home' %}">{% trans "Back to home" %}</a>
 {% endblock %}

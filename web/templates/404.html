@@ -1,10 +1,9 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Page not found" %} · MídiaOS{% endblock %}
-
-{% block content %}
-  <h1>{% trans "Page not found" %}</h1>
-  <p class="card">{% trans "This page does not exist, or you do not have access to it." %}</p>
-  <p><a class="button" href="{% url 'home' %}">{% trans "Back to home" %}</a></p>
+{% block access_title %}{% trans "Page not found" %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "This page does not exist, or you do not have access to it." %}</p>
+    <a class="button button-primary" href="{% url 'home' %}">{% trans "Back to home" %}</a>
 {% endblock %}

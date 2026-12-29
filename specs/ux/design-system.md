@@ -2,7 +2,7 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.16
+version: 1.17
 updated: 2026-12-29
 ---
 
@@ -150,6 +150,7 @@ Approved by Beatriz on 2026-12-16 (D-90, answers 1A, 2A, 3A): the light Publicad
 - **DSG-018** Stage and tag colours MUST be tokens with light and dark values, and each MUST reach 3:1 against the card surface in both themes before release (DSG-003). Brand pink, teal-light, lilac, nude pink and gray MUST NOT be used as a stage or tag colour.
 - **DSG-019** The main action of a page is pink (`--color-strong`, `#ff91b5`) with petrol text (`--color-on-strong`, `#0e2f36`, 6.74:1), in both themes. Pink stays a fill, never text or a sole border (DSG-001). (D-181, Igor 2026-12-29.) *Built 2026-12-29: `apps/core/tests/test_theme_contrast.py`.*
 - **DSG-020** Shared parts: one filter panel (`filter_bar.html`), one period control with arrows (`period_nav.html`), one searchable picker (`picker.js`), one field layout (`field.html`) and choice chips. A new page MUST use them instead of its own version. Forms and their page titles share one left edge. (D-187.) *Built 2026-12-29.*
+- **DSG-021** The brand in the product is the pink tile with a dark M and the wordmark MídiaOS, with no tagline (D-195, Igor). Public pages use the interface font only, no text under 12 px, and a petrol band at the top in both themes. Every page of access (sign-in, code, password, activation, link states, 403, 404 and no organization) uses one card, `web/templates/components/access_page.html`. PROPOSAL for the layout. *Built 2026-12-29. Evidence: `apps/core/tests/test_access_pages.py`.*
 
 ## Visual reference
 

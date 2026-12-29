@@ -7,11 +7,13 @@
   <title>{% trans "Something went wrong" %} · MídiaOS</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
-  <main id="conteudo">
-    <h1>{% trans "Something went wrong" %}</h1>
-    <p class="card">{% trans "An unexpected error happened. Try again in a few minutes." %}</p>
-    <p><a class="button" href="/">{% trans "Back to home" %}</a></p>
+<body class="public-site">
+  <main id="conteudo" class="access-page">
+    <section class="card access-card">
+      <h1>{% trans "Something went wrong" %}</h1>
+      <p class="access-lead">{% trans "An unexpected error happened. Try again in a few minutes." %}</p>
+      <a class="button button-primary" href="/">{% trans "Back to home" %}</a>
+    </section>
   </main>
 </body>
 </html>

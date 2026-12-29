@@ -87,6 +87,7 @@ action names come from the code: constants and the events the content lifecycle 
 | `client.created` | A client is created (`apps/clients/services.py`) |
 | `client.updated` | A client's name, contact email or approval rule is changed; metadata lists each changed field as `from`/`to` (`apps/clients/services.py`) |
 | `client.archived` | A client is archived |
+| `client.data_exported`, `client.data_imported` | A client is copied to or from another instance (`apps/transfer/`) |
 | `briefing.updated` | A client's brand briefing is saved |
 | `content.created` | A piece is created |
 | `content.version_added` | A new version of a piece is saved |

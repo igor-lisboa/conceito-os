@@ -7,7 +7,7 @@
   <div class="page-header"><div><h1>{% trans "Leads" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'proposal_list' %}">{% trans "Proposals" %}</a><a class="button button-primary" href="{% url 'lead_create' %}">{% trans "New lead" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
   <p id="board-status" class="message" role="status" aria-live="polite" hidden></p>
-  <p class="muted-text">{% trans "Drag a card to another column (on a phone, press and hold it first), or choose a stage on the card and press Move." %}</p>
+  <p class="muted-text">{% trans "Drag a card to another column (on a phone, press and hold it first), or open Move on the card and choose a stage." %}</p>
 
   <div class="lead-board" role="region" aria-label="{% trans 'Leads' %}" tabindex="0" data-error-text="{% trans 'The move did not save. The card is back in its column.' %}">{% for column in columns %}
     <section class="lead-column" data-stage="{{ column.stage.value }}" aria-labelledby="column-{{ column.stage.value }}">

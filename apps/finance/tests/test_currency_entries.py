@@ -48,9 +48,8 @@ class EntryCurrencyTests(EntryBase):
         self.new(amount=Decimal("1500.00"), due_date=self.today)
         self.new(currency=Currency.USD.value, amount=Decimal("200.00"), due_date=self.today)
 
-        by_currency = entries.totals_by_currency(self.owner, first, last)
+        by_currency = {code: entries.month_totals(self.owner, first, last, currency=code) for code in ("BRL", "USD")}
 
-        self.assertEqual(set(by_currency), {"BRL", "USD"})
         self.assertEqual(by_currency["USD"]["forecast"][CategoryType.INCOME.value], Decimal("200.00"))
         self.assertEqual(by_currency["BRL"]["forecast"][CategoryType.INCOME.value], Decimal("1500.00"))
 

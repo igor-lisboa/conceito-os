@@ -2,8 +2,8 @@
 id: onb
 status: draft
 phase: MVP basic / P2 (see D-01)
-version: 1.5
-updated: 2026-12-21
+version: 1.6
+updated: 2026-12-29
 ---
 
 # Proposals, contracts, briefing and onboarding
@@ -55,6 +55,7 @@ Decided 2026-12-15: D-75, answer 24B, Igor Lisboa; details are G-23 (Claude's ca
 - **ONB-015** A step is ticked or unticked with one click and has a note field. The checklist keeps who ticked each step and when, and every tick, untick and note change is audited.
 - **ONB-016** The checklist shows its progress as a percentage, a bar and "X of Y steps".
 - **ONB-017** Onboarding starts automatically when a client is created ([CLI-006](clients-briefing.md)). Offboarding starts when the owner chooses "Start offboarding" for a client. Only the owner and the client's account managers tick steps, add steps and write notes; the backend refuses everyone else (G-23).
+- **ONB-018** A proposal's amount has its own currency, chosen from the company's currencies (Organization settings); the first one is preselected. The list shows each amount with its currency, and nothing is converted (D-130). Proposals from before keep reais. *Built 2026-12-29 (D-195, Igor): `Proposal.currency`, migration `crm/0006_proposal_currency`. Evidence: `apps/crm/tests/test_proposal_currency.py`.*
 
 ## Main flow
 

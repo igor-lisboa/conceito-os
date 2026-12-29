@@ -8,7 +8,7 @@
 
   {% if proposals %}
     <div class="table-shell"><table aria-label="{% trans "Proposals" %}" class="data-table">
-      <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Amount (BRL)" %}</th><th>{% trans "Status" %}</th><th>{% trans "Update" %}</th></tr></thead>
+      <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Status" %}</th><th>{% trans "Update" %}</th></tr></thead>
       <tbody>
         {% for proposal in proposals %}
           <tr>
@@ -20,7 +20,7 @@
                 {% endif %}
               </div>
             </td>
-            <td data-label="{% trans 'Amount (BRL)' %}"><strong>R$ {{ proposal.amount }}</strong></td>
+            <td data-label="{% trans 'Amount' %}"><strong>{{ proposal.amount_display }}</strong></td>
             <td data-label="{% trans 'Status' %}"><span class="state-badge">{{ proposal.get_status_display }}</span></td>
             <td data-label="{% trans 'Update' %}">
               <form method="post" action="{% url 'proposal_status' proposal.pk %}" class="inline-editor">

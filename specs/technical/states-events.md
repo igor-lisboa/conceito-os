@@ -2,7 +2,7 @@
 id: evt
 status: draft
 phase: all
-version: 1.9
+version: 1.10
 updated: 2026-12-29
 ---
 
@@ -188,6 +188,7 @@ Changed 2026-12-15 by D-74 (answer 23A, Igor Lisboa; reverses CRM-001 answer 13A
 | `chat.message_posted` / `chat.message_edited` / `chat.message_deleted` | A post-chat or general-chat message changes | client, post (or general), author or link name |
 | `campaign.created` / `campaign.updated` / `campaign.deleted` / `campaign.restored` | A campaign of a client changes (D-169, CLI-025). Its chat messages are not audited | client |
 | `person.data_exported` / `lead.data_exported` | A copy of a person's or a lead's data is downloaded (SEC-009) | whether it was the person's own |
+| `client.data_exported` / `client.data_imported` | A client's data is read by, or arrives from, another instance (DTR-013). No actor: it is done with the instance's token | whether existing records were replaced |
 | `board.columns_changed` | A column is added, renamed, moved or removed | column, before and after |
 | `board.columns_reset` | "Restore standard columns" | — |
 | `lead.moved` | A lead changes stage | from and to stage |

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{# One narrow card for the pages reached without the workspace: sign-in, password, code and link states (DSG-021). #}
+{% block main_class %}access-page{% endblock %}
+{% block content %}
+  <section class="card access-card" aria-labelledby="access-title">
+    <h1 id="access-title">{% block access_title %}{% endblock %}</h1>
+    {% block access_body %}{% endblock %}
+  </section>
+  {% block access_after %}{% endblock %}
+{% endblock %}

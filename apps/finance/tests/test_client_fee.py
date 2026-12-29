@@ -5,6 +5,7 @@ Tests cite the rules they check. Dates come from the company's today so they hol
 
 from datetime import date
 from decimal import Decimal
+from unittest import mock
 
 from django.urls import reverse
 from django.utils import timezone
@@ -45,12 +46,12 @@ class ClientFeeBase(CategoryBase):
 
 
 class CreateFeeEntriesTests(ClientFeeBase):
-    def test_a_fee_creates_one_recurring_income_per_month_twelve_months_ahead(self):
+    def test_a_fee_creates_one_recurring_income_per_month_until_the_end_of_next_year(self):
         self.set_fee()
 
         entries_ = list(self.fee_entries())
-        self.assertGreaterEqual(len(entries_), 12)
-        horizon = recurring.add_months(self.today, 12)
+        horizon = date(self.today.year + 1, 12, 31)
+        self.assertEqual(entries_[-1].due_date, date(self.today.year + 1, 12, 10))
         for entry in entries_:
             self.assertEqual(entry.type, "income")
             self.assertEqual(entry.category.name, "Receita recorrente")
@@ -194,7 +195,6 @@ class HandEditedFeeTests(ClientFeeBase):
 
         self.set_fee(fee="2000.00", effective=self.effective)
 
-        # Only the month that came into the horizon after the edit, if any, has the new fee.
         kept = self.fee_entries().filter(due_date__gte=self.edited.due_date, edited_by_hand=True)
         self.assertGreater(kept.count(), 1)
         self.assertEqual({entry.amount for entry in kept}, {Decimal("1200.00")})
@@ -238,6 +238,114 @@ class HandEditedFeeTests(ClientFeeBase):
         )
 
         self.assertContains(page, "Fee entries edited by hand that kept their own values: 1.")
+
+
+class FeeCurrencyTests(ClientFeeBase):
+    """The fee has its own currency (CLI-028, D-197)."""
+
+    def post(self, **data):
+        self.agency.currencies = ["USD", "BRL"]
+        self.agency.save(update_fields=["currencies"])
+        self.client.force_login(self.owner.user)
+        payload = {"active": "on", "monthly_fee": "2000,00", "starts_on": self.today.isoformat(), "due_day": "10"}
+        return self.client.post(reverse("client_edit_admin", args=[self.customer.pk]), {**payload, **data})
+
+    def test_the_form_saves_the_currency_and_the_entries_take_it(self):
+        self.assertRedirects(self.post(fee_currency="USD"), reverse("client_detail", args=[self.customer.pk]))
+
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.fee_currency, "USD")
+        self.assertEqual(set(self.fee_entries().values_list("currency", flat=True)), {"USD"})
+
+    def test_the_form_offers_only_the_currencies_of_the_company(self):
+        self.assertEqual(self.post(fee_currency="EUR").status_code, 200)
+        self.assertFalse(self.fee_entries().exists())
+        page = self.client.get(reverse("client_edit_admin", args=[self.customer.pk]))
+        self.assertEqual([code for code, _label in page.context["form"].fields["fee_currency"].choices], ["USD", "BRL"])
+        self.assertContains(page, '<option value="USD" selected>')
+
+    def test_a_client_without_a_fee_keeps_its_currency(self):
+        self.post(monthly_fee="", fee_currency="USD")
+
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.fee_currency, "BRL")
+
+    def test_an_unknown_currency_is_refused_by_the_service(self):
+        with self.assertRaisesMessage(DomainError, "Unknown currency."):
+            self.set_fee(fee_currency="XXX")
+
+    def test_a_currency_change_needs_its_month_and_leaves_the_earlier_entries(self):
+        self.set_fee()
+        with self.assertRaisesMessage(DomainError, "Choose the month from which the new fee applies."):
+            self.set_fee(fee_currency="USD")
+        self.customer.refresh_from_db()
+
+        effective = recurring.add_months(self.today, 2).replace(day=1)
+        self.set_fee(fee_currency="USD", effective=effective)
+
+        self.assertEqual(
+            set(self.fee_entries().filter(due_date__lt=effective).values_list("currency", flat=True)) - {"BRL"}, set())
+        self.assertEqual(
+            set(self.fee_entries().filter(due_date__gte=effective).values_list("currency", flat=True)), {"USD"})
+
+
+class NewYearFeeTests(ClientFeeBase):
+    """FIN-016, D-197: the fee covers this year and the next, and another year is added when one starts."""
+
+    def setUp(self):
+        super().setUp()
+        self.go_to(date(2026, 6, 1))
+        self.set_fee(starts_on=date(2026, 6, 1), fee_currency="USD")
+
+    def go_to(self, today):
+        patcher = mock.patch("apps.finance.client_fee.company_today", return_value=today)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def count(self, year):
+        return self.fee_entries().filter(due_date__year=year).count()
+
+    def test_a_new_year_adds_the_year_after_it_once_with_the_fee_of_the_client(self):
+        self.assertEqual((self.count(2026), self.count(2027), self.count(2028)), (7, 12, 0))
+        self.go_to(date(2027, 1, 1))
+        client_fee.extend_fees(self.owner)
+        client_fee.extend_fees(self.owner)
+
+        self.assertEqual((self.count(2027), self.count(2028), self.count(2029)), (12, 12, 0))
+        new = self.fee_entries().get(due_date=date(2028, 1, 10))
+        self.assertEqual((new.amount, new.currency, new.status), (1500, "USD", "pending"))
+        self.assertEqual(new.fee_month, date(2028, 1, 1))
+        self.assertEqual(AuditEvent.objects.filter(action="finance.series_extended").count(), 1)
+
+    def test_no_year_is_lost_when_nobody_opened_finance(self):
+        self.go_to(date(2029, 3, 1))
+        client_fee.extend_fees(self.owner)
+
+        self.assertEqual([self.count(year) for year in (2028, 2029, 2030)], [12, 12, 12])
+
+    def test_an_archived_client_a_cleared_fee_and_a_stopped_fee_get_nothing(self):
+        cases = {
+            "archived": lambda: Client.objects.filter(pk=self.customer.pk).update(archived_at=timezone.now()),
+            "cleared": lambda: Client.objects.filter(pk=self.customer.pk).update(archived_at=None, monthly_fee=None),
+            "stopped": lambda: (
+                Client.objects.filter(pk=self.customer.pk).update(monthly_fee=Decimal("1500")),
+                recurring.stop_repeating(self.owner, self.fee_entries()[3].pk),
+            ),
+        }
+        self.go_to(date(2027, 1, 1))
+        for name, prepare in cases.items():
+            with self.subTest(name):
+                prepare()
+                client_fee.extend_fees(self.owner)
+                self.assertEqual(self.count(2028), 0)
+
+    def test_an_archived_category_does_not_break_the_page_or_the_fee(self):
+        FinanceCategory.objects.filter(name="Receita recorrente").update(archived_at=timezone.now())
+        self.go_to(date(2027, 1, 1))
+        self.client.force_login(self.owner.user)
+
+        self.assertEqual(self.client.get(reverse("finance_cash_flow")).status_code, 200)
+        self.assertEqual(self.count(2028), 12)
 
 
 class CategoryRuleTests(ClientFeeBase):

@@ -2,7 +2,7 @@
 id: sec
 status: draft
 phase: all
-version: 1.12
+version: 1.13
 updated: 2026-12-29
 ---
 
@@ -21,6 +21,7 @@ LGPD = Lei Geral de Proteção de Dados, Brazil's data protection law.
 - **SEC-007** Audit of approvals, publishing, export/deletion, permission changes and administrative access.
 - **SEC-008** Abuse prevention (rate limits, quotas) and IDOR protection.
 - **SEC-009** LGPD: legal bases and consents, data export, incident handling. Retention (decided 2026-11-16, D-17): everything is kept forever; personal data is anonymized on request or at contract end ([DAT-011](data-model.md)). Legal bases per data type remain open until the legal review. *Export built 2026-12-29 (D-101, DLV-095): each person downloads their own data in JSON from their account page; an owner does it for a team or client person, removed people included; CRM people do it for a lead. The file has one company's data only and never what other people wrote. Every export is audited (`person.data_exported`, `lead.data_exported`) without the data, and no cache may keep it. A visitor of an approval link has no account, so their typed name, IP address and messages are not in any export: open, to be answered by hand.*
+- **SEC-025** The client transfer API is the one way to read or write client data without a signed-in person or an approval link. It is off by default and MUST follow [DTR-004 to DTR-013](../modules/data-transfer.md) (D-194).
 - **SEC-010** The SaaS administrator cannot read tenants' private data indiscriminately; any support access is explicit, time-boxed and audited. *Changed 2026-12-10 (D-49, Igor Lisboa): a platform administrator opens one company at a time and does everything in it at owner level (AUTH-030). Each opening and leaving is audited with the administrator as actor. The time box is a PROPOSAL, pending Beatriz; the session idle timeout applies until then.*
 - **SEC-011** End-client and lead data have a recorded purpose and legal basis; opt-out is respected ([CRM-007](../modules/crm-prospecting.md)).
 - **SEC-012** Periodic backup restore tests.

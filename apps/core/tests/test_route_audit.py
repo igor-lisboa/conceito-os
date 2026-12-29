@@ -113,6 +113,8 @@ class RouteAuditTests(TestCase):
 ROUTES_WITHOUT_A_LINK = {
     "client_briefing", "password_reset_done", "password_reset_confirm", "password_reset_complete",
     "client_chat_edit", "client_chat_delete", "portal_general_edit", "portal_general_delete",
+    # For machines, never a page (DTR-009).
+    "transfer_clients", "transfer_summary", "transfer_export", "transfer_import",
 }
 
 

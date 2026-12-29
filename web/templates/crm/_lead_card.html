@@ -1,24 +1,42 @@
 {% load i18n %}
+{# The name, how good the lead is and what comes next. The stage form stays closed: the drag is the usual way (CRM-015). #}
 <article class="lead-card" data-move-url="{% url 'lead_stage' lead.pk %}" data-lead-id="{{ lead.pk }}"{% if not lead.is_anonymized %} draggable="true"{% endif %}>
-  <div class="lead-card-heading"><span class="entity-avatar">{{ lead.name|first|upper }}</span><strong><a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a></strong></div>
-  {% if lead.opted_out %}<p><span class="state-badge">{% trans "Opted out" %}</span></p>{% endif %}
-  {% if lead.outcome_at %}<p class="lead-outcome-date"><time datetime="{{ lead.outcome_at|date:'c' }}">{{ lead.outcome_at|date:"j M Y" }}</time></p>{% elif lead.next_action %}<p class="lead-next"><small>{% trans "Next action" %}</small>{{ lead.next_action }}{% if lead.next_action_date %}<time>{{ lead.next_action_date }}</time>{% endif %}</p>{% endif %}
+  <div class="lead-card-heading">
+    <span class="entity-avatar" aria-hidden="true">{{ lead.name|first|upper }}</span>
+    <div>
+      <strong><a href="{% url 'lead_detail' lead.pk %}">{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %}</a></strong>
+      <small>{{ lead.get_source_display }}{% if lead.contact %} · {{ lead.contact }}{% endif %}</small>
+    </div>
+  </div>
+  {% if lead.fit or lead.opted_out %}
+  <div class="lead-card-tags">
+    {% if lead.fit %}<span class="lead-fit" data-fit="{{ lead.fit }}">{% trans "Fit" %}: {{ lead.get_fit_display }}</span>{% endif %}
+    {% if lead.opted_out %}<span class="state-badge">{% trans "Opted out" %}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% if lead.outcome_at %}<p class="lead-outcome-date"><time datetime="{{ lead.outcome_at|date:'c' }}">{{ lead.outcome_at|date:"j M Y" }}</time></p>{% elif lead.next_action %}<p class="lead-next"><small>{% trans "Next action" %}</small><span>{{ lead.next_action }}</span>{% if lead.next_action_date %}<time datetime="{{ lead.next_action_date|date:'c' }}">{{ lead.next_action_date|date:"d M" }}</time>{% endif %}</p>{% endif %}
   {% if not lead.is_anonymized %}
-  <form method="post" action="{% url 'lead_stage' lead.pk %}" class="inline-editor lead-stage-form">
-    {% csrf_token %}
-    <label class="visually-hidden" for="stage-{{ lead.pk }}">{% trans "Stage" %}</label>
-    <select name="stage" id="stage-{{ lead.pk }}">
-      {% for value, label in stage_choices %}
-        <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-    <button class="button-secondary button-small">{% trans "Move" %}</button>
-  </form>
   {% if can_convert and lead.stage == 'closed' and not lead.client_id %}
   <form method="post" action="{% url 'lead_convert' lead.pk %}" class="lead-convert-form">
     {% csrf_token %}
     <button class="button-primary button-small">{% trans "Create client and start onboarding" %}</button>
   </form>
   {% endif %}
+  <div class="lead-card-foot">
+    <details class="lead-move">
+      <summary>{% trans "Move" %}<span class="visually-hidden"> {{ lead.name }}</span></summary>
+      <form method="post" action="{% url 'lead_stage' lead.pk %}" class="lead-stage-form">
+        {% csrf_token %}
+        <label class="visually-hidden" for="stage-{{ lead.pk }}">{% trans "Stage" %}</label>
+        <select name="stage" id="stage-{{ lead.pk }}">
+          {% for value, label in stage_choices %}
+            <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="button-primary button-small">{% trans "Move" %}</button>
+      </form>
+    </details>
+    {% if lead.owner %}{% with person=lead.owner.user %}<span class="owner-chip" role="img" title="{{ person.get_full_name|default:person.email }}" aria-label="{% trans 'Owner' %}: {{ person.get_full_name|default:person.email }}">{{ person.get_full_name|default:person.email|first|upper }}</span>{% endwith %}{% endif %}
+  </div>
   {% endif %}
 </article>

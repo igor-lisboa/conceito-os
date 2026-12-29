@@ -2,7 +2,7 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.25
+version: 1.26
 updated: 2026-12-29
 ---
 
@@ -35,6 +35,7 @@ Since 2026-12-15 (SocialMind simplification, [plan](../planning/simplification-s
 - **CLI-017** The Administrative tab holds plan, monthly fee, start date, contract period (months), due day, contract (a link or free text), notes, and the active/inactive switch. Inactive means archived ([CLI-005](#requirements); G-31 Claude's call): switching a client to inactive archives it, switching it back restores it, and the "Inactive" chip of the list shows archived clients. Only the owner sees and edits this tab; the backend refuses everyone else (D-38). (D-67; G-15.)
 - **CLI-018** The approval settings (CLI-010) sit in their own "Approval" section of the client record, not in the owner-only Administrative tab (built 2026-12-16 as a section on the General tab page, saved with it; a call, not a separate tab, because CLI-014 keeps three tabs); the owner and the client's account managers edit them, as today (G-30 Claude's call). They also hold "Allow approval without login" and "Approval link expires" with a number of days (default 30, from 1 to 365). While "without login" is ticked, the approval rule is fixed at one approval. The link and how a no-login approval works are owned by the [client portal](client-portal.md). (D-61, D-62; G-09.)
 - **CLI-019** Saving a monthly fee, start date and due day creates the client's recurring monthly income in Finance, and each generated entry stays editable on its own. How entries are generated, changed and removed is owned by [agency finance](agency-finance.md). (D-67; G-16 Claude's call.) *Built 2026-12-22 (DLV-073): saved from the Administrative tab; tests in `apps/finance/tests/test_client_fee.py`.*
+- **CLI-028** The monthly fee has its own currency, chosen on the Administrative tab from the company's currencies (Organization settings). A new fee starts in the first one; a currency the fee already has stays in the list. Nothing is converted (D-130). Changing it needs the month it applies from, like a change of the amount (FIN-017). *Built 2026-12-29 (D-197, Igor): `Client.fee_currency`, migration `clients/0014_fee_currency`; existing fees are in reais. Evidence: `FeeCurrencyTests` in `apps/finance/tests/test_client_fee.py`.*
 - **CLI-020** Each client has one Brand X-ray page with five free-text cards: Diagnosis, Persona, Competition analysis, Objective and Tone of voice. The page opens from the client record only (a Brand X-ray button on the client page), not from the sidebar, and has no client selector. Without a client it goes to the client list. (D-78, answer 27A, Igor Lisboa, 2026-12-15; G-01; pending Beatriz's confirmation.) *Changed 2026-12-28 at Igor's request, pending Beatriz's confirmation; who may open the page is unchanged.*
 - **CLI-021** The X-ray has an action plan: a list of items, each with a text and a status. One click moves an item To do → In progress → Done → To do. Done items are shown struck through. Items are added and deleted inline. (D-78.)
 - **CLI-022** The existing briefing is carried into the X-ray: objective → Objective, audience → Persona, competitors → Competition analysis, tone of voice → Tone of voice, notes → Diagnosis. No text is lost. (G-27 Claude's call.)

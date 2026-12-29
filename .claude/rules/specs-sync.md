@@ -9,7 +9,7 @@ Applies to any work that changes or creates code, database schema, routes, permi
 **After (mandatory before saying "done"):**
 
 1. Update the touched specs (text, `version`, `updated`, status, Evidence).
-2. Go through the checklist in `specs/PROCESS.md` (states, data model, permissions, screens, roadmap, open decisions).
+2. Go through the checklist in `specs/PROCESS.md` (states, data model, client data transfer, permissions, screens, roadmap, open decisions).
 3. Log it in `specs/CHANGELOG.md`.
 4. In the final summary, say which specs changed and why; if none needed to change, say so.
 

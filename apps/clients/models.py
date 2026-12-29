@@ -3,6 +3,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import translated_choices
+from apps.core.currency import Currency
 from apps.core.enums import LabeledEnum
 from apps.core.models import SoftDeleteModel, UUIDModel
 from apps.production.domain.content import (
@@ -45,6 +46,7 @@ class Client(UUIDModel):
     # Finance later (CLI-019, DLV-073).
     plan = models.CharField(max_length=60, blank=True, default="")
     monthly_fee = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    fee_currency = models.CharField(max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value)
     starts_on = models.DateField(null=True, blank=True)
     contract_months = models.PositiveSmallIntegerField(null=True, blank=True)
     due_day = models.PositiveSmallIntegerField(null=True, blank=True)

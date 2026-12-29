@@ -41,6 +41,7 @@ Source of truth for **Conceito OS** (Conceito Co). Derived from the product spec
 | [modules/ai-intelligence.md](modules/ai-intelligence.md) | AI | P2 / P3 |
 | [modules/automations.md](modules/automations.md) | AUT | P3 |
 | [modules/paid-boosts.md](modules/paid-boosts.md) | BST | MVP (D-79) |
+| [modules/data-transfer.md](modules/data-transfer.md) | DTR | MVP (D-194) |
 | [modules/saas-billing.md](modules/saas-billing.md) | BIL | P4 |
 
 ### UX

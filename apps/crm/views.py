@@ -38,7 +38,9 @@ class LeadBoardView(CapabilityRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        queryset = Lead.objects.filter(organization=self.request.membership.organization).order_by("-updated_at", "-id")
+        queryset = Lead.objects.filter(organization=self.request.membership.organization).select_related(
+            "owner__user"
+        ).order_by("-updated_at", "-id")
         # Each column reads its own leads and pages through them (Igor, 2026-12-28): a big pipeline stays usable.
         # The stage names are English in the domain; the web edge translates them (gettext) for the page.
         context["columns"] = []

@@ -67,6 +67,14 @@ class CurrencyCashFlowTests(CashFlowBase):
 
         self.assertEqual(cashflow.currencies_in_use(self.owner), ["BRL", "GBP", "USD"])
 
+    def test_the_currencies_of_the_company_show_before_their_first_entry(self):
+        """FIN-025, D-195: a chosen currency can get its opening balance on day one; an old one is never hidden."""
+        self.owner.organization.currencies = ["USD", "BRL"]
+        self.owner.organization.save(update_fields=["currencies"])
+        self.new(due_date=JAN, amount=Decimal("1"), entry_type="income", category_pk=self.income.pk, currency="GBP")
+
+        self.assertEqual(cashflow.currencies_in_use(self.owner), ["USD", "BRL", "GBP"])
+
     def test_the_annual_rows_follow_the_currency(self):
         cashflow.set_opening_balance(self.owner, 2027, 1, Decimal("500"), currency="USD")
         self.new(
@@ -97,6 +105,16 @@ class CurrencyCashFlowViewTests(CashFlowBase):
         self.assertContains(response, 'id="opening-amount-USD"')
         self.assertContains(response, 'name="currency" value="USD"')
         self.assertContains(response, "nothing is converted")
+
+    def test_every_finance_tab_shows_a_chosen_currency_with_no_money_yet(self):
+        """FIN-020, FIN-024 to FIN-026, D-195."""
+        self.client.force_login(self.owner.user)
+        self.owner.organization.currencies = ["BRL", "USD"]
+        self.owner.organization.save(update_fields=["currencies"])
+
+        self.assertContains(self.client.get(reverse("finance_cash_flow")), 'id="opening-amount-USD"')
+        self.assertContains(self.client.get(reverse("finance_annual")), "US$ 0,00")
+        self.assertContains(self.client.get(reverse("finance_entries")), "US$ 0,00")
 
     def test_posting_a_balance_in_a_currency_saves_that_currency(self):
         self.client.force_login(self.owner.user)

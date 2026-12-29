@@ -107,6 +107,7 @@ proj-beatriz/
 │   ├── onboarding/         onboarding and offboarding steps
 │   ├── holidays/           holiday calendars
 │   ├── notifications/      in-app and email notifications
+│   ├── transfer/           copies clients to another instance (API and command, off by default)
 │   └── core/               shared base: errors, enums, actor, audit log, HTTP helpers
 │
 ├── config/                 Django settings, URLs and WSGI entry point
@@ -345,6 +346,7 @@ All configuration comes from environment variables. See `config/settings/base.py
 | `INITIAL_ADMIN_EMAIL` | For the admin command | empty | Email of the first administrator. |
 | `INITIAL_ADMIN_NAME` | No | `Administrador` | Display name. |
 | `INITIAL_ADMIN_ORGANIZATION` | No | `Conceito Co` | Organization the admin owns. |
+| `DATA_TRANSFER_ENABLED`, `DATA_TRANSFER_TOKEN`, `DATA_TRANSFER_ORGANIZATION` | Only to copy clients | off, empty, empty | Opens the API that copies clients to another instance. See [docs/deployment.md](docs/deployment.md#9-copy-clients-to-another-instance). |
 
 ---
 

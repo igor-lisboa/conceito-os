@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.89
+version: 1.93
 updated: 2026-12-29
 ---
 
@@ -167,6 +167,10 @@ Planned from the decisions D-124 to D-135 and the owner's concern lists in the U
 | [x] | DLV-231 | Pink in the light theme, phone and time zone fields, filters, board without reload, board and list switch, several accounts per network, reports closed to freelancers, layout review of all pages | Igor's answers of 2026-12-29; D-178 to D-187 | Built 2026-12-29 (auto mode). Evidence in the module specs. Not checked on PostgreSQL or on a real phone. |
 | [x] | DLV-232 | Use cases by kind of user, with one test class per kind of user; the access faults they found | PRM-016, POR-029, D-188, D-189 | Built 2026-12-29: `specs/product/03-use-cases-by-role.md`, `apps/core/tests/use_cases/`. |
 | [x] | DLV-233 | Creatives see tasks without a client; one published link per account | D-190, D-193; PRO-062, DAT-023 | Built 2026-12-29: `apps/tasks/tests/test_tasks.py`, `apps/production/tests/test_published_link.py`, `e2e/flow_team.py`. Not checked on PostgreSQL. |
+| [x] | DLV-234 | Copy clients with all their data to another instance: API, command, registry | D-194; DTR-001 to DTR-013 | Built 2026-12-29: `apps/transfer/tests/`. Tried between two local servers. Not checked on PostgreSQL nor on the hosting. |
+| [x] | DLV-235 | Proposal currency, new repeats, company currencies in finance, lead card, menu top, public and access pages | D-195; ONB-018, FIN-014, FIN-024 to FIN-026, CRM-019, NAV-015, SCR-030 | Built 2026-12-29: `apps/crm/tests/test_proposal_currency.py`, `apps/crm/tests/test_lead_card.py`, `apps/finance/tests/test_repeat_days.py`, `apps/finance/tests/test_currency_cash_flow.py`, `apps/core/tests/test_access_pages.py`. Not checked on PostgreSQL nor on a real phone. |
+| [x] | DLV-236 | Repeats filled for this year and the next, and again each new year | D-196; FIN-014, FIN-015 | Built 2026-12-29: `apps/finance/tests/test_recurring.py`. Migration tried on a throwaway SQLite database. Not checked on PostgreSQL. |
+| [x] | DLV-237 | Client fee filled for this year and the next, with its currency | D-197; FIN-016, FIN-017, CLI-028 | Built 2026-12-29: `apps/finance/tests/test_client_fee.py`. Not checked on PostgreSQL. |
 
 ### Next items, in order
 

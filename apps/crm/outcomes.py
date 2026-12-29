@@ -39,7 +39,8 @@ def outcome_months(organization, stage):
 
 def month_leads(organization, stage, year, month):
     """The leads that reached this outcome in this month, newest first."""
-    return _outcomes(organization, stage).filter(outcome_at__year=year, outcome_at__month=month).order_by(
+    leads = _outcomes(organization, stage).select_related("owner__user")
+    return leads.filter(outcome_at__year=year, outcome_at__month=month).order_by(
         "-outcome_at", "-id"
     )
 

@@ -1,18 +1,19 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "Sign in" %} · MídiaOS{% endblock %}
-
-{% block content %}
-  <div class="auth-layout"><div class="auth-intro"><p class="eyebrow">{% trans "YOUR CREATIVE ROUTINE, TOGETHER" %}</p><h1>{% trans "Good to have" %}<br><em>{% trans "you here." %}</em></h1><p>{% trans "Your clients, your team and your next idea. Pick up where you left off." %}</p><a class="text-link" href="{% url 'landing' %}">← {% trans "Discover MídiaOS" %}</a></div>
-  <form method="post" class="card auth-card">
-    <h2>{% trans "Sign in" %}</h2>
-    <p class="form-help">{% trans "Use your email and password to access your workspace." %}</p>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="button-primary">{% trans "Sign in" %}{% include 'components/icon.html' with name='arrow' %}</button>
-    <a class="password-link" href="{% url 'password_reset' %}">{% trans "Forgot your password?" %}</a>
-    <p class="auth-contact">{% trans "New around here?" %} <a href="{% url 'contact' %}">{% trans "Let's talk" %}</a></p>
-  </form></div>
+{% block access_title %}{% trans "Good to have" %} {% trans "you here." %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "Use your email and password to access your workspace." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="message message-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+      {% for field in form %}{% include "components/field.html" with field=field %}{% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="button-primary">{% trans "Sign in" %}</button>
+    </form>
+    <p class="access-links"><a href="{% url 'password_reset' %}">{% trans "Forgot your password?" %}</a></p>
+{% endblock %}
+{% block access_after %}
+  <p class="access-after">{% trans "New around here?" %} <a href="{% url 'contact' %}">{% trans "Let's talk" %}</a></p>
 {% endblock %}

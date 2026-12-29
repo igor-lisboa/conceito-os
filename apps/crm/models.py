@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.core.choices import translated_choices
+from apps.core.currency import Currency, format_money
 from apps.core.enums import LabeledEnum
 from apps.core.models import UUIDModel
 
@@ -110,6 +111,8 @@ class Proposal(UUIDModel):
     )
     title = models.CharField(max_length=160)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
+    # Each amount keeps its own currency; nothing is converted (D-130, ONB-018).
+    currency = models.CharField(max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value)
     status = models.CharField(
         max_length=20, choices=translated_choices(ProposalStatus), default=ProposalStatus.DRAFT.value
     )
@@ -121,3 +124,7 @@ class Proposal(UUIDModel):
 
     def __str__(self):
         return self.title
+
+    @property
+    def amount_display(self):
+        return format_money(self.amount, self.currency)

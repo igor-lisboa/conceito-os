@@ -21,17 +21,17 @@ from apps.accounts.permissions import Capability
 from apps.clients.queries import visible_clients
 from apps.core.breadcrumbs import crumbs
 from apps.core.choices import translated_choices
-from apps.core.currency import Currency, format_money
+from apps.core.currency import Currency, company_currencies, format_money
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import run_action, translated_message
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today
 
-from . import annual, cashflow, entries, services
+from . import annual, cashflow, client_fee, entries, services
 from .forms import EntryForm
 from .models import CategoryType, FinanceCategory, RecurringFrequency
 from .money import format_brl, parse_balance
-from .recurring import create_recurring, stop_repeating, update_future
+from .recurring import create_recurring, extend_repeats, stop_repeating, update_future
 
 
 class CategoryListView(CapabilityRequiredMixin, TemplateView):
@@ -126,7 +126,16 @@ def _totals_rows(totals, code=Currency.BRL.value):
     return rows
 
 
-class EntriesView(CapabilityRequiredMixin, TemplateView):
+class RepeatsFilledMixin:
+    """The pages with finance figures first fill the repeats and fees up to the end of next year (FIN-014, FIN-016)."""
+
+    def get_context_data(self, **kwargs):
+        waiting = extend_repeats(self.request.membership)
+        client_fee.extend_fees(self.request.membership)
+        return super().get_context_data(repeats_waiting=waiting, **kwargs)
+
+
+class EntriesView(CapabilityRequiredMixin, RepeatsFilledMixin, TemplateView):
     """The Entries tab (FIN-010, FIN-024): a month of entries, its totals and the row actions."""
 
     required_capability = Capability.MANAGE_FINANCE
@@ -157,11 +166,13 @@ class EntriesView(CapabilityRequiredMixin, TemplateView):
             "status_filters": [(value, label) for value, label in (
                 ("all", _("All")), ("pending", _("Pending")), ("paid", _("Paid")), ("overdue", _("Overdue")),
             )],
-            "totals": _totals_rows(entries.month_totals(membership, first, last)),
-            "other_totals": [
-                {"code": code, "name": _currency_name(code), "rows": _totals_rows(figures, code)}
-                for code, figures in entries.totals_by_currency(membership, first, last).items()
-                if code != Currency.BRL.value
+            "currency_totals": [
+                {
+                    "code": code,
+                    "name": _currency_name(code),
+                    "rows": _totals_rows(entries.month_totals(membership, first, last, currency=code), code),
+                }
+                for code in cashflow.currencies_in_use(membership)
             ],
             "status_choices": [("pending", _("Pending")), ("paid", _("Paid"))],
             "openings": _openings(membership, year, month),
@@ -220,7 +231,7 @@ def _cash_flow_section(membership, year, month, code):
     }
 
 
-class CashFlowView(CapabilityRequiredMixin, TemplateView):
+class CashFlowView(CapabilityRequiredMixin, RepeatsFilledMixin, TemplateView):
     """The Cash flow tab (DLV-074; FIN-020 to FIN-025): one section per currency in use (D-158)."""
 
     required_capability = Capability.MANAGE_FINANCE
@@ -247,7 +258,7 @@ class CashFlowView(CapabilityRequiredMixin, TemplateView):
         return context
 
 
-class AnnualView(CapabilityRequiredMixin, TemplateView):
+class AnnualView(CapabilityRequiredMixin, RepeatsFilledMixin, TemplateView):
     """The Annual view tab (DLV-075; FIN-026): per currency, a bar chart per month, the year totals and a table."""
 
     required_capability = Capability.MANAGE_FINANCE
@@ -350,15 +361,6 @@ class FinanceSettingsView(CapabilityRequiredMixin, View):
         return redirect(reverse("organization_settings") + "#finance-settings")
 
 
-def _currency_choices(membership, current_entry):
-    """The company's currencies, plus the one an old entry already has (so it still shows), as (code, label)."""
-    labels = dict(translated_choices(Currency))
-    codes = list(membership.organization.currencies or [])
-    if current_entry is not None and current_entry.currency not in codes:
-        codes.append(current_entry.currency)
-    return [(code, labels[code]) for code in codes if code in labels]
-
-
 class ScopedView(View):
     """A scope miss (another organization's id, or a missing one) is a 404, after the capability check."""
 
@@ -387,7 +389,8 @@ class _EntryFormView(CapabilityRequiredMixin, ScopedView, FormView):
             )
         kwargs["categories"] = categories
         kwargs["clients"] = visible_clients(membership, include_archived=True)
-        kwargs["currencies"] = _currency_choices(membership, self.current_entry)
+        kwargs["currencies"] = company_currencies(
+            membership.organization, self.current_entry.currency if self.current_entry else None)
         kwargs["creating"] = self.current_entry is None
         kwargs["repeating"] = self.current_entry is not None and self.current_entry.series_id is not None
         return kwargs
@@ -448,9 +451,12 @@ def _repeat_rule(data, due_date):
     frequency = data["frequency"]
     if frequency == RecurringFrequency.WEEKLY.value:
         return {"frequency": frequency, "weekday": int(data["repeat_weekday"])}
-    if frequency == RecurringFrequency.MONTHLY.value and data.get("repeat_on") == "business_day":
-        return {"frequency": frequency, "business_day": data["repeat_business_day"]}
-    return {"frequency": frequency, "day_of_month": data.get("repeat_day") or due_date.day}
+    rule = {"frequency": frequency}
+    if frequency == RecurringFrequency.YEARLY.value:
+        rule["month"] = data.get("repeat_month") or due_date.month
+    if data.get("repeat_on") == "business_day":
+        return {**rule, "business_day": data["repeat_business_day"]}
+    return {**rule, "day_of_month": data.get("repeat_day") or due_date.day}
 
 
 class EntryUpdateView(_EntryFormView):

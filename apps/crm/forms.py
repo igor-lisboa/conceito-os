@@ -6,6 +6,7 @@ from apps.accounts.models import Membership
 from apps.accounts.permissions import Capability, has_capability
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.currency import company_currencies
 from apps.core.timezones import company_today
 
 from .models import Lead, LeadFit, LeadSource, LeadStage, Proposal, ProposalStatus
@@ -84,10 +85,17 @@ class ProposalForm(forms.ModelForm):
 
     class Meta:
         model = Proposal
-        fields = ["title", "amount", "status", "lead", "client"]
-        labels = {"title": _("Title"), "amount": _("Amount (BRL)")}
+        fields = ["title", "amount", "currency", "status", "lead", "client"]
+        labels = {"title": _("Title"), "amount": _("Amount"), "currency": _("Currency")}
 
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["lead"].queryset = Lead.objects.filter(organization=membership.organization)
         self.fields["client"].queryset = visible_clients(membership)
+        # The company's currencies, starting in the first one, as on a finance entry.
+        currencies = company_currencies(membership.organization)
+        self.fields["currency"] = forms.ChoiceField(
+            label=_("Currency"), required=False, choices=currencies, initial=currencies[0][0])
+
+    def clean_currency(self):
+        return self.cleaned_data["currency"] or self.fields["currency"].initial

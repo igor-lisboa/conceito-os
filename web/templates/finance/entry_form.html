@@ -39,17 +39,18 @@
       <section class="card" aria-labelledby="entry-repeat-title">
         <h2 id="entry-repeat-title">{% trans "Repeats" %}</h2>
         {# D-166: one question at a time, and only one day field. form-conditions.js hides and disables the others. #}
-        <label class="switch-row" for="{{ form.repeats.id_for_label }}">{{ form.repeats }}<span><strong>{% trans "This entry repeats" %}</strong><small>{% trans "Creates the entries of the next 12 months." %}</small></span></label>
+        <label class="switch-row" for="{{ form.repeats.id_for_label }}">{{ form.repeats }}<span><strong>{% trans "This entry repeats" %}</strong><small>{% trans "Creates the entries up to the end of next year, and adds another year each January." %}</small></span></label>
         {{ form.repeats.errors }}
         <div class="form-grid repeat-fields" data-show-when="repeats=on">
           {% include "components/field.html" with field=form.frequency %}
-          <fieldset class="form-field form-chip-group" data-show-when="repeats=on; frequency=monthly">
+          <div data-show-when="repeats=on; frequency=yearly">{% include "components/field.html" with field=form.repeat_month %}</div>
+          <fieldset class="form-field form-chip-group" data-show-when="repeats=on; frequency=monthly|bimonthly|quarterly|four_monthly|yearly">
             <legend>{{ form.repeat_on.label }}</legend>
             <div class="form-chip-list">{% for option in form.repeat_on %}<label class="form-chip" for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div>
             {{ form.repeat_on.errors }}
           </fieldset>
-          <div data-show-when="repeats=on; frequency=monthly; repeat_on=day_of_month || repeats=on; frequency=quarterly|yearly">{% include "components/field.html" with field=form.repeat_day %}</div>
-          <div data-show-when="repeats=on; frequency=monthly; repeat_on=business_day">{% include "components/field.html" with field=form.repeat_business_day %}</div>
+          <div data-show-when="repeats=on; frequency=monthly|bimonthly|quarterly|four_monthly|yearly; repeat_on=day_of_month">{% include "components/field.html" with field=form.repeat_day %}</div>
+          <div data-show-when="repeats=on; frequency=monthly|bimonthly|quarterly|four_monthly|yearly; repeat_on=business_day">{% include "components/field.html" with field=form.repeat_business_day %}</div>
           <div data-show-when="repeats=on; frequency=weekly">{% include "components/field.html" with field=form.repeat_weekday %}</div>
         </div>
       </section>

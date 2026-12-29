@@ -17,7 +17,7 @@ Follow the recipe in `docs/architecture.md`, section 8. Do the steps in order. D
 
 1. **Domain rule** (if any): code with no Django import, a test in `tests/domain/` that describes a situation.
 2. **Use case / service**: check the capability first, then the scope (out of scope returns `NotFound`, never `Forbidden`), then the domain. Write the audit event in the same transaction. Test with the fakes in `tests/application/`.
-3. **Model** (if any): inherit `UUIDModel` from `apps/core/models.py`. Never use a plain `models.Model` for a business record. Then `./.venv/Scripts/python.exe manage.py makemigrations <app> --settings=config.settings.test`. Review the migration file.
+3. **Model** (if any): inherit `UUIDModel` from `apps/core/models.py`. Never use a plain `models.Model` for a business record. Then `./.venv/Scripts/python.exe manage.py makemigrations <app> --settings=config.settings.test`. Review the migration file. Then decide in `apps/transfer/registry.py` if the table travels when a client is copied to another instance (DTR-003; `specs/modules/data-transfer.md`).
 4. **Web**: form, view, URL. Route params use `<uuid:pk>`. Errors go through `run_action` in `apps/core/http.py`. Every user-visible string uses `{% trans %}` or `gettext`.
 5. **Translations**: run the `i18n-sync` skill.
 6. **Tests**:

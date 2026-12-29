@@ -1,12 +1,9 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
 {% block title %}{% trans "This link is no longer valid" %} · MídiaOS{% endblock %}
-
-{% block content %}
-  <div class="page-header form-page-header"><div><h1>{% trans "This link is no longer valid" %}</h1></div></div>
-  <div class="card">
-    <p>{% trans "The link has expired or was already used. Ask the person who invited you to send a new one." %}</p>
-    <p><a class="button button-secondary" href="{% url 'login' %}">{% trans "Go to sign-in" %}</a></p>
-  </div>
+{% block access_title %}{% trans "This link is no longer valid" %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "The link has expired or was already used. Ask the person who invited you to send a new one." %}</p>
+    <a class="button button-primary" href="{% url 'login' %}">{% trans "Go to sign-in" %}</a>
 {% endblock %}

@@ -2,7 +2,7 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.17
+version: 1.18
 updated: 2026-12-29
 ---
 
@@ -39,6 +39,7 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 | Prices, contracts, internal finance | Full | No (decided 2026-12-01, D-38, answer 7A; pending Beatriz's confirmation) | No | No | Own published proposals/contracts only |
 | Manage credentials and integrations | Yes | Not by default | No | No | Only authorize own accounts via secure flow |
 | Export/delete data | Yes, audited | Limited | No | No | Request own data per policy |
+| Copy a client to another instance | No role: only the instance's transfer token, off by default ([DTR](../modules/data-transfer.md)) | No | No | No | No |
 
 "If permitted", "not by default" and "limited, configurable" are per-member permission flags set by the owner. Their exact granularity is D-16.
 

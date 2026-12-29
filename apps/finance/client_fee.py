@@ -1,12 +1,12 @@
 """A client's monthly fee becomes recurring income (DLV-073; FIN-016 to FIN-018, CLI-019, G-16; D-67).
 
 The fee, its start date and its due day create one "Receita recorrente" entry per month, linked to the client and to
-one client fee series. Entries are kept 12 months ahead of today (G-16). Owner only (FIN-007): every rule checks
-MANAGE_FINANCE first.
+one client fee series, in the fee's own currency. Entries go up to the end of next year, and `extend_fees` adds
+another year when one starts (D-197). Owner only (FIN-007): every rule checks MANAGE_FINANCE first.
 
-- Fee change: the owner chooses the month from which pending entries take the new amount or due date. Paid entries
-  never change, and a pending entry the owner edited by hand is left as it is (FIN-017). A change cannot reach a past
-  month.
+- Fee change: the owner chooses the month from which pending entries take the new amount, currency or due date. Paid
+  entries never change, and a pending entry the owner edited by hand is left as it is (FIN-017). A change cannot reach
+  a past month.
 - `fee_month` says which month an entry is for. An entry moved to another month, or deleted on its own by the owner,
   still holds its month, so the same fee is never created again.
 - Client set inactive: the owner decides whether the client's future pending fee entries are removed. Paid entries
@@ -14,12 +14,13 @@ MANAGE_FINANCE first.
 """
 
 import calendar
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
+from apps.core.currency import Currency
 from apps.core.exceptions import DomainError
 from apps.core.timezones import company_today
 
@@ -33,11 +34,10 @@ from .models import (
     RecurringSeries,
     SeriesKind,
 )
-from .recurring import add_months
+from .recurring import SERIES_EXTENDED, add_months, end_of_next_year
 from .services import ensure_default_categories
 
 FEE_CATEGORY_NAME = "Receita recorrente"
-HORIZON_MONTHS = 12
 FEE_SERIES_CREATED = "finance.fee_series_created"
 FEE_CHANGED = "finance.fee_changed"
 FEE_ENTRIES_REMOVED = "finance.fee_entries_removed"
@@ -74,36 +74,95 @@ def _fee_category(membership):
     return category
 
 
-def _create_missing(membership, client, series, fee, category, starts_on, due_day, today):
-    """Create the fee entries of the months from today's month (or the start month) to 12 months ahead."""
+def _missing_months(series, first, until, starts_on, due_day):
+    """[(month, due date)] with no fee entry yet, from the month of `first` to `until`, not before the start date."""
     existing = set(
         FinanceEntry.all_objects.filter(series=series, fee_month__isnull=False).values_list("fee_month", flat=True)
     )
-    month = date(max(starts_on, today).year, max(starts_on, today).month, 1)
-    horizon = add_months(today, HORIZON_MONTHS)
-    created = 0
-    while True:
+    missing = []
+    month = max(first, starts_on).replace(day=1)
+    while month <= until:
         due = fee_due_date(month.year, month.month, due_day)
-        if due > horizon:
-            break
         if due >= starts_on and month not in existing:
-            create_entry(
-                membership,
-                description=f"{FEE_CATEGORY_NAME}: {client.name}",
-                entry_type=CategoryType.INCOME.value,
-                category_pk=category.pk,
-                amount=fee,
-                due_date=due,
-                client_pk=client.pk,
-                series=series,
-                fee_month=month,
-            )
-            created += 1
+            missing.append((month, due))
         month = add_months(month, 1)
-    return created
+    return missing
 
 
-def _create_series(membership, client, fee, category, starts_on, due_day, today):
+def _fee_description(client):
+    return f"{FEE_CATEGORY_NAME}: {client.name}"
+
+
+def _create_missing(membership, client, series, fee, currency, category, starts_on, due_day, today):
+    """Create the fee entries from today's month (or the start month) to the end of next year (FIN-016, D-197)."""
+    until = end_of_next_year(max(starts_on, today).year)
+    missing = _missing_months(series, today, until, starts_on, due_day)
+    for month, due in missing:
+        create_entry(
+            membership,
+            description=_fee_description(client),
+            entry_type=CategoryType.INCOME.value,
+            category_pk=category.pk,
+            amount=fee,
+            currency=currency,
+            due_date=due,
+            client_pk=client.pk,
+            series=series,
+            fee_month=month,
+        )
+    series.filled_until = until
+    series.stopped = False  # saving the fee starts it again
+    series.save(update_fields=["filled_until", "stopped"])
+    return len(missing)
+
+
+def extend_fees(membership):
+    """Fill the fee of every active client up to the end of next year (D-197). Doing it again changes nothing.
+
+    The Finance pages call it, like `recurring.extend_repeats`. Skipped: archived clients, a fee that was cleared, and a
+    fee whose repeats the owner stopped.
+    """
+    require_capability(membership, Capability.MANAGE_FINANCE)
+    until = end_of_next_year(company_today(membership.organization).year)
+    behind = RecurringSeries.objects.filter(
+        organization=membership.organization, kind=SeriesKind.CLIENT_FEE.value, stopped=False,
+        client__archived_at=None, filled_until__lt=until,
+    )
+    for series_pk in list(behind.values_list("pk", flat=True)):
+        _extend_fee(series_pk, until)
+
+
+@transaction.atomic
+def _extend_fee(series_pk, until):
+    # The lock and the second look keep two pages opened together from adding the entries twice.
+    series = RecurringSeries.objects.select_for_update().filter(pk=series_pk, filled_until__lt=until).first()
+    if series is None:
+        return
+    client = series.client
+    if not fee_is_complete(client.monthly_fee, client.starts_on, client.due_day):
+        return
+    latest = FinanceEntry.all_objects.filter(series=series).order_by("-due_date").first()
+    if latest is None:
+        return
+    missing = _missing_months(
+        series, series.filled_until + timedelta(days=1), until, client.starts_on, client.due_day)
+    FinanceEntry.objects.bulk_create([
+        FinanceEntry(
+            organization_id=series.organization_id, series=series, client=client, fee_month=month, due_date=due,
+            description=_fee_description(client), type=CategoryType.INCOME.value, category_id=latest.category_id,
+            amount=client.monthly_fee, currency=client.fee_currency,
+        )
+        for month, due in missing
+    ])
+    series.filled_until = until
+    series.save(update_fields=["filled_until"])
+    record_event(
+        organization=series.organization, actor=None, action=SERIES_EXTENDED, entity=series,
+        metadata={"entries": len(missing), "until": until.isoformat()},
+    )
+
+
+def _create_series(membership, client, fee, currency, category, starts_on, due_day, today):
     """The first save of a fee: the series and its entries (FIN-016)."""
     series = RecurringSeries.objects.create(
         organization=membership.organization,
@@ -113,7 +172,7 @@ def _create_series(membership, client, fee, category, starts_on, due_day, today)
         day_of_month=due_day,
         starts_on=starts_on,
     )
-    created = _create_missing(membership, client, series, fee, category, starts_on, due_day, today)
+    created = _create_missing(membership, client, series, fee, currency, category, starts_on, due_day, today)
     record_event(
         organization=membership.organization,
         actor=membership.user,
@@ -124,8 +183,8 @@ def _create_series(membership, client, fee, category, starts_on, due_day, today)
     return created
 
 
-def _change_pending(membership, series, fee, due_day, first):
-    """Pending entries from `first` on take the new amount and due day (FIN-017).
+def _change_pending(membership, series, fee, currency, due_day, first):
+    """Pending entries from `first` on take the new amount, currency and due day (FIN-017).
 
     Paid entries and entries edited by hand stay.
     """
@@ -141,8 +200,9 @@ def _change_pending(membership, series, fee, due_day, first):
     updated = 0
     for entry in pending:
         entry.amount = fee
+        entry.currency = currency
         entry.due_date = fee_due_date(entry.fee_month.year, entry.fee_month.month, due_day)
-        entry.save(update_fields=["amount", "due_date", "updated_at"])
+        entry.save(update_fields=["amount", "currency", "due_date", "updated_at"])
         updated += 1
     return updated
 
@@ -162,12 +222,12 @@ def hand_edited_fee_entries(membership, client, effective_month):
 
 @transaction.atomic
 def apply_client_fee(membership, client, *, old_fee, old_due_day, new_fee, new_starts_on, new_due_day,
-                     effective_month=None):
+                     old_currency=Currency.BRL.value, new_currency=Currency.BRL.value, effective_month=None):
     """Save the fee rule of a client into Finance (FIN-016, FIN-017).
 
     With no complete fee, nothing new is created and existing entries are left as they are.
-    The first save creates the series and its entries. A change of amount or due day needs
-    `effective_month`: pending entries from that month on take the new values.
+    The first save creates the series and its entries. A change of amount, currency or due
+    day needs `effective_month`: pending entries from that month on take the new values.
     """
     require_capability(membership, Capability.MANAGE_FINANCE)
     if not fee_is_complete(new_fee, new_starts_on, new_due_day):
@@ -176,9 +236,9 @@ def apply_client_fee(membership, client, *, old_fee, old_due_day, new_fee, new_s
     category = _fee_category(membership)
     series = fee_series(membership, client)
     if series is None:
-        return _create_series(membership, client, new_fee, category, new_starts_on, new_due_day, today)
+        return _create_series(membership, client, new_fee, new_currency, category, new_starts_on, new_due_day, today)
 
-    changed = new_fee != old_fee or new_due_day != old_due_day
+    changed = (new_fee, new_currency, new_due_day) != (old_fee, old_currency, old_due_day)
     updated = 0
     if changed:
         if effective_month is None:
@@ -186,9 +246,10 @@ def apply_client_fee(membership, client, *, old_fee, old_due_day, new_fee, new_s
         first = date(effective_month.year, effective_month.month, 1)
         if first < date(today.year, today.month, 1):
             raise DomainError("The month from which the fee changes cannot be in the past.")
-        updated = _change_pending(membership, series, new_fee, new_due_day, first)
+        updated = _change_pending(membership, series, new_fee, new_currency, new_due_day, first)
 
-    created = _create_missing(membership, client, series, new_fee, category, new_starts_on, new_due_day, today)
+    created = _create_missing(
+        membership, client, series, new_fee, new_currency, category, new_starts_on, new_due_day, today)
     if changed or created:
         record_event(
             organization=membership.organization,

@@ -4,6 +4,7 @@ from django.utils import timezone
 from apps.accounts.admin_view import is_saved_membership
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
+from apps.core.currency import Currency
 from apps.core.exceptions import DomainError, NotFound
 from apps.onboarding.services import start_onboarding_for_new_client
 from apps.production.domain.content import (
@@ -286,6 +287,7 @@ HANDLE_MAX_LENGTH = 60
 ADMIN_FIELDS = (
     "plan",
     "monthly_fee",
+    "fee_currency",
     "starts_on",
     "contract_months",
     "due_day",
@@ -377,10 +379,12 @@ def _validate_admin_fields(fields):
     monthly_fee = fields.get("monthly_fee")
     if monthly_fee is not None and monthly_fee < 0:
         raise DomainError("The monthly fee cannot be negative.")
+    if "fee_currency" in fields and fields["fee_currency"] not in {code.value for code in Currency}:
+        raise DomainError("Unknown currency.")
 
 
-def _sync_finance(membership, client, *, was_active, active, old_fee, old_due_day, fee_effective_month,
-                  fee_on_inactive):
+def _sync_finance(membership, client, *, was_active, active, old_fee, old_currency, old_due_day,
+                  fee_effective_month, fee_on_inactive):
     """Send the fee rule to Finance and answer the deactivation question (CLI-019, FIN-016 to FIN-018)."""
     from apps.finance import client_fee  # Finance reads the client; imported here to avoid a cycle
 
@@ -391,8 +395,10 @@ def _sync_finance(membership, client, *, was_active, active, old_fee, old_due_da
             membership,
             client,
             old_fee=old_fee,
+            old_currency=old_currency,
             old_due_day=old_due_day,
             new_fee=client.monthly_fee,
+            new_currency=client.fee_currency,
             new_starts_on=client.starts_on,
             new_due_day=client.due_day,
             effective_month=fee_effective_month,
@@ -442,13 +448,13 @@ def update_client_admin(membership, client, *, active=True, fee_effective_month=
     if not changes:
         return client
 
-    old_fee, old_due_day = client.monthly_fee, client.due_day
+    old_fee, old_currency, old_due_day = client.monthly_fee, client.fee_currency, client.due_day
     for name, value in new_values.items():
         setattr(client, name, value)
     client.save(update_fields=list(new_values))
     _sync_finance(
-        membership, client, was_active=was_active, active=active, old_fee=old_fee, old_due_day=old_due_day,
-        fee_effective_month=fee_effective_month, fee_on_inactive=fee_on_inactive,
+        membership, client, was_active=was_active, active=active, old_fee=old_fee, old_currency=old_currency,
+        old_due_day=old_due_day, fee_effective_month=fee_effective_month, fee_on_inactive=fee_on_inactive,
     )
     _set_archived(membership, client, was_active=was_active, active=active)
     if any(name != "active" for name in changes):

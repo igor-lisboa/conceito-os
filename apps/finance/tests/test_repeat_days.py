@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from unittest import mock
 
 from django.urls import reverse
 
@@ -17,48 +18,77 @@ from .test_entries import EntryBase
 class HolidayBase(EntryBase):
     def setUp(self):
         super().setUp()
+        patcher = mock.patch("apps.finance.recurring.company_today", return_value=date(2027, 1, 4))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         for day in (date(2027, 1, 1), date(2028, 1, 1)):
             Holiday.objects.create(country="BR", date=day, name="New Year's Day", source="test")
         Holiday.objects.create(country="BR", date=date(2027, 12, 25), name="Christmas", source="test")
 
 
 class WeeklyRepeatTests(HolidayBase):
-    def test_weekly_repeats_on_the_chosen_weekday_for_12_months(self):
+    def test_weekly_repeats_on_the_chosen_weekday(self):
         # 2027-01-04 is a Monday; the chosen day is Wednesday (2). The first Wednesday on or after the due date.
-        dates = recurring.occurrence_dates(date(2027, 1, 4), None, "weekly", weekday=2)
+        dates = recurring.occurrence_dates(date(2027, 1, 4), None, "weekly", weekday=2, until=date(2027, 12, 31))
 
         self.assertEqual(dates[0], date(2027, 1, 6))
         self.assertTrue(all(day.weekday() == 2 for day in dates))
         self.assertTrue(all((later - earlier).days == 7 for earlier, later in zip(dates, dates[1:], strict=False)))
         self.assertEqual(len(dates), 52)
-        self.assertLess(dates[-1], date(2028, 1, 4))
+        self.assertEqual(dates[-1], date(2027, 12, 29))
 
     def test_weekly_needs_a_weekday(self):
         with self.assertRaisesMessage(DomainError, "Choose a day of the week."):
-            recurring.occurrence_dates(date(2027, 1, 4), None, "weekly")
+            recurring.occurrence_dates(date(2027, 1, 4), None, "weekly", until=date(2027, 12, 31))
 
 
 class BusinessDayRepeatTests(HolidayBase):
     def test_monthly_repeats_on_the_nth_business_day_of_the_country(self):
         # 2027-01-01 is a holiday (Friday). January's 5th business day is Jan 8; February's is Feb 5.
-        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=["BR"])
+        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=["BR"],
+                                           until=date(2028, 1, 31))
 
         self.assertEqual(dates[0], date(2027, 1, 8))
         self.assertEqual(dates[1], date(2027, 2, 5))
-        # The window is 12 months from the first due date (FIN-014): January 2028's fifth business day (Jan 7) falls
-        # before Jan 8, so this series has 13 entries. Recorded as a Claude's call in calendar-seasonal CAL-044.
         self.assertEqual(dates[-1], date(2028, 1, 7))
         self.assertEqual(len(dates), 13)
 
     def test_no_country_counts_monday_to_friday(self):
         # Igor, 2026-12-28: an empty country list is allowed; February 2027's 5th weekday is Friday 5 Feb.
-        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=())
+        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "monthly", business_day=5, countries=(),
+                                           until=date(2027, 12, 31))
 
         self.assertEqual(dates[1], date(2027, 2, 5))
 
-    def test_a_business_day_can_only_repeat_monthly(self):
-        with self.assertRaisesMessage(DomainError, "A business day can only repeat monthly."):
-            recurring.occurrence_dates(date(2027, 1, 8), None, "quarterly", business_day=5, countries=["BR"])
+    def test_every_two_and_every_four_months(self):
+        """FIN-014, D-195."""
+        for frequency, months in (("bimonthly", [1, 3, 5, 7, 9, 11]), ("four_monthly", [1, 5, 9])):
+            with self.subTest(frequency):
+                dates = recurring.occurrence_dates(date(2027, 1, 31), 31, frequency, until=date(2027, 12, 31))
+                self.assertEqual([day.month for day in dates], months)
+                self.assertEqual(dates[1], date(2027, months[1], 31))
+
+    def test_a_business_day_repeats_on_every_month_based_frequency(self):
+        """D-195: before, only a monthly entry could use one."""
+        dates = recurring.occurrence_dates(date(2027, 1, 8), None, "bimonthly", business_day=1, countries=(),
+                                           until=date(2027, 12, 31))
+        self.assertEqual(dates[1:3], [date(2027, 3, 1), date(2027, 5, 3)])
+
+    def test_a_yearly_repeat_has_its_month_and_day(self):
+        """D-195: the first such day on or after the due date."""
+        cases = [
+            (date(2027, 1, 8), {"day_of_month": 20, "month": 11}, date(2027, 11, 20)),
+            (date(2027, 12, 1), {"day_of_month": 20, "month": 11}, date(2028, 11, 20)),
+            (date(2027, 1, 8), {"day_of_month": 31, "month": 2}, date(2027, 2, 28)),
+            (date(2027, 1, 8), {"day_of_month": None, "business_day": 1, "month": 5}, date(2027, 5, 3)),
+            (date(2027, 1, 8), {"day_of_month": 8}, date(2027, 1, 8)),
+        ]
+        for due, rule, expected in cases:
+            with self.subTest(due=due, **rule):
+                dates = recurring.occurrence_dates(due, frequency="yearly", until=date(2028, 12, 31), **rule)
+                self.assertEqual(dates[0], expected)
+        with self.assertRaisesMessage(DomainError, "Choose a month of the year."):
+            recurring.occurrence_dates(date(2027, 1, 8), 1, "yearly", month=13, until=date(2027, 12, 31))
 
     def test_creating_a_business_day_series_stores_the_rule_and_its_entries(self):
         self.agency.business_day_countries = ["BR"]
@@ -71,7 +101,7 @@ class BusinessDayRepeatTests(HolidayBase):
         series = RecurringSeries.objects.get()
         self.assertEqual(series.business_day, 5)
         self.assertIsNone(series.day_of_month)
-        self.assertEqual(len(created), 13)
+        self.assertEqual(len(created), 24)
         self.assertEqual(AuditEvent.objects.get(action="finance.series_created").metadata["rule"], "business_day")
 
     def test_creating_a_weekly_series_stores_the_weekday(self):
@@ -128,6 +158,31 @@ class RepeatFormTests(HolidayBase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(RecurringSeries.objects.get().business_day, 5)
 
+    def test_the_form_creates_a_yearly_repeat_on_a_business_day_of_a_month(self):
+        """D-195."""
+        response = self.post_entry(
+            frequency="yearly", repeat_month="5", repeat_on="business_day", repeat_business_day="1")
+
+        self.assertEqual(response.status_code, 302)
+        series = RecurringSeries.objects.get()
+        self.assertEqual((series.month, series.business_day, series.day_of_month), (5, 1, None))
+        self.assertEqual(
+            list(series.entries.values_list("due_date", flat=True)), [date(2027, 5, 3), date(2028, 5, 1)])
+
+    def test_a_yearly_repeat_without_a_month_uses_the_due_dates(self):
+        self.post_entry(frequency="yearly")
+
+        series = RecurringSeries.objects.get()
+        self.assertEqual((series.month, series.day_of_month), (1, 8))
+        self.assertEqual(
+            list(series.entries.values_list("due_date", flat=True)), [date(2027, 1, 8), date(2028, 1, 8)])
+
+    def test_the_month_counts_only_on_a_yearly_repeat(self):
+        self.post_entry(frequency="four_monthly", repeat_month="5", repeat_day="8")
+
+        self.assertIsNone(RecurringSeries.objects.get().month)
+        self.assertEqual(RecurringSeries.objects.get().entries.count(), 6)
+
     def test_only_the_day_field_of_the_chosen_rule_counts(self):
         # D-166: both day fields sent, one used.
         self.post_entry(frequency="monthly", repeat_on="business_day", repeat_business_day="5", repeat_day="20")
@@ -140,7 +195,8 @@ class RepeatFormTests(HolidayBase):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("finance_entry_create"))
 
-        self.assertContains(response, 'data-show-when="repeats=on; frequency=monthly; repeat_on=business_day"')
+        self.assertContains(response, 'yearly; repeat_on=business_day"')
+        self.assertContains(response, 'data-show-when="repeats=on; frequency=yearly"')
         self.assertContains(response, 'data-show-when="repeats=on; frequency=weekly"')
         self.assertContains(response, "js/form-conditions.js")
 

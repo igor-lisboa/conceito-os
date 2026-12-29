@@ -13,6 +13,7 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
+from apps.core.currency import company_currencies
 from apps.core.http import run_action
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today
@@ -542,7 +543,7 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
 
     def get_initial(self):
         client = self.client_record
-        return {
+        initial = {
             "plan": client.plan,
             "monthly_fee": client.monthly_fee,
             "starts_on": client.starts_on,
@@ -551,6 +552,18 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
             "contract": client.contract,
             "admin_notes": client.admin_notes,
             "active": client.archived_at is None,
+        }
+        if client.monthly_fee is not None:
+            initial["fee_currency"] = client.fee_currency
+        return initial
+
+    def get_form_kwargs(self):
+        client = self.client_record
+        current = client.fee_currency if client.monthly_fee is not None else None
+        return {
+            **super().get_form_kwargs(),
+            "currencies": company_currencies(self.request.membership.organization, current),
+            "saved_currency": client.fee_currency,
         }
 
     def get_context_data(self, **kwargs):
@@ -578,7 +591,7 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
     def _report_hand_edited_fees(self, form):
         """Tell the owner how many fee entries a fee change left as they were (FIN-017)."""
         month = form.cleaned_data.get("fee_effective_month")
-        if month is None or not {"monthly_fee", "due_day"} & set(form.changed_data):
+        if month is None or not {"monthly_fee", "fee_currency", "due_day"} & set(form.changed_data):
             return
         left = client_fee.hand_edited_fee_entries(self.request.membership, self.client_record, month).count()
         if left:

@@ -1811,9 +1811,6 @@ msgstr "seu espaço de trabalho"
 msgid "Choose a client and month to view the recorded results."
 msgstr "Escolha um cliente e um mês para consultar os resultados registrados."
 
-msgid "The system behind your strategy"
-msgstr "O sistema por trás da sua estratégia."
-
 msgid "Key figures"
 msgstr "Números principais"
 
@@ -6723,3 +6720,102 @@ msgstr "Link do post publicado em cada conta:"
 
 msgid "Enter the link to the published post on each account."
 msgstr "Informe o link do post publicado em cada conta."
+
+msgid "Every 2 months"
+msgstr "Bimestral (a cada 2 meses)"
+
+msgid "Every 4 months"
+msgstr "Quadrimestral (a cada 4 meses)"
+
+msgid "The due date's month"
+msgstr "O mês da data limite"
+
+msgid "The first entry is the first such day from the due date on."
+msgstr ""
+"O primeiro lançamento fica no primeiro desses dias a partir da data limite."
+
+msgid "Repeats on"
+msgstr "Repete em"
+
+msgid "Choose a month of the year."
+msgstr "Escolha um mês do ano."
+
+msgid "Fit"
+msgstr "Encaixe"
+
+msgid ""
+"Drag a card to another column (on a phone, press and hold it first), or open"
+" Move on the card and choose a stage."
+msgstr ""
+"Arraste um card para outra coluna (no celular, toque e segure primeiro) ou "
+"abra Mover no card e escolha uma etapa."
+
+msgid "Footer"
+msgstr "Rodapé"
+
+msgid "One place. The whole process."
+msgstr "Um só lugar. Todo o processo."
+
+msgid "Behind the scenes"
+msgstr "Bastidores"
+
+msgid "Meet the team"
+msgstr "Conheça a equipe"
+
+msgid "New menu"
+msgstr "Novo cardápio"
+
+msgid "Customer story"
+msgstr "História de cliente"
+
+msgid "Three quick tips"
+msgstr "Três dicas rápidas"
+
+msgid "Weekend hours"
+msgstr "Horário do fim de semana"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid ""
+"Creates the entries up to the end of next year, and adds another year each "
+"January."
+msgstr ""
+"Cria os lançamentos até o fim do ano que vem e acrescenta mais um ano a cada"
+" janeiro."
+
+msgid ""
+"Some repeats on a business day stop early: the holidays of next year are not"
+" imported yet. They continue on their own after the import."
+msgstr ""
+"Algumas repetições em dia útil param antes: os feriados do ano que vem ainda"
+" não foram importados. Elas continuam sozinhas depois da importação."
+
+msgid "A repeating entry cannot start more than 5 years ago."
+msgstr "Um lançamento que se repete não pode começar há mais de 5 anos."
+
+msgid "Fee currency"
+msgstr "Moeda da mensalidade"
+
+msgid "Leave empty if there is no fee yet."
+msgstr "Deixe vazio se ainda não houver mensalidade."
+
+msgid ""
+"Needed when the fee, its currency or the due day changes. Pending entries "
+"from this month take the new values."
+msgstr ""
+"Necessário quando a mensalidade, a moeda ou o dia de vencimento muda. Os "
+"lançamentos pendentes a partir deste mês recebem os novos valores."
+
+msgid "Contracted plan"
+msgstr "Plano contratado"
+
+msgid "Active client"
+msgstr "Cliente ativo"
+
+msgid ""
+"Asked when the client is set inactive and has future pending fee entries. "
+"Paid entries are never removed."
+msgstr ""
+"Perguntado quando o cliente é desativado e tem lançamentos futuros "
+"pendentes. Os pagos nunca são removidos."

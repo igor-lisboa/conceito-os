@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     "apps.reports",
     "apps.tasks",
     "apps.core",
+    "apps.transfer",
 ]
 
 MIDDLEWARE = [
@@ -237,6 +238,12 @@ try:
     REALTIME_POLL_SECONDS = max(0, int(os.environ.get("REALTIME_POLL_SECONDS", "5")))
 except ValueError:
     REALTIME_POLL_SECONDS = 5
+
+# Copying clients to another instance (specs/modules/data-transfer.md). Off by default; turn it on only for the copy.
+# The token gives access to all the clients of the one organization named here.
+DATA_TRANSFER_ENABLED = env_bool("DATA_TRANSFER_ENABLED", default=False)
+DATA_TRANSFER_TOKEN = os.environ.get("DATA_TRANSFER_TOKEN", "")
+DATA_TRANSFER_ORGANIZATION = os.environ.get("DATA_TRANSFER_ORGANIZATION", "")
 
 # How long a password reset link stays valid, in seconds (one day).
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24

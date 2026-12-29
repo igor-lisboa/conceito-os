@@ -170,3 +170,32 @@ not stop an account from being created.
 | `OperationalError: could not connect to server` | Host, port, TLS (`sslmode`) or firewall; the database must accept Vercel's connections. |
 | Static files return 404 | Check that the `web/static/` folder is in the deployment. WhiteNoise serves it from the app folders. |
 | `Table ... doesn't exist` | Migrations not run against this database (step 5). |
+
+## 9. Copy clients to another instance
+
+Copies clients with everything they have from instance A to instance B. The rules are in
+[specs/modules/data-transfer.md](../specs/modules/data-transfer.md).
+
+1. Deploy the same version of the project on both.
+2. On **each** instance set these variables and redeploy:
+
+   | Name | Value |
+   | --- | --- |
+   | `DATA_TRANSFER_ENABLED` | `True` |
+   | `DATA_TRANSFER_TOKEN` | A new random string, different on each. Mark as **Sensitive**. `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `DATA_TRANSFER_ORGANIZATION` | The id of the organization to copy from (on A) or into (on B). It is in the address of the organization's page in `/admin/`. |
+
+3. On your computer, in this repository, put the two tokens in the environment as `DATA_TRANSFER_FROM_TOKEN` (A) and
+   `DATA_TRANSFER_TO_TOKEN` (B). Then:
+
+   ```bash
+   python manage.py copy_clients --from https://a.example --to https://b.example --list
+   python manage.py copy_clients --from https://a.example --to https://b.example --client <id>
+   python manage.py copy_clients --from https://a.example --to https://b.example --all
+   ```
+
+   If it stops halfway, run it again. `--replace` also overwrites records that B already has, so changes made on B are lost.
+
+4. **Turn `DATA_TRANSFER_ENABLED` off on both, delete the tokens, and redeploy.**
+5. On B: restore the team members who need access (Team page), and create new approval links. People new to B set
+   their password with "forgot password".

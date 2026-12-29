@@ -115,7 +115,7 @@
       {% else %}
         <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="{% trans 'Dark mode' %}" title="{% trans 'Dark mode' %}"><span class="theme-moon">{% include 'components/icon.html' with name='moon' %}</span><span class="theme-sun">{% include 'components/icon.html' with name='sun' %}</span></button>
         <details class="dropdown language-menu"><summary aria-label="{% trans 'Language' %}" title="{% trans 'Language' %}">{% include 'components/icon.html' with name='globe' %}</summary><div class="dropdown-panel">{% include 'components/language_switch.html' %}</div></details>
-        <a class="button button-small header-signin" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{% trans "Open workspace" %}{% else %}{% trans "Sign in" %}{% endif %}{% include 'components/icon.html' with name='arrow' %}</a>
+        {% if request.resolver_match.url_name != 'login' %}<a class="button button-small header-signin" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{% trans "Open workspace" %}{% else %}{% trans "Sign in" %}{% endif %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}
       {% endif %}
     </div>
   </header>
@@ -139,7 +139,11 @@
   {% if user.is_authenticated and request.membership and not public_page %}
     <nav class="bottom-nav" aria-label="{% trans 'Quick navigation' %}">{% for item in mobile_navigation %}{% include 'components/nav_link.html' %}{% endfor %}<button type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false">{% include 'components/icon.html' with name='menu' %}<span>{% trans "More" %}</span></button></nav>
   {% else %}
-    <footer class="public-footer"><div>{% include 'components/brand.html' with destination='landing' %}<p>{% trans "A little more flow. A lot more concept." %}</p></div><span>{% trans "Made for creative routines." %} &copy; {% now 'Y' %} MídiaOS</span><a href="{% url 'contact' %}">{% trans "Let's talk" %}{% include 'components/icon.html' with name='arrow' %}</a></footer>
+    <footer class="public-footer">
+      {% include 'components/brand.html' with destination='landing' %}
+      <nav aria-label="{% trans 'Footer' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a><a href="{% url 'contact' %}">{% trans "Let's talk" %}</a></nav>
+      <span>&copy; {% now 'Y' %} MídiaOS</span>
+    </footer>
   {% endif %}
   <p id="sending-status" class="visually-hidden" role="status" data-sending="{% trans 'Sending…' %}"></p>
   {% block extra_scripts %}{% endblock %}

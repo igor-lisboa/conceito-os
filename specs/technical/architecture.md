@@ -2,8 +2,8 @@
 id: arc
 status: partially-implemented
 phase: all
-version: 1.5
-updated: 2026-12-15
+version: 1.6
+updated: 2026-12-29
 ---
 
 # Technical architecture
@@ -46,6 +46,7 @@ Decided 2026-12-15 (D-64, answer 13A by Igor Lisboa; G-12 and G-14 Claude's call
 
 ## Requirements (from the source spec)
 
+- **ARC-021** The client transfer API is configured by `DATA_TRANSFER_ENABLED` (default false), `DATA_TRANSFER_TOKEN` and `DATA_TRANSFER_ORGANIZATION` ([DTR-009, DTR-010](../modules/data-transfer.md)).
 - **ARC-001** Centralized authorization on the backend; the frontend is never the barrier.
 - **ARC-002** Segregation by `organization_id` in every business table.
 - **ARC-003** Idempotent jobs; authenticated, idempotent webhooks.

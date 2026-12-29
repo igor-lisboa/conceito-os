@@ -1,9 +1,8 @@
-{% extends "base.html" %}
+{% extends "components/access_page.html" %}
 {% load i18n %}
 
-{% block content %}
-  <h1>{% trans "No access yet" %}</h1>
-  <p class="card">
-    {% trans "Your account is not linked to any organization. Ask the agency owner to grant you access." %}
-  </p>
+{% block title %}{% trans "No access yet" %} · MídiaOS{% endblock %}
+{% block access_title %}{% trans "No access yet" %}{% endblock %}
+{% block access_body %}
+    <p class="access-lead">{% trans "Your account is not linked to any organization. Ask the agency owner to grant you access." %}</p>
 {% endblock %}

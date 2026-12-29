@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.dates import MONTHS
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -13,6 +14,9 @@ WEEKDAY_CHOICES = [
     ("0", _("Monday")), ("1", _("Tuesday")), ("2", _("Wednesday")), ("3", _("Thursday")),
     ("4", _("Friday")), ("5", _("Saturday")), ("6", _("Sunday")),
 ]
+
+
+MONTH_CHOICES = [("", _("The due date's month")), *MONTHS.items()]
 
 
 class CategorySelect(forms.Select):
@@ -57,8 +61,12 @@ class EntryForm(forms.Form):
     frequency = forms.ChoiceField(
         label=_("Frequency"), required=False, choices=translated_choices(RecurringFrequency),
     )
+    repeat_month = forms.TypedChoiceField(
+        label=_("Month"), required=False, choices=MONTH_CHOICES, coerce=int, empty_value=None,
+        help_text=_("The first entry is the first such day from the due date on."),
+    )
     repeat_on = forms.ChoiceField(
-        label=_("Monthly on"), required=False, initial="day_of_month", widget=forms.RadioSelect,
+        label=_("Repeats on"), required=False, initial="day_of_month", widget=forms.RadioSelect,
         choices=[("day_of_month", _("A day of the month")), ("business_day", _("A business day of the month"))],
     )
     repeat_business_day = forms.IntegerField(
@@ -83,7 +91,8 @@ class EntryForm(forms.Form):
             if creating:
                 self.fields["currency"].initial = currencies[0][0]
         if not creating:
-            for name in ("repeats", "repeat_day", "frequency", "repeat_on", "repeat_business_day", "repeat_weekday"):
+            for name in ("repeats", "repeat_day", "frequency", "repeat_month", "repeat_on", "repeat_business_day",
+                         "repeat_weekday"):
                 del self.fields[name]
         if not (not creating and repeating):
             del self.fields["scope"]
@@ -96,19 +105,19 @@ class EntryForm(forms.Form):
                 self.add_error("frequency", gettext("Choose how often it repeats."))
             if frequency == RecurringFrequency.WEEKLY.value and cleaned.get("repeat_weekday") in (None, ""):
                 self.add_error("repeat_weekday", gettext("Choose a day of the week."))
-            if (
-                frequency == RecurringFrequency.MONTHLY.value
-                and cleaned.get("repeat_on") == "business_day"
-                and cleaned.get("repeat_business_day") is None
+            weekly = frequency == RecurringFrequency.WEEKLY.value
+            on_business_day = not weekly and cleaned.get("repeat_on") == "business_day"
+            if on_business_day and cleaned.get("repeat_business_day") is None and (
+                "repeat_business_day" not in self.errors
             ):
                 self.add_error("repeat_business_day", gettext("Enter the business day of the month."))
             if cleaned.get("status") == EntryStatus.PAID.value:
                 self.add_error("status", gettext("A repeating entry starts pending."))
             # D-166: only the day field of the chosen rule counts; anything typed in another one is dropped.
             used = "repeat_day"
-            if frequency == RecurringFrequency.WEEKLY.value:
+            if weekly:
                 used = "repeat_weekday"
-            elif frequency == RecurringFrequency.MONTHLY.value and cleaned.get("repeat_on") == "business_day":
+            elif on_business_day:
                 used = "repeat_business_day"
             for name in ("repeat_day", "repeat_business_day", "repeat_weekday"):
                 if name != used:

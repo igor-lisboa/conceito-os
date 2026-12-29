@@ -54,5 +54,6 @@ urlpatterns = [
     path("boosts/", include("apps.boosts.urls")),
     path("reports/", include("apps.reports.urls")),
     path("tasks/", include("apps.tasks.urls")),
+    path("api/transfer/", include("apps.transfer.urls")),  # machines only, off by default (DTR-009)
     path("", include("apps.core.urls")),
 ]

@@ -68,7 +68,11 @@ def scoped_category(membership, category_pk):
 def ensure_default_categories(membership):
     """Create the default list the first time the organization opens its categories."""
     require_capability(membership, Capability.MANAGE_FINANCE)
-    organization = membership.organization
+    create_default_categories(membership.organization)
+
+
+def create_default_categories(organization):
+    """The default list, for an organization that has no category yet. The caller has checked the access."""
     if FinanceCategory.objects.filter(organization=organization).exists():
         return
     for category_type, names in DEFAULT_CATEGORIES.items():

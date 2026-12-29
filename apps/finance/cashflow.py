@@ -22,7 +22,7 @@ from django.db.models import Q, Sum
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
-from apps.core.currency import Currency
+from apps.core.currency import Currency, company_currencies
 from apps.core.exceptions import DomainError
 
 from .entries import month_bounds, month_totals
@@ -38,15 +38,19 @@ def _check_currency(currency):
 
 
 def currencies_in_use(membership):
-    """Reais first, then every other currency with an entry or an opening balance in the organization (D-158)."""
+    """The company's currencies in its own order, then any other one that already has money in it (D-158, D-195).
+
+    A currency the company chose shows before its first entry, so its opening balance can be typed. One the company
+    no longer uses stays while it has an entry or an opening balance, so no amount disappears.
+    """
+    chosen = [code for code, _label in company_currencies(membership.organization)]
     codes = set(
         FinanceEntry.objects.filter(organization=membership.organization).values_list("currency", flat=True)
     )
     codes |= set(
         MonthOpeningBalance.objects.filter(organization=membership.organization).values_list("currency", flat=True)
     )
-    codes.discard(Currency.BRL.value)
-    return [Currency.BRL.value, *sorted(codes)]
+    return [*chosen, *sorted(codes - set(chosen))]
 
 
 def _shift(year, month, delta):

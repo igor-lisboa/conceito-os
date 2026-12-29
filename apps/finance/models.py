@@ -45,7 +45,9 @@ class EntryStatus(LabeledEnum):
 class RecurringFrequency(LabeledEnum):
     WEEKLY = ("weekly", "Weekly")
     MONTHLY = ("monthly", "Monthly")
+    BIMONTHLY = ("bimonthly", "Every 2 months")
     QUARTERLY = ("quarterly", "Quarterly")
+    FOUR_MONTHLY = ("four_monthly", "Every 4 months")
     YEARLY = ("yearly", "Yearly")
 
 
@@ -65,12 +67,17 @@ class RecurringSeries(UUIDModel):
     client = models.ForeignKey(
         "clients.Client", null=True, blank=True, on_delete=models.SET_NULL, related_name="fee_series"
     )
-    frequency = models.CharField(max_length=10, choices=translated_choices(RecurringFrequency))
-    # Exactly one day rule is set (D-156, CAL-043): weekday (weekly), business_day (monthly) or day_of_month.
+    frequency = models.CharField(max_length=12, choices=translated_choices(RecurringFrequency))
+    # Exactly one day rule is set (D-156, D-195): weekday (weekly), or business_day or day_of_month (the others).
     day_of_month = models.PositiveSmallIntegerField(null=True, blank=True)
     business_day = models.PositiveSmallIntegerField(null=True, blank=True)
     weekday = models.PositiveSmallIntegerField(null=True, blank=True, help_text="0 = Monday ... 6 = Sunday.")
+    # The month of a yearly repeat, 1 to 12 (D-195). Empty for the other frequencies and for series from before it.
+    month = models.PositiveSmallIntegerField(null=True, blank=True)
     starts_on = models.DateField()
+    # D-196: the last day already filled with entries, and whether the owner stopped the repeats.
+    filled_until = models.DateField(null=True, blank=True)
+    stopped = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

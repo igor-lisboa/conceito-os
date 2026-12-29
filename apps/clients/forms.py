@@ -4,7 +4,9 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.choices import translated_choices
 from apps.core.countries import COUNTRIES
+from apps.core.currency import Currency
 from apps.core.numbers import parse_money
 from apps.core.phone import PhoneField
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
@@ -225,16 +227,17 @@ class ClientNetworksForm(forms.Form):
 class ClientAdministrativeForm(forms.Form):
     """The Administrative tab (CLI-017). Owner only: the view and the service both check it."""
 
-    plan = forms.CharField(required=False, max_length=60, label=_("Plan"))
+    plan = forms.CharField(required=False, max_length=60, label=_("Contracted plan"))
     monthly_fee = forms.CharField(
         required=False,
         max_length=20,
-        label=_("Monthly fee (R$)"),
+        label=_("Monthly fee"),
         widget=forms.TextInput(
             attrs={"data-mask": "money", "inputmode": "decimal", "placeholder": _("Ex: 1.500,00")}
         ),
-        help_text=_("Used by Finance later. Leave empty if there is no fee yet."),
+        help_text=_("Leave empty if there is no fee yet."),
     )
+    fee_currency = forms.ChoiceField(required=False, label=_("Fee currency"), choices=translated_choices(Currency))
     starts_on = forms.DateField(
         required=False,
         label=_("Start date"),
@@ -260,12 +263,15 @@ class ClientAdministrativeForm(forms.Form):
         input_formats=["%Y-%m", "%Y-%m-%d"],
         label=_("Fee changes from (month)"),
         widget=forms.DateInput(attrs={"type": "month"}),
-        help_text=_("Needed when the fee or the due day changes. Pending entries from this month take the new values."),
+        help_text=_(
+            "Needed when the fee, its currency or the due day changes. "
+            "Pending entries from this month take the new values."
+        ),
     )
     active = forms.BooleanField(
         required=False,
         initial=True,
-        label=_("Active"),
+        label=_("Active client"),
         help_text=_("Turning this off archives the client. Nothing is deleted, and it can be turned back on."),
     )
     fee_on_inactive = forms.ChoiceField(
@@ -281,6 +287,19 @@ class ClientAdministrativeForm(forms.Form):
             "Paid entries are never removed."
         ),
     )
+
+    def __init__(self, *args, currencies=None, saved_currency=Currency.BRL.value, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.saved_currency = saved_currency
+        if currencies:  # the company's currencies, plus the one the fee already has; a new fee starts in the first
+            self.fields["fee_currency"].choices = currencies
+            self.fields["fee_currency"].initial = currencies[0][0]
+
+    def clean_fee_currency(self):
+        """Left out, or with no fee to put it on, the currency stays as it is."""
+        if self.cleaned_data.get("monthly_fee") is None:
+            return self.saved_currency
+        return self.cleaned_data["fee_currency"] or self.saved_currency
 
     def clean_monthly_fee(self):
         raw = self.cleaned_data["monthly_fee"].strip()

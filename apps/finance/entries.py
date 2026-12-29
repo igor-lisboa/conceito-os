@@ -290,14 +290,3 @@ def month_totals(membership, first, last, currency=Currency.BRL.value):
             total = scope.filter(type=category_type.value).aggregate(total=Sum("amount"))["total"]
             totals[label][category_type.value] = total or Decimal("0.00")
     return totals
-
-
-def totals_by_currency(membership, first, last):
-    """The month's totals for every currency that has an entry in it (UXC-24, D-130). Each one stands alone."""
-    require_capability(membership, Capability.MANAGE_FINANCE)
-    codes = (
-        FinanceEntry.objects.filter(organization=membership.organization, due_date__range=(first, last))
-        .values_list("currency", flat=True)
-        .distinct()
-    )
-    return {code: month_totals(membership, first, last, currency=code) for code in sorted(set(codes))}

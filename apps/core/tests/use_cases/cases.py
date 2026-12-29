@@ -482,6 +482,10 @@ action("UCR-242", "approval_link_decide", args=lambda w: [w.token, w.draft.pk],
 
 # Routes with no use case of their own, and why. Every other route must have a case (see test_by_role.py).
 ROUTES_WITHOUT_A_CASE = {
+    "transfer_clients": "for machines, with a token and off by default; tested in apps/transfer",
+    "transfer_summary": "for machines, with a token and off by default; tested in apps/transfer",
+    "transfer_export": "for machines, with a token and off by default; tested in apps/transfer",
+    "transfer_import": "for machines, with a token and off by default; tested in apps/transfer",
     "logout": "ends the session; tested in apps/accounts",
     "website_language": "the language switch, open to everybody; tested in apps/accounts",
     "set_language": "the same switch, Django's own address",
