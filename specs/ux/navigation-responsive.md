@@ -2,7 +2,7 @@
 id: nav
 status: draft
 phase: MVP
-version: 2.12
+version: 2.14
 updated: 2026-12-29
 ---
 
@@ -68,6 +68,7 @@ with separate paths for existing users and prospective clients.
   The theme button has an accessible action label and remembers the choice.
   *Built; to change per D-53 and G-01: the groups become one flat list in the G-01 order
   (NAV-021), and settings, audit log and companies move to the person menu (NAV-022).
+  The theme button moved to the person menu on 2026-12-29 (NAV-028).
   The look stays the same.*
 - **NAV-018** Below 1024 px, a fixed bottom bar uses icons, text labels and an active
   state: Home, Clients, Calendar, Tasks, More. The client variant uses Approvals,
@@ -131,8 +132,10 @@ Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-
 - *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
 - **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.)
 - **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
-- **NAV-026** Focus mode puts the whole workspace on one client. The selector sits in the top bar and MUST show only to team people who see more than one client. While it is on, a bar names the client, and every page with a client filter (home, clients, content, calendar, board, approvals, boosts, reports, onboarding, Brand X-ray, audit log) MUST open with that client in its address. Leaving MUST NOT remove the filters of the page. A person who sees one client is always on it, with no selector. The choice never gives access: the client is checked against the client wall on every request ([SEC-017](../technical/security-privacy.md)). (D-173, Igor 2026-12-29.) Claude's calls: another client in the address is replaced, with a message; the pages of one record stay reachable; finance, CRM and team have no client filter and are not changed; new-item forms (post, task, boost, metric) come with the client filled in and changeable; the choice lasts for the session, per organization. *Built 2026-12-29: `apps/clients/focus.py`; tests `apps/clients/tests/test_focus_mode.py`.*
+- **NAV-026** Focus mode puts the whole workspace on one client. The selector sits in the person menu (NAV-028) and MUST show only to team people who see more than one client. While it is on, a bar names the client, and every page with a client filter (home, clients, content, calendar, board, approvals, boosts, reports, onboarding, Brand X-ray, audit log) MUST open with that client in its address. Leaving MUST NOT remove the filters of the page. A person who sees one client is always on it, with no selector. The choice never gives access: the client is checked against the client wall on every request ([SEC-017](../technical/security-privacy.md)). (D-173, Igor 2026-12-29.) Claude's calls: another client in the address is replaced, with a message; the pages of one record stay reachable; finance, CRM and team have no client filter and are not changed; new-item forms (post, task, boost, metric) come with the client filled in and changeable; the choice lasts for the session, per organization. *Built 2026-12-29: `apps/clients/focus.py`; tests `apps/clients/tests/test_focus_mode.py`.*
 - **NAV-027** A page with filters MUST show which ones are in use, by name, without opening the filter panel. (D-173, Igor 2026-12-29.) *Built 2026-12-29: `web/templates/components/filters_in_use.html`; tests `apps/clients/tests/test_focus_mode.py`.*
+- **NAV-028** The person menu MUST hold the theme switch and focus mode, on desktop and on phones; the top bar no longer has either. (D-192, Igor 2026-12-29; replaces the top bar places in NAV-017 and NAV-026.) *Built 2026-12-29: `apps/core/tests/test_theme_toggle.py`, `apps/clients/tests/test_focus_mode.py`.*
+- **NAV-029** The board and the content list are two views of the same work: both MUST show the same Board / List switch, and the switch keeps the filters. (D-183, Igor 2026-12-29.) *Built 2026-12-29: `web/templates/components/content_views.html`.*
 
 | # | Item | Route (target, English) | Today | Who sees it ([PRM](../product/01-roles-permissions.md)) |
 | --- | --- | --- | --- | --- |
@@ -172,7 +175,7 @@ Moving the built routes to the target paths is PROPOSAL (English-route rule); ol
   Workspace menus fit within the viewport. The leads and production boards wrap
   their stage columns into rows as space narrows and stack them on phones.
 - **NAV-013** Forms, uploads, alerts and confirmations work by touch and keyboard.
-- **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible. *Changed 2026-12-29: on the calendar the client is always visible and required (CAL-045); the other filters stay folded, and the ones in use are shown (NAV-027).*
+- **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible. *Changed 2026-12-29: on the calendar the client is always visible and required (CAL-045); the other filters stay folded, and the ones in use are shown (NAV-027).* *Changed 2026-12-29 (D-185): every list uses the same panel (`web/templates/components/filter_bar.html`), boosts included; the filters in use are chips, each with its own remove button, and one button clears all.*
 
 ## Main flow
 

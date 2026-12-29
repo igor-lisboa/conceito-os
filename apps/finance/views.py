@@ -261,8 +261,8 @@ class AnnualView(CapabilityRequiredMixin, TemplateView):
         sections = [_annual_section(membership, year, code) for code in cashflow.currencies_in_use(membership)]
         context.update({
             "year": year,
-            "previous_year": year - 1,
-            "next_year": year + 1,
+            "previous_year": str(year - 1),
+            "next_year": str(year + 1),
             "sections": sections,
             "tab": "annual",
         })

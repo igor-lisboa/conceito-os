@@ -10,12 +10,12 @@ from .models import Task
 
 
 class DjangoTaskDates:
-    def open_task_clients(self, organization_id, content_id):
+    def open_tasks(self, organization_id, content_id):
         return list(
             Task.objects.filter(
                 organization_id=organization_id, content_id=content_id,
                 done_at__isnull=True, canceled_at__isnull=True,
-            ).values_list("client_id", flat=True)
+            ).values_list("client_id", "owner_id", "created_by_id")
         )
 
     def cancel_open_for_content(self, organization_id, content_id, *, details, when):

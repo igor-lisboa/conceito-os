@@ -2,7 +2,12 @@
 
 A lead is a prospect, so its name, contact details, notes and rationale are personal data. They are
 replaced by a marker; the stage, source and dates stay, so the pipeline history is kept.
+
+The lead's tasks are free text about the same person (the next action became a task, CRM-018), so their title and
+notes go too, deleted tasks included. A proposal keeps its title and value, without the person's name.
 """
+
+import re
 
 from django.db import transaction
 from django.utils import timezone
@@ -10,6 +15,7 @@ from django.utils import timezone
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError
+from apps.tasks.models import Task
 
 from .models import ANONYMIZED_NAME
 
@@ -24,6 +30,7 @@ def anonymize_lead(membership, lead):
     if lead.is_anonymized:
         return lead  # already anonymized
 
+    _clear_related_text(lead)
     lead.name = ANONYMIZED_NAME
     lead.contact = ""
     lead.notes = ""
@@ -45,3 +52,12 @@ def anonymize_lead(membership, lead):
         metadata={"stage": lead.stage},
     )
     return lead
+
+
+def _clear_related_text(lead):
+    Task.all_objects.filter(lead=lead).update(title=ANONYMIZED_NAME, notes="")
+    for proposal in lead.proposals.all():
+        title = re.sub(re.escape(lead.name), ANONYMIZED_NAME, proposal.title, flags=re.IGNORECASE)
+        if title != proposal.title:
+            proposal.title = title[:160]
+            proposal.save(update_fields=["title", "updated_at"])

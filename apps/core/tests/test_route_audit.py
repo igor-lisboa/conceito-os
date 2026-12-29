@@ -6,9 +6,11 @@ either. The public pages and the client portal are listed below and are tested b
 """
 
 import re
+from pathlib import Path
 from uuid import uuid4
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import SimpleTestCase, TestCase
 from django.urls import get_resolver, reverse
 
 from apps.accounts.roles import Role
@@ -22,7 +24,7 @@ PUBLIC_NAMES = {
 }
 # Each signed-in person may use these for their own account, notifications and two-step sign-in (PRM, AUTH).
 PERSONAL_NAMES = {
-    "account", "mfa_setup", "mfa_verify", "mfa_disable",
+    "account", "account_data_export", "mfa_setup", "mfa_verify", "mfa_disable",
     "notification_list", "notification_open", "notification_read_all", "notification_settings",
 }
 # Client persons use these; they are checked by the portal suites, not here.
@@ -104,3 +106,26 @@ class RouteAuditTests(TestCase):
         # Guards the walker itself: a silent empty list would pass the tests above.
         self.assertGreater(len(ROUTES), 100)
         self.assertTrue(reverse("finance_entries").startswith("/finance/"))
+
+
+# Reached without a link in our own pages: an address kept for old bookmarks, Django's steps after the reset email,
+# and chat addresses built from a prefix.
+ROUTES_WITHOUT_A_LINK = {
+    "client_briefing", "password_reset_done", "password_reset_confirm", "password_reset_complete",
+    "client_chat_edit", "client_chat_delete", "portal_general_edit", "portal_general_delete",
+}
+
+
+class EveryPageIsReachableTests(SimpleTestCase):
+    def test_every_route_is_used_by_a_page_or_by_the_code(self):
+        """A page nobody links to cannot be found by the person it was built for (SCR-001)."""
+        root = Path(settings.BASE_DIR)
+        sources = list((root / "web" / "templates").rglob("*.html")) + [
+            path for path in (root / "apps").rglob("*.py") if "tests" not in path.parts and path.name != "urls.py"
+        ]
+        lines = "\n".join(path.read_text(encoding="utf-8") for path in sources).splitlines()
+        # Coming back to a page after saving is not a way to find it.
+        returns = ("redirect(", "success_url", "return reverse(")
+        text = "\n".join(line for line in lines if not any(word in line for word in returns))
+        unused = {name for _pattern, name in ROUTES if not re.search(rf"['\"]{name}['\"]", text)}
+        self.assertEqual(unused - ROUTES_WITHOUT_A_LINK, set())

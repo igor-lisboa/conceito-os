@@ -19,9 +19,9 @@
           <tr>
             <td data-label="{% trans 'Post' %}">{{ item.title }}</td>
             <td data-label="{% trans 'Client' %}">{{ item.client.name }}</td>
-            <td data-label="{% trans 'Planned for' %}">{{ item.planned_for|date:"Y-m-d H:i"|default:"—" }}</td>
+            <td data-label="{% trans 'Planned for' %}">{{ item.planned_for|date:"j M Y, H:i"|default:"N/D" }}</td>
             <td data-label="{% trans 'Deleted by' %}">{% if item.deleted_by %}{{ item.deleted_by.get_full_name|default:item.deleted_by.username }}{% else %}—{% endif %}</td>
-            <td data-label="{% trans 'Deleted at' %}">{{ item.deleted_at|date:"Y-m-d H:i" }}</td>
+            <td data-label="{% trans 'Deleted at' %}">{{ item.deleted_at|date:"j M Y, H:i" }}</td>
             <td class="row-actions">
               <form method="post" action="{% url 'content_restore' item.pk %}" data-confirm="{% trans 'Restore this post? It becomes live again; its canceled tasks stay canceled.' %}">
                 {% csrf_token %}

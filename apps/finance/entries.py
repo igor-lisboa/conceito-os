@@ -102,7 +102,7 @@ def _client_for(membership, client_pk):
 @transaction.atomic
 def create_entry(membership, *, description, entry_type, category_pk, amount, due_date, client_pk=None,
                  notes="", status=EntryStatus.PENDING.value, paid_on=None, series=None,
-                 currency=Currency.BRL.value):
+                 currency=Currency.BRL.value, fee_month=None):
     require_capability(membership, Capability.MANAGE_FINANCE)
     description = _clean_description(description)
     _check_currency(currency)
@@ -128,6 +128,7 @@ def create_entry(membership, *, description, entry_type, category_pk, amount, du
         client=client,
         notes=notes,
         series=series,
+        fee_month=fee_month,
     )
     record_event(
         organization=membership.organization,
@@ -170,6 +171,8 @@ def update_entry(membership, entry, *, description, entry_type, category_pk, amo
         "client": entry.client_id,
         "notes": entry.notes,
     }
+    if (entry.amount, entry.currency, entry.due_date) != (amount, currency, due_date):
+        entry.edited_by_hand = True  # a later change of the client's fee leaves this entry as it is (FIN-017)
     entry.description = description
     entry.type = entry_type
     entry.category = category

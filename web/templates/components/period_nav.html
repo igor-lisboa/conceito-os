@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}
+  Previous and next month or year (finance, boosts). The same look as the calendar's period bar.
+  Usage: {% include 'components/period_nav.html' with label=.. title=.. previous_url=.. previous_label=.. next_url=.. next_label=.. %}
+{% endcomment %}
+<nav class="month-nav period-nav" aria-label="{{ label }}">
+  <a class="button button-secondary" href="{{ previous_url }}" aria-label="{{ previous_label }}" title="{{ previous_label }}"><span aria-hidden="true">&larr;</span></a>
+  <h2 class="month-title">{{ title }}</h2>
+  <a class="button button-secondary" href="{{ next_url }}" aria-label="{{ next_label }}" title="{{ next_label }}"><span aria-hidden="true">&rarr;</span></a>
+</nav>

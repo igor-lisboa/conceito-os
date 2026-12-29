@@ -11,14 +11,14 @@
 
   <section class="card" aria-labelledby="columns-title">
     <h2 id="columns-title">{% trans "Columns" %}</h2>
-    <p class="form-help">{% trans "Rule columns (Client approval, Adjustment, Approved, Scheduled) can be renamed and moved, not removed. Publicado cannot be changed." %}</p>
+    <p class="form-help">{% trans "Rule columns (Client approval, Adjustment, Approved, Scheduled) can be renamed and moved, not removed. Published cannot be changed." %}</p>
     <div class="table-shell"><table aria-label="{% trans "Board columns" %}" class="data-table">
       <thead><tr><th>{% trans "Column" %}</th><th>{% trans "Kind" %}</th><th>{% trans "Cards" %}</th><th>{% trans "Change" %}</th></tr></thead>
       <tbody>
         {% for column in columns %}
           <tr>
             <td data-label="{% trans 'Column' %}">
-              <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}
+              <form method="post" action="{% url 'board_column_action' %}" class="inline-form inline-form-row">{% csrf_token %}
                 <input type="hidden" name="action" value="rename">
                 <input type="hidden" name="column" value="{{ column.pk }}">
                 <label class="visually-hidden" for="name-{{ column.pk }}">{% trans "Column name" %}</label>
@@ -28,15 +28,14 @@
             </td>
             <td data-label="{% trans 'Kind' %}">{{ column.get_kind_display }}</td>
             <td data-label="{% trans 'Cards' %}">{{ column.items.count }}</td>
-            <td data-label="{% trans 'Change' %}" class="inline-actions">
+            <td data-label="{% trans 'Change' %}"><div class="inline-actions">
               {% if column.kind != 'published' %}
                 <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="up"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Move up" %}</button></form>
                 <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="down"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Move down" %}</button></form>
               {% endif %}
               {% if column.kind == 'work' %}
                 <form method="post" action="{% url 'board_column_action' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="column" value="{{ column.pk }}"><button class="button button-secondary button-small">{% trans "Remove" %}</button></form>
-              {% endif %}
-            </td>
+              {% endif %}</div></td>
           </tr>
         {% endfor %}
       </tbody>

@@ -31,6 +31,7 @@ class Capability:
     MANAGE_TEAM = "manage_team"  # invite and remove members, grant client access
     VIEW_AUDIT = "view_audit"
     MANAGE_CRM = "manage_crm"  # leads and proposals
+    READ_REPORTS = "read_reports"  # client metrics and reports: not for freelancers (MET-012, D-179)
     ENTER_METRICS = "enter_metrics"  # manual metric entry for reports
     EDIT_CLIENT_ADMIN = "edit_client_admin"  # Administrative tab of a client: owner only (CLI-017)
     EDIT_BOARD_COLUMNS = "edit_board_columns"  # column settings of the board: owner only (PRO-028)
@@ -54,6 +55,7 @@ ROLE_CAPABILITIES = {
         Capability.MANAGE_TEAM,
         Capability.VIEW_AUDIT,
         Capability.MANAGE_CRM,
+        Capability.READ_REPORTS,
         Capability.ENTER_METRICS,
         Capability.EDIT_CLIENT_ADMIN,
         Capability.EDIT_BOARD_COLUMNS,
@@ -72,6 +74,7 @@ ROLE_CAPABILITIES = {
         Capability.APPROVE_INTERNAL,
         Capability.SCHEDULE_CONTENT,
         Capability.MANAGE_CRM,
+        Capability.READ_REPORTS,
         Capability.ENTER_METRICS,
         Capability.MANAGE_APPROVAL_LINKS,
         Capability.MANAGE_BOOSTS,
@@ -81,6 +84,7 @@ ROLE_CAPABILITIES = {
         Capability.EDIT_BRIEFING,
         Capability.CREATE_CONTENT,
         Capability.EDIT_CONTENT,
+        Capability.READ_REPORTS,
         Capability.ENTER_METRICS,
     },
     # Freelancers only edit content assigned to them (checked by the content policy).

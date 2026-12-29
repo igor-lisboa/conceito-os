@@ -2,8 +2,8 @@
 id: ntf
 status: partially-implemented
 phase: MVP (basic) / P3 (digests and intelligence alerts)
-version: 1.13
-updated: 2026-12-21
+version: 1.15
+updated: 2026-12-29
 ---
 
 # Notifications
@@ -35,10 +35,10 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 
 ## Acceptance criteria
 
-- [ ] Notifications work and don't duplicate events (retry of the same event = no new notification).
-- [ ] A user without access to client X receives no notification about client X.
-- [ ] Every assignee of a post gets the post's notifications (NTF-012, NTF-013).
-- [ ] Ten client messages in one post chat within an hour send one email per recipient and ten in-app notifications (NTF-014, NTF-015).
+- [x] Notifications work and don't duplicate events (retry of the same event = no new notification). *Evidence 2026-12-29: `test_adapters.py`, `test_task_and_email_settings.py`.*
+- [x] A user without access to client X receives no notification about client X. *Evidence 2026-12-29: `test_adapters.py`, `test_assignee_notifications.py`, `test_task_and_email_settings.py`.*
+- [x] Every assignee of a post gets the post's notifications (NTF-012, NTF-013). *Evidence 2026-12-29: `test_assignee_notifications.py`, `test_chat_notifications.py`.*
+- [x] Ten client messages in one post chat within an hour send one email per recipient and ten in-app notifications (NTF-014, NTF-015). *Evidence 2026-12-29: `test_chat_notifications.py`.*
 
 ## Open decisions
 
@@ -56,4 +56,4 @@ New in the review: consolidates notification requirements from UC-14, the MVP ac
 - Post-chat notifications and the hourly chat email limit (NTF-014, NTF-015): `apps/notifications/tests/test_chat_notifications.py`
 - Email language per person (NTF-010): `apps/notifications/tests/test_email_language.py`, `apps/accounts/tests/test_website_language.py`
 
-Not built yet: the daily run of the due-date reminders and integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).
+The due-date reminders run on the first page load of the day (D-102; `apps/core/tests/test_daily_jobs.py`). Not built yet: integration expired (NTF-007, see above), organization-wide notification defaults (NTF-005), digests and intelligence alerts (NTF-008). See docs/technical-debt.md (TD-10, TD-27).

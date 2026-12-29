@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load filters i18n %}
 
 {% block content %}
   <div class="page-header form-page-header"><div><h1>{% trans "Edit client" %}</h1><p>{{ client.name }}</p></div></div>
   {% include "clients/_client_tabs.html" %}
-  <form method="post" class="card crud-form client-form">
+  {# CLI-005: archiving asks first. An archived client is already off, so its form does not ask. #}
+  <form method="post" class="card crud-form client-form"{% if not client.archived_at %} data-confirm-off="active" data-confirm-off-text="{% blocktrans with name=client.name %}Archive {{ name }}? It leaves the lists and takes no new content. Nothing is deleted, and you can turn it back on.{% endblocktrans %}"{% endif %}>
     {% csrf_token %}
     {{ form.non_field_errors }}
     <p class="form-help">{% trans "Only the owner sees this tab." %}</p>
     {% for field in form %}
-      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+      <p>{{ field.errors }}{% label field %} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
     {% endfor %}
     <div class="form-actions">
       <a class="button button-secondary" href="{% url 'client_detail' client.pk %}">{% trans "Cancel" %}</a>

@@ -2,7 +2,7 @@
 id: evt
 status: draft
 phase: all
-version: 1.8
+version: 1.9
 updated: 2026-12-29
 ---
 
@@ -187,6 +187,7 @@ Changed 2026-12-15 by D-74 (answer 23A, Igor Lisboa; reverses CRM-001 answer 13A
 | `client.approval_link_opened` | An active link is opened | link, IP address, device, typed name |
 | `chat.message_posted` / `chat.message_edited` / `chat.message_deleted` | A post-chat or general-chat message changes | client, post (or general), author or link name |
 | `campaign.created` / `campaign.updated` / `campaign.deleted` / `campaign.restored` | A campaign of a client changes (D-169, CLI-025). Its chat messages are not audited | client |
+| `person.data_exported` / `lead.data_exported` | A copy of a person's or a lead's data is downloaded (SEC-009) | whether it was the person's own |
 | `board.columns_changed` | A column is added, renamed, moved or removed | column, before and after |
 | `board.columns_reset` | "Restore standard columns" | — |
 | `lead.moved` | A lead changes stage | from and to stage |

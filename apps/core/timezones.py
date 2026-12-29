@@ -8,10 +8,13 @@ so each request gets the language it was asked in.
 
 from datetime import datetime
 from functools import lru_cache
+from importlib.resources import files
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 from django.utils.translation import gettext
 from django.utils.translation import gettext_noop as _
+
+from .countries import COUNTRIES
 
 # Brazil first, in the order the settings screen always used.
 BRAZIL_FIRST = [
@@ -25,7 +28,18 @@ BRAZIL_FIRST = [
 ]
 
 # The IANA region folders. Etc/* (GMT+3 style names) and legacy top-level names such as US/Pacific are left out.
-REGIONS = ("Africa", "America", "Antarctica", "Asia", "Atlantic", "Australia", "Europe", "Indian", "Pacific")
+# Each one is a heading of the picker (D-184).
+REGIONS = {
+    "Africa": _("Africa"),
+    "America": _("Americas"),
+    "Antarctica": _("Antarctica"),
+    "Asia": _("Asia"),
+    "Atlantic": _("Atlantic Ocean"),
+    "Australia": _("Australia"),
+    "Europe": _("Europe"),
+    "Indian": _("Indian Ocean"),
+    "Pacific": _("Pacific Ocean"),
+}
 
 
 def _offset_label(name, now):
@@ -61,6 +75,47 @@ def zone_choices():
         label = gettext(friendly[name]) if name in friendly else city
         choices.append((name, f"({offset}) {label}"))
     return choices
+
+
+@lru_cache(maxsize=1)
+def _zone_countries():
+    """{zone: ISO country code} from the tzdata package. A zone that is not there is an old name of another one."""
+    try:
+        text = (files("tzdata") / "zoneinfo" / "zone.tab").read_text(encoding="utf-8")
+    except (ModuleNotFoundError, OSError):
+        return {}
+    rows = [line.split("\t") for line in text.splitlines() if line and not line.startswith("#")]
+    return {row[2]: row[0] for row in rows}
+
+
+@lru_cache(maxsize=1)
+def _country_names():
+    """{ISO code: English name}. The phone list has one country per calling code, so the rest comes from tzdata."""
+    names = {}
+    try:
+        text = (files("tzdata") / "zoneinfo" / "iso3166.tab").read_text(encoding="utf-8")
+        names = dict(line.split("\t")[:2] for line in text.splitlines() if line and not line.startswith("#"))
+    except (ModuleNotFoundError, OSError):
+        pass
+    return {**names, **{iso: name for iso, _dial, name in COUNTRIES}}
+
+
+def zone_details():
+    """{iana_name: {label, note, group, search, alias}} for the picker, in the active language (AUTH-047, D-184)."""
+    countries, names, friendly = _zone_countries(), _country_names(), dict(BRAZIL_FIRST)
+    details = {}
+    for name, offset, city in _zones():
+        label = gettext(friendly[name]) if name in friendly else city
+        country = str(names.get(countries.get(name), ""))
+        group = names["BR"] if name in friendly else gettext(REGIONS.get(name.split("/")[0], "UTC"))
+        details[name] = {
+            "label": label,
+            "note": " · ".join(part for part in (country if name not in friendly else "", offset) if part),
+            "group": str(group),
+            "search": f"{label} {country} {name.replace('_', ' ')} {offset} {offset.replace('−', '-')}",
+            "alias": bool(countries) and name not in countries and name != "UTC",
+        }
+    return details
 
 
 def is_known_zone(name):

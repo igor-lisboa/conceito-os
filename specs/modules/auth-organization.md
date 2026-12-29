@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.15
-updated: 2026-12-28
+version: 2.19
+updated: 2026-12-29
 ---
 
 # Authentication, organization and team administration
@@ -31,7 +31,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 ### Organization and team
 
 - **AUTH-010** Create an organization with name, timezone and owner (UC-01). The first tenant's owner is Beatriz. Companies are created by a platform administrator only (AUTH-029, D-47).
-- **AUTH-011** Invite members by email with a role, client scope and permission flags. Invitations expire. Changed 2026-12-15 by D-80 (G-26 Claude's call): the invitation is the activation email (AUTH-032), and it expires after 7 days (AUTH-033). Built today as a set-password link that reuses the 24-hour password-reset token (`apps/accounts/team.py`); to change per D-80.
+- **AUTH-011** Invite members by email with a role, client scope and permission flags. Invitations expire. Changed 2026-12-15 by D-80 (G-26 Claude's call): the invitation is the activation email (AUTH-032), and it expires after 7 days (AUTH-033). *Built as the activation email (DLV-011).*
 - **AUTH-012** Revoke a member's access immediately, including active sessions. *Implemented 2026-11-02: removal ends every open session of that person (`apps/accounts/sessions.py`); the account and its history stay.*
 - **AUTH-013** One user MAY belong to more than one organization (memberships); the top bar lets them switch organization. PROPOSAL, implied by the "organization selector" in the source spec. *Switcher implemented 2026-12-09: it lists only the person's own organizations, appears only when there are two or more, and any other membership answers not found (SEC-017). Creating organizations is AUTH-029 (platform administrators only, [D-47](../planning/risks-open-decisions.md)). The same email may belong to several organizations, as one account with one membership each; the same person may work in several at the same time.*
 - **AUTH-014** Organization settings: timezone (list per AUTH-047), brand identity of the agency, notification defaults. Built 2026-12-10 (requested by Igor Lisboa): the number of days before a task's due date that its responsible person is reminded (`task_reminder_days`, default 3; PROPOSAL range 1 to 30; see [NTF-007](notifications.md)).
@@ -53,15 +53,15 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 ### Account activation (D-80)
 
-- **AUTH-032** Every new account (team member, client person, company owner, first platform administrator) is created without a password and gets an activation email with a link to set its own password, like the "forgot password" email. No one MAY set or type a password for another person. (D-80, answer 29, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.)
+- **AUTH-032** Every new account (team member, client person, company owner, first platform administrator) is created without a password and gets an activation email with a link to set its own password, like the "forgot password" email. No one MAY set or type a password for another person. (D-80, answer 29, Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.) *Closed 2026-12-29: the platform administration (`/admin/`) had Django's own pages to type a password for any account. They are gone: accounts cannot be added there, and the password page is refused.*
 - **AUTH-033** The activation link is valid for 7 days and works once (PROPOSAL, G-26 Claude's call). The password-reset link stays at 24 hours (AUTH-002).
 - **AUTH-034** Until the person activates the account, the team page shows "Waiting for activation" with a "Resend activation email" button, for the people who can invite (AUTH-011). Resending is audited. (G-26.) Built 2026-12-23 (DLV-217, D-125): when the email cannot be sent, the owner sees an error on the team page and the activation link once, to copy; the link is never logged, audited or notified.
-- **AUTH-035** The welcome email is sent after activation, not when the account is created. Built today as a signal on user creation (`apps/accounts/signals.py`); to change per D-80. (G-26.)
+- **AUTH-035** The welcome email is sent after activation, not when the account is created. (G-26.) *Built (DLV-011): an invited account has no password, so it gets only the invitation; the welcome follows the activation (`test_activation.py`).*
 - **AUTH-036** `create_initial_admin` creates the first platform administrator without a password and sends the activation email; in development it also prints the link. Built 2026-12-15 (DLV-011): no password is read or set; the administrator gets the activation link. (G-26.)
 
 ### People profiles (D-76)
 
-- **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.) Entry (DLV-217, UXC-34, UXC-35): birthday as a day dropdown and a month-name dropdown; phone as a country selector and then the number, stored as one string with the country code. PROPOSAL (Claude's call): the selector lists 12 common codes, Brazil first; any other country is typed with its own "+"; a number has 6 to 15 digits.
+- **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.) Entry (DLV-217, UXC-34, UXC-35): birthday as a day dropdown and a month-name dropdown; phone as a country selector and then the number, stored as one string with the country code. PROPOSAL (Claude's call): the selector lists 12 common codes, Brazil first; any other country is typed with its own "+"; a number has 6 to 15 digits. *Changed 2026-12-29 (D-182): the free text shows only when Other is chosen.*
 - **AUTH-038** A client person with a login has job title (typed), birthday (day and month, no year), phone and notes. Birthday and phone are optional (D-86). (D-76; G-24.)
 - **AUTH-039** A profile is edited only by the person and the owner. Team members who can see a client see the profiles of that client's people (SEC-017). Client people MUST NOT see team members' phones or birthdays. Checked on the backend. (G-24.)
 - **AUTH-040** Phones and birthdays of real people are entered only after the D-45 lawyer gate ([risks](../planning/risks-open-decisions.md)). The data types and their legal basis are recorded in [`docs/data-types.md`](../../docs/data-types.md) (G-28). Today's birthdays on the dashboard are listed in [screens](../ux/screens.md) (G-13).
@@ -77,7 +77,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 
 - **AUTH-045** A person MAY set their own time zone on their account; the default is "Use the company's time zone". It belongs to the person, not to one company. The profile suggests the time zone the browser reports. (D-89, Igor's request; G-40.)
 - **AUTH-046** Dates with a time (post date and time, scheduled time, history, chat, audit log, notification emails) MUST be shown in the viewer's time zone: their own when set, otherwise the company's. When it differs from the company's zone, the zone is named next to the time. Date-only business rules (due today, overdue, reminder day, month folders, finance months, shared calendar and agenda day boundaries) and approval-link visitors use the company's time zone. Storage stays UTC (DAT-008). (G-40.)
-- **AUTH-047** The company and personal time zone lists offer the full IANA list (Africa, America, Antarctica, Asia, Atlantic, Australia, Europe, Indian, Pacific, and UTC), without legacy aliases. Each option shows its current UTC offset and city, for example "(UTC−03:00) São Paulo"; Brazil's zones come first with their friendly names. The list is searchable; the search box is shown when the person asks for it (UXC-08, built 2026-12-28, `web/static/js/timezone-field.js`). The backend refuses any value not in the list. Replaces the 8-entry list. (G-41.)
+- **AUTH-047** The company and personal time zone lists offer the full IANA list (Africa, America, Antarctica, Asia, Atlantic, Australia, Europe, Indian, Pacific, and UTC), without legacy aliases. Each option shows its current UTC offset and city, for example "(UTC−03:00) São Paulo"; Brazil's zones come first with their friendly names. The list is searchable; the search box is shown when the person asks for it (UXC-08). The backend refuses any value not in the list. Replaces the 8-entry list. (G-41.) *Changed 2026-12-29 (D-184): the list is a searchable picker (`web/static/js/picker.js`) that finds a zone by city, country or offset, with the keyboard or by touch. The phone field uses the same picker for the country, and its mask follows the country.*
 
 ## Data
 
@@ -95,14 +95,14 @@ Expired invitation; revoked user with an open session; email already a member; l
 
 ## Acceptance criteria
 
-- [ ] Admin creates organization, user and client; isolation between organizations proven by test.
-- [ ] Revoked member loses access on the next request.
-- [ ] Expired invitation cannot be accepted.
-- [ ] Login error messages are identical for existing and non-existing accounts.
-- [ ] No screen or command lets one person set another person's password (AUTH-032).
-- [ ] An activation link older than 7 days is refused (AUTH-033).
-- [ ] The welcome email is sent only after activation (AUTH-035).
-- [ ] Client people never receive team phones or birthdays from the backend (AUTH-039).
+- [x] Admin creates organization, user and client; isolation between organizations proven by test. *Evidence 2026-12-29: `test_organization_create.py`, `test_multi_account_scenarios.py`, `test_scope.py`.*
+- [x] Revoked member loses access on the next request. *Evidence 2026-12-29: `test_team.py` (`test_removed_person_loses_access_on_their_next_request`), `test_session_revocation.py`.*
+- [x] Expired invitation cannot be accepted. *Evidence 2026-12-29: `test_activation.py` (`test_an_expired_link_is_refused_after_7_days`).*
+- [x] Login error messages are identical for existing and non-existing accounts. *Evidence 2026-12-29: `test_no_password_for_others.py` (`SignInErrorTests`: unknown, inactive and locked accounts get the same answer).*
+- [x] No screen or command lets one person set another person's password (AUTH-032). *Evidence 2026-12-29: `test_activation.py`, `test_no_password_for_others.py` (`AdminPasswordTests`).*
+- [x] An activation link older than 7 days is refused (AUTH-033). *Evidence 2026-12-29: `test_activation.py`.*
+- [x] The welcome email is sent only after activation (AUTH-035). *Evidence 2026-12-29: `test_activation.py`, `test_team.py`.*
+- [x] Client people never receive team phones or birthdays from the backend (AUTH-039). *Evidence 2026-12-29: `test_client_never_sees_team_details.py`.*
 - [x] The support button is absent for client people and when `SUPPORT_WHATSAPP_NUMBER` is empty (AUTH-042). *Evidence 2026-12-28: `apps/accounts/tests/test_support_and_legend.py` (client people, empty number, public sign-in page).*
 - [x] On a birthday the person sees the animation (static banner with reduce motion; "Stop for today" works), others they may see get the 🎂, and client people never see it for team members (AUTH-043, AUTH-044). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (celebration, cake, client viewers), `apps/core/tests/test_reduced_motion.py`. The "Stop for today" click itself is only checked as present in the page, not run in a browser.*
 - [x] A person in another time zone sees times in their zone, named; overdue and due-today still follow the company's zone (AUTH-045, AUTH-046). *Evidence 2026-12-28: `apps/accounts/tests/test_time_zone_note.py`, `test_profile_time_zones_birthdays.py` (company day unaffected by a person's zone).*
@@ -142,4 +142,4 @@ Expired invitation; revoked user with an open session; email already a member; l
 - Owner edits a person's role, CRM access and clients (AUTH-027): `apps/accounts/tests/test_account_profile.py`
 - Audit log filters by who, client, period and action (AUTH-020): `apps/core/tests/test_audit_filters.py`
 - Switching organization, only own memberships, not-found for others (AUTH-013): `apps/accounts/tests/test_organization_switch.py`; stored id compared as text: `apps/accounts/tests/test_middleware.py`
-- Traceability (DLV-084, 2026-12-22): AUTH-001, AUTH-010, AUTH-014, AUTH-026, AUTH-027, AUTH-029, AUTH-041 are cited in their tests. Not cited, and why: AUTH-005 (landing by role after activation is not tested yet), AUTH-021 and AUTH-022 (integrations and webhooks are not built; P2), AUTH-023 (no confirmation test for admin actions yet), AUTH-040 (a legal gate, waived by D-91; no code to test).
+- Traceability (DLV-084, 2026-12-22): AUTH-001, AUTH-010, AUTH-014, AUTH-026, AUTH-027, AUTH-029, AUTH-041 are cited in their tests. AUTH-005 is tested in `test_landing_by_role.py` and AUTH-023 in `test_admin_actions_confirm.py` (2026-12-29). Not cited, and why: AUTH-021 and AUTH-022 (integrations and webhooks are not built; P2), AUTH-040 (a legal gate, waived by D-91; no code to test).

@@ -7,7 +7,11 @@
   <div class="page-header form-page-header"><div><h1>{% trans "Invite person" %}</h1><p>{% trans "We will email a link so they can create their own password." %}</p></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    {% include "components/field.html" with field=form.email %}
+    {% include "components/field.html" with field=form.role %}
+    {% include "components/chips.html" with field=form.clients %}
+    <div class="form-field check-row">{{ form.crm_access }}<div><label for="{{ form.crm_access.id_for_label }}">{{ form.crm_access.label }}</label><span class="helptext">{{ form.crm_access.help_text }}</span></div>{{ form.crm_access.errors }}</div>
     <div class="form-actions"><a class="button button-secondary" href="{% url 'team_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Send invitation" %}</button></div>
   </form>
 {% endblock %}

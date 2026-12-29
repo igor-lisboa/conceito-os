@@ -10,6 +10,7 @@ sign in (POR-023). When it is on, the link shows the review page and takes decis
 """
 
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext
@@ -20,7 +21,8 @@ from apps.core.exceptions import DomainError, NotFound
 from apps.core.http import client_address, run_action, translated_message
 from apps.production.comments import add_chat_message, chat_messages, delete_comment, update_comment
 from apps.production.models import Comment, CommentKind
-from apps.production.queries import visible_content
+from apps.production.post_views import record_views
+from apps.production.queries import client_posts
 
 from . import link_ownership, links, review
 from .forms import LinkDecisionForm
@@ -41,6 +43,7 @@ _GENERAL_DELETE = "approval_link_general_delete"
 # PROPOSAL: the numbers are to check with the load test (NFR-032).
 LIMIT_PER_ADDRESS = 60
 LIMIT_PER_LINK = 300
+LIMIT_SEEN_PER_ADDRESS = 200
 
 PAGE_INVALID = "portal/link_invalid.html"
 PAGE_LIMITED = "portal/link_limited.html"
@@ -156,6 +159,29 @@ class LinkDecideView(View):
         return _secured(redirect(reverse("approval_link_page", args=[token])))
 
 
+class LinkSeenView(View):
+    """The posts that stayed on the visitor's screen (POR-027). Counted apart, so reading a long page never uses up
+    the visits of the person (SEC-022)."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, token):
+        address = client_address(request)
+        if _is_limited(address, token) or throttle.is_over("link-seen", address, LIMIT_SEEN_PER_ADDRESS):
+            return _secured(HttpResponse(status=429))
+        throttle.count_hit("link-seen", address)
+        link = links.find_valid_link(token)
+        if link is None:
+            return _secured(HttpResponse(status=404))
+        if not link.client.approval_without_login:
+            return _secured(HttpResponse(status=403))
+        record_views(
+            review.link_actor(link), request.POST.getlist("post"),
+            link=link, typed_name=request.POST.get("typed_name", ""),
+        )
+        return _secured(HttpResponse(status=204))
+
+
 class LinkChatView(View):
     """A message in the post chat through the link (POR-024, POR-025). It needs the typed name."""
 
@@ -174,7 +200,7 @@ class LinkChatView(View):
 
         body = request.POST.get("body", "").strip()
         typed_name = request.POST.get("typed_name", "").strip()
-        content = visible_content(review.link_actor(link)).filter(pk=pk).first()
+        content = client_posts(review.link_actor(link)).filter(pk=pk).first()
         if not typed_name:
             error = gettext("Type your name to send a message.")
         elif not body or len(body) > 2000:
@@ -206,7 +232,7 @@ class LinkChatThreadView(View):
             return _secured(render(request, PAGE_INVALID, status=404))
         if not link.client.approval_without_login:
             return _secured(render(request, PAGE_SIGNIN, {"link_token": token}, status=403))
-        content = visible_content(review.link_actor(link)).filter(pk=pk).first()
+        content = client_posts(review.link_actor(link)).filter(pk=pk).first()
         if content is None:
             return _secured(render(request, PAGE_INVALID, status=404))
         thread = link_ownership.mark(request, chat_messages(content), "post", token, _POST_EDIT, _POST_DELETE)
@@ -303,7 +329,7 @@ class LinkCommentEditView(_OwnLinkMessageView):
 
     def find(self, link, pk):
         comment = Comment.objects.filter(pk=pk, kind=CommentKind.CHAT, approval_link=link).first()
-        if comment is None or not visible_content(review.link_actor(link)).filter(pk=comment.content_id).exists():
+        if comment is None or not client_posts(review.link_actor(link)).filter(pk=comment.content_id).exists():
             return None
         return comment
 
@@ -321,7 +347,7 @@ class LinkCommentDeleteView(_OwnLinkMessageView):
 
     def find(self, link, pk):
         comment = Comment.objects.filter(pk=pk, kind=CommentKind.CHAT, approval_link=link).first()
-        if comment is None or not visible_content(review.link_actor(link)).filter(pk=comment.content_id).exists():
+        if comment is None or not client_posts(review.link_actor(link)).filter(pk=comment.content_id).exists():
             return None
         return comment
 

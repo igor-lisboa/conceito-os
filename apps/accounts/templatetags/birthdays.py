@@ -31,8 +31,12 @@ def user_birthday_marker(context, user):
     viewer = request.membership if request else None
     if user is None or viewer is None or not can_see_birthdays(viewer):
         return ""
-    membership = Membership.objects.filter(user=user, organization=viewer.organization).first()
-    if membership is None or not is_birthday(membership, timezone.localdate()):
+    # Read once per page: the board shows this tag once for each person on each card.
+    if not hasattr(request, "_birthday_user_ids"):
+        today = timezone.localdate()
+        members = Membership.objects.filter(organization=viewer.organization, birthday_day__isnull=False)
+        request._birthday_user_ids = {member.user_id for member in members if is_birthday(member, today)}
+    if user.pk not in request._birthday_user_ids:
         return ""
     label = gettext("Birthday today")
     return format_html(' <span class="birthday-marker" role="img" aria-label="{}" title="{}">🎂</span>', label, label)

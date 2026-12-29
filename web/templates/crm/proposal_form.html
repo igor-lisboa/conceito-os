@@ -7,7 +7,8 @@
   <div class="page-header form-page-header"><div><h1>{% trans "New proposal" %}</h1></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "components/field.html" with field=field %}{% endfor %}
     <div class="form-actions"><a class="button button-secondary" href="{% url 'proposal_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save proposal" %}</button></div>
   </form>
 {% endblock %}

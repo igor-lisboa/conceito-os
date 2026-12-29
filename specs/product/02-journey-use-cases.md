@@ -2,11 +2,13 @@
 id: uc
 status: draft
 phase: all
-version: 1.1
-updated: 2026-10-30
+version: 1.2
+updated: 2026-12-29
 ---
 
 # End-to-end journey and use cases
+
+What is built today, and who can finish it, is in [use cases by kind of user](03-use-cases-by-role.md).
 
 ## Journey
 

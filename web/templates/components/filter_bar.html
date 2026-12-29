@@ -1,19 +1,20 @@
 {% load i18n filters %}{% comment %}
-  Filter bar (UI pattern, 2026-12-28; NAV-014): one collapsible card for every list's filters.
-  The summary names the filters in use (D-173). In focus mode the client alone does not open the card.
-  Collapsed by default, open when a filter is set (NAV-014), or always open when always_open is True (filter-first pages).
-  Fields are rendered with components/field.html; hidden fields are kept in the form so the URL keeps them.
+  Filter bar (NAV-014, D-185): one panel for every list's filters, folded so the results come first.
+  Under it, one chip per filter in use: a tap removes that filter, "Clear filters" removes all. The panel opens by itself
+  only when a filter is wrong, or when always_open is True (filter-first pages).
+  Hidden fields are kept in the form so the URL keeps them.
   Usage: {% include 'components/filter_bar.html' with fields=filters active=filters_active clear_url=clear_url %}
-  Options: fields (bound fields), active (a filter is set), always_open (True on filter-first pages), clear_url (shown when active), button_label (default "Filter").
+  Options: fields (a filter form), active (a filter is set), always_open, clear_url, button_label (default "Show results").
 {% endcomment %}
 {% filters_in_use fields as in_use %}
-<details class="filters card filter-bar"{% if always_open or active and not request.focus.chosen or in_use|length > 1 %} open{% endif %}>
-  <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}{% include 'components/filters_in_use.html' %}</summary>
+<details class="filters card filter-bar"{% if always_open or fields.is_bound and fields.errors %} open{% endif %}>
+  <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}{% if in_use %}<span class="filter-count">{{ in_use|length }}<span class="visually-hidden"> {% trans "in use" %}</span></span>{% endif %}</summary>
   <form method="get" class="filter-bar-form" aria-label="{% trans 'Filters' %}">
+    {{ fields.non_field_errors }}
     {% for field in fields %}{% if field.is_hidden %}{{ field }}{% else %}{% include 'components/field.html' with field=field %}{% endif %}{% endfor %}
     <div class="filter-bar-actions">
-      {% if active and clear_url %}{% trans "Clear filters" as clear_label %}{% include 'components/button.html' with label=clear_label href=clear_url variant='secondary' %}{% endif %}
-      {% trans "Filter" as default_label %}{% include 'components/button.html' with label=button_label|default:default_label %}
+      {% trans "Show results" as default_label %}{% include 'components/button.html' with label=button_label|default:default_label %}
     </div>
   </form>
 </details>
+{% include 'components/filters_in_use.html' %}

@@ -5,7 +5,10 @@ one client fee series. Entries are kept 12 months ahead of today (G-16). Owner o
 MANAGE_FINANCE first.
 
 - Fee change: the owner chooses the month from which pending entries take the new amount or due date. Paid entries
-  never change (FIN-017). A change cannot reach a past month.
+  never change, and a pending entry the owner edited by hand is left as it is (FIN-017). A change cannot reach a past
+  month.
+- `fee_month` says which month an entry is for. An entry moved to another month, or deleted on its own by the owner,
+  still holds its month, so the same fee is never created again.
 - Client set inactive: the owner decides whether the client's future pending fee entries are removed. Paid entries
   are never deleted (FIN-018, G-16); removal is a soft delete (DAT-007).
 """
@@ -73,10 +76,9 @@ def _fee_category(membership):
 
 def _create_missing(membership, client, series, fee, category, starts_on, due_day, today):
     """Create the fee entries of the months from today's month (or the start month) to 12 months ahead."""
-    existing = {
-        (entry.due_date.year, entry.due_date.month)
-        for entry in FinanceEntry.objects.filter(series=series)
-    }
+    existing = set(
+        FinanceEntry.all_objects.filter(series=series, fee_month__isnull=False).values_list("fee_month", flat=True)
+    )
     month = date(max(starts_on, today).year, max(starts_on, today).month, 1)
     horizon = add_months(today, HORIZON_MONTHS)
     created = 0
@@ -84,7 +86,7 @@ def _create_missing(membership, client, series, fee, category, starts_on, due_da
         due = fee_due_date(month.year, month.month, due_day)
         if due > horizon:
             break
-        if due >= starts_on and (month.year, month.month) not in existing:
+        if due >= starts_on and month not in existing:
             create_entry(
                 membership,
                 description=f"{FEE_CATEGORY_NAME}: {client.name}",
@@ -94,6 +96,7 @@ def _create_missing(membership, client, series, fee, category, starts_on, due_da
                 due_date=due,
                 client_pk=client.pk,
                 series=series,
+                fee_month=month,
             )
             created += 1
         month = add_months(month, 1)
@@ -122,7 +125,10 @@ def _create_series(membership, client, fee, category, starts_on, due_day, today)
 
 
 def _change_pending(membership, series, fee, due_day, first):
-    """Pending entries from `first` on take the new amount and due day (FIN-017). Paid entries stay."""
+    """Pending entries from `first` on take the new amount and due day (FIN-017).
+
+    Paid entries and entries edited by hand stay.
+    """
     series.day_of_month = due_day
     series.save(update_fields=["day_of_month"])
     pending = FinanceEntry.objects.filter(
@@ -130,14 +136,28 @@ def _change_pending(membership, series, fee, due_day, first):
         series=series,
         status=EntryStatus.PENDING.value,
         due_date__gte=first,
+        edited_by_hand=False,
     )
     updated = 0
     for entry in pending:
         entry.amount = fee
-        entry.due_date = fee_due_date(entry.due_date.year, entry.due_date.month, due_day)
+        entry.due_date = fee_due_date(entry.fee_month.year, entry.fee_month.month, due_day)
         entry.save(update_fields=["amount", "due_date", "updated_at"])
         updated += 1
     return updated
+
+
+def hand_edited_fee_entries(membership, client, effective_month):
+    """The pending fee entries from that month on that a fee change left as they were (FIN-017)."""
+    require_capability(membership, Capability.MANAGE_FINANCE)
+    return FinanceEntry.objects.filter(
+        organization=membership.organization,
+        series=fee_series(membership, client),
+        series__isnull=False,
+        status=EntryStatus.PENDING.value,
+        due_date__gte=date(effective_month.year, effective_month.month, 1),
+        edited_by_hand=True,
+    )
 
 
 @transaction.atomic
@@ -206,6 +226,7 @@ def decide_future_fee_entries(membership, client, decision):
         raise DomainError("Choose whether to remove the client's future fee entries.")
     if decision == REMOVE_FUTURE_FEE_ENTRIES:
         removed = 0
+        future.update(fee_month=None)  # these months are free again, in case the client comes back
         for entry in future:
             entry.delete()  # soft delete (DAT-007)
             removed += 1

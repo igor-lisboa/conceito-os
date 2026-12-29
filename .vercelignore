@@ -15,6 +15,7 @@ docker-compose.yml
 requirements-dev.txt
 ruff.toml
 scripts
+e2e
 specs
 docs
 **/__pycache__

@@ -8,7 +8,7 @@ from apps.core.choices import translated_choices
 from apps.core.countries import COUNTRIES
 from apps.core.currency import Currency
 from apps.core.phone import PhoneField
-from apps.core.timezones import zone_choices
+from apps.core.timezones import zone_choices, zone_details
 
 from .models import Membership, Organization, User
 from .profile import JOB_TITLE_CHOICES, JOB_TITLE_VALUES, validate_birthday
@@ -16,19 +16,39 @@ from .roles import Role
 
 
 # Company and personal time zones: the full IANA list, Brazil first (D-89, AUTH-047).
+class TimeZoneSelect(forms.Select):
+    """The time zone list. Each option carries what the picker shows and searches: city, country, offset, region."""
+
+    def optgroups(self, name, value, attrs=None):
+        self.details = zone_details()  # one read per page, in the page's language
+        return super().optgroups(name, value, attrs)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        zone = self.details.get(str(value))
+        if zone:
+            option["attrs"].update({f"data-{key}": zone[key] for key in ("label", "note", "group", "search")})
+            if zone["alias"]:
+                option["attrs"]["data-alias"] = ""
+        return option
+
+
 def timezone_widget(suggest_browser=False):
     """The time zone picker: the searchable combobox of the country picker (Igor, 2026-12-28). It can also suggest
     the browser's zone on the personal field (AUTH-045, DLV-016)."""
     attrs = {
         "data-country-picker": "",
         "data-country-no-results": _("No time zone found. Try a city or a country."),
+        "data-picker-search": _("Search a city or a country"),
+        "data-picker-clock": "",  # the time now in each zone
+        "data-device-label": _("On this device"),
         "aria-label": _("Time zone"),
         "data-suggest-text": _("Your browser is set to %(zone)s."),
         "data-suggest-button": _("Use this zone"),
     }
     if suggest_browser:
         attrs["data-suggest-browser"] = ""
-    return forms.Select(attrs=attrs)
+    return TimeZoneSelect(attrs=attrs)
 
 
 def personal_timezone_choices():
@@ -48,6 +68,7 @@ class InviteMemberForm(forms.Form):
     clients = forms.ModelMultipleChoiceField(
         label=_("Clients this person can see"),
         queryset=None,
+        widget=forms.CheckboxSelectMultiple,
         required=False,
         help_text=_("Owners see every client, so this is only needed for other roles."),
     )
@@ -70,6 +91,7 @@ class TeamMemberForm(forms.Form):
     clients = forms.ModelMultipleChoiceField(
         label=_("Clients this person can see"),
         queryset=None,
+        widget=forms.CheckboxSelectMultiple,
         required=False,
         help_text=_("Owners see every client, so this is only needed for other roles."),
     )

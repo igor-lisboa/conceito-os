@@ -2,7 +2,7 @@
 id: crm
 status: draft
 phase: MVP board (D-52, D-74) / P2 research and AI drafts
-version: 1.15
+version: 1.18
 updated: 2026-12-29
 ---
 
@@ -20,7 +20,7 @@ Owner (yes); account manager only if an owner grants the CRM flag (D-16); others
 
 - **CRM-001** The CRM board MUST have six columns, in this order: Entrar em contato (`to_contact`), Frio (`cold`), Morno (`warm`), Quente (`hot`), Contrato fechado (`closed`), Declinou (`declined`). English UI labels (PROPOSAL): To contact, Cold, Warm, Hot, Contract signed, Declined. Existing leads map new → Entrar em contato, contacted → Frio, meeting → Morno, won → Contrato fechado, lost → Declinou; Quente starts empty (G-22 Claude's call). Technical values in [states-events](../technical/states-events.md#lead). *Changed 2026-12-15 by D-74 (answer 23A by Igor Lisboa): supersedes answer 13A of 2026-11-16 (five stages: new, contacted, meeting, won, lost) and the older nine-stage text (researched → qualified → approach approved → contacted → meeting → proposal → negotiation → won/lost). Built with the five stages of 13A; to change per D-74.*
 - **CRM-002** Search potential clients by niche, region and digital-presence signals, **only through allowed sources and methods** (D-13). P2.
-- **CRM-003** Each lead records the information source, lookup date, fit assessment, rationale and owner. *Built 2026-12-22 (D-123): the source; the lookup date (today by default, editable); the fit assessment (Low, Medium or High, required); the owner (one person who can see the CRM, required); and the rationale (optional). Leads from before these fields show N/D. Evidence: `apps/crm/tests/test_lead_research_fields.py` (9 tests).*
+- **CRM-003** Each lead records the information source, lookup date, fit assessment, rationale and owner. *Built 2026-12-22 (D-123): the source; the lookup date (today by default, editable); the fit assessment (Low, Medium or High, required); the owner (one person who can see the CRM, required); and the rationale (optional). Leads from before these fields show N/D. Evidence: `apps/crm/tests/test_lead_research_fields.py` (9 tests).* *Changed 2026-12-29 (D-187): the fit is no longer chosen in advance on a new lead; the person chooses it.* *An old lead without a fit opens with none chosen, so saving it never sets one by accident.*
 - **CRM-004** The system MAY generate personalized DM/email drafts from evidence; it MUST require human review before anything is sent. *Changed 2026-12-15 by D-74: this approved-approach rule applies only to these AI drafts, in a later phase (P2). Moving a lead on the board needs no approved approach.*
 - **CRM-005** The system MUST NOT send bulk campaigns/spam.
 - **CRM-006** Interaction history, reminders and next steps per lead.
@@ -30,7 +30,7 @@ Owner (yes); account manager only if an owner grants the CRM flag (D-16); others
 - **CRM-010** Lost leads record a reason. PROPOSAL. *Wording changed 2026-12-15 by D-74: "lost" is now Declinou.*
 - **CRM-011** Duplicate detection by handle/email/domain when creating a lead. PROPOSAL.
 - **CRM-012** A lead has a detail page (`/crm/leads/:id/`) with its data and stage, and an edit form (`/crm/leads/:id/edit/`). Implemented 2026-12-09.
-- **CRM-013** Anonymizing a lead's personal data (DAT-011) is offered once. After it, the lead is read-only and the anonymize action is hidden. The state is stored as a time (`anonymized_at`), not as a name. Implemented 2026-12-09.
+- **CRM-013** Anonymizing a lead's personal data (DAT-011) is offered once. After it, the lead is read-only and the anonymize action is hidden. The state is stored as a time (`anonymized_at`), not as a name. Implemented 2026-12-09. *Changed 2026-12-29 (D-187): offered only on the lead's own page, not on the board card.*
 - **CRM-014** Each column MUST show how many leads it holds. An empty column MUST say "No prospects" ("Nenhum prospect") (D-74). *Changed 2026-12-29 (D-165, Igor): Contrato fechado and Declinado have no count; their leads are grouped by month inside the column.*
 - **CRM-015** A lead card MUST be dragged freely between any two columns, backwards included, by a person allowed to move leads; the backend MUST check that permission on every move (D-74, D-16). A keyboard alternative (a stage menu on the card) MUST exist. PROPOSAL for the keyboard alternative. *Changed 2026-12-29 (D-164, Igor): on phones the six columns stay side by side in their own scroll area, and a card is moved by press and hold, then drag (`web/static/js/touch-drag.js`). The stage menu stays.*
 - **CRM-016** Every move MUST be logged: who, when, from which column, to which column (D-74). The log is shown, newest first, on the lead page and is never edited. An anonymized lead (CRM-013) cannot be moved.
@@ -66,8 +66,8 @@ Source unavailable; duplicate lead; contact who opted out; draft generation fail
 
 ## Acceptance criteria
 
-- [x] The board shows the six columns in order, each with its count, and "No prospects" when empty (CRM-001, CRM-014). *Built 2026-12-21 (DLV-060).*
-- [x] A lead can be dragged from any column to any other, and the move log records who, when, from and to (CRM-015, CRM-016). The keyboard path is the stage menu on each card. *Built 2026-12-21 (DLV-060); the drag itself is not yet tried in a browser.*
+- [x] The board shows the six columns in order, with a count on the open ones (D-165), and "No prospects" when empty (CRM-001, CRM-014). *Built 2026-12-21 (DLV-060).*
+- [x] A lead can be dragged from any column to any other, and the move log records who, when, from and to (CRM-015, CRM-016). The keyboard path is the stage menu on each card. *Built 2026-12-21 (DLV-060); the drag was tried in a browser by mouse and by emulated touch on 2026-12-29.*
 - [x] A person without the CRM permission cannot move a lead, even by calling the server directly (CRM-015). *Built 2026-12-21 (DLV-060).*
 - [x] Moving to Contrato fechado offers "Create client and start onboarding"; accepting creates the client and starts onboarding (CRM-008). *Built 2026-12-21 (DLV-061): the offer is on the board card and the lead page, for people who can create clients (PROPOSAL); declining leaves the lead in its column.*
 - [ ] A recorded opt-out blocks new outreach (CRM-007). *The flag and the badge are built 2026-12-21 (`opted_out_at`). The block cannot be tested yet: there is no outreach feature (interactions, CRM-006) to block.*

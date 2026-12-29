@@ -2,7 +2,7 @@
 id: acc
 status: draft
 phase: MVP
-version: 1.15
+version: 1.17
 updated: 2026-12-29
 ---
 
@@ -25,7 +25,7 @@ Tick `[x]` only with evidence (test/PR) recorded in the corresponding module.
 
 ## SocialMind simplification scope (decided 2026-12-15, D-52)
 
-Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-live. Pending Beatriz's confirmation. Nothing below is built.
+Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-live. Pending Beatriz's confirmation. Confirmed by Beatriz 2026-12-16; the ticks below say what is built.
 
 | Criterion | Owner spec |
 | --- | --- |
@@ -33,7 +33,7 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 | [x] Every drag is logged (who, when, from, to, note); a manual move into Ajuste or Aprovado needs a reason; a creative's drop outside the work columns is refused by the server (D-55, G-04) | [PRO](../modules/production-approval.md), [PRM](../product/01-roles-permissions.md) |
 | [x] A failed publication shows in Ajuste with "Publishing failed" and its reason, keeps its approval, notifies, and never shows as published (D-85) | [PRO](../modules/production-approval.md), [states](../technical/states-events.md) |
 | [x] A post needs a date, at least one network, at least one format per network (D-170) and at least one assignee, and is edited in the four-tab modal; the client never receives card text, art reference, internal notes, moves or assignees (D-56 to D-60) | [PRO](../modules/production-approval.md) |
-| [x] Approval by login applies the client's rule and the card shows "X of N approved", who approved, who asked for changes and who saw it (D-55, D-61) | [PRO](../modules/production-approval.md), [POR](../modules/client-portal.md) |
+| [x] Approval by login applies the client's rule; the card shows "X of N approved" and how many saw it, and the post page shows who approved, who asked for changes and who saw it (D-55, D-61) | [PRO](../modules/production-approval.md), [POR](../modules/client-portal.md) |
 | [x] Approval by link (no login) approves with one decision and records typed name, time, IP, device, link and version; an expired or revoked link shows the "no longer valid" page; the link reaches one client only (D-61, D-62, G-08 to G-10) | [POR](../modules/client-portal.md), [SEC](../technical/security-privacy.md) |
 | [x] The post chat and the client's general chat are shared by the client and the team members who see that client; internal notes never reach the client; chats refresh every `REALTIME_POLL_SECONDS` (D-63, D-64) | [POR](../modules/client-portal.md), [ARC](../technical/architecture.md) |
 | [x] Finance (entries, recurring entries, categories, cash flow, annual view, opening balance) shows Realized and Forecast and is reachable by the owner only; the client's fee creates its recurring income (D-38, D-67 to D-71) | [FIN](../modules/agency-finance.md), [CLI](../modules/clients-briefing.md) |
@@ -55,19 +55,19 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 ## Responsive screens
 
 - [x] Login and dashboard work on desktop and mobile without unnecessary horizontal scrolling. *Evidence 2026-12-28: browser audit (`scripts/audit/ux_audit.py`, throwaway DB): overflow 0 px on the dashboard at iPhone SE (375) and desktop (1920), and on the visitor login page at both. Open for touch targets: the phone login page has 3 controls under 44 px.*
-- [ ] Desktop Kanban with columns; mobile lists filterable by stage, no horizontal dragging.
-- [ ] A client approves/requests a revision on mobile in a few steps, with readable art/video and caption.
-- [ ] Calendar: month/week on desktop; daily agenda and compact filters on mobile.
-- [x] A user without permission gets access denied even calling the API directly.
-- [ ] Navigation keeps the client context and allows going back.
-- [ ] Forms, uploads, alerts and confirmations work by touch and keyboard.
+- [x] Desktop Kanban with columns; on phones, the same columns side by side, dragged after a press and hold; lists show as cards (D-140, D-164). *Evidence 2026-12-29: D-140 and D-164 replaced the second half: Igor chose columns side by side on phones, dragged after a press and hold. Checked in a browser at 390 px; lists show as cards.*
+- [ ] A client approves/requests a revision on mobile in a few steps, with readable art/video and caption. *The flow was checked in a browser at 360 px. Not ticked: the art is a link (D-106), so it is not readable on the page itself.*
+- [x] Calendar: month/week on desktop; daily agenda and compact filters on mobile. *Evidence 2026-12-29: D-172 changed the phone part: the month shows how many items each day has and a tap opens the day. `test_calendar_views.py`, and checked in a browser at 390 px.*
+- [x] A user without permission gets access denied even calling the API directly. *Evidence: `apps/core/tests/use_cases/`, `apps/core/tests/test_route_audit.py`.*
+- [x] Navigation keeps the client context and allows going back. *Evidence 2026-12-29: `apps/clients/tests/test_focus_mode.py`, `apps/core/tests/test_breadcrumbs.py`.*
+- [ ] Forms, uploads, alerts and confirmations work by touch and keyboard. *Forms, questions and drag were checked by keyboard and emulated touch. There are no uploads (D-106). Not ticked: a real phone.*
 - [x] An integration error doesn't delete content being edited nor shows as a completed publication. *Evidence 2026-12-28: `apps/production/tests/domain/test_content.py` (failure needs a reason and is never published; keeps the approval), `apps/production/tests/test_board_failed_card.py`, `apps/production/tests/application/test_content_service.py` (failure then retry keeps history; a refused change saves nothing). Ran, passing.*
 
 ## Verification notes (2026-12-28, DLV-086)
 
 - Still open, needs a person or a real account: the backup and restore test (TD-13, production database), Resend and real email delivery, a real client run.
 - Still open, not built: private file upload with short-lived URLs (CLI-007, PD-03); briefing and artwork as file uploads (PRO-002).
-- Still open, decision needed from Igor: the bottom-bar row lists five items while Agenda is merged into Calendar (6A); the content-calendar "no tasks" row is reversed by D-133 (tasks now show on the calendar).
+- Answered by D-161: the bottom-bar row and the content-calendar row were rewritten.
 - Browser audit (throwaway DB, iPhone SE and desktop): no horizontal overflow on the main pages; 44 px touch targets still missing on the phone forms, the calendar and the content forms.
 - Browser approval flow on a phone (client, demo DB): open post, Approve, confirm; the decision is recorded. The media is only a link, not readable art on the page.
 

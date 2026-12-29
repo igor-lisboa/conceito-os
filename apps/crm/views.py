@@ -14,11 +14,12 @@ from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
-from apps.core.http import run_action, translated_message
+from apps.core.http import json_download, run_action, translated_message
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 
 from .anonymize import anonymize_lead
 from .conversion import convert_lead
+from .data_export import export_lead_data
 from .forms import LeadForm, ProposalForm
 from .models import Lead, LeadMove, LeadStage, Proposal, ProposalStatus
 from .moves import move_lead
@@ -196,6 +197,17 @@ class LeadAnonymizeView(CapabilityRequiredMixin, View):
             success_message="Lead anonymized.",
         )
         return redirect("lead_board")
+
+
+class LeadDataExportView(CapabilityRequiredMixin, View):
+    """A copy of one lead's data, to answer that person's request (SEC-009, D-101). POST: it is audited."""
+
+    required_capability = Capability.MANAGE_CRM
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        lead = get_object_or_404(Lead, pk=pk, organization=request.membership.organization)
+        return json_download(export_lead_data(request.membership, lead), "lead-data.json")
 
 
 class LeadStageView(CapabilityRequiredMixin, View):

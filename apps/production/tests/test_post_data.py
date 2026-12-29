@@ -19,7 +19,7 @@ from apps.production.composition import build_content_service
 from apps.production.domain.content import ContentFormat, Network, VersionData
 from apps.production.models import ContentItem, ContentNetwork
 from apps.production.tests.board_helpers import board_items
-from apps.production.tests.post_data import PLANNED_FOR
+from apps.production.tests.post_data import PLANNED_FOR, send_to_client
 
 
 class PostRulesTests(TestCase):
@@ -154,6 +154,7 @@ class ClientNeverSeesInternalFieldsTests(TestCase):
             art_reference="ARTE-INTERNA-SECRETA",
             version=VersionData(caption="Legenda pública"),
         )
+        send_to_client(owner, content_id)
         self.client.force_login(shopper.user)
 
         detail = self.client.get(reverse("portal_detail", args=[content_id]))

@@ -14,23 +14,12 @@
     </div>
   </div>
 
-  <nav class="month-nav" aria-label="{% trans 'Month' %}">
-    <a class="button button-secondary button-small" href="?month={{ previous_month }}&amp;client={{ client_pk }}">{% trans "Previous month" %}</a>
-    <h2 class="month-title">{{ month_first|date:"F Y" }}</h2>
-    <a class="button button-secondary button-small" href="?month={{ next_month }}&amp;client={{ client_pk }}">{% trans "Next month" %}</a>
-  </nav>
+  {% trans "Month" as period_label %}{% trans "Previous month" as previous_label %}{% trans "Next month" as next_label %}
+  {% with previous_url="?month="|add:previous_month|add:"&client="|add:client_pk next_url="?month="|add:next_month|add:"&client="|add:client_pk %}
+    {% include "components/period_nav.html" with label=period_label title=month_first|date:"F Y" %}
+  {% endwith %}
 
-  <form method="get" class="filters card">
-    <input type="hidden" name="month" value="{{ month_key }}">
-    <label for="client-filter">{% trans "Client" %}</label>
-    <select id="client-filter" name="client">
-      <option value="">{% trans "All clients" %}</option>
-      {% for client in clients %}
-        <option value="{{ client.pk }}"{% if client_pk == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}</option>
-      {% endfor %}
-    </select>
-    <button class="button-secondary button-small">{% trans "Filter" %}</button>
-  </form>
+  {% include "components/filter_bar.html" with fields=filters active=client_pk clear_url=clear_url %}
 
   {% if rows %}
     <div class="table-wrap">
@@ -54,7 +43,7 @@
         <tbody>
           {% for row in rows %}
             <tr>
-              <td data-label="{% trans 'Date' %}"><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"d/m/Y" }}</time></td>
+              <td data-label="{% trans 'Date' %}"><time datetime="{{ row.date|date:'Y-m-d' }}">{{ row.date|date:"j M Y" }}</time></td>
               <td data-label="{% trans 'Client' %}">{{ row.client }}</td>
               <td data-label="{% trans 'Metric' %}">{{ row.metric }}</td>
               <td data-label="{% trans 'Budget' %}">{{ row.budget }}</td>
@@ -91,7 +80,7 @@
     </div>
     <p class="muted-text"><small>{% trans "N/D means the value is not known yet. Rows with N/D are left out of the sums they lack." %}</small></p>
   {% else %}
-    <div class="empty-state">
+    <div class="card empty-state">
       <h2>{% trans "No boosts this month" %}</h2>
       <a class="button button-primary" href="{% url 'boosts_create' %}">{% trans "New boost" %}</a>
     </div>

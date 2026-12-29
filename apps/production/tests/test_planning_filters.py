@@ -97,13 +97,20 @@ class PlanningFilterTests(TestCase):
         response = self.client.get(reverse("content_board"))
         self.assertNotIn("state", response.context["filters"].fields)
 
-    def test_the_filter_panel_opens_when_any_filter_is_set(self):
+    def test_the_filter_panel_counts_the_filters_in_use(self):
         self.client.force_login(self.owner.user)
-        closed = self.client.get(reverse("content_board"))
-        open_panel = self.client.get(reverse("content_board"), {"network": Network.TIKTOK.value})
 
-        self.assertNotContains(closed, '<details class="filters card" open>')
-        self.assertContains(open_panel, '<details class="filters card" open>')
+        self.assertNotContains(self.client.get(reverse("content_board")), 'class="filter-count"')
+        self.assertContains(
+            self.client.get(reverse("content_board"), {"network": Network.TIKTOK.value}), 'class="filter-count">1<'
+        )
+
+    def test_the_list_filters_by_network_assignee_and_campaign_like_the_board(self):
+        self.client.force_login(self.owner.user)
+        for wanted in ({"network": Network.TIKTOK.value}, {"assignee": self.owner.user_id}):
+            board = {item.pk for item in board_items(self.client.get(reverse("content_board"), wanted))}
+            listed = {item.pk for item in self.client.get(reverse("content_list"), wanted).context["items"]}
+            self.assertEqual(board, listed, wanted)
 
     def test_a_client_outside_the_scope_cannot_be_filtered_for(self):
         other = Client.objects.create(organization=self.agency, name="Secreta", client_approval_required=False)

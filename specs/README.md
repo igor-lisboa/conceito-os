@@ -19,6 +19,7 @@ Source of truth for **Conceito OS** (Conceito Co). Derived from the product spec
 | [product/00-vision.md](product/00-vision.md) | Vision, principles, scope, glossary |
 | [product/01-roles-permissions.md](product/01-roles-permissions.md) | Roles, permission matrix, access rules |
 | [product/02-journey-use-cases.md](product/02-journey-use-cases.md) | End-to-end journey, use cases UC-01..15 |
+| [product/03-use-cases-by-role.md](product/03-use-cases-by-role.md) | Every built use case and who can finish it, read by the tests |
 
 ### Modules
 

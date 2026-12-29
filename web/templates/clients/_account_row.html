@@ -1,0 +1,6 @@
+{% load i18n %}<li class="account-row" data-account-row>
+  <input type="hidden" name="{{ group.code }}_id" value="{{ account.0 }}">
+  <span class="account-at" aria-hidden="true">@</span>
+  <input type="text" name="{{ group.code }}_handle" value="{{ account.1 }}" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="{% blocktrans with network=group.label %}{{ network }} account{% endblocktrans %}">
+  <button type="button" class="icon-button" data-account-remove hidden aria-label="{% trans 'Remove this account' %}" title="{% trans 'Remove this account' %}">{% include 'components/icon.html' with name='close' %}</button>
+</li>

@@ -63,7 +63,7 @@ class AuditFilterTests(TestCase):
         response = self.client.get(reverse("audit_log"))
 
         self.assertEqual(len(response.context["events"]), 0)
-        self.assertContains(response, "Choose a client and a date range, then press Filter.")
+        self.assertContains(response, "Choose a client and a date range, then press Show results.")
 
     def test_a_search_without_a_client_or_dates_lists_nothing(self):
         response = self.client.get(reverse("audit_log"), {"who": self.bruno_user.pk})

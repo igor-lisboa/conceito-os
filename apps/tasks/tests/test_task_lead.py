@@ -42,6 +42,12 @@ class TaskLeadTests(TestCase):
 
         self.assertFalse(visible_tasks(self.creative).filter(pk=self.task.pk).exists())
 
+    def test_a_lead_task_without_a_client_shows_to_the_creative_it_was_given_to(self):
+        """D-190: the CRM is closed to creatives, but nobody is given a task they cannot open."""
+        Task.objects.filter(pk=self.task.pk).update(client=None, owner=self.creative.user)
+
+        self.assertTrue(visible_tasks(self.creative).filter(pk=self.task.pk).exists())
+
     def test_the_task_form_offers_the_lead_to_crm_people_only(self):
         self.assertIn("lead", TaskForm(membership=self.owner).fields)
         self.assertNotIn("lead", TaskForm(membership=self.creative).fields)

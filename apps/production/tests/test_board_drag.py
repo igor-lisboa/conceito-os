@@ -138,12 +138,54 @@ class BoardDragScreenTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(ContentItem.objects.get(pk=self.draft_id).state, ContentState.DRAFT.value)
 
-    def test_the_board_filters_are_open_only_when_a_filter_is_set(self):
-        closed = self.client.get(reverse("content_board"))
-        self.assertContains(closed, '<details class="filters card">')
+    def test_the_filter_panel_stays_folded_and_a_chip_removes_each_filter(self):
+        """NAV-014, D-185: the results come first; the filters in use are links that take them off."""
+        page = self.client.get(
+            reverse("content_board"), {"client": self.client_record.pk, "month": "2026-12", "col_1_page": "2"}
+        )
 
-        opened = self.client.get(reverse("content_board"), {"client": self.client_record.pk})
-        self.assertContains(opened, '<details class="filters card" open>')
+        self.assertContains(page, '<details class="filters card filter-bar">')
+        self.assertContains(page, 'class="filter-chip" href="?month=2026-12"')  # without the client and the page number
+        self.assertContains(page, f'class="filter-chip" href="?client={self.client_record.pk}"')
+
+    def test_a_wrong_filter_opens_the_panel_with_the_reason(self):
+        page = self.client.get(reverse("content_board"), {"month": "x"})
+
+        self.assertContains(page, '<details class="filters card filter-bar" open>')
+        self.assertContains(page, "Enter a month as YYYY-MM.")
+
+    def test_a_fetch_moves_the_card_and_answers_without_a_page(self):
+        """PRO-060, D-183: the board asks with fetch, so nothing reloads."""
+        response = self.client.post(
+            reverse("content_move", args=[self.draft_id]),
+            {"column": str(self._column(ColumnKind.ADJUSTMENT).pk), "reason": "Change the headline"},
+            headers={"X-Requested-With": "fetch"},
+        )
+
+        self.assertEqual(response.json(), {"ok": True, "message": "Card moved."})
+        self.assertEqual(ContentItem.objects.get(pk=self.draft_id).state, ContentState.CHANGES_REQUESTED.value)
+        # The result is in the answer, not left waiting for the next page.
+        self.assertNotContains(self.client.get(reverse("content_board")), "message-success\">Card moved.")
+
+    def test_a_refused_fetch_says_why_and_changes_nothing(self):
+        response = self.client.post(
+            reverse("content_move", args=[self.draft_id]),
+            {"column": str(self._column(ColumnKind.ADJUSTMENT).pk), "reason": ""},
+            headers={"X-Requested-With": "fetch"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["ok"])
+        self.assertTrue(response.json()["message"])
+        self.assertEqual(ContentItem.objects.get(pk=self.draft_id).state, ContentState.DRAFT.value)
+
+    def test_board_and_list_switch_to_each_other_and_keep_the_shared_filters(self):
+        """NAV-029, D-183: there is always a way back."""
+        board = self.client.get(reverse("content_board"), {"client": self.client_record.pk, "month": "2026-12"})
+        self.assertContains(board, f'href="{reverse("content_list")}?client={self.client_record.pk}"')
+
+        listed = self.client.get(reverse("content_list"), {"network": "instagram", "state": "draft"})
+        self.assertContains(listed, f'href="{reverse("content_board")}?network=instagram"')
 
     def test_cards_of_the_columns_are_listed_by_kind(self):
         response = self.client.get(reverse("content_board"))

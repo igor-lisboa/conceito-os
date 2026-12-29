@@ -15,7 +15,7 @@ from apps.production.board_settings import active_columns
 from apps.production.composition import build_content_service
 from apps.production.domain.board import ColumnKind
 from apps.production.domain.content import ContentFormat, VersionData
-from apps.production.tests.post_data import PLANNED_FOR
+from apps.production.tests.post_data import PLANNED_FOR, send_to_client
 
 INTERNAL_REASON = "MOTIVO-MOVIMENTO-INTERNO"
 
@@ -24,7 +24,7 @@ class PortalHidesMovesTests(TestCase):
     def setUp(self):
         self.agency = make_organization()
         self.owner = make_owner(self.agency)
-        self.bakery = Client.objects.create(organization=self.agency, name="Padaria", client_approval_required=False)
+        self.bakery = Client.objects.create(organization=self.agency, name="Padaria")
         self.shopper = make_membership(self.agency, Role.CLIENT, username="cliente-movimento")
         ClientAccess.objects.create(organization=self.agency, client=self.bakery, membership=self.shopper)
         self.content_id = build_content_service().create(
@@ -37,11 +37,13 @@ class PortalHidesMovesTests(TestCase):
             planned_for=PLANNED_FOR,
             version=VersionData(caption="Legenda pública"),
         )
+        send_to_client(self.owner, self.content_id)
+        build_content_service().decide_client(actor_for(self.shopper), self.content_id, approve=True)
         self.client.force_login(self.owner.user)
         column = next(c for c in active_columns(self.agency.pk) if c.kind == ColumnKind.ADJUSTMENT.value)
         self.client.post(
             reverse("content_move", args=[self.content_id]),
-            {"column": str(column.pk), "reason": INTERNAL_REASON, "next": reverse("content_board")},
+            {"column": str(column.pk), "reason": INTERNAL_REASON, "confirmed": "on", "next": reverse("content_board")},
         )
         self.client.logout()
         self.client.force_login(self.shopper.user)

@@ -2,7 +2,7 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.13
+version: 1.17
 updated: 2026-12-29
 ---
 
@@ -34,7 +34,7 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 | Approve internally | Yes | Yes | Not by default | No | No |
 | Approve/reject own client's content | Optional | Optional | No | No | Yes |
 | Schedule/publish to networks | Yes | If permitted | Not by default | No | No |
-| Read metrics | All | Assigned | If permitted | Not by default | Own accounts only |
+| Read metrics | All | Assigned | Assigned | No (D-179) | Own accounts only |
 | Prospect and move CRM | Yes | Only if an owner grants it per person (decided 2026-11-16, D-16) | Not by default | No | No |
 | Prices, contracts, internal finance | Full | No (decided 2026-12-01, D-38, answer 7A; pending Beatriz's confirmation) | No | No | Own published proposals/contracts only |
 | Manage credentials and integrations | Yes | Not by default | No | No | Only authorize own accounts via secure flow |
@@ -44,7 +44,7 @@ Permissions apply per **agency (tenant)**, **client** and **action**. Each user 
 
 ## Matrix additions: SocialMind simplification (2026-12-15)
 
-Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN) in the [simplification plan](../planning/simplification-socialmind.md) sections 3 and 4. Pending Beatriz's confirmation. Not built. The module specs own the behaviour; this table owns only who may do it.
+Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude's calls G-NN) in the [simplification plan](../planning/simplification-socialmind.md) sections 3 and 4. Confirmed by Beatriz 2026-12-16 (DLV-001) and built since. The module specs own the behaviour; this table owns only who may do it.
 
 "Assigned" always means the clients the person has access to (client wall, [SEC-017](../technical/security-privacy.md)). Owners see every client of their organization. The last column is a person who opens a client's approval link without signing in ([POR](../modules/client-portal.md), D-61, G-10); it is not a role.
 
@@ -75,7 +75,12 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Onboarding and offboarding: tick a step, add a note or a custom step ([ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23) | Yes | Assigned | No | No | No | No |
 | Start offboarding (G-23) | Yes | No | No | No | No | No |
 | Brand X-ray and its action plan: view and edit ([CLI](../modules/clients-briefing.md), D-78, G-27) | Yes | Assigned | Assigned | View, relevant materials only | No | No |
-| Team agenda tasks: create, edit, tick done ([CAL](../modules/calendar-seasonal.md), D-72, G-20) | Yes | Assigned clients and tasks without a client | Assigned clients and tasks without a client | Own tasks only | No | No |
+| Team agenda tasks: create, edit, tick done ([CAL](../modules/calendar-seasonal.md), D-72, G-20). *A task without a client that is linked to a CRM lead is hidden from creatives without CRM access, unless it is their own (D-190).* | Yes | Assigned clients and tasks without a client | Assigned clients and tasks without a client | Own tasks only: given to them or written by them (D-188) | No | No |
+| Reports: open, enter results (MET-012, D-179) | Yes | Assigned | Assigned | No | Own results, in the portal | No |
+| Client's list of social accounts (CLI-027, D-187) | Yes | Assigned | View, assigned | No | No | No |
+| Download one's own data (SEC-009, D-101) | Own | Own | Own | Own | Own | No |
+| Download another person's data, to answer their request (SEC-009, `MANAGE_TEAM`) | Yes | No | No | No | No | No |
+| Download a lead's data (SEC-009, `MANAGE_CRM`) | Yes | With CRM access | No | No | No | No |
 | People profile: edit ([AUTH](../modules/auth-organization.md), D-76, G-24) | Own and anyone's | Own | Own | Own | Own | No |
 | People profile: view team members' phone and birthday (G-24) | Yes | Yes | Yes | Yes | No | No |
 | People profile: view client people's profiles (G-24) | Yes | Assigned | Assigned | Assigned | Own | No |
@@ -123,13 +128,14 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - **PRM-013** An approval-link visitor MUST reach only the link's own client, and only what G-10 lists (posts waiting for approval and approved ones, the post chat and the general chat). The rule is owned by [POR](../modules/client-portal.md); the server enforces it on every request (D-61, D-62, G-10).
 - **PRM-014** Only the owner and the client's account managers MAY move a card into or out of a non-work column (Aprovação, Ajuste, Aprovado, Programado, Publicado); creatives and freelancers MAY move cards only between work columns, and from Ajuste back into a work column to do the adjustment (G-04, G-33; detail in [PRO-035](../modules/production-approval.md)). The server MUST reject any other move.
 - **PRM-015** Finance (every finance page, action and the finance settings) and the client record's Administrative tab MUST be owner only (D-38, G-15). Built: the single capability `MANAGE_FINANCE`, held by the owner role only; a platform administrator acting as owner has it too (AUTH-030). Tests: `apps/core/tests/test_role_access_matrix.py`. The client approval settings are edited by the owner and the client's account managers (G-30 Claude's call, [CLI-018](../modules/clients-briefing.md)). An account manager's request for them is answered as forbidden.
+- **PRM-016** Every built use case MUST have an answer for each kind of user in [use cases by kind of user](03-use-cases-by-role.md), and a test MUST try each one on the real routes, refused ones included (UCR-T01, UCR-T02). (Igor 2026-12-29.) *Built 2026-12-29: `apps/core/tests/use_cases/`.*
 
 ## Acceptance criteria
 
-- [ ] A direct API call without permission returns access denied.
-- [ ] An automated test proves a tenant A user cannot read tenant B data.
-- [ ] An automated test proves a user cannot read a client in the same tenant they aren't assigned to.
-- [ ] A freelancer only sees assigned tasks/files.
+- [x] A direct API call without permission returns access denied. *Evidence 2026-12-29: `apps/core/tests/use_cases/`.*
+- [x] An automated test proves a tenant A user cannot read tenant B data. *Evidence 2026-12-29: `apps/clients/tests/test_client_edit.py`, `apps/clients/tests/test_client_list.py`, `apps/accounts/tests/test_team.py`.*
+- [x] An automated test proves a user cannot read a client in the same tenant they aren't assigned to. *Evidence 2026-12-29: `apps/core/tests/test_client_wall.py`.*
+- [x] A freelancer only sees assigned tasks/files. *Evidence 2026-12-29: `apps/tasks/tests/test_freelancer_tasks.py`, `apps/core/tests/use_cases/`.*
 - [ ] An end client never sees margins, internal prices or other clients' data.
 - [ ] A test proves a creative or freelancer cannot move a card into Aprovação, Ajuste or Aprovado, even by a direct request (PRM-014).
 - [ ] A test proves an account manager gets forbidden on finance and the Administrative tab, and can edit the approval settings of an assigned client only (PRM-015).

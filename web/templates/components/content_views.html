@@ -1,0 +1,8 @@
+{% load i18n filters %}{% comment %}
+  Board or list of the same posts (NAV-029, D-183). Both pages show it, so there is always a way back.
+  The filters both pages know go along. Usage: {% include 'components/content_views.html' with current='board' %}
+{% endcomment %}{% shared_query 'client' 'network' 'assignee' 'campaign' as shared %}
+<nav class="view-switcher" aria-label="{% trans 'View' %}">
+  <a href="{% url 'content_board' %}{{ shared }}"{% if current == 'board' %} aria-current="page"{% endif %}>{% include 'components/icon.html' with name='board' %}{% trans "Board" %}</a>
+  <a href="{% url 'content_list' %}{{ shared }}"{% if current == 'list' %} aria-current="page"{% endif %}>{% include 'components/icon.html' with name='list' %}{% trans "List" %}</a>
+</nav>

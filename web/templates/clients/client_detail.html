@@ -26,6 +26,18 @@
     <a class="button" href="{% url 'content_create' %}?client={{ client.pk }}">{% trans "New content" %}</a>
   </div>
 
+  {% if can_see_accounts %}
+  <h2>{% trans "Social networks" %}</h2>
+  <div class="card client-accounts">
+    {% if client.accounts_by_network %}
+      <dl>{% for network, handles in client.accounts_by_network %}<div><dt>{{ network }}</dt><dd>{% for handle in handles %}<span>@{{ handle }}</span>{% endfor %}</dd></div>{% endfor %}</dl>
+    {% else %}
+      <p class="muted-text">{% trans "No social network account yet." %}</p>
+    {% endif %}
+    {% if can_edit %}<a class="button button-secondary button-small" href="{% url 'client_edit_networks' client.pk %}">{% if client.accounts_by_network %}{% trans "Edit accounts" %}{% else %}{% trans "Add account" %}{% endif %}</a>{% endif %}
+  </div>
+  {% endif %}
+
   <h2>{% trans "Campaigns" %}</h2>
   {% if open_campaigns %}
     <ul class="campaign-list">{% for campaign in open_campaigns %}{% include "clients/_campaign_card.html" %}{% endfor %}</ul>
@@ -77,7 +89,7 @@
         {% for item in content_page %}
           <tr>
             <td data-label="{% trans 'Title' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
-            <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
+            <td data-label="{% trans 'Stage' %}"><span class="state-badge {{ item.stage_class }}">{{ item.get_state_display }}</span></td>
           </tr>
         {% endfor %}
       </tbody>

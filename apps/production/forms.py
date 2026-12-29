@@ -2,7 +2,7 @@ import datetime as dt
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Subquery, Value
+from django.db.models import Exists, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
 from apps.clients.campaigns import selectable_campaigns
+from apps.clients.models import ClientNetworkHandle
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 
@@ -26,6 +27,12 @@ from .domain.states import ContentState
 from .models import Approval, ContentVersion
 
 User = get_user_model()
+
+
+def team_people(organization):
+    """The people of this organization's team, for an "Assignee" filter (tenant isolation; no end clients)."""
+    team = Membership.objects.filter(organization=organization).exclude(role=Role.CLIENT)
+    return User.objects.filter(id__in=team.values("user_id"))
 
 
 def format_values(formats_by_network):
@@ -55,9 +62,52 @@ class NetworkFormatsForm(forms.Form):
             for network in Network for item in ContentFormat if item in ALLOWED_FORMATS[network]
         ],
     )
+    # Where it will be published (PRO-061, D-186). A client may have several accounts on one network.
+    accounts = forms.MultipleChoiceField(
+        label=_("Accounts"), required=False, widget=forms.CheckboxSelectMultiple,
+        error_messages={"invalid_choice": _("Choose accounts of this client only.")},
+    )
+
+    def set_accounts(self, rows):
+        """The accounts the form may offer. Each one shows only with its client and its network."""
+        self.account_rows = list(rows)
+        self.fields["accounts"].choices = [(str(row.pk), f"@{row.handle}") for row in self.account_rows]
+
+    def account_client_id(self):
+        """The client whose accounts count: the one chosen in the form."""
+        client = self.cleaned_data.get("client")
+        return client.pk if client else None
+
+    def accounts_optional_for(self, network):
+        """True when a network with several accounts may be saved without a choice."""
+        return False
+
+    def _clean_accounts(self, networks):
+        """{network: [account ids]}. The only account is chosen by itself; with several, someone chooses."""
+        ticked = set(self.cleaned_data.get("accounts") or [])
+        client_id = self.account_client_id()
+        result, missing = {}, []
+        for network in networks:
+            offered = [
+                row for row in self.account_rows if row.client_id == client_id and row.network == network.value
+            ]
+            chosen = [str(row.pk) for row in offered if str(row.pk) in ticked]
+            if not chosen and not self.accounts_optional_for(network.value):
+                if len(offered) == 1:
+                    chosen = [str(offered[0].pk)]
+                elif offered:
+                    missing.append(network.label)
+            if chosen:
+                result[network.value] = chosen
+        if missing:
+            self.add_error("accounts", gettext("Choose the account to publish on: %(networks)s.") % {
+                "networks": ", ".join(missing),
+            })
+        return result
 
     def format_groups(self):
-        """The format chips under the network they belong to, for the template."""
+        """The account and format chips under the network they belong to, for the template."""
+        ticked_accounts = {str(value) for value in self["accounts"].value() or []}
         chosen = set(self["networks"].value() or [])
         ticked = set(self["formats"].value() or [])
         format_labels = dict(translated_choices(ContentFormat))
@@ -66,6 +116,16 @@ class NetworkFormatsForm(forms.Form):
                 "code": network.value,
                 "label": network.label,
                 "chosen": network.value in chosen,
+                "accounts": [
+                    {
+                        "value": str(row.pk),
+                        "label": f"@{row.handle}",
+                        "client_id": str(row.client_id),
+                        "client_name": row.client.name,
+                        "checked": str(row.pk) in ticked_accounts,
+                    }
+                    for row in self.account_rows if row.network == network.value
+                ],
                 "formats": [
                     {
                         "value": f"{network.value}:{item.value}",
@@ -87,6 +147,7 @@ class NetworkFormatsForm(forms.Form):
             ticked.setdefault(network, []).append(item)
         by_network = {network.value: ticked.get(network.value, []) for network in networks}
         data["network_formats"] = network_formats_in_order(networks, by_network)
+        data["network_accounts"] = self._clean_accounts(networks)
         missing = [Network(code).label for code, formats in data["network_formats"].items() if not formats]
         if missing and "formats" not in self.errors:
             self.add_error("formats", gettext("Choose at least one format for: %(networks)s.") % {
@@ -122,7 +183,7 @@ class ContentForm(NetworkFormatsForm, ContentVersionForm):
         "campaign", "card_text", "art_reference", "caption", "cta", "script", "media_url",
     ]
 
-    client = forms.ModelChoiceField(queryset=None, label=_("Client"))
+    client = forms.ModelChoiceField(queryset=None, label=_("Client"), empty_label=_("Choose a client"))
     title = forms.CharField(label=_("Title"), max_length=160)
     # Required when the piece is created (PRO-015, D-58). Changes later need a reason on the piece page.
     planned_for = forms.DateTimeField(
@@ -138,7 +199,7 @@ class ContentForm(NetworkFormatsForm, ContentVersionForm):
         error_messages={"required": _("Choose at least one person responsible.")},
     )
     campaign = forms.ModelChoiceField(
-        queryset=None, label=_("Campaign"), required=False,
+        queryset=None, label=_("Campaign"), required=False, empty_label=_("No campaign"),
         help_text=_("Optional. Must be a campaign of the chosen client."),
     )
     # Internal only: never shown to the client (PRO-048, PRO-052).
@@ -155,6 +216,10 @@ class ContentForm(NetworkFormatsForm, ContentVersionForm):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = visible_clients(membership)
         self.fields["campaign"].queryset = selectable_campaigns(membership).select_related("client")
+        self.set_accounts(
+            ClientNetworkHandle.objects.filter(client__in=self.fields["client"].queryset, enabled=True)
+            .select_related("client")
+        )
         # Several clients in one list: each campaign says whose it is (D-169).
         self.fields["campaign"].label_from_instance = lambda campaign: f"{campaign.client.name} · {campaign.name}"
         # End customers cannot be responsible for content.
@@ -188,7 +253,7 @@ class PostInformationForm(NetworkFormatsForm):
         error_messages={"required": _("Choose at least one person responsible.")},
     )
     campaign = forms.ModelChoiceField(
-        queryset=None, label=_("Campaign"), required=False,
+        queryset=None, label=_("Campaign"), required=False, empty_label=_("No campaign"),
         help_text=_("Optional. Must be a campaign of the chosen client."),
     )
     card_text = forms.CharField(
@@ -207,6 +272,22 @@ class PostInformationForm(NetworkFormatsForm):
         self.fields["campaign"].queryset = selectable_campaigns(membership, keep=content.campaign_id).filter(
             client_id=content.client_id
         )
+        # An account that came off the client stays on the posts that have it, until someone unticks it.
+        on_the_post = [item for chosen in content.network_accounts.values() for item in chosen]
+        self.content = content
+        self.set_accounts(
+            ClientNetworkHandle.objects.filter(client_id=content.client_id)
+            .filter(Q(enabled=True) | Q(pk__in=on_the_post)).exclude(handle="").select_related("client")
+        )
+
+    def account_client_id(self):
+        return self.content.client_id
+
+    def accounts_optional_for(self, network):
+        """A post from before the accounts were chosen can still be saved: nobody is made to choose for an old
+        network, and nothing the client sees changes by itself. A network added now follows the rule."""
+        already = {row.network for row in self.content.networks.all()}
+        return network in already and not self.content.network_accounts.get(network)
 
 
 class PostMediaForm(forms.Form):
@@ -228,11 +309,31 @@ class ManualApprovalForm(forms.Form):
         self.fields["approvers"].choices = [(str(pk), email) for pk, email in approver_choices]
 
 
-class ContentActionForm(forms.Form):
+class PublishedLinksForm(forms.Form):
+    """The link to the published post: one field, or one per account when the post has several (PRO-062, D-193)."""
+
+    link = forms.URLField(label=_("Link to the published post"), max_length=500, required=False)
+
+    def __init__(self, *args, link_accounts=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.link_names = {f"link_{account}": account for account, _label in link_accounts}
+        for account, label in link_accounts:
+            self.fields[f"link_{account}"] = forms.URLField(label=label, max_length=500, required=False)
+
+    def link_fields(self):
+        """The fields a page shows: the single link, or the one of each account."""
+        return [self[name] for name in self.link_names] or [self["link"]]
+
+    def clean(self):
+        data = super().clean()
+        data["links"] = {account: data[name] for name, account in self.link_names.items() if data.get(name)}
+        return data
+
+
+class ContentActionForm(PublishedLinksForm):
     """Extra input some actions need: a comment or reason, a publishing date, or the link of the post."""
 
     comment = forms.CharField(label=_("Comment"), widget=forms.Textarea(attrs={"rows": 2}), required=False)
-    link = forms.URLField(label=_("Link to the published post"), max_length=500, required=False)
     scheduled_for = forms.DateTimeField(
         label=_("Publish on"),
         required=False,
@@ -241,7 +342,7 @@ class ContentActionForm(forms.Form):
     )
 
 
-class BoardMoveForm(forms.Form):
+class BoardMoveForm(PublishedLinksForm):
     """A drop on the board (DLV-034). The fields a column asks for are checked by the service, not here."""
 
     column = forms.CharField(label=_("Column"), max_length=64)
@@ -252,7 +353,6 @@ class BoardMoveForm(forms.Form):
         input_formats=["%Y-%m-%dT%H:%M"],
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
     )
-    link = forms.URLField(label=_("Link to the published post"), max_length=500, required=False)
     approvers = forms.MultipleChoiceField(label=_("Approved by"), required=False, choices=[])
     confirmed = forms.BooleanField(label=_("Confirm the change"), required=False)
 
@@ -284,7 +384,10 @@ class ContentListFilterForm(forms.Form):
         required=False,
         choices=[("", _("All stages")), *translated_choices(ContentState)],
     )
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("All clients"))
+    network = forms.ChoiceField(label=_("Network"), choices=[], required=False)
+    assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False, empty_label=_("Everyone"))
+    campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False, empty_label=_("All"))
     date_from = forms.DateField(
         label=_("Date from"), required=False, widget=forms.DateInput(attrs={"type": "date"})
     )
@@ -303,6 +406,10 @@ class ContentListFilterForm(forms.Form):
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["client"].queryset = visible_clients(membership)
+        # The same filters as the board, so the switch between the two keeps them (NAV-029).
+        self.fields["network"].choices = [("", _("All")), *translated_choices(Network)]
+        self.fields["assignee"].queryset = team_people(membership.organization)
+        self.fields["campaign"].queryset = selectable_campaigns(membership)
 
     def clean(self):
         cleaned = super().clean()
@@ -324,6 +431,12 @@ class ContentListFilterForm(forms.Form):
             queryset = queryset.filter(state=values["state"])
         if values.get("client"):
             queryset = queryset.filter(client=values["client"])
+        if values.get("network"):
+            queryset = queryset.filter(networks__network=values["network"])
+        if values.get("assignee"):
+            queryset = queryset.filter(assignees=values["assignee"])
+        if values.get("campaign"):
+            queryset = queryset.filter(campaign=values["campaign"])
         if values.get("date_from") or values.get("date_to"):
             queryset = queryset.annotate(when=Coalesce("scheduled_for", "planned_for"))
             if values.get("date_from"):

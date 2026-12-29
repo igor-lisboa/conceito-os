@@ -8,10 +8,7 @@
     return forced ? forced === "dark" : system.matches;
   }
   function showTheme() {
-    const dark = isDark();
-    theme.setAttribute("aria-pressed", String(dark));
-    theme.setAttribute("aria-label", dark ? theme.dataset.lightLabel : theme.dataset.darkLabel);
-    theme.title = theme.getAttribute("aria-label");
+    theme.setAttribute("aria-pressed", String(isDark()));
   }
   theme.addEventListener("click", function () {
     const next = isDark() ? "light" : "dark";
@@ -109,6 +106,13 @@
     const form = event.target.closest("form[data-confirm]");
     if (form && !event.defaultPrevented && !window.confirm(form.dataset.confirm)) event.preventDefault();
   });
+  // Turning a switch off asks first (CLI-005: archiving a client). The text and the switch come from the form.
+  document.querySelectorAll("form[data-confirm-off]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      const toggle = form.elements[form.dataset.confirmOff];
+      if (toggle && !toggle.checked && !window.confirm(form.dataset.confirmOffText)) event.preventDefault();
+    });
+  });
   // Phone lists: a cell with nothing in it takes no line in the card (D-164).
   document.querySelectorAll(".data-table td").forEach(function (cell) {
     if (!cell.textContent.trim() && !cell.querySelector("input, img, svg")) cell.classList.add("is-empty");
@@ -135,6 +139,21 @@
     if (!form) return;
     const empty = box.querySelector("[data-formats-empty]");
     const groups = Array.from(box.querySelectorAll("[data-network]"));
+    // PRO-061: only the accounts of the chosen client. The only account of a network is ticked by itself.
+    function syncAccounts(group, chosen) {
+      const client = form.elements.client ? form.elements.client.value : null;
+      const labels = Array.from(group.querySelectorAll("[data-accounts] [data-client]"));
+      const mine = labels.filter(function (label) { return client === null || label.dataset.client === client; });
+      labels.forEach(function (label) {
+        const other = mine.indexOf(label) === -1;
+        label.hidden = other;
+        label.querySelector("input").disabled = other;
+      });
+      const block = group.querySelector("[data-accounts]");
+      if (block) block.hidden = mine.length === 0;
+      group.querySelector("[data-no-accounts]").hidden = mine.length > 0 || client === "";
+      if (chosen && client && mine.length === 1) mine[0].querySelector("input").checked = true;
+    }
     function sync() {
       let shown = 0;
       groups.forEach(function (group) {
@@ -142,6 +161,7 @@
         const formats = Array.from(group.querySelectorAll('input[name="formats"]'));
         group.hidden = !chosen;
         group.disabled = !chosen;
+        syncAccounts(group, chosen);
         if (chosen) shown += 1;
         if (chosen && formats.length === 1) formats[0].checked = true;
         const all = group.querySelector("[data-select-formats]");
@@ -194,157 +214,6 @@
   });
 })();
 
-/* Country picker (UXC-02; Igor, 2026-12-23): a searchable list in place of the phone country select.
-   The select stays in the form (hidden) and is what is submitted and read by the phone mask.
-   Keys: type to filter, arrows to move, Enter to choose, Escape to close. Follows the ARIA combobox pattern. */
-(function () {
-  document.querySelectorAll("select[data-country-picker]").forEach(function (select) {
-    if (select.dataset.pickerReady) return;
-    select.dataset.pickerReady = "1";
-    const options = Array.from(select.options);
-    const wrapper = document.createElement("div");
-    wrapper.className = "country-picker";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "country-picker-input";
-    input.setAttribute("role", "combobox");
-    input.setAttribute("aria-autocomplete", "list");
-    input.setAttribute("aria-expanded", "false");
-    input.setAttribute("aria-label", select.getAttribute("aria-label") || "");
-    input.autocomplete = "off";
-    const list = document.createElement("ul");
-    list.className = "country-picker-list";
-    list.setAttribute("role", "listbox");
-    list.id = (select.id || "country") + "-picker-list";
-    list.hidden = true;
-    input.setAttribute("aria-controls", list.id);
-    wrapper.appendChild(input);
-    wrapper.appendChild(list);
-    select.parentNode.insertBefore(wrapper, select);
-    select.hidden = true;
-    select.setAttribute("aria-hidden", "true");
-    select.tabIndex = -1;
-
-    const items = options.map(function (option, index) {
-      const item = document.createElement("li");
-      item.setAttribute("role", "option");
-      item.id = list.id + "-" + index;
-      item.dataset.value = option.value;
-      item.dataset.search = (option.dataset.search || option.textContent).toLowerCase();
-      item.textContent = option.textContent;
-      list.appendChild(item);
-      return item;
-    });
-    const empty = document.createElement("li");
-    empty.className = "country-picker-empty";
-    empty.hidden = true;
-    empty.textContent = select.dataset.countryNoResults || "";
-    list.appendChild(empty);
-
-    let active = null;
-    function selectedOption() {
-      return options.find(function (option) { return option.value === select.value; }) || options[0];
-    }
-    function showSelected() {
-      input.value = selectedOption() ? selectedOption().textContent : "";
-      items.forEach(function (item) {
-        item.setAttribute("aria-selected", String(item.dataset.value === select.value));
-      });
-    }
-    // A value set by a script (for example the time zone hint) shows in the box too.
-    select.addEventListener("change", showSelected);
-    function visibleItems() {
-      return items.filter(function (item) { return !item.hidden; });
-    }
-    function setActive(item) {
-      if (active) active.classList.remove("is-active");
-      active = item;
-      if (item) {
-        item.classList.add("is-active");
-        input.setAttribute("aria-activedescendant", item.id);
-        item.scrollIntoView({ block: "nearest" });
-      } else {
-        input.removeAttribute("aria-activedescendant");
-      }
-    }
-    function open() {
-      list.hidden = false;
-      input.setAttribute("aria-expanded", "true");
-    }
-    function close() {
-      list.hidden = true;
-      input.setAttribute("aria-expanded", "false");
-      setActive(null);
-    }
-    function choose(item) {
-      if (!item) return;
-      select.value = item.dataset.value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-      showSelected();
-      close();
-    }
-    function filter() {
-      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      items.forEach(function (item) {
-        item.hidden = !terms.every(function (term) { return item.dataset.search.indexOf(term) !== -1; });
-      });
-      empty.hidden = visibleItems().length > 0;
-      setActive(visibleItems()[0] || null);
-    }
-
-    input.addEventListener("focus", function () {
-      input.select();
-      filter();
-      open();
-    });
-    input.addEventListener("input", function () {
-      filter();
-      open();
-    });
-    input.addEventListener("keydown", function (event) {
-      const shown = visibleItems();
-      const index = shown.indexOf(active);
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        open();
-        if (!shown.length) return;
-        const step = event.key === "ArrowDown" ? 1 : -1;
-        setActive(shown[(index + step + shown.length) % shown.length]);
-      } else if (event.key === "Enter") {
-        if (!list.hidden && active) {
-          event.preventDefault();
-          choose(active);
-        }
-      } else if (event.key === "Escape") {
-        if (!list.hidden) {
-          event.preventDefault();
-          close();
-          showSelected();
-        }
-      } else if (event.key === "Tab") {
-        close();
-        showSelected();
-      }
-    });
-    list.addEventListener("mousedown", function (event) {
-      // Keep focus in the input while a choice is picked with the mouse or a touch.
-      event.preventDefault();
-    });
-    list.addEventListener("click", function (event) {
-      const item = event.target.closest("li[role=option]");
-      if (item && !item.hidden) {
-        choose(item);
-        input.focus();
-      }
-    });
-    input.addEventListener("blur", function () {
-      close();
-      showSelected();
-    });
-    showSelected();
-  });
-})();
-
 /* Multi-country picker (Igor, 2026-12-28): a search box above a scrollable list of checkboxes, in place of a long
    multiple select. The select stays in the form (hidden); each checkbox sets its option, so the values submitted
    are the select's own. Labels come from data attributes so they stay translatable. */
@@ -388,5 +257,35 @@
     select.hidden = true;
     select.setAttribute("aria-hidden", "true");
     select.tabIndex = -1;
+  });
+})();
+
+/* Loading state of every form that changes something (SCR-001): the button shows it is sending and a second
+   tap sends nothing, so a slow connection never saves the same thing twice. It listens on the window, after the page's
+   own handlers, so a form they cancelled (a "no" to a question, a drag, a check) is left alone. */
+(function () {
+  const RELEASE_AFTER_MS = 20000; // the request was stopped or never answered: let the person try again
+  const status = document.getElementById("sending-status");
+
+  function release(form) {
+    form.removeAttribute("aria-busy");
+    form.querySelectorAll(".is-sending").forEach(function (button) { button.classList.remove("is-sending"); });
+    if (status) status.textContent = "";
+  }
+
+  window.addEventListener("submit", function (event) {
+    const form = event.target;
+    // A download stays on the same page, so there would be nothing to end its loading state.
+    if (event.defaultPrevented || form.method !== "post" || form.hasAttribute("data-download")) return;
+    if (form.getAttribute("aria-busy") === "true") { event.preventDefault(); return; }
+    form.setAttribute("aria-busy", "true");
+    // The button is not disabled: a disabled button's name and value would not be sent.
+    if (event.submitter) event.submitter.classList.add("is-sending");
+    if (status) status.textContent = status.dataset.sending;
+    window.setTimeout(function () { release(form); }, RELEASE_AFTER_MS);
+  });
+  // Back to a page kept by the browser: its forms work again.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) document.querySelectorAll("form[aria-busy]").forEach(release);
   });
 })();

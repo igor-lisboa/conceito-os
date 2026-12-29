@@ -13,7 +13,18 @@ from .models import BoostMetric, BoostPhase, BoostResult, BoostStatus
 
 
 def _optional_choices(enum_cls):
-    return [("", "—")] + [(value, label) for value, label in enum_cls.choices()]
+    return [("", "—")] + translated_choices(enum_cls)
+
+
+class BoostFilterForm(forms.Form):
+    """The filters of the boosts list. The month travels hidden, so filtering keeps it (NAV-014)."""
+
+    month = forms.CharField(required=False, widget=forms.HiddenInput())
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("All clients"))
+
+    def __init__(self, *args, clients, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["client"].queryset = clients
 
 
 class BoostForm(forms.Form):
@@ -22,7 +33,7 @@ class BoostForm(forms.Form):
     theme = forms.CharField(required=False, max_length=200, label=_("Theme"))
     content_link = forms.URLField(required=False, max_length=500, label=_("Content link"))
     audience = forms.CharField(required=False, max_length=200, label=_("Audience"))
-    metric = forms.ChoiceField(label=_("Metric"), choices=BoostMetric.choices())
+    metric = forms.ChoiceField(label=_("Metric"), choices=translated_choices(BoostMetric))
     budget = forms.CharField(required=False, max_length=20, label=_("Budget"),
                              widget=forms.TextInput(attrs={"inputmode": "decimal", "placeholder": _("Ex: 1.500,00")}))
     budget_currency = forms.ChoiceField(
@@ -35,7 +46,9 @@ class BoostForm(forms.Form):
                             widget=forms.TextInput(attrs={"inputmode": "decimal", "placeholder": _("Ex: 300,00")}))
     spent_currency = forms.ChoiceField(label=_("Spent currency"), required=False, choices=translated_choices(Currency),
                                        initial=Currency.BRL.value)
-    status = forms.ChoiceField(label=_("Status"), choices=BoostStatus.choices(), initial=BoostStatus.ANALYSIS.value)
+    status = forms.ChoiceField(
+        label=_("Status"), choices=translated_choices(BoostStatus), initial=BoostStatus.ANALYSIS.value
+    )
     phase = forms.ChoiceField(label=_("Phase"), required=False, choices=_optional_choices(BoostPhase))
     result = forms.ChoiceField(label=_("Result"), required=False, choices=_optional_choices(BoostResult))
 

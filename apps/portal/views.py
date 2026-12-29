@@ -7,6 +7,7 @@ is in client review).
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
@@ -22,7 +23,15 @@ from apps.production.comments import add_chat_message, chat_messages, delete_com
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ApprovalStage
 from apps.production.models import Approval, Comment, CommentKind
-from apps.production.queries import client_approval_progress, visible_content
+from apps.production.post_views import record_views
+from apps.production.queries import (
+    CLIENT_READS,
+    client_approval_progress,
+    client_posts,
+    recorded_by_team,
+    title_for_client,
+    version_for_client,
+)
 
 from . import review
 from .forms import ClientDecisionForm
@@ -139,7 +148,7 @@ class PortalGeneralDeleteView(CapabilityRequiredMixin, View):
 
 
 def _own_post_message(request, pk, comment_pk):
-    content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+    content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
     comment = get_object_or_404(Comment, pk=comment_pk, content=content, kind=CommentKind.CHAT)
     if comment.author_id != request.user.pk:
         raise PermissionDenied
@@ -182,7 +191,7 @@ class PortalReviewDecisionView(CapabilityRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
-        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
         form = ClientDecisionForm(request.POST)
         comment = request.POST.get("comment", "")
         if not form.is_valid():
@@ -200,6 +209,17 @@ class PortalReviewDecisionView(CapabilityRequiredMixin, View):
         return redirect("portal_list")
 
 
+class PortalSeenView(CapabilityRequiredMixin, View):
+    """The review page says which posts stayed on the screen, for the team's "who saw" (POR-027)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+    http_method_names = ["post"]
+
+    def post(self, request):
+        record_views(actor_for(request.membership), request.POST.getlist("post"))
+        return HttpResponse(status=204)
+
+
 class PortalReviewUndoView(CapabilityRequiredMixin, View):
     """Undo the signed-in person's own approval within the undo time (D-126)."""
 
@@ -207,7 +227,7 @@ class PortalReviewUndoView(CapabilityRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
-        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
         try:
             review.undo(actor_for(request.membership), content.pk)
         except DomainError as error:
@@ -222,18 +242,26 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
     template_name = "portal/detail.html"
 
     def get_queryset(self):
-        return visible_content(actor_for(self.request.membership)).select_related("client")
+        return client_posts(actor_for(self.request.membership)).select_related("client")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["latest"] = self.object.versions.order_by("-number").first()
+        # Never a version the team is still working on (POR-029).
+        context["latest"] = version_for_client(self.object)
+        context["being_reworked"] = self.object.state not in CLIENT_READS
+        context["client_title"] = title_for_client(self.object)
+        if not context["being_reworked"]:  # the date may change while the team works on the post
+            context["client_date"] = self.object.scheduled_for or self.object.planned_for
         # Only the client-stage history. Internal comments never reach the portal.
+        # What the team wrote when it recorded or removed a decision is an internal reason, so the page says only
+        # that the agency recorded it (POR-029, PRO-050).
         context["client_approvals"] = Approval.objects.filter(
             content=self.object, stage=ApprovalStage.CLIENT.value
-        ).select_related("version")
+        ).select_related("version").annotate(by_team=recorded_by_team())
         context["decision_form"] = ClientDecisionForm()
         # Opening the post is recorded for the team's "who saw" (POR-027). It is not an approval.
-        build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
+        if not context["being_reworked"]:
+            build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
         context["approval_progress"] = client_approval_progress(self.object, self.request.user.pk)
         # The post chat only. Internal notes never reach the portal (D-63, POR-024).
         context["chat_messages"] = mark_post_messages(chat_messages(self.object), self.request.user, self.object)
@@ -268,7 +296,7 @@ class PortalCommentView(CapabilityRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
-        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
         body = request.POST.get("body", "").strip()
         if not body or len(body) > 2000:
             messages.error(request, gettext("Write a comment of up to 2000 characters."))
@@ -289,7 +317,7 @@ class PortalChatThreadView(CapabilityRequiredMixin, View):
     http_method_names = ["get"]
 
     def get(self, request, pk):
-        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
         thread = mark_post_messages(chat_messages(content), request.user, content)
         return render(request, "components/chat_thread.html", {"thread_messages": thread})
 
@@ -304,6 +332,6 @@ class PortalApprovalProgressView(CapabilityRequiredMixin, View):
     http_method_names = ["get"]
 
     def get(self, request, pk):
-        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        content = get_object_or_404(client_posts(actor_for(request.membership)), pk=pk)
         progress = client_approval_progress(content, request.user.pk) if content.state == "client_review" else None
         return render(request, "portal/_approval_progress.html", {"approval_progress": progress})

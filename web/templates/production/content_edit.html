@@ -6,11 +6,10 @@
 {% block content %}
   <div class="page-header">
     <div>
-      <p><a href="{% url 'content_detail' object.pk %}">&larr; {% trans "Back to the post" %}</a></p>
       <h1>{{ object.title }}</h1>
       <p class="piece-meta">{{ object.client.name }} · {{ object.formats_display }}</p>
     </div>
-    <div class="page-actions"><span class="state-badge">{{ object.get_state_display }}</span></div>
+    <div class="page-actions"><span class="state-badge {{ object.stage_class }}">{{ object.get_state_display }}</span></div>
   </div>
 
   {# Tabs are links, so they work without JavaScript and on phones (full-screen page). #}
@@ -85,7 +84,7 @@
   {% elif tab == 'status' %}
     <section class="card piece-section" aria-labelledby="status-title">
       <h2 id="status-title">{% trans "Status" %}</h2>
-      <p>{% trans "Stage:" %} <span class="state-badge">{{ object.get_state_display }}</span>
+      <p>{% trans "Stage:" %} <span class="state-badge {{ object.stage_class }}">{{ object.get_state_display }}</span>
         {% if object.planned_for %} · {% trans "Planned date" %}: {{ object.planned_for|date:"d M, H:i" }}{% endif %}
       </p>
       <p class="muted-text">{% trans "Each move is kept in the history below. The same rules apply as a drop on the board." %}</p>
@@ -103,8 +102,11 @@
         <textarea id="status-reason" name="reason" rows="2"></textarea>
         <label for="status-when">{% trans "Publish on" %} <small class="muted-text">{% trans "Needed for Scheduled." %}</small></label>
         <input id="status-when" name="scheduled_for" type="datetime-local">
-        <label for="status-link">{% trans "Link to the published post" %} <small class="muted-text">{% trans "Needed for Published." %}</small></label>
-        <input id="status-link" name="link" type="url" maxlength="500">
+        {% if object.link_accounts %}<p>{% trans "Link to the published post on each account:" %}</p>{% endif %}
+        {% for field in link_fields %}
+          <label for="status-{{ field.name }}">{{ field.label }} <small class="muted-text">{% trans "Needed for Published." %}</small></label>
+          <input id="status-{{ field.name }}" name="{{ field.name }}" type="url" maxlength="500">
+        {% endfor %}
         {% if move_approvers %}
         <fieldset>
           <legend>{% trans "Approved by" %} <small class="muted-text">{% trans "Needed for Approved when the client approves the post." %}</small></legend>
@@ -138,9 +140,9 @@
       </form>
       {% endif %}
 
-      <h3>{% trans "Move history" %}</h3>
+      <h3>{% trans "Post history" %}</h3>
       {% if history %}
-        <table aria-label="{% trans "Move history" %}" class="data-table">
+        <table aria-label="{% trans "Post history" %}" class="data-table">
           <thead><tr><th scope="col">{% trans "When" %}</th><th scope="col">{% trans "Who" %}</th><th scope="col">{% trans "What" %}</th><th scope="col">{% trans "Detail" %}</th></tr></thead>
           <tbody>
             {% for row in history %}

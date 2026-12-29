@@ -100,6 +100,11 @@ class FinanceEntry(SoftDeleteModel):
     series = models.ForeignKey(
         RecurringSeries, null=True, blank=True, on_delete=models.SET_NULL, related_name="entries"
     )
+    # Client fee entries only (FIN-016): the first day of the month this fee is for. It stays the same when the owner
+    # moves the due date to another month, so the fee of that month is never created twice.
+    fee_month = models.DateField(null=True, blank=True, editable=False)
+    # The owner changed the amount, currency or due date of this entry: a later fee change leaves it as it is (FIN-017).
+    edited_by_hand = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

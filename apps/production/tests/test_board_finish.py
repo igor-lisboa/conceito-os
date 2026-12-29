@@ -80,8 +80,8 @@ class BoardMonthFoldersTests(TestCase):
         self.assertEqual([f["month"] for f in folders], [self.last_month, self.this_month])
         self.assertEqual([f["open"] for f in folders], [False, True])  # PRO-032: older closed, current open
         self.assertEqual([item.title for item in folders[1]["items"]], ["Agora"])
-        self.assertContains(response, 'class="month-folder" open')
-        self.assertContains(response, 'class="month-folder">')
+        self.assertContains(response, f'data-month="{self.this_month:%Y-%m}" open')
+        self.assertContains(response, f'data-month="{self.last_month:%Y-%m}">')
 
     def test_publicado_folders_by_publication_date_not_by_planned_date(self):
         card = self._create("Publicado no mês passado", planned_for=self._noon(self.this_month))

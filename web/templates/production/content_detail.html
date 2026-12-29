@@ -24,6 +24,10 @@
           <dd>{{ object.networks_display|default:"N/D" }}</dd>
         </div>
         <div>
+          <dt>{% trans "Publish on" %}</dt>
+          <dd>{{ object.accounts_display|default:"N/D" }}</dd>
+        </div>
+        <div>
           <dt>{% trans "Format" %}</dt>
           <dd>{{ object.formats_display|default:"N/D" }}</dd>
         </div>
@@ -35,7 +39,7 @@
     </div>
     <div class="page-actions">
       {% if can_edit %}<a class="button button-secondary" href="{% url 'content_edit' object.pk %}">{% trans "Edit post" %}</a>{% endif %}
-      <span class="state-badge">{{ object.get_state_display }}</span>
+      <span class="state-badge {{ object.stage_class }}">{{ object.get_state_display }}</span>
     </div>
   </div>
 
@@ -43,7 +47,7 @@
     <p class="message message-error">{% trans "Failure:" %} {{ object.failure_reason }}</p>
   {% endif %}
   {% if object.scheduled_for %}<p>{% trans "Scheduled for" %} {{ object.scheduled_for }}</p>{% endif %}
-  {% if object.published_url %}<p><a href="{{ object.published_url }}">{% trans "Published post" %}</a></p>{% endif %}
+  {% for place, link in object.published_places %}<p>{% if place %}{{ place }} · {% endif %}<a href="{{ link }}">{% trans "Published post" %}</a></p>{% endfor %}
   {% if object.publish_method == "manual" %}<p>{% trans "Marked as published by hand" %}</p>{% endif %}
 
   {# The step the piece is at: one place for the buttons that move it on. #}
@@ -90,7 +94,8 @@
     {% if actions.mark_published %}
       <form method="post" action="{% url 'content_action' object.pk 'mark_published' %}" class="piece-subform">
         {% csrf_token %}
-        {% include "components/field.html" with field=action_form.link %}
+        {% if object.link_accounts %}<p>{% trans "Link to the published post on each account:" %}</p>{% endif %}
+        {% for field in action_form.link_fields %}{% include "components/field.html" with field=field %}{% endfor %}
         <button>{% trans "Mark as published" %}</button>
       </form>
     {% endif %}

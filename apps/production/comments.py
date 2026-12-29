@@ -19,7 +19,7 @@ from apps.core.chat import require_editable, set_controls
 from apps.notifications.adapters import DjangoNotifier
 
 from .models import Comment, CommentKind
-from .queries import visible_content
+from .queries import title_for_client, visible_content
 
 MENTION = re.compile(r"@([\w.+-]+@[\w-]+(?:\.[\w-]+)+)")
 
@@ -157,7 +157,8 @@ def _notify_chat(content, author, body, comment):
         organization_id=content.organization_id,
         content_id=content.pk,
         url=reverse(url_name, args=[content.pk]),
-        title=content.title,
+        # The client may not have this post, or its new title, yet (POR-029).
+        title=title_for_client(content) if url_name == "portal_detail" else content.title,
         actor_user_id=author.pk,
         event_key=f"chat:{comment.pk}",
         extra={

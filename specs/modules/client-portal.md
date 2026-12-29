@@ -2,7 +2,7 @@
 id: por
 status: partially-implemented
 phase: MVP (approvals, review page, approval link, chats) / P2 (rest)
-version: 1.20
+version: 1.24
 updated: 2026-12-29
 ---
 
@@ -44,6 +44,8 @@ The portal needs a sign-in with portal access (`apps/portal/views.py`). It lists
   - two large buttons per waiting post: "Request adjustment" and "Approve".
 - **POR-014** "Approve" records an approval of the current version; the approval rule ([PRO-022](production-approval.md)) decides when the post is approved. "Request adjustment" MUST ask for a message; the message goes into the post chat (POR-024) and the post goes to the adjustment column ([PRO](production-approval.md)). (G-11 Claude's call; pending Beatriz's confirmation.) *Built 2026-12-18 (DLV-044): the message of a request for changes goes into the chat in the same step (G-86).*
 - **POR-028** The review page and the link page MUST have the five states: empty ("No post is waiting for you. New posts will appear here."), loading, success (e.g. "Thank you! Your decision was recorded."), recoverable error (the decision or message is kept so it can be sent again), and forbidden / not valid (POR-021).
+- **POR-029** The client, signed in or on the approval link, MUST NOT open a post the team has not sent, nor a version the team is still working on. While a post is reworked, the page shows the last version the client decided on and says a new one is coming. A decision the team recorded or removed says only "Recorded by the agency": the team's written reason is internal and MUST NOT be shown. (PRO-050, D-189.) *Built 2026-12-29: `apps/production/queries.py`; `apps/portal/tests/test_views.py`, `apps/production/tests/test_portal_hides_moves.py`, use cases UCR-219 and UCR-242.* *The same rule covers the client's calendar, the title in chat notifications and emails, and the client's own data download (a post not sent has no title there, and the reason the team wrote for a manual approval is left out). Tests: `apps/portal/tests/test_views.py`, `apps/core/tests/test_data_export.py`.*
+- **POR-030** The client's results open on the latest month with a figure and have arrows to the other months. PROPOSAL (Claude, D-191). *Built 2026-12-29: `apps/portal/tests/test_views.py`.*
 
 ### Approval without login (D-61)
 
@@ -68,7 +70,7 @@ The portal needs a sign-in with portal access (`apps/portal/views.py`). It lists
 ### Real time and views (D-64, D-55)
 
 - **POR-026** The chats and the approval progress on the review page MUST refresh without reloading the page, every `REALTIME_POLL_SECONDS` seconds (default 5). With 0 the page tries a live connection and falls back to polling. The mechanism is in [ARC-017 to ARC-019](../technical/architecture.md). (D-64, answer 13A; G-12 Claude's call.) *Built 2026-12-18 (DLV-046) for the chat fragments only: the team's Feedbacks tab, the portal post and the review card. The approval progress is not polled yet. 0 turns polling off; the websocket is not built (G-85).*
-- **POR-027** Opening a post on the review page (signed in or through the link) MUST record a view of the current version: first and last time seen, and who (the person, or the link access with its typed name). The team sees it on the card (D-55, [PRO](production-approval.md)); the client never sees who else has seen it. (D-55, answer 4B by Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.)
+- **POR-027** Opening a post on the review page (signed in or through the link) MUST record a view of the current version: first and last time seen, and who (the person, or the link access with its typed name). The team sees it on the card (D-55, [PRO](production-approval.md)); the client never sees who else has seen it. (D-55, answer 4B by Igor Lisboa, 2026-12-15; pending Beatriz's confirmation.) *Built on the review page 2026-12-29 (D-177), signed in and through the link: before, only the older post page recorded a view, so the page clients really use recorded nothing. A post counts as seen when at least half of it stays on the screen for 1.5 seconds, or when the person decides on it; opening the page does not mark the posts further down. The link's visitor shows with the typed name, or as "Someone with the approval link".*
 
 ## Screens
 
@@ -81,16 +83,16 @@ New (not built), route names PROPOSAL:
 
 ## Acceptance criteria
 
-- [ ] A client sees only their pieces, approves or requests changes, and comments.
-- [ ] The decision returns to the editor with history.
-- [ ] Approval works end to end on a 360 px wide screen.
-- [ ] The client never sees card text, art reference, internal notes, move history or assignees (POR-012).
-- [ ] A request for an adjustment without a message is refused; with one, the message appears in the post chat (POR-014).
-- [ ] With approval without login on, one link approval approves the post and records name, time, IP, device, link and version (POR-015, POR-017).
-- [ ] The link page shows one client's review page only; changing an ID shows nothing of another client (POR-018, POR-008).
-- [ ] An expired, revoked or unknown link shows the same "no longer valid" page (POR-021).
-- [ ] With approval without login off, the link shows nothing before sign-in (POR-023).
-- [ ] A team reply in the post chat is seen by the client; an internal note is not (POR-024).
+- [x] A client sees only their pieces, approves or requests changes, and comments. *Evidence 2026-12-29: `test_views.py`, `test_review_page.py`, `test_client_wall.py`.*
+- [x] The decision returns to the editor with history. *Evidence 2026-12-29: `test_post_chat.py` (`test_a_request_for_changes_puts_its_message_in_the_chat`), `test_portal_hides_moves.py`.*
+- [x] Approval works end to end on a 360 px wide screen. *Evidence 2026-12-29: checked in a real browser (Chromium, 360 px, demo database), signed in and by link: approve, request an adjustment, undo and chat, with no sideways scrolling. Not checked on a real phone.*
+- [x] The client never sees card text, art reference, internal notes, move history or assignees (POR-012). *Evidence 2026-12-29: `test_post_data.py`, `test_post_edit.py`, `test_portal_hides_moves.py`.*
+- [x] A request for an adjustment without a message is refused; with one, the message appears in the post chat (POR-014). *Evidence 2026-12-29: `test_review_page.py`, `test_post_chat.py`.*
+- [x] With approval without login on, one link approval approves the post and records name, time, IP, device, link and version (POR-015, POR-017). *Evidence 2026-12-29: `test_review_page.py` (`LinkReviewPageTests`).*
+- [x] The link page shows one client's review page only; changing an ID shows nothing of another client (POR-018, POR-008). *Evidence 2026-12-29: `test_review_page.py`, `test_general_chat.py`.*
+- [x] An expired, revoked or unknown link shows the same "no longer valid" page (POR-021). *Evidence 2026-12-29: `test_link_access.py`.*
+- [x] With approval without login off, the link shows nothing before sign-in (POR-023). *Evidence 2026-12-29: `test_link_access.py`.*
+- [x] A team reply in the post chat is seen by the client; an internal note is not (POR-024). *Evidence 2026-12-29: `test_post_chat.py`.*
 
 ## Open decisions
 
@@ -114,8 +116,8 @@ New (not built), route names PROPOSAL:
 - Post chat (DLV-044; POR-014, POR-024, POR-025): `apps/production/comments.py` (add_chat_message, chat_messages), `apps/production/models.py` (Comment.kind, typed_name, approval_link), migration `production/0015_comment_kind_and_link` (backfill of client comments to chat), `apps/portal/review.py` (decide: the request for changes posts its message), `apps/portal/views.py` (PortalCommentView, PortalChatThreadView), `apps/portal/link_views.py` (LinkChatView, LinkChatThreadView), `apps/production/views.py` (ContentChatView, ContentChatThreadView, Feedbacks tab and Status tab), templates `components/chat_thread.html`, `portal/detail.html`, `portal/review_item.html`, `production/content_edit.html`. Tests: `apps/portal/tests/test_post_chat.py` (20 tests: team and portal both see the thread, internal notes never in the portal or its fragment, another client's post is not found, the client cannot post to the team chat, a request for changes posts its message, an approval posts none, the link needs the typed name, the link message keeps the name and the link with no account, the link thread with the via-link label, the sign-in gate and a revoked link refuse the thread, polling interval in the page and 0 turning it off, the backfill). Updated: `apps/production/tests/test_post_edit.py` (2 tests moved to the chat model). Full suite 1055 OK on SQLite; ruff clean; makemigrations clean. Not verified: PostgreSQL (not run); a browser check of the chat and of the polling.
 - Polling (DLV-046): `web/static/js/thread-poll.js`, the `data-poll-seconds` attribute on the body (`apps/accounts/context_processors.py` realtime_polling, `config/settings/base.py` REALTIME_POLL_SECONDS).
 - General chat (DLV-045; POR-024, POR-018, POR-025): `apps/portal/models.py` (ClientChatMessage, table `chat_messages`), `apps/portal/general_chat.py`, `apps/portal/review.py` (general_chats), `apps/portal/views.py` and `apps/portal/link_views.py` (post and thread endpoints), `apps/clients/chat_views.py` (team page), `web/templates/portal/general_chat.html`, `web/templates/clients/client_chat.html`; tests `apps/portal/tests/test_general_chat.py` (18 tests). Claude's call G-88 under auto mode, pending Beatriz's confirmation: the general chat is stored in its own `chat_messages` table as the data model describes, while the post chat stays in `comments` (G-82 still open).
-- Edit and delete of one's own message (POR-024), built 2026-12-21 for signed-in authors on the portal post chat and the general chat, and on the team's general chat page: `apps/portal/tests/test_chat_edit_delete.py` (11 tests). Not built: a link visitor's message (no account, so no author to check; open). The thread poll does not refresh while an edit is open (`web/static/js/thread-poll.js`).
-- Review page greeting with the agency's name (POR-013, built 2026-12-21): `apps/portal/tests/test_review_greeting.py`. The width tests and the browser check are not done.
-- Edit and delete of one's own message (POR-024), built 2026-12-21 for signed-in authors (`apps/portal/tests/test_chat_edit_delete.py`). Not built: a link visitor's message (no account; open).
+- Edit and delete of one's own message (POR-024), built 2026-12-21 for signed-in authors on the portal post chat and the general chat, and on the team's general chat page: `apps/portal/tests/test_chat_edit_delete.py` (11 tests). A link visitor's own message: `test_link_own_messages.py` (D-118). The thread poll does not refresh while an edit is open (`web/static/js/thread-poll.js`).
+- Review page greeting with the agency's name (POR-013, built 2026-12-21): `apps/portal/tests/test_review_greeting.py`. Checked in a browser at 360 and 1366 px on 2026-12-29.
+- Edit and delete of one's own message (POR-024), built 2026-12-21 for signed-in authors (`apps/portal/tests/test_chat_edit_delete.py`). A link visitor's own message: `test_link_own_messages.py` (D-118).
 - One minute to edit, soft delete, deleted messages for the owner only (POR-024, POR-025, D-168): `apps/portal/tests/test_chat_edit_window.py`, `test_chat_edit_delete.py`; rules in `apps/core/chat.py`.
-- Not built yet: who saw a post through the link (POR-027).
+- Who saw a post (POR-027, D-177): `apps/portal/tests/test_post_seen.py` (14 tests), `apps/production/post_views.py`, `web/static/js/post-seen.js`; checked in a browser at 390 px, signed in and by link (only posts that stayed on the screen were recorded).

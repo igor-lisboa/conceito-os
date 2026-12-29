@@ -6,6 +6,7 @@ Tests cite the rules they check. Dates come from the company's today so they hol
 from datetime import date
 from decimal import Decimal
 
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.clients import services as client_services
@@ -148,6 +149,95 @@ class FeeChangeTests(ClientFeeBase):
                 new_starts_on=self.today,
                 new_due_day=5,
             )
+
+
+class HandEditedFeeTests(ClientFeeBase):
+    """An entry the owner edited by hand is left as it is by a fee change (FIN-017)."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_fee()
+        self.effective = recurring.add_months(self.today, 2).replace(day=1)
+        self.edited = self.fee_entries().filter(due_date__gte=self.effective).first()
+
+    def edit(self, **changes):
+        entry = self.edited
+        values = {
+            "description": entry.description, "entry_type": entry.type, "category_pk": entry.category_id,
+            "amount": entry.amount, "due_date": entry.due_date, "client_pk": entry.client_id,
+        }
+        entries.update_entry(self.owner, entry, **{**values, **changes})
+        entry.refresh_from_db()
+
+    def test_an_entry_with_an_edited_amount_keeps_it(self):
+        self.edit(amount=Decimal("1200.00"))
+
+        self.set_fee(fee="2000.00", effective=self.effective)
+
+        self.edited.refresh_from_db()
+        self.assertEqual(self.edited.amount, 1200)
+        others = self.fee_entries().filter(due_date__gte=self.effective).exclude(pk=self.edited.pk)
+        self.assertEqual({entry.amount for entry in others}, {Decimal("2000.00")})
+        self.assertEqual(client_fee.hand_edited_fee_entries(self.owner, self.customer, self.effective).count(), 1)
+
+    def test_a_note_or_description_does_not_count_as_an_edit_of_the_fee(self):
+        self.edit(notes="Paid by transfer", description="Mensalidade")
+
+        self.set_fee(fee="2000.00", effective=self.effective)
+
+        self.edited.refresh_from_db()
+        self.assertEqual(self.edited.amount, 2000)
+
+    def test_editing_this_and_the_future_entries_marks_them_all(self):
+        self.edit(amount=Decimal("1200.00"))
+        recurring.update_future(self.owner, self.edited.pk, {"amount": self.edited.amount})
+
+        self.set_fee(fee="2000.00", effective=self.effective)
+
+        # Only the month that came into the horizon after the edit, if any, has the new fee.
+        kept = self.fee_entries().filter(due_date__gte=self.edited.due_date, edited_by_hand=True)
+        self.assertGreater(kept.count(), 1)
+        self.assertEqual({entry.amount for entry in kept}, {Decimal("1200.00")})
+
+    def test_an_entry_moved_to_another_month_is_not_created_again(self):
+        """FIN-016: one fee per month, also when the owner moved the due date (it used to be charged twice)."""
+        count = self.fee_entries().count()
+        self.edit(due_date=recurring.add_months(self.edited.due_date, 1).replace(day=2))
+
+        self.set_fee(plan="Gold")
+
+        self.assertEqual(self.fee_entries().count(), count)
+
+    def test_an_entry_the_owner_deleted_is_not_created_again(self):
+        """FIN-015: an entry of the series can be deleted on its own, and stays deleted."""
+        entries.delete_entry(self.owner, self.edited.pk)
+        count = self.fee_entries().count()
+
+        self.set_fee(plan="Gold")
+
+        self.assertEqual(self.fee_entries().count(), count)
+
+    def test_the_entries_come_back_when_a_client_whose_entries_were_removed_is_active_again(self):
+        fee = {"monthly_fee": Decimal("1500.00"), "starts_on": self.today, "due_day": 10}
+        client_services.update_client_admin(self.owner, self.customer, active=False, fee_on_inactive="remove", **fee)
+        self.assertFalse(self.fee_entries().filter(due_date__gt=self.today).exists())
+
+        client_services.update_client_admin(self.owner, self.customer, active=True, **fee)
+
+        self.assertGreaterEqual(self.fee_entries().filter(due_date__gt=self.today).count(), 11)
+
+    def test_the_owner_is_told_how_many_were_left(self):
+        self.edit(amount=Decimal("1200.00"))
+        self.client.force_login(self.owner.user)
+
+        page = self.client.post(
+            reverse("client_edit_admin", args=[self.customer.pk]),
+            {"active": "on", "monthly_fee": "2000,00", "starts_on": self.today.isoformat(), "due_day": "10",
+             "fee_effective_month": self.effective.isoformat()[:7]},
+            follow=True, headers={"accept-language": "en"},
+        )
+
+        self.assertContains(page, "Fee entries edited by hand that kept their own values: 1.")
 
 
 class CategoryRuleTests(ClientFeeBase):

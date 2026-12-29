@@ -22,6 +22,7 @@ from .domain.content import (
     network_formats_in_order,
 )
 from .domain.states import ContentState
+from .stage_look import stage_class
 
 
 class BoardColumn(UUIDModel):
@@ -55,6 +56,30 @@ def formats_as_text(formats_by_network):
     )
 
 
+def accounts_as_text(network_accounts, client):
+    """One line that says to which account of each network the post goes: "Instagram: @a, @b" (PRO-061)."""
+    return handles_as_text(account_handles(network_accounts, client))
+
+
+def account_handles(network_accounts, client):
+    """{network code: [handles]} of the chosen accounts, with their handles of today."""
+    if not network_accounts:
+        return {}
+    handles = {str(account.pk): account.handle for account in client.network_handles.all()}
+    named = {
+        code: [handles[item] for item in chosen if item in handles] for code, chosen in network_accounts.items()
+    }
+    return {code: chosen for code, chosen in named.items() if chosen}
+
+
+def handles_as_text(handles_by_network):
+    networks = dict(translated_choices(Network))
+    return " · ".join(
+        f"{networks.get(code, code)}: {', '.join('@' + handle for handle in chosen)}"
+        for code, chosen in handles_by_network.items()
+    )
+
+
 class ContentItem(SoftDeleteModel):
     # DAT-007: a deleted piece is kept (deleted_at) and hidden from every screen; its open tasks are canceled.
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
@@ -70,6 +95,8 @@ class ContentItem(SoftDeleteModel):
     # {"instagram": ["static", "reels"]}. content_format is the first of them; posts from before D-170 have only it.
     content_format = models.CharField(max_length=20, choices=translated_choices(ContentFormat))
     network_formats = models.JSONField(default=dict, blank=True)
+    # Where it will be published: {"instagram": [ids of ClientNetworkHandle]} (PRO-061, D-186).
+    network_accounts = models.JSONField(default=dict, blank=True)
     # Internal only: never shown to the client (PRO-048, PRO-052).
     card_text = models.TextField(blank=True)
     art_reference = models.CharField(max_length=500, blank=True)
@@ -82,6 +109,8 @@ class ContentItem(SoftDeleteModel):
     scheduled_for = models.DateTimeField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     published_url = models.URLField(max_length=500, blank=True)
+    # {id of ClientNetworkHandle: link}: the proof of each account (PRO-062). published_url is the first of them.
+    published_links = models.JSONField(default=dict, blank=True)
     # The board column the card is in. Null means Unset (its column was removed, PRO-030). DLV-030.
     column = models.ForeignKey(
         "BoardColumn", null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
@@ -108,6 +137,11 @@ class ContentItem(SoftDeleteModel):
         return self.title
 
     @property
+    def stage_class(self):
+        """The CSS class with the colour of this post's stage (DSG-016)."""
+        return stage_class(self.state)
+
+    @property
     def networks_display(self):
         """The networks as one line, e.g. "Instagram, TikTok" (PRO-046)."""
         return ", ".join(network.get_network_display() for network in self.networks.all())
@@ -122,6 +156,42 @@ class ContentItem(SoftDeleteModel):
     def formats_display(self):
         """The formats with their network, e.g. "Instagram: Static, Reels · Facebook: Static" (PRO-047)."""
         return formats_as_text(self.formats_by_network)
+
+    @property
+    def publish_accounts(self):
+        """[(account id, "Instagram: @padaria")] of every account the post goes to (PRO-061)."""
+        handles = {str(account.pk): account.handle for account in self.client.network_handles.all()}
+        networks = dict(translated_choices(Network))
+        return [
+            (account, f"{networks.get(code, code)}: @{handles[account]}")
+            for code, chosen in self.network_accounts.items() for account in chosen if account in handles
+        ]
+
+    @property
+    def link_accounts(self):
+        """The accounts that each need their own link when the post is published: none when one link is enough."""
+        accounts = self.publish_accounts
+        return accounts if len(accounts) > 1 else []
+
+    @property
+    def published_places(self):
+        """[(account label or "", link)] of a published post. One from before PRO-062 has a single link."""
+        labels = dict(self.publish_accounts)
+        if self.published_links:
+            return [(labels.get(account, ""), link) for account, link in self.published_links.items()]
+        return [("", self.published_url)] if self.published_url else []
+
+    @property
+    def format_names(self):
+        """Each format once, without its network: short enough for a board card (PRO-053)."""
+        labels = dict(translated_choices(ContentFormat))
+        codes = dict.fromkeys(code for chosen in self.formats_by_network.values() for code in chosen)
+        return ", ".join(str(labels.get(code, code)) for code in codes)
+
+    @property
+    def accounts_display(self):
+        """The accounts it will be published to, or an empty string (PRO-061)."""
+        return accounts_as_text(self.network_accounts, self.client)
 
 
 class ContentNetwork(UUIDModel):
@@ -154,6 +224,10 @@ class ContentVersion(UUIDModel):
     content_format = models.CharField(max_length=20, blank=True)
     networks = models.CharField(max_length=200, blank=True)
     network_formats = models.JSONField(default=dict, blank=True)
+    # Where it will be published: {"instagram": [ids of ClientNetworkHandle]} (PRO-061, D-186).
+    network_accounts = models.JSONField(default=dict, blank=True)
+    # Their handles when the version was made: an account renamed later does not change what the client approved.
+    account_handles = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -175,6 +249,13 @@ class ContentVersion(UUIDModel):
     @property
     def formats_display(self):
         return formats_as_text(self.formats_by_network)
+
+    @property
+    def accounts_display(self):
+        """The accounts it will be published to, or an empty string (PRO-061)."""
+        if self.account_handles:
+            return handles_as_text(self.account_handles)
+        return accounts_as_text(self.network_accounts, self.content.client)
 
 
 class Approval(UUIDModel):
@@ -209,7 +290,8 @@ class Approval(UUIDModel):
 
 
 class ApprovalView(UUIDModel):
-    """One open of a post by a client person, in the portal (POR-027, PRO-045). Append-only (DAT-015).
+    """One reading of a post by a client person, signed in or through the approval link (POR-027, PRO-045).
+    Append-only (DAT-015); post_views.py writes and reads the rows.
 
     The team's "who saw" is the first and last open of each person for the current version.
     """
@@ -218,6 +300,11 @@ class ApprovalView(UUIDModel):
     content = models.ForeignKey(ContentItem, on_delete=models.CASCADE, related_name="approval_views")
     version = models.ForeignKey(ContentVersion, on_delete=models.CASCADE, related_name="approval_views")
     viewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    # A visitor of the approval link has no account: the link, and the name typed there, if any.
+    approval_link = models.ForeignKey(
+        "portal.ApprovalLink", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    typed_name = models.CharField(max_length=160, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

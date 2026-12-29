@@ -144,3 +144,12 @@ class BoardSettingsAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         publicado.refresh_from_db()
         self.assertIsNone(publicado.archived_at)
+
+    def test_the_board_links_to_the_columns_page_for_the_owner_only(self):
+        """PRO-028: the page had no link to it from anywhere."""
+        manager = make_membership(self.agency, Role.ACCOUNT_MANAGER, username="gerente-colunas")
+        for person, shown in ((self.owner, True), (manager, False)):
+            with self.subTest(role=person.role):
+                self.client.force_login(person.user)
+                page = self.client.get(reverse("content_board")).content.decode()
+                self.assertEqual(f'href="{reverse("board_settings")}"' in page, shown)

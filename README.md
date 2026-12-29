@@ -36,19 +36,26 @@ Built by and for **Conceito Co**, with **Beatriz** as product owner.
 | --- | --- | --- |
 | Login, logout, organizations, memberships, roles | Working | `apps/accounts/` |
 | Role-based permissions (owner, account manager, creative, freelancer, client) | Working and tested | `apps/accounts/permissions.py` |
-| Clients and brand briefing | Working | `apps/clients/` |
-| Client access (who sees which brand) | Working, managed in the admin | `apps/clients/models.py` |
+| Clients, brand X-ray, campaigns, social accounts, library | Working | `apps/clients/` |
+| Client access (who sees which brand) | Working, set by the owner on the team page | `apps/accounts/team.py` |
 | Content lifecycle (draft → planned → production → internal review → client review → approved → scheduled → published / failed) | Working and tested | `apps/production/domain/` |
 | Versions, with approvals tied to the version reviewed | Working | `apps/production/domain/content.py` |
 | Editing after approval returns the piece to review | Working | `apps/production/domain/states.py` |
 | Freelancers see only the pieces assigned to them | Working | `apps/production/domain/policy.py` |
-| Client portal: approve or request changes with a comment | Working | `apps/portal/` |
+| Client portal and approval link: approve, request changes, chat, calendar, results, files | Working and tested | `apps/portal/` |
 | English and Português (Brasil) interface, chosen per browser | Working and tested | `web/locale/`, `apps/core/http.py` |
 | Audit trail of every state change and approval (append-only) | Working | `apps/core/audit.py` |
 | Dashboard counts | Working | `apps/core/views.py` |
 | Publishing to Instagram / TikTok | **Not built.** Publishing is marked manually. | specs/modules/social-integrations.md |
-| CRM, proposals, contracts, metrics, reports, finance, billing | **Not built.** Specified only. | specs/modules/ |
-| Notifications, AI engines, automations | **Not built.** Specified only. | specs/modules/ |
+| Production board, calendar, tasks | Working | `apps/production/`, `apps/tasks/` |
+| CRM (leads, board, manual proposals), onboarding steps | Working | `apps/crm/`, `apps/onboarding/` |
+| Finance (owner only), paid boosts ledger | Working, entered by hand | `apps/finance/`, `apps/boosts/` |
+| Monthly metrics and report | Working, entered by hand; missing values show N/D | `apps/reports/` |
+| Notifications, in the app and by email | Working; production email needs an SMTP account | `apps/notifications/` |
+| Contracts, SaaS billing, AI engines, automations | **Not built.** Specified only. | specs/modules/ |
+
+Who can do what, use case by use case, is in
+[specs/product/03-use-cases-by-role.md](specs/product/03-use-cases-by-role.md). The tests read that file.
 
 ---
 
@@ -94,7 +101,11 @@ proj-beatriz/
 │   ├── portal/             client portal (approvals, calendar, results, files)
 │   ├── crm/                leads and proposals (manual)
 │   ├── reports/            monthly metrics (manual, N/D when missing)
-│   ├── tasks/              follow-up tasks
+│   ├── tasks/              tasks and the agenda
+│   ├── finance/            the agency's money (owner only)
+│   ├── boosts/             paid boosts ledger (manual)
+│   ├── onboarding/         onboarding and offboarding steps
+│   ├── holidays/           holiday calendars
 │   ├── notifications/      in-app and email notifications
 │   └── core/               shared base: errors, enums, actor, audit log, HTTP helpers
 │
@@ -197,6 +208,13 @@ suite runs in a few seconds. Test layers:
 | `apps/production/tests/test_views.py`, `apps/portal/tests/` | Full HTTP flows, 403/404 rules, data hidden from clients | Yes |
 | `apps/production/tests/test_queries.py` | The read side agrees with the domain policy | Yes |
 | `apps/accounts/tests/`, `apps/clients/tests/`, `apps/core/tests/` | Role matrix, sessions, client scope, actors | Yes |
+
+Browser tests of the main flows (approval, board drag, forms, phone width) are in `e2e/`. They need
+`requirements-dev.txt` and, once, `playwright install chromium`:
+
+```bash
+python manage.py test e2e --pattern="flow_*.py" --settings=config.settings.e2e
+```
 
 Run one test module while developing:
 
@@ -384,17 +402,13 @@ architecture boundaries).
 
 These are known gaps, not bugs. They are tracked in the specs.
 
-- **Only the local Docker database is migrated.** The production PostgreSQL server does not exist yet; run `migrate` against it once it is ready ([deployment guide](docs/deployment.md)).
+- **One database until go-live.** Local and Vercel share it for now (D-96); a separate production database comes before the first real agency ([deployment guide](docs/deployment.md)).
 - **Publishing is manual.** Scheduling marks the intent; a person publishes and marks it published. Automatic publishing needs the Meta and TikTok integrations ([spec](specs/modules/social-integrations.md)).
 - **No file uploads.** Media is a link. Storage on Vercel needs an external service (decision pending).
-- **Dates use UTC in forms.** The spec asks for each agency's timezone. The data is stored in UTC; the per-organization timezone is not applied to the screens yet.
-- **Client access is managed in the admin.** There is no screen yet for the owner to grant brand access.
-- **One organization per screen session.** A user in several organizations can be switched by setting the session key; there is no switcher in the UI yet.
 - **Two-step sign-in is optional.** Each person can turn it on under Security. Making it mandatory for owners waits for the decision recorded as D-17.
-- **Calendar and board do not drag.** Reschedule and change stages with the buttons on each piece.
 - **Alerts for failures go to the logs only.** Paging a person needs an external service.
-- **Welcome and invitation emails are in Portuguese.** The language is not stored per person yet.
-- **Dark mode** follows the system setting and can be changed with the header icon.
+- **Invitation emails are in Portuguese.** The invited person has not chosen a language yet; every later email follows their choice.
+- **Dark mode** follows the system setting and can be changed in the person menu.
   There is no dedicated tablet layout (see the design system spec).
 
 ---

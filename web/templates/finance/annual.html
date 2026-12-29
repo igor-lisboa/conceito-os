@@ -13,11 +13,10 @@
 
   {% include "finance/_tabs.html" %}
 
-  <nav class="month-nav" aria-label="{% trans 'Year' %}">
-    <a class="button button-secondary button-small" href="?year={{ previous_year }}">{% trans "Previous year" %}</a>
-    <h2 class="month-title">{{ year }}</h2>
-    <a class="button button-secondary button-small" href="?year={{ next_year }}">{% trans "Next year" %}</a>
-  </nav>
+  {% trans "Year" as period_label %}{% trans "Previous year" as previous_label %}{% trans "Next year" as next_label %}
+  {% with previous_url="?year="|add:previous_year next_url="?year="|add:next_year %}
+    {% include "components/period_nav.html" with label=period_label title=year %}
+  {% endwith %}
 
   {% for section in sections %}
   <div class="currency-block">

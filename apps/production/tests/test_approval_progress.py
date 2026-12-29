@@ -179,3 +179,25 @@ class ManualApprovalTests(ApprovalProgressTestCase):
         response = self.client.get(reverse("content_detail", args=[self.piece]))
 
         self.assertNotContains(response, reverse("content_manual_approval", args=[self.piece]))
+
+class BoardCardTests(ApprovalProgressTestCase):
+    """PRO-053: the card says what the client's side is waiting for."""
+
+    def card(self):
+        self.client.force_login(self.owner.user)
+        return self.client.get(reverse("content_board"))
+
+    def test_the_card_counts_the_approvals_and_names_the_format(self):
+        self.set_rule("all")
+        self.assertContains(self.card(), f"0 of {len(self.people)} approved")
+        self.assertContains(self.card(), '<small class="board-formats">Static</small>')
+
+        self.manual_approval([self.people[0]])
+        self.assertContains(self.card(), f"1 of {len(self.people)} approved")
+
+    def test_a_card_in_adjustment_shows_the_latest_request(self):
+        service = build_content_service()
+        service.decide_client(actor_for(self.people[0]), self.piece, approve=False, comment="Trocar a foto")
+        page = self.card()
+        self.assertContains(page, "Trocar a foto")
+        self.assertNotContains(page, "board-approval")

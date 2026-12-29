@@ -24,15 +24,16 @@
       <button class="button-primary">{% if needs_client %}{% trans "Open calendar" %}{% else %}{% trans "Show" %}{% endif %}</button>
     </div>
     {% if not needs_client %}
-    <details class="more-filters"{% if filters.more_active %} open{% endif %}>
-      <summary>{% trans "More filters" %}{% include "components/filters_in_use.html" %}</summary>
+    <details class="more-filters"{% if filters.is_bound and filters.errors %} open{% endif %}>
+      <summary>{% include 'components/icon.html' with name='filter' %}{% trans "More filters" %}{% if in_use %}<span class="filter-count">{{ in_use|length }}<span class="visually-hidden"> {% trans "in use" %}</span></span>{% endif %}</summary>
       <div class="more-filters-fields">
         {% for field in filters %}{% if field.name != "client" %}{% include "components/field.html" with field=field %}{% endif %}{% endfor %}
       </div>
-      <div class="filter-actions">{% if filters.more_active %}<a class="button button-secondary" href="{{ clear_url }}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-secondary">{% trans "Filter" %}</button></div>
+      <div class="filter-actions"><button class="button-secondary">{% trans "Show results" %}</button></div>
     </details>
     {% endif %}
   </form>
+  {% if not needs_client %}{% include "components/filters_in_use.html" %}{% endif %}
 
   {% if needs_client %}
     <div class="card empty-state">{% include 'components/icon.html' with name='calendar' %}

@@ -69,6 +69,15 @@ class Client(UUIDModel):
             models.UniqueConstraint(fields=["organization", "name"], name="unique_client_name_per_org"),
         ]
 
+    @property
+    def accounts_by_network(self):
+        """[(network label, [handles])] of the accounts in use, in the order of the networks (CLI-027)."""
+        found = {}
+        for account in self.network_handles.all():
+            if account.enabled and account.handle:
+                found.setdefault(account.network, []).append(account.handle)
+        return [(label, found[code]) for code, label in NETWORK_CHOICES if code in found]
+
     def __str__(self):
         return self.name
 
@@ -80,11 +89,16 @@ NETWORK_CHOICES = [
     ("tiktok", "TikTok"),
     ("youtube", "YouTube"),
     ("linkedin", "LinkedIn"),
+    ("whatsapp", "WhatsApp"),
+    ("telegram", "Telegram"),
+    ("twitter", "Twitter (X)"),
 ]
 
 
 class ClientNetworkHandle(UUIDModel):
-    """One social network of a client, with its @handle (CLI-016). `enabled` is the checkbox card."""
+    """One account of a client on a network, by its @handle (CLI-016, CLI-027, D-186). A client may have several.
+
+    An account taken off the client keeps its row with `enabled` False: the posts made for it still say its name."""
 
     organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="network_handles")
@@ -95,8 +109,9 @@ class ClientNetworkHandle(UUIDModel):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["client", "network"], name="unique_client_network_handle"),
+            models.UniqueConstraint(fields=["client", "network", "handle"], name="unique_client_network_account"),
         ]
+        ordering = ["network", "handle"]
 
     def __str__(self):
         return f"{self.client} {self.network}"

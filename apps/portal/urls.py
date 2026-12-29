@@ -17,6 +17,7 @@ urlpatterns = [
     path("<uuid:pk>/chat/<uuid:comment_pk>/edit/", views.PortalChatEditView.as_view(), name="portal_chat_edit"),
     path("<uuid:pk>/chat/<uuid:comment_pk>/delete/", views.PortalChatDeleteView.as_view(), name="portal_chat_delete"),
     path("<uuid:pk>/approval-progress/", views.PortalApprovalProgressView.as_view(), name="portal_approval_progress"),
+    path("seen/", views.PortalSeenView.as_view(), name="portal_seen"),
     path("<uuid:pk>/review-decision/", views.PortalReviewDecisionView.as_view(), name="portal_review_decision"),
     path("<uuid:pk>/review-undo/", views.PortalReviewUndoView.as_view(), name="portal_review_undo"),
     path("calendar/", sections.PortalCalendarView.as_view(), name="portal_calendar"),

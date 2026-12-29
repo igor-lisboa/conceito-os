@@ -20,8 +20,9 @@ from django.views.i18n import set_language
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
 from apps.core.breadcrumbs import crumbs
+from apps.core.data_export import export_member_data, export_own_data
 from apps.core.exceptions import DomainError
-from apps.core.http import client_address, run_action, translated_message
+from apps.core.http import client_address, json_download, run_action, translated_message
 from apps.core.pagination import LIST_PAGE_SIZE
 
 from . import activation, emails, mfa_views, team, throttle
@@ -374,6 +375,29 @@ class TeamAnonymizeView(CapabilityRequiredMixin, View):
             success_message="Personal data anonymized.",
         )
         return redirect("team_list")
+
+
+class TeamDataExportView(CapabilityRequiredMixin, View):
+    """Owner action: a copy of one person's data, to answer that person's request (SEC-009, D-101).
+
+    POST, because every export is written to the audit trail. A removed person can be exported too.
+    """
+
+    required_capability = Capability.MANAGE_TEAM
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        target = get_object_or_404(Membership.all_objects, pk=pk, organization=request.membership.organization)
+        return json_download(export_member_data(request.membership, target), "personal-data.json")
+
+
+class AccountDataExportView(LoginRequiredMixin, View):
+    """Each person's copy of their own data in the current company (SEC-009, D-101). Client people included."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        return json_download(export_own_data(request.user, request.membership), "my-data.json")
 
 
 class AccountView(LoginRequiredMixin, View):

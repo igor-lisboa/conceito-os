@@ -36,6 +36,8 @@ class ClientForm(forms.Form):
         required=False,  # empty means Brazil, as before this field existed
         widget=forms.Select(attrs={
             "data-country-picker": "",
+            "data-picker-sort": "",
+            "data-picker-search": _("Search a country"),
             "data-country-no-results": _("No country found. Try the name."),
             "aria-label": _("Country"),
         }),
@@ -187,25 +189,37 @@ class CampaignForm(forms.ModelForm):
 
 
 class ClientNetworksForm(forms.Form):
-    """The Social networks tab (CLI-016): one checkbox and one @handle per network. No passwords, ever."""
+    """The Social networks tab (CLI-016, CLI-027): any number of accounts per network. No passwords, ever.
 
-    def __init__(self, *args, networks=(), **kwargs):
+    Each account is a pair of inputs, `<network>_id` and `<network>_handle`, repeated as many times as needed.
+    """
+
+    HANDLE_MAX_LENGTH = 60
+
+    def __init__(self, *args, networks=(), accounts=None, **kwargs):
         super().__init__(*args, **kwargs)
-        for code, label in networks:
-            self.fields[f"{code}_enabled"] = forms.BooleanField(required=False, label=label)
-            self.fields[f"{code}_handle"] = forms.CharField(
-                required=False,
-                max_length=60,
-                label=_("%(network)s handle") % {"network": label},
-                help_text=_("Without spaces. The @ is optional."),
-            )
+        self.networks = networks
+        self.saved = accounts or {}
+
+    def _typed(self, code):
+        handles = self.data.getlist(f"{code}_handle")
+        ids = self.data.getlist(f"{code}_id")
+        ids += [""] * (len(handles) - len(ids))  # a new account may come without an id
+        return list(zip(ids, (handle.strip() for handle in handles), strict=False))
 
     def clean(self):
         cleaned = super().clean()
-        for name in self.fields:
-            if name.endswith("_enabled") and cleaned.get(name) and not cleaned.get(name[:-8] + "_handle"):
-                self.add_error(name[:-8] + "_handle", _("Enter the handle of each checked network."))
+        cleaned["accounts"] = {code: self._typed(code) for code, _label in self.networks}
+        for pairs in cleaned["accounts"].values():
+            if any(len(handle) > self.HANDLE_MAX_LENGTH for _id, handle in pairs):
+                raise forms.ValidationError(_("A handle has up to 60 characters."))
         return cleaned
+
+    def groups(self):
+        """One group per network, with its accounts. What was typed stays after an error."""
+        for code, label in self.networks:
+            pairs = self._typed(code) if self.is_bound else self.saved.get(code, [])
+            yield {"code": code, "label": label, "accounts": [pair for pair in pairs if pair[1]]}
 
 
 class ClientAdministrativeForm(forms.Form):

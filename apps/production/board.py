@@ -93,21 +93,26 @@ def client_approver_choices(organization_id, client_id):
 
     Returns (user id, email) pairs, in email order.
     """
+    return approver_choices_by_client(organization_id, [client_id])[client_id]
+
+
+def approver_choices_by_client(organization_id, client_ids):
+    """{client: the pairs of client_approver_choices}, in one query, for the board."""
     accesses = (
         ClientAccess.objects.filter(
             organization_id=organization_id,
-            client_id=client_id,
+            client_id__in=client_ids,
             membership__role=Role.CLIENT.value,
             membership__deleted_at__isnull=True,
         )
         .select_related("membership__user")
         .order_by("membership__user__email")
     )
-    seen = {}
+    seen = {client_id: {} for client_id in client_ids}
     for access in accesses:
         user = access.membership.user
-        seen.setdefault(user.pk, user.email)
-    return list(seen.items())
+        seen[access.client_id].setdefault(user.pk, user.email)
+    return {client_id: list(people.items()) for client_id, people in seen.items()}
 
 
 def archive_column(column):

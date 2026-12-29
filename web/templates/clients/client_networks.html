@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block content %}
   <div class="page-header form-page-header"><div><h1>{% trans "Edit client" %}</h1><p>{{ client.name }}</p></div></div>
@@ -7,13 +7,23 @@
   <form method="post" class="card crud-form client-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <p class="form-help">{% trans "Check each network the brand is on and add its handle. Passwords are never asked for or stored here." %}</p>
-    {% for field in form %}
-      <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
-    {% endfor %}
+    <p class="form-help">{% trans "Add every account the brand has on each network. On a post you choose where it is published. Passwords are never asked for or stored here." %}</p>
+    <div class="account-groups">
+      {% for group in form.groups %}
+        <fieldset class="account-group" data-account-group>
+          <legend>{{ group.label }}</legend>
+          <ul class="account-rows" data-account-rows>
+            {% for account in group.accounts %}{% include "clients/_account_row.html" %}{% endfor %}
+            {% include "clients/_account_row.html" with account="" %}
+          </ul>
+          <button type="button" class="button-secondary button-small" data-account-add hidden>{% trans "Add account" %}<span class="visually-hidden"> ({{ group.label }})</span></button>
+        </fieldset>
+      {% endfor %}
+    </div>
     <div class="form-actions">
       <a class="button button-secondary" href="{% url 'client_detail' client.pk %}">{% trans "Cancel" %}</a>
       <button type="submit" class="button-primary">{% trans "Save social networks" %}</button>
     </div>
   </form>
+  <script src="{% static 'js/client-accounts.js' %}" defer></script>
 {% endblock %}

@@ -93,4 +93,9 @@ class LeadResearchFieldTests(TestCase):
         response = self.client.get(reverse("lead_detail", args=[legacy.pk]))
 
         self.assertContains(response, "Lookup date")
-        self.assertContains(response, "N/D", count=3)
+        self.assertContains(response, "N/D", count=7)  # every empty fact says so, not only the three new fields
+
+    def test_an_old_lead_without_a_fit_is_not_given_one_by_its_form(self):
+        lead = Lead.objects.create(organization=self.agency, name="Antiga", fit="")
+        form = self.client.get(reverse("lead_edit", args=[lead.pk])).context["form"]
+        self.assertEqual(form.fields["fit"].choices[0][0], "")

@@ -1,19 +1,13 @@
 {% extends "base.html" %}
-{% load filters i18n birthdays static %}
+{% load i18n birthdays static %}
 
 {% block title %}{% trans "Board" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'content_list' %}">{% trans "List view" %}</a></div></div>
+  <div class="page-header"><div><h1>{% trans "Production board" %}</h1></div><div class="page-actions">{% include 'components/content_views.html' with current='board' %}{% if can_edit_columns %}<a class="button button-secondary" href="{% url 'board_settings' %}">{% trans "Edit columns" %}</a>{% endif %}{% if can_create %}<a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}</a>{% endif %}</div></div>
 
-  {% filters_in_use filters as in_use %}
-  <details class="filters card"{% if filters.active and not request.focus.chosen or in_use|length > 1 %} open{% endif %}>
-    <summary>{% include 'components/icon.html' with name='filter' %}{% trans "Filters" %}{% include 'components/filters_in_use.html' %}</summary>
-    <form method="get" class="filter-form filter-form-wide">
-      {{ filters.as_p }}
-      <div class="filter-actions">{% if filters.active %}<a class="button button-secondary" href="{% url 'content_board' %}">{% trans "Clear filters" %}</a>{% endif %}<button class="button-primary">{% trans "Filter" %}</button></div>
-    </form>
-  </details>
+  {% url 'content_board' as clear_url %}
+  {% include 'components/filter_bar.html' with fields=filters active=filters.active clear_url=clear_url %}
 
   {% if board_empty %}
     {% trans "No post yet. Create the first post." as no_post_heading %}
@@ -21,14 +15,14 @@
     {% url 'content_create' as create_url %}
     {% if can_create %}{% include 'components/empty_state.html' with icon='layers' heading=no_post_heading action_url=create_url action_label=new_content_label %}{% else %}<div class="card empty-state"><h2>{{ no_post_heading }}</h2></div>{% endif %}
   {% endif %}
-  <div class="board" role="region" aria-label="{% trans 'Production board' %}" tabindex="0" data-next="{{ request.get_full_path }}" data-move-template="{{ move_form_url }}">
+  <div class="board" role="region" aria-label="{% trans 'Production board' %}" tabindex="0" data-move-template="{{ move_form_url }}" data-error-text="{% trans 'The card was not moved. Check your connection and try again.' %}">
     {% csrf_token %}
     {% for column in board_columns %}
       <section class="column" data-column-id="{{ column.pk }}" data-kind="{{ column.kind }}" aria-labelledby="col-{{ column.pk }}">
         <h2 id="col-{{ column.pk }}">{{ column.label }} <small>{% with n=column.total %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></h2>
         {% if column.folders is not None %}
           {% for folder in column.folders %}
-            <details class="month-folder"{% if folder.open %} open{% endif %}>
+            <details class="month-folder" data-month="{{ folder.month|date:'Y-m' }}"{% if folder.open %} open{% endif %}>
               <summary>{% if folder.month %}{{ folder.month|date:"F Y" }}{% else %}{% trans "N/D" %}{% endif %} <small>{% with n=folder.items|length %}{% if n == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=n %}{{ count }} pieces{% endblocktrans %}{% endif %}{% endwith %}</small></summary>
               {% for item in folder.items %}{% include "production/board_card.html" %}{% endfor %}
             </details>
@@ -48,11 +42,14 @@
   </div>
   <p class="page-note"><small>{% trans "Drag a card to another column (on a phone, press and hold it first). Each move is recorded with who made it and when. Some columns ask for a reason, a date, a link or the client's approvers." %}</small></p>
 
+  <p id="board-status" class="message board-status" role="status" aria-live="polite" hidden></p>
+
   <dialog id="move-dialog" class="move-dialog" aria-labelledby="move-dialog-title">
     <form method="post" id="move-form">
       {% csrf_token %}
       <h2 id="move-dialog-title">{% trans "Move card" %}</h2>
       <p id="move-dialog-card"><strong></strong></p>
+      <p id="move-error" class="message message-error move-error" role="alert" hidden></p>
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <input type="hidden" name="column" id="move-column" value="">
       <div class="move-field" data-needs="reason">
@@ -64,8 +61,14 @@
         <input id="move-when" name="scheduled_for" type="datetime-local">
       </div>
       <div class="move-field" data-needs="link">
-        <label for="move-link">{% trans "Link to the published post" %}</label>
-        <input id="move-link" name="link" type="url" maxlength="500">
+        <div id="move-link-one">
+          <label for="move-link">{% trans "Link to the published post" %}</label>
+          <input id="move-link" name="link" type="url" maxlength="500">
+        </div>
+        <fieldset id="move-links" hidden>
+          <legend>{% trans "Link to the published post on each account:" %}</legend>
+          <div id="move-link-list"></div>
+        </fieldset>
       </div>
       <fieldset class="move-field" data-needs="approvers">
         <legend>{% trans "Approved by" %}</legend>
@@ -81,118 +84,6 @@
     </form>
   </dialog>
 
-  <script>
-    (function () {
-      var board = document.querySelector('.board');
-      var dialog = document.getElementById('move-dialog');
-      if (!board || !dialog) { return; }
-      var moveTemplate = board.dataset.moveTemplate;
-      var next = board.dataset.next;
-      var csrf = document.querySelector('input[name="csrfmiddlewaretoken"]');
-      var form = document.getElementById('move-form');
-      var dragged = null;
-      // What each kind of column asks for before the move (DLV-034, states-events.md Board moves).
-      var NEEDS = {
-        adjustment: ['reason'],
-        approved: ['reason', 'approvers'],
-        scheduled: ['scheduled_for'],
-        published: ['link']
-      };
-      // Moving an approved card out of approval asks for the confirmation (PRO-042).
-      var NO_CONFIRM = { approved: true, scheduled: true, published: true };
-
-      function allowed(card, column) {
-        return card.dataset.dropTargets.split(' ').indexOf(column.dataset.columnId) !== -1;
-      }
-
-      function needsFor(card, column) {
-        var kind = column.dataset.kind;
-        var needs = (NEEDS[kind] || []).slice();
-        if (card.dataset.approved === '1' && !NO_CONFIRM[kind]) { needs.push('confirmed'); }
-        if (kind === 'approved' && !JSON.parse(card.dataset.approvers || '[]').length) {
-          needs = needs.filter(function (name) { return name !== 'approvers'; });
-        }
-        return needs;
-      }
-
-      function addField(target, name, value) {
-        var field = document.createElement('input');
-        field.type = 'hidden';
-        field.name = name;
-        field.value = value;
-        target.appendChild(field);
-      }
-
-      function submitPlain(card, column) {
-        var plain = document.createElement('form');
-        plain.method = 'post';
-        plain.action = moveTemplate.replace('00000000-0000-0000-0000-000000000000', card.dataset.contentId);
-        addField(plain, 'csrfmiddlewaretoken', csrf.value);
-        addField(plain, 'next', next);
-        addField(plain, 'column', column.dataset.columnId);
-        document.body.appendChild(plain);
-        plain.submit();
-      }
-
-      function openDialog(card, column) {
-        form.action = moveTemplate.replace('00000000-0000-0000-0000-000000000000', card.dataset.contentId);
-        form.reset();  // first: a reset would clear the column set below
-        document.getElementById('move-column').value = column.dataset.columnId;
-        dialog.querySelector('#move-dialog-card strong').textContent = card.dataset.title || '';
-        var needs = needsFor(card, column);
-        dialog.querySelectorAll('[data-needs]').forEach(function (block) {
-          var wanted = needs.indexOf(block.dataset.needs) !== -1;
-          block.hidden = !wanted;
-          block.querySelectorAll('input, textarea').forEach(function (input) {
-            if (input.name === 'confirmed') { input.checked = false; }
-            input.required = wanted && block.dataset.needs !== 'approvers' && block.dataset.needs !== 'confirmed';
-          });
-        });
-        var approvers = document.getElementById('move-approvers');
-        approvers.textContent = '';
-        JSON.parse(card.dataset.approvers || '[]').forEach(function (person) {
-          var label = document.createElement('label');
-          var box = document.createElement('input');
-          box.type = 'checkbox';
-          box.name = 'approvers';
-          box.value = person.id;
-          label.appendChild(box);
-          label.appendChild(document.createTextNode(' ' + person.label));
-          approvers.appendChild(label);
-        });
-        if (typeof dialog.showModal === 'function') { dialog.showModal(); } else { dialog.setAttribute('open', ''); }
-      }
-
-      dialog.querySelector('[data-move-cancel]').addEventListener('click', function () { dialog.close(); });
-
-      board.querySelectorAll('a[draggable="true"]').forEach(function (card) {
-        card.addEventListener('dragstart', function (event) {
-          dragged = card;
-          event.dataTransfer.setData('text/plain', card.dataset.contentId);
-        });
-        card.addEventListener('dragend', function () { dragged = null; });
-      });
-
-      board.querySelectorAll('.column[data-column-id]').forEach(function (column) {
-        column.addEventListener('dragover', function (event) {
-          if (dragged && column.dataset.columnId && allowed(dragged, column)) {
-            event.preventDefault();
-            column.classList.add('drop-ok');
-          }
-        });
-        column.addEventListener('dragleave', function () { column.classList.remove('drop-ok'); });
-        column.addEventListener('drop', function (event) {
-          column.classList.remove('drop-ok');
-          if (!dragged || !column.dataset.columnId || !allowed(dragged, column)) { return; }
-          event.preventDefault();
-          if (needsFor(dragged, column).length) {
-            openDialog(dragged, column);
-          } else {
-            submitPlain(dragged, column);
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="{% static 'js/content-board.js' %}" defer></script>
   <script src="{% static 'js/touch-drag.js' %}" defer></script>
 {% endblock %}

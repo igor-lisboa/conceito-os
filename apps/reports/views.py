@@ -31,7 +31,7 @@ def _parse_month(text):
 
 
 class MetricEntryForm(forms.Form):
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None)
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, empty_label=_("Choose a client"))
     platform = forms.ChoiceField(label=_("Network"), choices=translated_choices(Platform))
     metric = forms.ChoiceField(label=_("Metric"), choices=translated_choices(Metric))
     month = forms.CharField(label=_("Month"), help_text=_("Format: YYYY-MM"), max_length=7)
@@ -55,7 +55,7 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
     required; the month defaults to the current month once a client is chosen (Claude's call, 2026-12-28).
     """
 
-    required_capability = Capability.ACCESS_INTERNAL
+    required_capability = Capability.READ_REPORTS
     template_name = "reports/report.html"
 
     def get_context_data(self, **kwargs):
@@ -88,7 +88,7 @@ class ReportView(CapabilityRequiredMixin, TemplateView):
                     rows.append(
                         {
                             "platform": Platform(platform).label,
-                            "metric": metric.label,
+                            "metric": gettext(metric.label),
                             "value": entry.value if entry else "N/D",
                             "source": SOURCE_LABELS.get(entry.source, entry.source) if entry else "N/D",
                             "entered": entry.updated_at.date() if entry else "N/D",
@@ -121,7 +121,8 @@ class MetricEntryView(CapabilityRequiredMixin, FormView):
         return kwargs
 
     def get_initial(self):
-        return {**super().get_initial(), "client": self.request.GET.get("client")}
+        asked = {name: self.request.GET[name] for name in ("client", "month") if name in self.request.GET}
+        return {**super().get_initial(), **asked}
 
     def form_valid(self, form):
         data = form.cleaned_data

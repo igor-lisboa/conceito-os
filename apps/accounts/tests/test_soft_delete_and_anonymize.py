@@ -110,6 +110,39 @@ class AnonymizeTests(TestCase):
         comment = Comment.objects.get(body="Oi")
         self.assertEqual(comment.author_id, self.person.user.pk)
 
+    def test_the_profile_is_cleared_too(self):
+        """DAT-011, docs/data-types.md rows 20, 21 and 23: phone, birthday, notes and time zone are personal data."""
+        Membership.objects.filter(pk=self.person.pk).update(
+            phone="+55 11 98765-4321", birthday_day=3, birthday_month=5, job_title="Designer",
+            responsibilities="Artes", notes="Prefere manhãs",
+        )
+        self.person.user.timezone = "Europe/Lisbon"
+        self.person.user.save()
+        self.person.refresh_from_db()
+        team.remove_member(self.owner, self.person)
+
+        self.anonymize()
+
+        row = Membership.all_objects.select_related("user").get(pk=self.person.pk)
+        self.assertEqual(
+            (row.phone, row.birthday_day, row.birthday_month, row.job_title, row.responsibilities, row.notes),
+            ("", None, None, "", "", ""),
+        )
+        self.assertEqual(row.user.timezone, "")
+
+    def test_a_person_who_still_works_at_another_company_keeps_their_account(self):
+        """SEC-002: one company cannot switch off an account another company uses."""
+        elsewhere = make_organization("Outra")
+        Membership.objects.create(user=self.person.user, organization=elsewhere, role=Role.CREATIVE)
+        team.remove_member(self.owner, self.person)
+
+        with self.assertRaises(DomainError):
+            self.anonymize()
+
+        self.person.user.refresh_from_db()
+        self.assertEqual(self.person.user.email, self.original_email)
+        self.assertTrue(self.person.user.is_active)
+
     def test_the_audit_trail_records_it_without_the_old_email(self):
         team.remove_member(self.owner, self.person)
 

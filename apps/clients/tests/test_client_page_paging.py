@@ -4,8 +4,11 @@ Each list has its own page parameter, so paging one list keeps the others where 
 every item: nothing is cut to the first rows without a next page.
 """
 
+from datetime import timedelta
+
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.roles import Role
 from apps.clients.models import AssetKind, BrandAsset, Client, ClientAccess
@@ -20,9 +23,13 @@ class ClientPagingTests(TestCase):
         self.owner = make_owner(self.agency)
         self.client_record = Client.objects.create(organization=self.agency, name="Padaria Grande")
         for number in range(PAGE_SIZE + 2):
-            ContentItem.objects.create(
+            post = ContentItem.objects.create(
                 organization=self.agency, client=self.client_record, title=f"Post {number:02d}",
                 content_format="static",
+            )
+            # One minute apart: rows made in the same clock tick have no order.
+            ContentItem.objects.filter(pk=post.pk).update(
+                updated_at=timezone.now() - timedelta(minutes=PAGE_SIZE + 2 - number)
             )
             BrandAsset.objects.create(
                 organization=self.agency, client=self.client_record, title=f"Link {number:02d}",

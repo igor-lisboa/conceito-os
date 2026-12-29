@@ -280,7 +280,8 @@ CLIENT_RESTORED = "client.restored"
 CLIENT_ADMIN_UPDATED = "client.administrative_updated"
 NETWORK_HANDLES_UPDATED = "client.network_handles_updated"
 
-# A handle is letters, digits, dots, underscores and hyphens; the leading "@" is optional (CLI-016).
+# A handle is letters, digits, dots, underscores and hyphens; the leading "@" is optional (CLI-016). WhatsApp uses
+# the phone number, so a leading "+" is accepted too.
 HANDLE_MAX_LENGTH = 60
 ADMIN_FIELDS = (
     "plan",
@@ -297,41 +298,32 @@ def _clean_handle(value):
     handle = (value or "").strip().removeprefix("@")
     if not handle:
         return ""
-    if len(handle) > HANDLE_MAX_LENGTH or not all(ch.isalnum() or ch in "._-" for ch in handle):
+    if len(handle) > HANDLE_MAX_LENGTH or not all(ch.isalnum() or ch in "._-" for ch in handle.removeprefix("+")):
         raise DomainError("Enter the handle without spaces: letters, numbers, dots, underscores or hyphens.")
     return handle
 
 
 @transaction.atomic
-def update_client_networks(membership, client, handles):
-    """Save the social networks tab (CLI-016). `handles` maps a network to (enabled, handle).
+def update_client_networks(membership, client, accounts):
+    """Save the social networks tab (CLI-016, CLI-027). `accounts` maps a network to [(row id or "", handle)].
 
-    Only the handles change; no password or token is accepted here (SEC-014). A checked network
-    must have a handle.
+    A row with an id is renamed in place, so the posts made for it follow. A row left out, or left empty, comes off the
+    client but keeps its name for those posts. No password or token is accepted here (SEC-014).
     """
     require_capability(membership, Capability.CREATE_CLIENT)
     if not visible_clients(membership).filter(pk=client.pk).exists():
         raise NotFound("Client not found.")
     known = {network for network, _label in NETWORK_CHOICES}
-    if set(handles) - known:
+    if set(accounts) - known:
         raise DomainError("Unknown social network.")
 
-    current = {row.network: row for row in ClientNetworkHandle.objects.filter(client=client)}
     changes = {}
     for network in sorted(known):
-        enabled, raw_handle = handles.get(network, (False, ""))
-        handle = _clean_handle(raw_handle)
-        if enabled and not handle:
-            raise DomainError("Enter the handle of each checked network.")
-        row = current.get(network)
-        before = {"enabled": row.enabled, "handle": row.handle} if row else {"enabled": False, "handle": ""}
-        after = {"enabled": bool(enabled), "handle": handle if enabled else ""}
+        rows = {str(row.pk): row for row in ClientNetworkHandle.objects.filter(client=client, network=network)}
+        before = sorted(row.handle for row in rows.values() if row.enabled)
+        after = _save_network_accounts(membership, client, network, rows, accounts.get(network, []))
         if before != after:
             changes[network] = {"from": before, "to": after}
-            if row is None:
-                row = ClientNetworkHandle(organization=membership.organization, client=client, network=network)
-            row.enabled, row.handle = after["enabled"], after["handle"]
-            row.save()
     if changes:
         record_event(
             organization=membership.organization,
@@ -341,6 +333,34 @@ def update_client_networks(membership, client, handles):
             metadata={"changes": changes},
         )
     return client
+
+
+def _save_network_accounts(membership, client, network, rows, typed):
+    """Save the accounts of one network and return their handles, sorted."""
+    wanted = {}  # handle in lower case -> (row id, handle): the same handle twice is one account
+    for row_id, raw_handle in typed:
+        handle = _clean_handle(raw_handle)
+        if row_id and row_id not in rows:
+            raise DomainError("Unknown social network account.")
+        if handle:
+            wanted.setdefault(handle.lower(), (row_id, handle))
+
+    by_handle = {row.handle.lower(): row for row in rows.values() if row.handle}
+    kept = []
+    for key, (row_id, handle) in wanted.items():
+        # An account that was here before comes back as itself, with its posts.
+        row = by_handle.get(key) or rows.get(row_id)
+        if row is None or row in kept:
+            row = ClientNetworkHandle(organization=membership.organization, client=client, network=network)
+        row.handle, row.enabled = handle, True
+        kept.append(row)
+    for row in rows.values():
+        if row not in kept and row.enabled:
+            row.enabled = False
+            row.save()
+    for row in kept:
+        row.save()
+    return sorted(row.handle for row in kept)
 
 
 def _validate_admin_fields(fields):

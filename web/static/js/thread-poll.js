@@ -9,7 +9,13 @@
     thread.scrollTop = thread.scrollHeight;
   }
 
-  threads.forEach(toEnd); // a conversation opens on its latest message
+  threads.forEach(function (thread) {
+    toEnd(thread); // a conversation opens on its latest message
+    var box = thread.closest("details");
+    if (box) {
+      box.addEventListener("toggle", function () { toEnd(thread); });
+    }
+  });
   if (!seconds || seconds <= 0 || !threads.length || !window.fetch) {
     return;
   }
@@ -31,8 +37,13 @@
         var text = html === null ? "" : html.replace(/value="[^"]*"/g, "");
         if (html !== null && thread.lastText !== text) {
           var atEnd = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
+          var isNew = thread.lastText !== undefined;
           thread.innerHTML = html;
           thread.lastText = text;
+          var box = thread.closest("details");
+          if (isNew && box && !box.open) {
+            box.open = true; // a message arrived in a closed chat
+          }
           if (atEnd) {
             toEnd(thread);
           }

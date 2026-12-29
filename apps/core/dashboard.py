@@ -19,6 +19,7 @@ from apps.production.board_settings import column_label
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentVersion
 from apps.production.queries import visible_content
+from apps.production.stage_look import stage_class
 from apps.tasks.queries import visible_tasks
 
 
@@ -49,11 +50,17 @@ def counters(membership, today, client=None):
     content_list = reverse("content_list")
     chosen = f"&client={client.pk}" if client else ""
     figures = [
-        {"label": _("Waiting for the client"), "value": content.filter(state=ContentState.CLIENT_REVIEW.value).count(),
+        {"label": _("Waiting for the client"),
+         "value": content.filter(state=ContentState.CLIENT_REVIEW.value).count(),
+         "stage": stage_class(ContentState.CLIENT_REVIEW),
          "url": f"{content_list}?state={ContentState.CLIENT_REVIEW.value}{chosen}"},
-        {"label": _("Approved"), "value": content.filter(state=ContentState.APPROVED.value).count(),
+        {"label": _("Approved"),
+         "value": content.filter(state=ContentState.APPROVED.value).count(),
+         "stage": stage_class(ContentState.APPROVED),
          "url": f"{content_list}?state={ContentState.APPROVED.value}{chosen}"},
-        {"label": _("Asked for changes"), "value": content.filter(state=ContentState.CHANGES_REQUESTED.value).count(),
+        {"label": _("Asked for changes"),
+         "value": content.filter(state=ContentState.CHANGES_REQUESTED.value).count(),
+         "stage": stage_class(ContentState.CHANGES_REQUESTED),
          "url": f"{content_list}?state={ContentState.CHANGES_REQUESTED.value}{chosen}"},
         {"label": _("Active clients"), "value": visible_clients(membership).count(), "url": reverse("client_list")},
         {"label": _("Scheduled or published this month"), "value": this_month,

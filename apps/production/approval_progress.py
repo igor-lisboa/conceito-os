@@ -5,13 +5,45 @@ Team only: the portal shows counts (POR-011). The approval rules are in domain/c
 
 from collections import OrderedDict
 
+from django.db.models import OuterRef, Subquery
+from django.utils.translation import gettext
+
 from .board import client_approver_choices
-from .domain.content import ApprovalDecision, ApprovalMethod, ApprovalStage
-from .models import Approval, ApprovalView
+from .domain.content import ApprovalDecision, ApprovalMethod, ApprovalStage, ClientApprovalPolicy
+from .domain.states import ContentState
+from .models import Approval, ApprovalView, ContentVersion
+from .post_views import people_who_saw
 
 
 def _name(user):
     return user.email if user else ""
+
+
+def add_card_facts(items, approvers_by_client):
+    """What the client's side is waiting for, on each board card (PRO-053): "1 of 2 approved" while the post is with the
+    client, and the latest request for changes while it is in adjustment. One query for all the cards."""
+    waiting = {item.pk: item for item in items if item.state == ContentState.CLIENT_REVIEW.value}
+    changed = {item.pk: item for item in items if item.state == ContentState.CHANGES_REQUESTED.value}
+    newest = ContentVersion.objects.filter(content=OuterRef("content")).order_by("-number").values("pk")[:1]
+    rows = Approval.objects.filter(
+        content__in=[*waiting, *changed], stage=ApprovalStage.CLIENT.value,
+    ).annotate(newest=Subquery(newest)).order_by("created_at", "id")
+    approvers = {pk: set() for pk in waiting}
+    for row in rows:
+        if row.content_id in changed:
+            if row.decision == ApprovalDecision.CHANGES_REQUESTED.value:
+                changed[row.content_id].adjustment_message = row.comment
+        elif row.version_id == row.newest:
+            if row.decision == ApprovalDecision.APPROVAL_REMOVED.value:
+                approvers[row.content_id] = set()
+            elif row.decision == ApprovalDecision.APPROVED.value:
+                approvers[row.content_id].add(row.actor_id or row.pk)
+    for item in waiting.values():
+        policy = ClientApprovalPolicy(
+            mode=item.client.approval_mode, minimum=item.client.approval_minimum,
+            contacts=len(approvers_by_client[item.client_id]),
+        )
+        item.approval_count = {"approved": len(approvers[item.pk]), "needed": policy.approvals_needed()}
 
 
 def team_progress(content, state):
@@ -38,10 +70,11 @@ def team_progress(content, state):
     for row in rows:
         if row.decision == ApprovalDecision.APPROVAL_REMOVED.value:
             approvers = OrderedDict()
-        elif row.decision == ApprovalDecision.APPROVED.value and row.actor_id:
-            approvers[row.actor_id] = {
-                "who": _name(row.actor),
-                "method": ApprovalMethod(row.method).label,
+        elif row.decision == ApprovalDecision.APPROVED.value and (row.actor_id or row.approval_link_id):
+            # An approval through the link has no account: the typed name says who gave it (POR-016).
+            approvers[row.actor_id or row.pk] = {
+                "who": _name(row.actor) or row.typed_name,
+                "method": gettext(ApprovalMethod(row.method).label),
                 "manual": row.method == ApprovalMethod.MANUAL.value,
                 "recorded_by": _name(row.recorded_by),
                 "reason": row.comment,
@@ -49,19 +82,15 @@ def team_progress(content, state):
             }
         elif row.decision == ApprovalDecision.CHANGES_REQUESTED.value:
             changes.append({
-                "who": _name(row.actor) or _name(row.recorded_by),
-                "method": ApprovalMethod(row.method).label,
+                "who": _name(row.actor) or row.typed_name or _name(row.recorded_by),
+                "method": gettext(ApprovalMethod(row.method).label),
                 "comment": row.comment,
                 "at": row.created_at,
             })
 
-    seen = OrderedDict()
     views = ApprovalView.objects.filter(content=content, version=latest).select_related("viewer").order_by(
         "created_at", "id"
     )
-    for view in views:
-        entry = seen.setdefault(view.viewer_id, {"who": _name(view.viewer), "first": view.created_at})
-        entry["last"] = view.created_at
 
     people = client_approver_choices(content.organization_id, content.client_id)
     pending = [email for pk, email in people if pk not in approvers]
@@ -73,7 +102,7 @@ def team_progress(content, state):
         "needed": needed,
         "approvers": list(approvers.values()),
         "changes": changes,
-        "seen": list(seen.values()),
+        "seen": people_who_saw(views),
         "pending": pending,
         "people": people,
         "waiting": state == "client_review",

@@ -1,1 +1,5 @@
-{% if in_use %}<span class="filters-in-use">{% for item in in_use %}<span class="filter-in-use">{{ item.label }}: <strong>{{ item.value }}</strong></span>{% endfor %}</span>{% endif %}
+{% load i18n %}{% comment %}The filters in use, by name. Each one is a link to the same page without it (NAV-014, NAV-027).{% endcomment %}
+{% if in_use %}<ul class="filter-chips" aria-label="{% trans 'Filters in use' %}">
+  {% for item in in_use %}<li>{% if item.remove_url %}<a class="filter-chip" href="{{ item.remove_url }}">{{ item.label }}: <strong>{{ item.value }}</strong>{% include 'components/icon.html' with name='close' %}<span class="visually-hidden">{% trans "Remove this filter" %}</span></a>{% else %}<span class="filter-chip">{{ item.label }}: <strong>{{ item.value }}</strong></span>{% endif %}</li>{% endfor %}
+  {% if clear_url %}<li><a class="filter-clear" href="{{ clear_url }}">{% trans "Clear filters" %}</a></li>{% endif %}
+</ul>{% elif active and clear_url %}<p class="filter-chips"><a class="filter-clear" href="{{ clear_url }}">{% trans "Clear filters" %}</a></p>{% endif %}

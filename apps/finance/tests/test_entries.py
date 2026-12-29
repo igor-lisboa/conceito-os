@@ -373,3 +373,19 @@ class EntryPageTests(EntryBase):
 def _current_key(organization):
     today = company_today(organization)
     return f"{today.year:04d}-{today.month:02d}"
+
+
+class CategoryFollowsTypeTests(EntryBase):
+    """FIN-019: the form offers the categories of the chosen type (form-conditions.js reads these attributes)."""
+
+    def test_each_category_says_its_type(self):
+        self.client.force_login(self.owner.user)
+
+        page = self.client.get(reverse("finance_entry_create"))
+
+        self.assertContains(page, 'data-options-follow="entry_type"')
+        for category in (self.income, self.expense):
+            self.assertContains(
+                page,
+                f'<option value="{category.pk}" data-option-for="{category.type}">{category.name}</option>', html=True,
+            )

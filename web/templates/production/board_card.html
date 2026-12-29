@@ -1,12 +1,17 @@
 {% load i18n birthdays %}
-{% if item.can_drag %}<a class="card-link" href="{% url 'content_detail' item.pk %}" draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-drop-targets="{{ item.drop_targets }}" data-approved="{% if item.approved_already %}1{% else %}0{% endif %}" data-approvers="{{ item.approver_json }}">{% else %}<a class="card-link" href="{% url 'content_detail' item.pk %}">{% endif %}
+{% if item.can_drag %}<a class="card-link" href="{% url 'content_detail' item.pk %}" draggable="true" data-content-id="{{ item.pk }}" data-title="{{ item.title }}" data-drop-targets="{{ item.drop_targets }}" data-approved="{% if item.approved_already %}1{% else %}0{% endif %}" data-approvers="{{ item.approver_json }}" data-link-accounts="{{ item.link_accounts_json }}">{% else %}<a class="card-link" href="{% url 'content_detail' item.pk %}">{% endif %}
   <span class="card board-card">
     <span class="board-card-top">
       <span class="board-channel">{{ item.networks_display }}</span>
       {% if item.planned_for %}<time class="board-date" datetime="{{ item.planned_for|date:'c' }}">{{ item.planned_for|date:"d M, H:i" }}</time>{% if viewer_zone_note %} <small class="zone-note">{{ viewer_zone_note }}</small>{% endif %}{% endif %}
     </span>
     <strong class="board-card-title">{{ item.title }}</strong>
+    <small class="board-formats">{{ item.format_names }}</small>
+    {% if item.accounts_display %}<small class="board-accounts">{{ item.accounts_display }}</small>{% endif %}
     {% if item.state == "failed" %}<span class="state-badge board-failure">{% trans "Publishing failed" %}</span> <small class="board-failure-reason">{{ item.failure_reason }}</small>{% endif %}
+    {% if item.approval_count %}<small class="board-approval">{% blocktrans with approved=item.approval_count.approved needed=item.approval_count.needed %}{{ approved }} of {{ needed }} approved{% endblocktrans %}</small>{% endif %}
+    {% if item.adjustment_message %}<small class="board-adjustment">“{{ item.adjustment_message|truncatechars:120 }}”</small>{% endif %}
+    {% if item.state == "client_review" %}<small class="board-seen">{% if item.seen_by == 0 %}{% trans "Not seen by the client yet" %}{% elif item.seen_by == 1 %}{% trans "Seen by 1 person" %}{% else %}{% blocktrans with count=item.seen_by %}Seen by {{ count }} people{% endblocktrans %}{% endif %}</small>{% endif %}
     <span class="board-card-foot">
       <span class="board-client"><span class="entity-avatar board-avatar">{{ item.client.name|first|upper }}</span>{{ item.client.name }}</span>
       {% for person in item.assignees.all %}<span class="owner-chip" title="{{ person.email }}" aria-label="{% trans 'Assignee' %}: {{ person.email }}">{{ person.email|first|upper }}</span>{% user_birthday_marker person %}{% endfor %}

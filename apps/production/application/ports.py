@@ -32,6 +32,10 @@ class ContentRepository(Protocol):
         """The client's approval rule and how many end-client people can approve now (PRO-007).
         None if the client is not in this organization or is archived."""
 
+    def client_accounts(self, organization_id: int, client_id: int) -> dict:
+        """{network code: [ids of the accounts in use]} of this client (PRO-061)."""
+        ...
+
     def campaign_belongs_to_client(self, organization_id: int, client_id: int, campaign_id: int) -> bool:
         """True if this campaign exists, is not deleted, and belongs to this client of this organization."""
 
@@ -56,8 +60,8 @@ class TaskDates(Protocol):
         """Move the open tasks of this piece that were due on the old planned day to the new
         one (CAL-003). Returns how many tasks moved."""
 
-    def open_task_clients(self, organization_id: int, content_id: int) -> list:
-        """The client of each open task of this piece (None for a task with no client). One entry per task."""
+    def open_tasks(self, organization_id: int, content_id: int) -> list:
+        """(client, person it was given to, person who wrote it) of each open task of this piece. Any may be None."""
 
     def cancel_open_for_content(self, organization_id: int, content_id: int, *, details: dict, when) -> int:
         """Cancel the open tasks of a deleted piece, keeping the facts of the deletion. Returns how many."""

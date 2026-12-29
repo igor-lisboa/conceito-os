@@ -16,7 +16,7 @@
     {% include "components/field.html" with field=form.timezone %}
     <h2 class="form-section-title" id="finance-settings">{% trans "Finance" %}</h2>
     <p class="form-help">{% trans "The finance pages use these. Only the owner can change them." %}</p>
-    {% include "components/field.html" with field=form.currencies %}
+    {% include "components/chips.html" with field=form.currencies %}
     {% include "components/field.html" with field=form.business_day_countries %}
     <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
   </form>

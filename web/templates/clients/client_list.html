@@ -42,7 +42,7 @@
               <strong>{{ client.name }}</strong>
               {% if client.contact_name %}<span>{{ client.contact_name }}</span>{% endif %}
               {% if client.niche %}<span class="client-niche">{{ client.niche }}</span>{% endif %}
-              {% for handle in client.network_handles.all %}{% if handle.enabled %}<span class="state-badge client-network">{{ handle.get_network_display }}</span>{% endif %}{% endfor %}
+              {% if can_see_accounts and client.accounts_by_network %}<span class="client-networks">{% for network, handles in client.accounts_by_network %}<span class="state-badge client-network">{{ network }}{% if handles|length > 1 %} · {{ handles|length }}<span class="visually-hidden"> {% trans "accounts" %}</span>{% endif %}</span>{% endfor %}</span>{% endif %}
             </span>
           </a>
           <div class="client-card-meta">

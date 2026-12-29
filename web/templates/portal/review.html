@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Review" %} · {{ organization.name }}{% endblock %}
 
 {% block content %}
-  <section class="review-page" aria-labelledby="review-title">
+  <section class="review-page" aria-labelledby="review-title" data-seen-url="{% if link_token %}{% url 'approval_link_seen' link_token %}{% else %}{% url 'portal_seen' %}{% endif %}">
     <header class="review-head">
       <h1 id="review-title">{{ organization.name }}</h1>
       <p class="review-greeting">{% blocktrans with name=organization.name %}Hello! Here are the posts from {{ name }} for you to review.{% endblocktrans %}</p>
@@ -13,9 +13,9 @@
 
     {% if page.failed.message %}<p class="message message-error" role="alert">{{ page.failed.message }}</p>{% endif %}
 
-    <nav class="review-tabs" aria-label="{% trans 'Posts' %}">
+    <nav class="segmented review-tabs" aria-label="{% trans 'Posts' %}">
       <a href="?tab=waiting&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "waiting" %} aria-current="page"{% endif %}>{% trans "Waiting" %} ({{ page.waiting_count }})</a>
-      <a href="?tab=approved&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "approved" %} aria-current="page"{% endif %}>{% trans "Approved" %}</a>
+      <a href="?tab=approved&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "approved" %} aria-current="page"{% endif %}>{% trans "Approved posts" %}</a>
     </nav>
 
     <div class="review-tools">
@@ -47,6 +47,7 @@
 
     {% for chat in page.general_chats %}{% include "portal/general_chat.html" %}{% endfor %}
   </section>
+  <script src="{% static 'js/post-seen.js' %}" defer></script>
   <script>
     (function () {
       // POR-016: the browser remembers the name typed on a link page.

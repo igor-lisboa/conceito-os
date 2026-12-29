@@ -16,6 +16,7 @@ from apps.core.breadcrumbs import crumbs
 from apps.core.http import run_action
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today
+from apps.finance import client_fee
 from apps.portal import links as approval_links
 from apps.production.queries import visible_content
 from apps.tasks.queries import visible_tasks
@@ -99,6 +100,7 @@ class ClientListView(CapabilityRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         everything = visible_clients(self.request.membership, include_archived=True)
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        context["can_see_accounts"] = has_capability(self.request.membership, Capability.EDIT_BRIEFING)  # D-187
         context["counts"] = {
             "total": everything.count(),
             "active": everything.filter(archived_at__isnull=True).count(),
@@ -161,6 +163,8 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
         context["can_add_campaign"] = has_capability(request.membership, Capability.CREATE_CONTENT)
         context["library_page"] = paged(request, self.object.assets.order_by("kind", "title", "pk"), "library_page")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        # The Social networks tab is not for freelancers (role matrix, D-67); they see the accounts on their own posts.
+        context["can_see_accounts"] = has_capability(self.request.membership, Capability.EDIT_BRIEFING)
         context["can_manage_team"] = has_capability(self.request.membership, Capability.MANAGE_TEAM)
         context["can_manage_links"] = has_capability(self.request.membership, Capability.MANAGE_APPROVAL_LINKS)
         if context["can_manage_links"]:
@@ -472,7 +476,7 @@ class ClientUpdateView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
 
 
 class ClientNetworksView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
-    """The Social networks tab (CLI-016): a checkbox and a handle per network. Saved on its own."""
+    """The Social networks tab (CLI-016, CLI-027): the accounts of each network. Saved on its own."""
 
     tab = "networks"
     tab_label = _("Social networks")
@@ -492,28 +496,20 @@ class ClientNetworksView(ClientTabsMixin, CapabilityRequiredMixin, FormView):
         return super().post(request, *args, **kwargs)
 
     def get_form_kwargs(self):
-        return {**super().get_form_kwargs(), "networks": NETWORK_CHOICES}
-
-    def get_initial(self):
-        rows = {row.network: row for row in ClientNetworkHandle.objects.filter(client=self.client_record)}
-        initial = {}
-        for code, _label in NETWORK_CHOICES:
-            row = rows.get(code)
-            initial[f"{code}_enabled"] = bool(row and row.enabled)
-            initial[f"{code}_handle"] = row.handle if row else ""
-        return initial
+        accounts = {}
+        for row in ClientNetworkHandle.objects.filter(client=self.client_record, enabled=True):
+            accounts.setdefault(row.network, []).append((str(row.pk), row.handle))
+        return {**super().get_form_kwargs(), "networks": NETWORK_CHOICES, "accounts": accounts}
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(client=self.client_record, **kwargs)
 
     def form_valid(self, form):
-        handles = {
-            code: (form.cleaned_data[f"{code}_enabled"], form.cleaned_data[f"{code}_handle"])
-            for code, _label in NETWORK_CHOICES
-        }
         saved = run_action(
             self.request,
-            lambda: services.update_client_networks(self.request.membership, self.client_record, handles),
+            lambda: services.update_client_networks(
+                self.request.membership, self.client_record, form.cleaned_data["accounts"]
+            ),
             success_message="Client saved.",
         )
         if not saved:
@@ -576,4 +572,15 @@ class ClientAdministrativeView(ClientTabsMixin, CapabilityRequiredMixin, FormVie
         )
         if not saved:
             return self.form_invalid(form)
+        self._report_hand_edited_fees(form)
         return redirect("client_detail", pk=self.client_record.pk)
+
+    def _report_hand_edited_fees(self, form):
+        """Tell the owner how many fee entries a fee change left as they were (FIN-017)."""
+        month = form.cleaned_data.get("fee_effective_month")
+        if month is None or not {"monthly_fee", "due_day"} & set(form.changed_data):
+            return
+        left = client_fee.hand_edited_fee_entries(self.request.membership, self.client_record, month).count()
+        if left:
+            text = gettext("Fee entries edited by hand that kept their own values: %(count)d.")
+            messages.info(self.request, text % {"count": left})

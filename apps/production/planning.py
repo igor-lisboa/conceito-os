@@ -35,15 +35,18 @@ from apps.core.pagination import LIST_PAGE_SIZE, paged
 from apps.core.timezones import company_today, company_zone
 from apps.tasks.queries import visible_tasks
 
-from .board import client_approver_choices, drop_targets
+from .approval_progress import add_card_facts
+from .board import approver_choices_by_client, drop_targets
 from .board_settings import active_columns, column_label
 from .composition import build_content_service
 from .domain.board import ColumnKind
 from .domain.content import Network, VersionData
 from .domain.states import ContentState
-from .forms import with_client_approval
+from .forms import team_people, with_client_approval
 from .models import ContentVersion
-from .queries import visible_content
+from .post_views import seen_counts
+from .queries import accounts_still_in_use, visible_content
+from .stage_look import CONTENT_STATUS_ICONS
 
 
 def _month_start(text):
@@ -57,24 +60,6 @@ def _month_start(text):
 def _shift_month(day, months):
     index = day.year * 12 + (day.month - 1) + months
     return dt.date(index // 12, index % 12 + 1, 1)
-
-
-# Calendar status (CAL-012): one emoji and one colour per stage, so the grid reads at a glance.
-# The full label is still in the entry for screen readers and in the legend. Colours are
-# set in web/static/css/app.css (.status-<key>).
-CONTENT_STATUS_ICONS = {
-    ContentState.DRAFT: ("📝", "draft"),
-    # Work columns share one colour (D-84, answer 3A, DSG-016); the icon and label tell them apart.
-    ContentState.PLANNED: ("🗓️", "production"),
-    ContentState.IN_PRODUCTION: ("🛠️", "production"),
-    ContentState.INTERNAL_REVIEW: ("👀", "production"),
-    ContentState.CLIENT_REVIEW: ("⏳", "client"),
-    ContentState.CHANGES_REQUESTED: ("↩️", "changes"),
-    ContentState.APPROVED: ("✅", "approved"),
-    ContentState.SCHEDULED: ("🕒", "scheduled"),
-    ContentState.PUBLISHED: ("🚀", "published"),
-    ContentState.FAILED: ("⚠️", "failed"),
-}
 
 
 def _set_content_status(item):
@@ -103,14 +88,14 @@ def calendar_legend():
 class PlanningFilterForm(forms.Form):
     """Filters for the calendar and the board (CAL-001). The URL keeps them; an empty field is no filter."""
 
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("All clients"))
     network = forms.ChoiceField(label=_("Network"), choices=[], required=False)
     # Posts filter by assignee; tasks, which have one owner, filter by the same person (CAL-021).
-    assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False)
+    assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False, empty_label=_("Everyone"))
     # UXC-15, D-131: the agenda can show the tasks of one lead (CRM people only; others do not get the filter).
-    lead = forms.ModelChoiceField(label=_("Lead"), queryset=None, required=False)
+    lead = forms.ModelChoiceField(label=_("Lead"), queryset=None, required=False, empty_label=_("All"))
     state = forms.ChoiceField(label=_("State"), choices=[], required=False)
-    campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False)
+    campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False, empty_label=_("All"))
     # The board filters by the month of the post date (PRO-033, DLV-036); the calendar has its own month.
     month = forms.CharField(
         label=_("Month"), required=False, max_length=7, widget=forms.TextInput(attrs={"type": "month"})
@@ -128,9 +113,7 @@ class PlanningFilterForm(forms.Form):
             del self.fields["lead"]
         self.fields["network"].choices = [("", _("All"))] + translated_choices(Network)
         # Assignees are people of this organization only (tenant isolation).
-        self.fields["assignee"].queryset = get_user_model().objects.filter(
-            id__in=Membership.objects.filter(organization=membership.organization).values("user_id")
-        )
+        self.fields["assignee"].queryset = team_people(membership.organization)
         if show_state:
             self.fields["state"].choices = [("", _("All"))] + translated_choices(ContentState)
         else:
@@ -252,9 +235,10 @@ def _calendar_entries(membership, filters, first, last):
     # Newest version first, so the day preview shows the latest caption and media link.
     newest_first = Prefetch("versions", queryset=ContentVersion.objects.order_by("-number"))
     by_day = defaultdict(list)
-    for item in scheduled.select_related("client", "column").prefetch_related("networks", newest_first):
+    shown_with_it = ("networks", "client__network_handles", newest_first)
+    for item in scheduled.select_related("client", "column").prefetch_related(*shown_with_it):
         _place(item, item.scheduled_for, zone, is_planned=False, can_move=False, by_day=by_day)
-    for item in planned.select_related("client", "column").prefetch_related("networks", newest_first):
+    for item in planned.select_related("client", "column").prefetch_related(*shown_with_it):
         # A move that would remove a client approval goes through the piece page, where it is confirmed.
         can_move = item.state not in (ContentState.SCHEDULED, ContentState.PUBLISHED) and not item.client_approved
         _place(item, item.planned_for, zone, is_planned=True, can_move=can_move, by_day=by_day)
@@ -542,20 +526,29 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
         membership = self.request.membership
         actor = actor_for(membership)
         context["can_create"] = has_capability(membership, Capability.CREATE_CONTENT)
+        context["can_edit_columns"] = has_capability(membership, Capability.EDIT_BOARD_COLUMNS)
         filters = PlanningFilterForm(self.request.GET or None, membership=membership, show_month=True)
         items = list(filters.apply(
-            visible_content(actor).select_related("client").prefetch_related("assignees", "networks")
+            visible_content(actor).select_related("client").prefetch_related(
+                "assignees", "networks", "client__network_handles"
+            )
         ))
         columns = active_columns(membership.organization_id)
         kinds = {column.pk: ColumnKind(column.kind) for column in columns}
         can_edit = has_capability(actor, Capability.EDIT_CONTENT)
         can_approve = has_capability(actor, Capability.APPROVE_INTERNAL)
         can_schedule = has_capability(actor, Capability.SCHEDULE_CONTENT)
-        approvers_by_client = {}
+        approvers_by_client = approver_choices_by_client(
+            membership.organization_id, {item.client_id for item in items}
+        )
+        seen = seen_counts([item.pk for item in items if item.state == ContentState.CLIENT_REVIEW.value])
+        add_card_facts(items, approvers_by_client)
         for item in items:
+            item.seen_by = seen.get(item.pk, 0)
             item.drop_targets = []
             item.can_drag = False
             item.approver_json = "[]"
+            item.link_accounts_json = json.dumps([{"id": pk, "label": label} for pk, label in item.link_accounts])
             item.approved_already = item.state in APPROVED_LIKE_STATES
             for column in drop_targets(
                 item.state, item.column_id, columns,
@@ -564,10 +557,6 @@ class ContentBoardView(CapabilityRequiredMixin, TemplateView):
                 target_kind = kinds[column.pk]
                 item.drop_targets.append(str(column.pk))
                 if target_kind is ColumnKind.APPROVED:
-                    if item.client_id not in approvers_by_client:
-                        approvers_by_client[item.client_id] = client_approver_choices(
-                            membership.organization_id, item.client_id
-                        )
                     item.approver_json = json.dumps(
                         [{"id": str(pk), "label": email} for pk, email in approvers_by_client[item.client_id]]
                     )
@@ -638,6 +627,7 @@ class ContentDuplicateView(CapabilityRequiredMixin, View):
                 title=f"{original.title} ({gettext('copy')})"[:160],
                 networks=[network.network for network in original.networks.all()],
                 network_formats=original.formats_by_network,
+                network_accounts=accounts_still_in_use(original),
                 assignee_ids=list(original.assignees.values_list("pk", flat=True)),
                 planned_for=original.planned_for,
                 card_text=original.card_text,

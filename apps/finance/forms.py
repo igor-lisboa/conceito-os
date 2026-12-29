@@ -15,12 +15,26 @@ WEEKDAY_CHOICES = [
 ]
 
 
+class CategorySelect(forms.Select):
+    """Each option says its type, so form-conditions.js offers only the categories of the chosen type (FIN-019)."""
+
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        category = getattr(value, "instance", None)
+        if category is not None:
+            option["attrs"]["data-option-for"] = category.type
+        return option
+
+
 class EntryForm(forms.Form):
     """The entry form. The amount is typed in pt-BR and parsed here; the rules are in entries.py."""
 
     description = forms.CharField(label=_("Description"), max_length=200)
     entry_type = forms.ChoiceField(label=_("Type"), choices=translated_choices(CategoryType))
-    category = forms.ModelChoiceField(label=_("Category"), queryset=FinanceCategory.objects.none())
+    category = forms.ModelChoiceField(
+        label=_("Category"), queryset=FinanceCategory.objects.none(), empty_label=_("Choose a category"),
+        widget=CategorySelect(attrs={"data-options-follow": "entry_type"}),
+    )
     amount = forms.CharField(label=_("Amount"), help_text=_("For example 1.234,56"))
     # Empty means reais (the default, D-130), so a form posted without the field still saves.
     currency = forms.ChoiceField(

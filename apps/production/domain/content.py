@@ -123,6 +123,16 @@ def check_formats_by_network(formats_by_network):
         )
 
 
+def accounts_in_order(networks, network_accounts):
+    """The accounts of each network as {network code: [account ids]}, only for the networks of the post (PRO-061)."""
+    result = {}
+    for network in Network:
+        chosen = [str(account) for account in (network_accounts or {}).get(network.value) or []]
+        if network in networks and chosen:
+            result[network.value] = _unique_ids(chosen)
+    return result
+
+
 def main_format(formats_by_network):
     """The first format of the first network. Kept in `content_format` for old records and simple readers."""
     return ContentFormat(next(iter(formats_by_network.values()))[0])
@@ -165,6 +175,8 @@ class VersionData:
     networks: tuple = ()
     # {network code: [format codes]} (PRO-047, D-170).
     network_formats: dict = field(default_factory=dict)
+    # {network code: [ids of the client's accounts]} (PRO-061, D-186). None means "as it is now".
+    network_accounts: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -232,6 +244,7 @@ class BoardDrop:
     reason: str = ""
     when: object = None
     link: str = ""
+    links: dict | None = None  # {account id: link}, when the post has several accounts (PRO-062)
     approver_ids: tuple = ()
     confirmed: bool = False
 
@@ -288,6 +301,10 @@ def _with_what_the_client_sees(data, content):
         networks=networks,
         network_formats=formats,
         content_format=main_format(formats).value,
+        network_accounts=accounts_in_order(
+            [Network(code) for code in networks],
+            content.network_accounts if data.network_accounts is None else data.network_accounts,
+        ),
     )
 
 
@@ -309,6 +326,7 @@ class Content:
     client_approval_required: bool
     content_format: ContentFormat | None = None  # the main format, set from network_formats (D-170)
     network_formats: dict = field(default_factory=dict)
+    network_accounts: dict = field(default_factory=dict)  # where it will be published (PRO-061)
     assignee_ids: list = field(default_factory=list)
     campaign_id: int | None = None
     # Internal fields (PRO-048): changing them never makes a version (PRO-051).
@@ -321,6 +339,7 @@ class Content:
     planned_for: object = None
     published_at: object = None
     published_url: str = ""
+    published_links: dict = field(default_factory=dict)  # {account id: link} (PRO-062)
     publish_method: str = ""
     failure_reason: str = ""
     # The board column the card is in (DLV-034). None means Unset. The repository saves it.
@@ -346,6 +365,7 @@ class Content:
         content.network_formats = network_formats_in_order(content.networks, content.network_formats, only_format)
         check_formats_by_network(content.network_formats)
         content.content_format = main_format(content.network_formats)
+        content.network_accounts = accounts_in_order(content.networks, content.network_accounts)
         first_version = _with_what_the_client_sees(first_version, content)
         content.versions.append(Version(number=1, data=first_version, created_by_user_id=created_by_user_id))
         content._emit("content.created", {"title": content.title, "client_id": str(content.client_id)})
@@ -386,6 +406,7 @@ class Content:
         data = _with_what_the_client_sees(data, self)
         self.title = data.title
         self.network_formats = data.network_formats
+        self.network_accounts = data.network_accounts
         self.content_format = ContentFormat(data.content_format)
         self.networks = [Network(network) for network in data.networks]
         number = len(self.versions) + 1
@@ -516,13 +537,12 @@ class Content:
     def _drop_to_published(self, drop, *, now, **_):
         if self.state == ContentState.PUBLISHED:
             return
-        if not drop.link or not drop.link.strip():
-            raise DomainError("Enter the link to the published post.")
+        self._proof_links(drop.link, drop.links)  # a missing link is said before anything else
         if self.state not in (ContentState.APPROVED, ContentState.SCHEDULED, ContentState.FAILED):
             raise DomainError("Only an approved post can be published.")
         if self.state == ContentState.APPROVED:
             self._change_state(ContentState.SCHEDULED, scheduled_for=now, failure_reason="")
-        self.mark_published(now=now, url=drop.link)
+        self.mark_published(now=now, url=drop.link, links=drop.links)
 
     def approve_by_hand(self, approver_user_ids, *, recorded_by_user_id, reason, policy=None):
         """The team records the approvals the client gave outside the platform (PRO-039, G-03).
@@ -731,23 +751,39 @@ class Content:
             raise DomainError("Only published content can have its publication undone.")
         _require_text(reason, "Explain why the publication is undone.")
         self._change_state(
-            ContentState.APPROVED, comment=reason.strip(), published_at=None, published_url="", publish_method=""
+            ContentState.APPROVED, comment=reason.strip(), published_at=None, published_url="",
+            published_links={}, publish_method="",
         )
 
-    def mark_published(self, *, now, url="", method=PUBLISH_METHOD_MANUAL):
-        """The team posted the piece. The link, when given, is kept as proof; the method says how (INT-010).
+    def _proof_links(self, url, links):
+        """(main link, {account id: link}). A post with several accounts needs one link for each (PRO-062, D-193);
+        with one account, or none registered, it needs one link."""
+        accounts = [account for chosen in self.network_accounts.values() for account in chosen]
+        given = {str(account): link.strip() for account, link in (links or {}).items() if link and link.strip()}
+        if len(accounts) > 1:
+            if set(given) - set(accounts):
+                raise DomainError("Unknown social network account.")
+            if len(given) < len(accounts):
+                raise DomainError("Enter the link to the published post on each account.")
+            return given[accounts[0]], {account: given[account] for account in accounts}
+        # Decided 2026-11-16 (TD-S6, answer 7A): a manual publication always keeps the link as proof.
+        if not url or not url.strip():
+            raise DomainError("Enter the link to the published post.")
+        return url.strip(), {account: url.strip() for account in accounts}
+
+    def mark_published(self, *, now, url="", links=None, method=PUBLISH_METHOD_MANUAL):
+        """The team posted the piece. The links are kept as proof; the method says how (INT-010).
 
         Only the manual method exists until the network integrations do (INT-010, PROPOSAL).
         """
         if method != PUBLISH_METHOD_MANUAL:
             raise DomainError(f"Unknown publish method: {method}")
-        # Decided 2026-11-16 (TD-S6, answer 7A): a manual publication always keeps the link as proof.
-        if not url or not url.strip():
-            raise DomainError("Enter the link to the published post.")
+        main_link, links = self._proof_links(url, links)
         self._change_state(
             ContentState.PUBLISHED,
             published_at=now,
-            published_url=url.strip(),
+            published_url=main_link,
+            published_links=links,
             publish_method=method,
         )
 

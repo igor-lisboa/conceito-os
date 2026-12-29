@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.generic import TemplateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
@@ -17,8 +18,9 @@ from apps.clients.models import BrandAsset
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.timezones import company_today
-from apps.production.queries import visible_content
+from apps.production.queries import CLIENT_READS, visible_content
 from apps.reports.models import EXPECTED_METRICS, MetricEntry, Platform
+from apps.tasks.agenda import shift_month
 
 
 class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
@@ -30,7 +32,8 @@ class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
         today = company_today(self.request.membership.organization)
         items = (
             visible_content(actor_for(self.request.membership))
-            .filter(scheduled_for__isnull=False, scheduled_for__gte=timezone.now() - dt.timedelta(days=1))
+            # Never a post the team took back to work on: it keeps its old time, and its title may be new (POR-029).
+            .filter(state__in=CLIENT_READS, scheduled_for__gte=timezone.now() - dt.timedelta(days=1))
             .select_related("client")
             .order_by("scheduled_for")
         )
@@ -42,16 +45,21 @@ class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
 
 
 class PortalResultsView(CapabilityRequiredMixin, TemplateView):
-    """Monthly figures entered by the team for the client's brands. Missing values show as N/D."""
+    """Monthly figures entered by the team for the client's brands. Missing values show as N/D.
+
+    It opens on the latest month with a figure, and the arrows reach the others (POR-030, PROPOSAL).
+    """
 
     required_capability = Capability.ACCESS_PORTAL
     template_name = "portal/results.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        month = company_today(self.request.membership.organization).replace(day=1)
+        clients = visible_clients(self.request.membership)
+        this_month = company_today(self.request.membership.organization).replace(day=1)
+        month = self._asked_month() or self._latest_month(clients, this_month) or this_month
         blocks = []
-        for client in visible_clients(self.request.membership):
+        for client in clients:
             values = {
                 (entry.platform, entry.metric): entry.value
                 for entry in MetricEntry.objects.filter(client=client, month=month)
@@ -63,13 +71,30 @@ class PortalResultsView(CapabilityRequiredMixin, TemplateView):
                     rows.append(
                         {
                             "platform": Platform(platform).label,
-                            "metric": metric.label,
+                            "metric": gettext(metric.label),
                             "value": value if value is not None else "N/D",
                         }
                     )
             blocks.append({"client": client, "rows": rows})
-        context.update({"month": month, "blocks": blocks})
+        context.update({
+            "month": month,
+            "blocks": blocks,
+            "previous_url": f"?month={shift_month(month, -1):%Y-%m}",
+            "next_url": f"?month={shift_month(month, 1):%Y-%m}",
+        })
         return context
+
+    def _asked_month(self):
+        try:
+            asked = dt.datetime.strptime(self.request.GET.get("month", ""), "%Y-%m").date()
+        except ValueError:
+            return None
+        return asked if 2000 <= asked.year <= 2100 else None
+
+    @staticmethod
+    def _latest_month(clients, this_month):
+        entries = MetricEntry.objects.filter(client__in=clients, month__lte=this_month).order_by("-month")
+        return entries.values_list("month", flat=True).first()
 
 
 class PortalFilesView(CapabilityRequiredMixin, TemplateView):

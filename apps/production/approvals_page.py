@@ -47,7 +47,7 @@ STATE_FOR_STATUS = {
 class ApprovalsFilterForm(forms.Form):
     """Client, month of the post date and status. The URL keeps them; an empty field is no filter."""
 
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("All clients"))
     month = forms.CharField(
         label=_("Month"), required=False, max_length=7, widget=forms.TextInput(attrs={"type": "month"})
     )

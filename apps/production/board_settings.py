@@ -113,7 +113,7 @@ def rename_column(membership, column_id, name):
     require_capability(membership, Capability.EDIT_BOARD_COLUMNS)
     column = _column_in(membership, column_id)
     if column.kind == PUBLISHED:
-        raise DomainError("Publicado cannot be changed.")
+        raise DomainError("Published cannot be changed.")
     name = _clean_name(name)
     before = _name_of(column)
     column.name = name
@@ -128,7 +128,7 @@ def move_column(membership, column_id, direction):
     require_capability(membership, Capability.EDIT_BOARD_COLUMNS)
     column = _column_in(membership, column_id)
     if column.kind == PUBLISHED:
-        raise DomainError("Publicado cannot be moved.")
+        raise DomainError("Published cannot be moved.")
     columns = active_columns(membership.organization_id)
     index = next(i for i, c in enumerate(columns) if c.pk == column.pk)
     neighbour_index = index - 1 if direction == "up" else index + 1
@@ -136,7 +136,7 @@ def move_column(membership, column_id, direction):
         return column
     neighbour = columns[neighbour_index]
     if neighbour.kind == PUBLISHED:
-        raise DomainError("Publicado stays last.")
+        raise DomainError("Published stays last.")
     column.position, neighbour.position = neighbour.position, column.position
     column.save(update_fields=["position"])
     neighbour.save(update_fields=["position"])

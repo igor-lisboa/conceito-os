@@ -23,7 +23,7 @@ class LeadForm(forms.ModelForm):
     )
     opted_out = forms.BooleanField(required=False, label=_("Opted out (no new contact)"))
     fit = forms.ChoiceField(label=_("Fit assessment"), choices=translated_choices(LeadFit))
-    owner = _OwnerChoice(label=_("Owner"), queryset=None)
+    owner = _OwnerChoice(label=_("Owner"), queryset=None, empty_label=_("Choose a person"))
 
     class Meta:
         model = Lead
@@ -61,6 +61,9 @@ class LeadForm(forms.ModelForm):
             # New leads start with today's date and the person who is adding them (D-123, 3A).
             self.initial["lookup_date"] = company_today(organization)
             self.initial["owner"] = membership.pk
+        if not self.instance.fit:
+            # Nothing is assessed until a person chooses it: no value is suggested, on an old lead without one either.
+            self.fields["fit"].choices = [("", _("Choose the fit")), *self.fields["fit"].choices]
 
     def save(self, commit=True):
         """The checkbox records the time of the opt-out, and keeps the first time if it was already set."""
@@ -76,8 +79,8 @@ class LeadForm(forms.ModelForm):
 
 class ProposalForm(forms.ModelForm):
     status = forms.ChoiceField(label=_("Status"), choices=translated_choices(ProposalStatus))
-    lead = forms.ModelChoiceField(label=_("Lead"), queryset=None, required=False)
-    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False)
+    lead = forms.ModelChoiceField(label=_("Lead"), queryset=None, required=False, empty_label=_("No lead"))
+    client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("No client"))
 
     class Meta:
         model = Proposal

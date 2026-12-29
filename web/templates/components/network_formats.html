@@ -4,17 +4,28 @@
   Usage: {% include "components/network_formats.html" with form=form %}
 {% endcomment %}
 <fieldset class="form-field form-chip-group network-formats" data-network-formats>
-  <legend>{{ form.formats.label }}</legend>
-  <span class="helptext">{{ form.formats.help_text }}</span>
-  <p class="helptext" data-formats-empty hidden>{% trans "Choose a network above to see its formats." %}</p>
+  <legend>{% trans "Accounts and formats" %}</legend>
+  <span class="helptext">{% trans "For each network, choose where to publish and in which formats. You can choose more than one." %}</span>
+  <p class="helptext" data-formats-empty hidden>{% trans "Choose a network above to see its accounts and formats." %}</p>
   {% for group in form.format_groups %}
     <fieldset class="network-formats-group" data-network="{{ group.code }}">
       <legend>{{ group.label }}</legend>
+      {% if group.accounts %}
+        <div class="network-accounts" data-accounts role="group" aria-label="{% blocktrans with network=group.label %}Accounts on {{ network }}{% endblocktrans %}">
+          <p class="chip-caption">{% trans "Publish on" %}</p>
+          <div class="form-chip-list">
+            {% for item in group.accounts %}<label class="form-chip" data-client="{{ item.client_id }}"><input type="checkbox" name="accounts" value="{{ item.value }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}{% if form.client %}<noscript> · {{ item.client_name }}</noscript>{% endif %}</span></label>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      <p class="helptext" data-no-accounts hidden>{% trans "This client has no account registered on this network." %}</p>
+      <p class="chip-caption">{% trans "Formats" %}</p>
       <div class="form-chip-list">
         {% for item in group.formats %}<label class="form-chip"><input type="checkbox" name="formats" value="{{ item.value }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}
       </div>
       {% if group.formats|length > 1 %}<button type="button" class="link-button" data-select-formats hidden data-all="{% trans 'Select all' %}" data-none="{% trans 'Clear' %}" aria-label="{% blocktrans with network=group.label %}Select or clear all formats of {{ network }}{% endblocktrans %}">{% trans "Select all" %}</button>{% endif %}
     </fieldset>
   {% endfor %}
+  {{ form.accounts.errors }}
   {{ form.formats.errors }}
 </fieldset>

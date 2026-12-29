@@ -2,7 +2,7 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.13
+version: 1.16
 updated: 2026-12-29
 ---
 
@@ -103,7 +103,7 @@ Consequence: lilac, nude pink and gray are **fill colors**. They MUST NOT be use
 - **DSG-006** Final guide to produce: SVG logo, typography, spacing, components, tokens, states, contrast.
 - **DSG-007** Images in the PDF are visual references, not UI code.
 - **DSG-010** The application uses grouped sidebar links with icons and active
-  indicators, a quiet surface-colored header, a single icon theme switch and an
+  indicators, a quiet surface-colored header, a theme switch (in the person menu since NAV-028) and an
   account dropdown. The mobile bottom navigation has labeled icons and a selected
   background. The public introduction uses generous whitespace, lilac/pink fills,
   editorial serif accents (local Georgia fallback, no external font request) and
@@ -145,9 +145,11 @@ Ratios computed 2026-12-15 with the WCAG 2.x formula against the card surface of
 
 Approved by Beatriz on 2026-12-16 (D-90, answers 1A, 2A, 3A): the light Publicado blue `#2b5bb5` and the dark values above are in `web/static/css/app.css`. The work columns Planned, In production and Internal review share one colour.
 
-- **DSG-016** Each board column MUST have one colour token, used the same on the board, calendar chips ([CAL-015](../modules/calendar-seasonal.md)), dashboard counters, badges and legend, and MUST always show its text label next to the colour (DSG-014). The colour follows the column's kind, so a renamed column keeps its colour, and all work columns share one colour (D-84). Mapping: the table above; the designer approves the dark values and the Publicado blue.
+- **DSG-016** Each board column MUST have one colour token, used the same on the board, calendar chips ([CAL-015](../modules/calendar-seasonal.md)), dashboard counters, badges and legend, and MUST always show its text label next to the colour (DSG-014). The colour follows the column's kind, so a renamed column keeps its colour, and all work columns share one colour (D-84). Mapping: the table above; the designer approves the dark values and the Publicado blue. *Built on every surface 2026-12-29: a strip on top of each board column, calendar chips and legend, the dashboard counters of one stage, and a dot in the stage badges. One source: `apps/production/stage_look.py`; test `BoardAndCalendarColoursTests`.*
 - **DSG-017** Each of the six agenda tags MUST have one colour token, shown with the tag's name ([CAL-023](../modules/calendar-seasonal.md)). Mapping: the table above; the designer approves the dark values.
 - **DSG-018** Stage and tag colours MUST be tokens with light and dark values, and each MUST reach 3:1 against the card surface in both themes before release (DSG-003). Brand pink, teal-light, lilac, nude pink and gray MUST NOT be used as a stage or tag colour.
+- **DSG-019** The main action of a page is pink (`--color-strong`, `#ff91b5`) with petrol text (`--color-on-strong`, `#0e2f36`, 6.74:1), in both themes. Pink stays a fill, never text or a sole border (DSG-001). (D-181, Igor 2026-12-29.) *Built 2026-12-29: `apps/core/tests/test_theme_contrast.py`.*
+- **DSG-020** Shared parts: one filter panel (`filter_bar.html`), one period control with arrows (`period_nav.html`), one searchable picker (`picker.js`), one field layout (`field.html`) and choice chips. A new page MUST use them instead of its own version. Forms and their page titles share one left edge. (D-187.) *Built 2026-12-29.*
 
 ## Visual reference
 

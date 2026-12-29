@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
-from apps.clients.models import Campaign, Client, ClientAccess
+from apps.clients.models import Campaign, Client, ClientAccess, ClientNetworkHandle
 from apps.production.board import column_id_for
 
 from ..domain.board import ColumnKind, ColumnRef
@@ -28,7 +28,7 @@ from ..domain.content import (
 )
 from ..domain.states import ContentState
 from ..models import Approval as ApprovalRow
-from ..models import ApprovalView, BoardColumn, ContentItem, ContentNetwork, ContentVersion
+from ..models import ApprovalView, BoardColumn, ContentItem, ContentNetwork, ContentVersion, account_handles
 
 
 class DjangoContentRepository:
@@ -66,6 +66,7 @@ class DjangoContentRepository:
         row.title = content.title
         row.content_format = content.content_format.value
         row.network_formats = content.network_formats
+        row.network_accounts = content.network_accounts
         row.card_text = content.card_text
         row.art_reference = content.art_reference
         row.state = content.state.value
@@ -82,6 +83,7 @@ class DjangoContentRepository:
         row.scheduled_for = content.scheduled_for
         row.published_at = content.published_at
         row.published_url = content.published_url
+        row.published_links = content.published_links
         row.publish_method = content.publish_method
         row.failure_reason = content.failure_reason
         row.save()
@@ -121,6 +123,13 @@ class DjangoContentRepository:
             .count()
         )
         return ClientApprovalPolicy(mode=client["approval_mode"], minimum=client["approval_minimum"], contacts=contacts)
+
+    def client_accounts(self, organization_id, client_id):
+        accounts = {}
+        rows = ClientNetworkHandle.objects.filter(organization_id=organization_id, client_id=client_id, enabled=True)
+        for row in rows:
+            accounts.setdefault(row.network, []).append(str(row.pk))
+        return accounts
 
     def campaign_belongs_to_client(self, organization_id, client_id, campaign_id):
         return Campaign.objects.filter(
@@ -191,6 +200,8 @@ class DjangoContentRepository:
                 title=version.data.title,
                 content_format=version.data.content_format,
                 network_formats=version.data.network_formats,
+                network_accounts=version.data.network_accounts or {},
+                account_handles=account_handles(version.data.network_accounts, row.client),
                 networks=",".join(version.data.networks),
                 created_by_id=version.created_by_user_id,
             )
@@ -246,6 +257,7 @@ def _to_domain(row):
         networks=[Network(network.network) for network in row.networks.all()],
         content_format=ContentFormat(row.content_format),
         network_formats=row.formats_by_network,
+        network_accounts=row.network_accounts,
         card_text=row.card_text,
         art_reference=row.art_reference,
         client_approval_required=row.client_approval_required,
@@ -262,6 +274,7 @@ def _to_domain(row):
                     content_format=version.content_format,
                     networks=tuple(filter(None, version.networks.split(","))),
                     network_formats=version.formats_by_network,
+                    network_accounts=version.network_accounts,
                 ),
                 created_by_user_id=version.created_by_id,
             )
@@ -286,6 +299,7 @@ def _to_domain(row):
         scheduled_for=row.scheduled_for,
         published_at=row.published_at,
         published_url=row.published_url,
+        published_links=row.published_links,
         publish_method=row.publish_method,
         failure_reason=row.failure_reason,
     )

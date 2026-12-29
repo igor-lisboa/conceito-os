@@ -11,7 +11,6 @@ The selector lists every country (apps/core/countries.py), with its flag and cod
 import re
 
 from django import forms
-from django.utils.html import format_html
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
@@ -48,6 +47,10 @@ class CountrySelect(forms.Select):
         iso = ISO_BY_DIAL.get(str(value), "")
         option["attrs"]["data-iso"] = iso
         option["attrs"]["data-search"] = f"{label} {iso} +{value}".lower()
+        # The picker shows the country and its code apart, and only the flag and the code when it is closed.
+        option["attrs"]["data-short"] = f"{flag(iso)} +{value}" if iso else f"+{value}"
+        option["attrs"]["data-label"] = str(label).removesuffix(f" +{value}")
+        option["attrs"]["data-note"] = f"+{value}"
         return option
 
 
@@ -85,7 +88,9 @@ def phone_error(value):
 
 
 class PhoneWidget(forms.MultiWidget):
-    """A country selector followed by the number, in one row (phone first on small screens too)."""
+    """A country selector followed by the number, joined in one box."""
+
+    template_name = "components/phone_field.html"
 
     def __init__(self, attrs=None):
         widgets = [
@@ -94,13 +99,16 @@ class PhoneWidget(forms.MultiWidget):
                 attrs={
                     "aria-label": _("Country code"),
                     "data-country-picker": "",
+                    "data-picker-sort": "",
+                    "data-picker-search": _("Search a country or a code"),
                     "data-country-no-results": _("No country found. Try the name or the code, such as Brazil or +55."),
                 },
             ),
             forms.TextInput(
                 attrs={
-                    # The Brazilian mask (DLV-010) applies only when the selector is Brazil; see input-masks.js.
+                    # The mask and the example follow the country chosen (D-184); see input-masks.js.
                     "data-mask": "phone",
+                    "data-example": _("Ex: %(number)s"),
                     "data-phone-number": "",
                     "inputmode": "tel",
                     "autocomplete": "tel-national",
@@ -114,9 +122,6 @@ class PhoneWidget(forms.MultiWidget):
     def decompress(self, value):
         code, number = split_phone(value)
         return [code, number]
-
-    def format_output(self, rendered_widgets):
-        return format_html('<div class="phone-field">{}{}</div>', *rendered_widgets)
 
 
 class PhoneField(forms.MultiValueField):

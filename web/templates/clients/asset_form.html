@@ -2,11 +2,11 @@
 {% load i18n %}
 
 {% block content %}
-  <h1>{% trans "Add to library" %} · {{ client_record.name }}</h1>
-  <p class="card">{% trans "Paste the link to the file (Drive, Dropbox or similar). The file itself stays there." %}</p>
+  <div class="page-header form-page-header"><div><h1>{% trans "Add to library" %}</h1><p>{{ client_record.name }}. {% trans "Paste the link to the file (Drive, Dropbox or similar). The file itself stays there." %}</p></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "components/field.html" with field=field %}{% endfor %}
     <div class="form-actions"><a class="button button-secondary" href="{% url 'client_detail' client_record.pk %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save link" %}</button></div>
   </form>
 {% endblock %}

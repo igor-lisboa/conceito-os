@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Account" %} · MídiaOS{% endblock %}
 
@@ -54,7 +54,8 @@
         <input type="hidden" name="section" value="membership">
         {{ membership_form.non_field_errors }}
         {% for field in membership_form %}
-          <div class="account-field">
+          {# "Other" shows its text only when it is the choice (AUTH-037, D-182). #}
+          <div class="account-field"{% if field.name == "job_title_other" %} data-show-when="job_title_choice=other"{% endif %}>
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
             {{ field.errors }}
@@ -64,6 +65,7 @@
           <button type="submit" class="button-primary">{% trans "Save" %}</button>
         </div>
       </form>
+      <script src="{% static 'js/form-conditions.js' %}" defer></script>
     </section>
     {% endif %}
 
@@ -160,6 +162,20 @@
           </form>
         </div>
       {% endif %}
+    </section>
+
+    <section class="account-section card" id="your-data" aria-labelledby="your-data-title">
+      <div class="account-intro">
+        <h2 id="your-data-title">{% trans "Your data" %}</h2>
+        <p>{% trans "A copy of your account, your profile in this company, and what you wrote and did here." %}</p>
+      </div>
+      <form method="post" action="{% url 'account_data_export' %}" class="account-body" data-download>
+        {% csrf_token %}
+        <p class="form-help">{% trans "The file is in JSON format. Keep it safe: it has personal data." %}</p>
+        <div class="account-actions">
+          <button type="submit" class="button-secondary">{% trans "Download my data" %}</button>
+        </div>
+      </form>
     </section>
 
   </div>

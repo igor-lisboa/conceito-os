@@ -50,8 +50,13 @@
   var PHONE_PATTERNS = {
     "1": "(###) ###-####", "44": "#### ######", "351": "### ### ###", "34": "### ### ###",
     "33": "# ## ## ## ##", "49": "### #######", "39": "### ### ####", "54": "## ####-####",
-    "56": "# #### ####", "57": "### ### ####", "52": "## #### ####"
+    "56": "# #### ####", "57": "### ### ####", "52": "## #### ####", "598": "## ### ###", "595": "### ######",
+    "51": "### ### ###", "593": "## ### ####", "58": "### ### ####", "591": "#### ####", "244": "### ### ###",
+    "258": "## ### ####", "41": "## ### ## ##", "31": "# ## ## ## ##", "32": "### ## ## ##", "353": "## ### ####",
+    "48": "### ### ###", "46": "## ### ## ##", "61": "### ### ###", "81": "##-####-####", "86": "### #### ####",
+    "91": "##### #####", "971": "## ### ####", "972": "##-###-####"
   };
+  var MAX_DIGITS = 15; // the same limit as the server
 
   function byPattern(digits, pattern) {
     var out = "";
@@ -64,7 +69,35 @@
         out += pattern.charAt(i);
       }
     }
-    return out;
+    // The shapes are approximate: a longer number keeps its last digits, nothing typed is lost.
+    return out + digits.slice(used, MAX_DIGITS);
+  }
+
+  // An example number in the shape of the country, or "" when the country has no shape.
+  function exampleFor(dial) {
+    if (dial === "55") return "(11) 91234-5678";
+    var next = 0;
+    return (PHONE_PATTERNS[dial] || "").replace(/#/g, function () { return "23456789012345".charAt(next++); });
+  }
+
+  // "+351 912 345 678" -> { dial: "351", number: "912 345 678" }, for the longest code in the list.
+  function splitDial(value, dials) {
+    var text = String(value || "").trim();
+    if (text.charAt(0) !== "+") return null;
+    var digits = digitsOf(text);
+    var dial = dials.filter(function (code) { return code && digits.indexOf(code) === 0; })
+      .sort(function (a, b) { return b.length - a.length; })[0];
+    return dial ? { dial: dial, number: digits.slice(dial.length) } : null;
+  }
+
+  // Where the caret goes after reformatting: after the same number of digits as before.
+  function caretAfter(text, digitsBefore) {
+    if (digitsBefore === 0) return 0;
+    var seen = 0;
+    for (var i = 0; i < text.length; i++) {
+      if (/\d/.test(text.charAt(i)) && ++seen === digitsBefore) return i + 1;
+    }
+    return text.length;
   }
 
   // The mask for a calling code, or null when the country has no shape (its numbers are typed as they are).
@@ -82,7 +115,8 @@
     return template.replace("__COUNT__", String(count));
   }
 
-  var api = { phone: phone, cnpj: cnpj, money: money, counterText: counterText, byPattern: byPattern, phoneFor: phoneFor };
+  var api = { phone: phone, cnpj: cnpj, money: money, counterText: counterText, byPattern: byPattern, phoneFor: phoneFor,
+    exampleFor: exampleFor, splitDial: splitDial, caretAfter: caretAfter };
 
   if (typeof document === "undefined") {
     // Loaded by the test runner, not by a page.
@@ -90,12 +124,10 @@
     return;
   }
 
-  // A phone number is shaped as Brazilian only when the country selector just before it is Brazil (+55),
-  // and a number typed with its own "+" is never reshaped (UXC-02, DLV-217).
-  function brazilSelector(input) {
+  // The country selector of a phone number: the mask follows it (UXC-02, D-184).
+  function countryOf(input) {
     if (!input.hasAttribute("data-phone-number")) return null;
-    var select = input.previousElementSibling;
-    return select && select.tagName === "SELECT" ? select : null;
+    return input.closest(".phone-field").querySelector("select");
   }
 
   // A field can be masked only while another field of its form says so (Igor, 2026-12-28): the company
@@ -110,7 +142,7 @@
   function applyMask(input) {
     var mask = MASKS[input.getAttribute("data-mask")];
     if (!mask) return;
-    var country = brazilSelector(input);
+    var country = countryOf(input);
     var gate = gateOf(input);
     var gateValue = input.getAttribute("data-mask-country-value");
     // The mask in use: a phone follows the country selector; any other field has one fixed mask.
@@ -124,12 +156,32 @@
     input.addEventListener("input", function () {
       if (!active()) return;
       var formatted = current()(input.value);
-      if (formatted !== input.value) input.value = formatted;
+      if (formatted === input.value) return;
+      // Correcting a digit in the middle keeps the caret there.
+      var before = digitsOf(input.value.slice(0, input.selectionStart)).length;
+      var atEnd = input.selectionStart === input.value.length;
+      input.value = formatted;
+      if (!atEnd) input.setSelectionRange(caretAfter(formatted, before), caretAfter(formatted, before));
     });
     if (country) {
+      var showExample = function () {
+        var example = exampleFor(country.value);
+        input.placeholder = example ? (input.getAttribute("data-example") || "%(number)s").replace("%(number)s", example) : "";
+      };
       country.addEventListener("change", function () {
         if (active()) input.value = current()(input.value);
+        showExample();
       });
+      // A number pasted or typed with its own code picks the country by itself.
+      input.addEventListener("change", function () {
+        var dials = Array.from(country.options).map(function (option) { return option.value; });
+        var found = splitDial(input.value, dials);
+        if (!found || !found.number) return;
+        input.value = found.number;
+        country.value = found.dial;
+        country.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      showExample();
     }
     if (gate) {
       gate.addEventListener("change", function () {

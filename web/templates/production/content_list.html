@@ -6,7 +6,7 @@
     <div><h1>{% trans "Content" %}</h1>
       {% with total=items|length %}<p class="muted-text">{% if total == 1 %}{% trans "1 piece" %}{% else %}{% blocktrans with count=total %}{{ count }} pieces{% endblocktrans %}{% endif %}</p>{% endwith %}
     </div>
-    <div class="page-actions">{% if can_see_deleted %}<a class="button button-secondary" href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a>{% endif %}{% if can_create %}<a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}</div>
+    <div class="page-actions">{% include 'components/content_views.html' with current='list' %}{% if can_see_deleted %}<a class="button button-secondary" href="{% url 'content_deleted' %}">{% trans "Deleted posts" %}</a>{% endif %}{% if can_create %}<a class="button button-primary" href="{% url 'content_create' %}">{% trans "New content" %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}</div>
   </div>
 
   {% url 'content_list' as clear_url %}
@@ -20,7 +20,7 @@
           <tr>
             <td data-label="{% trans 'Title' %}"><a class="row-link" href="{% url 'content_detail' item.pk %}"><strong>{{ item.title }}</strong>{% include 'components/icon.html' with name='arrow' %}</a></td>
             <td data-label="{% trans 'Client' %}">{{ item.client.name }}</td>
-            <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
+            <td data-label="{% trans 'Stage' %}"><span class="state-badge {{ item.stage_class }}">{{ item.get_state_display }}</span></td>
             <td data-label="{% trans 'Date' %}">{% if item.scheduled_for or item.planned_for %}{{ item.scheduled_for|default:item.planned_for|date:"d/m/Y H:i" }}{% else %}<span class="muted-text">{% trans "No date" %}</span>{% endif %}</td>
             <td data-label="{% trans 'Client approval' %}">{% if not item.client_approval_required %}{% trans "Not required" %}{% elif item.client_approved %}{% trans "Approved by client" %}{% else %}{% trans "Not approved yet" %}{% endif %}</td>
           </tr>

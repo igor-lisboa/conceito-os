@@ -96,8 +96,12 @@ class CountryPickerTests(SimpleTestCase):
         self.assertIn("data-country-picker", html)
         self.assertIn("data-country-no-results", html)
 
-    def test_the_picker_script_is_in_app_js(self):
-        script = (Path(__file__).resolve().parents[3] / "web" / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    def test_the_closed_picker_shows_the_flag_and_the_code_only(self):
+        self.assertIn('data-short="\U0001F1F5\U0001F1F9 +351"', self.select_html())
+        self.assertIn('data-note="+351"', self.select_html())
+
+    def test_the_picker_script(self):
+        script = (Path(__file__).resolve().parents[3] / "web/static/js/picker.js").read_text(encoding="utf-8")
 
         self.assertIn("select[data-country-picker]", script)
         self.assertIn('role", "combobox"', script)

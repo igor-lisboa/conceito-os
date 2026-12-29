@@ -18,7 +18,7 @@ from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import Comment, ContentItem
 from apps.production.tests.board_helpers import titles_by_kind
-from apps.production.tests.post_data import PLANNED_FOR
+from apps.production.tests.post_data import PLANNED_FOR, send_to_client
 
 
 class ContentFixtureMixin:
@@ -123,6 +123,7 @@ class PortalCommentPrivacyTests(ContentFixtureMixin, TestCase):
         )
 
     def test_client_sees_their_own_comments_but_not_internal_notes(self):
+        send_to_client(self.owner, self.piece.pk)
         self.client.force_login(self.portal_user.user)
         self.client.post(reverse("portal_comment", args=[self.piece.pk]), {"body": "Pode trocar a cor?"})
 

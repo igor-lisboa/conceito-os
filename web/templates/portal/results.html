@@ -4,7 +4,9 @@
 {% block title %}{% trans "Results" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{% trans "Results" %} · {{ month|date:"F Y" }}</h1>
+  <h1>{% trans "Results" %}</h1>
+  {% trans "Month" as period_label %}{% trans "Previous month" as previous_label %}{% trans "Next month" as next_label %}
+  {% include "components/period_nav.html" with label=period_label title=month|date:"F Y" %}
   {% for block in blocks %}
     <section class="card">
       <h2>{{ block.client.name }}</h2>

@@ -94,8 +94,10 @@ class TaskForm(forms.ModelForm):
         self.fields["due_date"].required = True
         self.fields["client"].required = False
         self.fields["client"].queryset = visible_clients(membership)
+        self.fields["client"].empty_label = _("No client")
         # No person is allowed (CAL-022): the field may be cleared.
         self.fields["owner"].required = False
+        self.fields["owner"].empty_label = _("No one yet")
         self.fields["tag"].required = False
         self.fields["tag"].choices = [("", _("No tag"))] + list(TaskTag.choices)
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)

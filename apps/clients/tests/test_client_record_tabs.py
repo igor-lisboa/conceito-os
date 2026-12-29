@@ -6,6 +6,7 @@ Administrative tab, active switch archives), CLI-005 (archive keeps data), SEC-0
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess, ClientNetworkHandle
@@ -45,30 +46,68 @@ class ClientRecordTabsTests(TestCase):
 
     # CLI-016: social networks
 
-    def test_a_checked_network_saves_its_handle_without_the_at_sign(self):
-        response = self.networks(instagram_enabled="on", instagram_handle="@padariaboa")
+    def accounts(self, network="instagram"):
+        rows = ClientNetworkHandle.objects.filter(client=self.client_record, network=network, enabled=True)
+        return [row.handle for row in rows]
+
+    def test_an_account_is_saved_without_the_at_sign(self):
+        response = self.networks(instagram_handle="@padariaboa")
 
         self.assertRedirects(response, reverse("client_detail", args=[self.client_record.pk]))
-        row = ClientNetworkHandle.objects.get(client=self.client_record, network="instagram")
-        self.assertEqual((row.enabled, row.handle), (True, "padariaboa"))
+        self.assertEqual(self.accounts(), ["padariaboa"])
 
-    def test_a_checked_network_without_a_handle_is_refused(self):
-        response = self.networks(tiktok_enabled="on", tiktok_handle="")
+    def test_a_client_has_several_accounts_on_one_network(self):
+        """CLI-027, D-186."""
+        self.networks(instagram_handle=["padaria", "padaria.rio", ""], youtube_handle=["padaria", "@padaria-receitas"])
 
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(ClientNetworkHandle.objects.filter(client=self.client_record, network="tiktok").exists())
+        self.assertEqual(self.accounts(), ["padaria", "padaria.rio"])
+        self.assertEqual(self.accounts("youtube"), ["padaria", "padaria-receitas"])
 
-    def test_a_handle_with_spaces_is_refused(self):
-        self.networks(facebook_enabled="on", facebook_handle="padaria boa")
+    def test_the_same_account_typed_twice_is_saved_once(self):
+        self.networks(instagram_handle=["padaria", "@Padaria"])
 
-        self.assertFalse(ClientNetworkHandle.objects.filter(client=self.client_record, network="facebook").exists())
+        self.assertEqual(self.accounts(), ["padaria"])
 
-    def test_unchecking_a_network_keeps_its_handle_but_disables_it(self):
-        self.networks(linkedin_enabled="on", linkedin_handle="padaria")
+    def test_a_handle_with_spaces_is_refused_and_what_was_typed_stays(self):
+        response = self.networks(facebook_handle=["padaria", "padaria boa"])
+
+        self.assertContains(response, 'value="padaria boa"')
+        self.assertEqual(self.accounts("facebook"), [])
+
+    def test_renaming_an_account_keeps_the_same_account(self):
+        self.networks(instagram_handle="padaria")
+        row = ClientNetworkHandle.objects.get(client=self.client_record)
+
+        self.networks(instagram_id=str(row.pk), instagram_handle="padaria.nova")
+
+        row.refresh_from_db()
+        self.assertEqual((row.handle, row.enabled), ("padaria.nova", True))
+        self.assertEqual(ClientNetworkHandle.objects.count(), 1)
+
+    def test_a_removed_account_keeps_its_name_and_comes_back_as_itself(self):
         self.networks(linkedin_handle="padaria")
+        row = ClientNetworkHandle.objects.get(client=self.client_record)
 
-        row = ClientNetworkHandle.objects.get(client=self.client_record, network="linkedin")
-        self.assertFalse(row.enabled)
+        self.networks()
+        row.refresh_from_db()
+        self.assertEqual((row.handle, row.enabled), ("padaria", False))
+
+        self.networks(linkedin_handle="padaria")
+        row.refresh_from_db()
+        self.assertTrue(row.enabled)
+        self.assertEqual(ClientNetworkHandle.objects.count(), 1)
+
+    def test_the_id_of_another_clients_account_is_refused(self):
+        other = Client.objects.create(organization=self.agency, name="Outra")
+        foreign = ClientNetworkHandle.objects.create(
+            organization=self.agency, client=other, network="instagram", handle="outra", enabled=True
+        )
+
+        self.networks(instagram_id=str(foreign.pk), instagram_handle="roubada")
+
+        foreign.refresh_from_db()
+        self.assertEqual(foreign.handle, "outra")
+        self.assertEqual(self.accounts(), [])
 
     def test_the_networks_tab_has_no_password_field(self):
         response = self.client.get(reverse("client_edit_networks", args=[self.client_record.pk]))
@@ -76,13 +115,13 @@ class ClientRecordTabsTests(TestCase):
         self.assertNotContains(response, "password", status_code=200, html=False)
 
     def test_a_change_to_networks_is_audited(self):
-        self.networks(youtube_enabled="on", youtube_handle="padariaboa")
+        self.networks(youtube_handle="padariaboa")
 
         event = AuditEvent.objects.get(action="client.network_handles_updated")
-        self.assertEqual(event.metadata["changes"]["youtube"]["to"], {"enabled": True, "handle": "padariaboa"})
+        self.assertEqual(event.metadata["changes"]["youtube"]["to"], ["padariaboa"])
 
     def test_saving_networks_does_not_change_the_general_fields(self):
-        self.networks(instagram_enabled="on", instagram_handle="padaria")
+        self.networks(instagram_handle="padaria")
 
         self.client_record.refresh_from_db()
         self.assertEqual(self.client_record.name, "Padaria")
@@ -90,7 +129,7 @@ class ClientRecordTabsTests(TestCase):
     # CLI-014: each tab saves on its own
 
     def test_saving_general_does_not_touch_the_networks(self):
-        self.networks(instagram_enabled="on", instagram_handle="padaria")
+        self.networks(instagram_handle="padaria")
 
         self.client.post(
             reverse("client_edit", args=[self.client_record.pk]),
@@ -185,6 +224,16 @@ class ClientRecordTabsTests(TestCase):
         self.client_record.refresh_from_db()
         self.assertIsNotNone(self.client_record.archived_at)
         self.assertTrue(Client.objects.filter(pk=self.client_record.pk).exists())
+
+    def test_archiving_asks_for_confirmation_and_activating_does_not(self):
+        """CLI-005: archive only with explicit confirmation (the question itself is asked by app.js)."""
+        self.client.force_login(self.owner.user)
+        address = reverse("client_edit_admin", args=[self.client_record.pk])
+        self.assertContains(self.client.get(address), 'data-confirm-off="active"')
+
+        self.client_record.archived_at = timezone.now()
+        self.client_record.save()
+        self.assertNotContains(self.client.get(address), "data-confirm-off")
 
     def test_an_archived_client_can_be_switched_back_on_from_the_administrative_tab(self):
         self.admin(active="")

@@ -6460,3 +6460,266 @@ msgstr "Em andamento"
 
 msgid "What each role can do"
 msgstr "O que cada papel pode fazer"
+
+msgid "Your data"
+msgstr "Seus dados"
+
+msgid ""
+"A copy of your account, your profile in this company, and what you wrote and"
+" did here."
+msgstr ""
+"Uma cópia da sua conta, do seu perfil nesta empresa e do que você escreveu e"
+" fez aqui."
+
+msgid "The file is in JSON format. Keep it safe: it has personal data."
+msgstr ""
+"O arquivo vem no formato JSON. Guarde com cuidado: ele tem dados pessoais."
+
+msgid "Download my data"
+msgstr "Baixar meus dados"
+
+msgid "Download data"
+msgstr "Baixar dados"
+
+msgid "Personal data"
+msgstr "Dados pessoais"
+
+msgid ""
+"When this person asks for a copy of their data, download it here. The file "
+"is in JSON format."
+msgstr ""
+"Quando esta pessoa pedir uma cópia dos dados dela, baixe aqui. O arquivo vem"
+" no formato JSON."
+
+msgid ""
+"Replaces the name, contact, notes and next action with a marker, also in the"
+" lead's tasks. The stage and dates are kept. This cannot be undone."
+msgstr ""
+"Troca o nome, o contato, as notas e a próxima ação por um marcador, também "
+"nas tarefas do lead. A etapa e as datas ficam. Isso não pode ser desfeito."
+
+msgid ""
+"This account is still in use, so it cannot be anonymized. Contact support."
+msgstr ""
+"Esta conta ainda está em uso, então não pode ser anonimizada. Fale com o "
+"suporte."
+
+msgid "Approved posts"
+msgstr "Aprovados"
+
+msgid "Weekly"
+msgstr "Semanal"
+
+msgid "Client fee"
+msgstr "Mensalidade do cliente"
+
+msgid "Internal note"
+msgstr "Nota interna"
+
+msgid "Fee entries edited by hand that kept their own values: %(count)d."
+msgstr ""
+"Mensalidades editadas à mão que mantiveram os próprios valores: %(count)d."
+
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgid ""
+"Archive %(name)s? It leaves the lists and takes no new content. Nothing is "
+"deleted, and you can turn it back on."
+msgstr ""
+"Arquivar %(name)s? O cliente sai das listas e não recebe conteúdo novo. Nada"
+" é excluído, e você pode ativar de novo."
+
+msgid "Someone with the approval link"
+msgstr "Alguém com o link de aprovação"
+
+msgid "Not seen by the client yet"
+msgstr "O cliente ainda não viu"
+
+msgid "Seen by 1 person"
+msgstr "Visto por 1 pessoa"
+
+msgid "Seen by %(count)s people"
+msgstr "Visto por %(count)s pessoas"
+
+msgid "Seen by the client"
+msgstr "Visto pelo cliente"
+
+msgid "Version %(number)d"
+msgstr "Versão %(number)d"
+
+msgid "Post history"
+msgstr "Histórico do post"
+
+msgid "in use"
+msgstr "em uso"
+
+msgid "Filters in use"
+msgstr "Filtros em uso"
+
+msgid "Remove this filter"
+msgstr "Remover este filtro"
+
+msgid "Show results"
+msgstr "Mostrar resultados"
+
+msgid "Search a city or a country"
+msgstr "Busque uma cidade ou um país"
+
+msgid "Search a country"
+msgstr "Busque um país"
+
+msgid "Search a country or a code"
+msgstr "Busque um país ou um código"
+
+msgid "On this device"
+msgstr "Neste aparelho"
+
+msgid "Ex: %(number)s"
+msgstr "Ex: %(number)s"
+
+msgid "Africa"
+msgstr "África"
+
+msgid "Americas"
+msgstr "Américas"
+
+msgid "Antarctica"
+msgstr "Antártida"
+
+msgid "Asia"
+msgstr "Ásia"
+
+msgid "Atlantic Ocean"
+msgstr "Oceano Atlântico"
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "Indian Ocean"
+msgstr "Oceano Índico"
+
+msgid "Pacific Ocean"
+msgstr "Oceano Pacífico"
+
+msgid "The card was not moved. Check your connection and try again."
+msgstr "O card não foi movido. Verifique a conexão e tente de novo."
+
+msgid "A handle has up to 60 characters."
+msgstr "O @ tem até 60 caracteres."
+
+msgid "%(network)s account"
+msgstr "Conta do %(network)s"
+
+msgid "Remove this account"
+msgstr "Remover esta conta"
+
+msgid "Add account"
+msgstr "Adicionar conta"
+
+msgid "accounts"
+msgstr "contas"
+
+msgid "Accounts"
+msgstr "Contas"
+
+msgid ""
+"Add every account the brand has on each network. On a post you choose where "
+"it is published. Passwords are never asked for or stored here."
+msgstr ""
+"Adicione todas as contas da marca em cada rede. No post você escolhe onde "
+"publicar. Senhas nunca são pedidas nem guardadas aqui."
+
+msgid "Unknown social network account."
+msgstr "Conta de rede social desconhecida."
+
+msgid "Choose accounts of this client only."
+msgstr "Escolha só contas deste cliente."
+
+msgid "Choose the account to publish on: %(networks)s."
+msgstr "Escolha a conta onde publicar: %(networks)s."
+
+msgid "Accounts on %(network)s"
+msgstr "Contas no %(network)s"
+
+msgid "This client has no account registered on this network."
+msgstr "Este cliente não tem conta cadastrada nesta rede."
+
+msgid "Accounts and formats"
+msgstr "Contas e formatos"
+
+msgid ""
+"For each network, choose where to publish and in which formats. You can "
+"choose more than one."
+msgstr ""
+"Para cada rede, escolha onde publicar e em quais formatos. Você pode "
+"escolher mais de um."
+
+msgid "Choose a network above to see its accounts and formats."
+msgstr "Escolha uma rede acima para ver as contas e os formatos."
+
+msgid "Choose a client and a date range, then press Show results."
+msgstr "Escolha um cliente e um período e toque em Mostrar resultados."
+
+msgid "No campaign"
+msgstr "Sem campanha"
+
+msgid "Choose a category"
+msgstr "Escolha uma categoria"
+
+msgid "No lead"
+msgstr "Sem lead"
+
+msgid "Choose a person"
+msgstr "Escolha uma pessoa"
+
+msgid "Choose the fit"
+msgstr "Escolha a avaliação"
+
+msgid "No social network account yet."
+msgstr "Nenhuma conta de rede social ainda."
+
+msgid "Edit accounts"
+msgstr "Editar contas"
+
+msgid ""
+"Your agency is working on this post. The new version shows here when it is "
+"ready for you."
+msgstr ""
+"Sua agência está trabalhando neste post. A nova versão aparece aqui quando "
+"estiver pronta para você."
+
+msgid "Recorded by the agency"
+msgstr "Registrado pela agência"
+
+msgid ""
+"Rule columns (Client approval, Adjustment, Approved, Scheduled) can be "
+"renamed and moved, not removed. Published cannot be changed."
+msgstr ""
+"As colunas de regra (Aprovação do cliente, Ajuste, Aprovado, Programado) "
+"podem ser renomeadas e movidas, mas não removidas. Publicado não pode ser "
+"alterado."
+
+msgid "Published cannot be changed."
+msgstr "Publicado não pode ser alterado."
+
+msgid "Published cannot be moved."
+msgstr "Publicado não pode ser movido."
+
+msgid "Published stays last."
+msgstr "Publicado fica sempre por último."
+
+msgid "Edit columns"
+msgstr "Editar colunas"
+
+msgid "Post in progress"
+msgstr "Post em andamento"
+
+msgid "%(approved)s of %(needed)s approved"
+msgstr "Aprovações: %(approved)s de %(needed)s"
+
+msgid "Link to the published post on each account:"
+msgstr "Link do post publicado em cada conta:"
+
+msgid "Enter the link to the published post on each account."
+msgstr "Informe o link do post publicado em cada conta."

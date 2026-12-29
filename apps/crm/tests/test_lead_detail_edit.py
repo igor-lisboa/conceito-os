@@ -84,8 +84,8 @@ class AnonymizedLeadTests(TestCase):
         self.assertEqual(self.lead.name, ANONYMIZED_NAME)
 
     def test_a_lead_named_like_the_marker_is_not_treated_as_anonymized(self):
-        Lead.objects.create(organization=self.agency, name=ANONYMIZED_NAME)
+        lookalike = Lead.objects.create(organization=self.agency, name=ANONYMIZED_NAME)
 
-        response = self.client.get(reverse("lead_board"))
+        response = self.client.get(reverse("lead_detail", args=[lookalike.pk]))
 
-        self.assertContains(response, reverse("lead_anonymize", args=[Lead.objects.exclude(pk=self.lead.pk).get().pk]))
+        self.assertContains(response, reverse("lead_anonymize", args=[lookalike.pk]))

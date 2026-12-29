@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import SoftDeleteModel
@@ -97,7 +98,7 @@ class Task(SoftDeleteModel):
 
         def label_of(enum, value):
             try:
-                return str(enum(value).label)
+                return gettext(enum(value).label)
             except ValueError:
                 return value or ""
 

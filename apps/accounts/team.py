@@ -252,15 +252,24 @@ def anonymize_member(membership, target):
     user = target.user
     if user.email.endswith("@" + ANONYMOUS_DOMAIN):
         return target  # already anonymized
+    # One account serves every company the person belongs to. While another company still has them on its team,
+    # this one cannot switch the account off (SEC-002).
+    if Membership.objects.filter(user=user).exists():
+        raise DomainError("This account is still in use, so it cannot be anonymized. Contact support.")
 
     marker = f"anonymous-{uuid.uuid4().hex[:12]}"
     user.email = f"{marker}@{ANONYMOUS_DOMAIN}"
     user.username = marker
     user.first_name = ""
     user.last_name = ""
+    user.timezone = ""
     user.is_active = False
     user.set_unusable_password()
     user.save()
+    # The profile is personal data as well (docs/data-types.md, rows 20, 21 and 23).
+    Membership.all_objects.filter(user=user).update(
+        phone="", birthday_day=None, birthday_month=None, job_title="", responsibilities="", notes=""
+    )
     # The authenticator stays encrypted, but it is switched off so it can never be used.
     MFADevice.objects.filter(user=user).update(confirmed=False)
 

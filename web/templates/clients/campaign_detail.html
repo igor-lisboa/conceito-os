@@ -37,7 +37,7 @@
               <tr>
                 <td data-label="{% trans 'Title' %}"><a href="{% url 'content_detail' item.pk %}">{{ item.title }}</a></td>
                 <td data-label="{% trans 'Date' %}">{{ item.planned_for|date:"j M Y"|default:"N/D" }}</td>
-                <td data-label="{% trans 'Stage' %}"><span class="state-badge">{{ item.get_state_display }}</span></td>
+                <td data-label="{% trans 'Stage' %}"><span class="state-badge {{ item.stage_class }}">{{ item.get_state_display }}</span></td>
               </tr>{% endfor %}
             </tbody>
           </table></div>

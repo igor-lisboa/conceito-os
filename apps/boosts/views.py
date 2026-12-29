@@ -23,7 +23,7 @@ from apps.core.timezones import company_today
 from apps.tasks.queries import visible_tasks
 
 from . import services
-from .forms import BoostForm
+from .forms import BoostFilterForm, BoostForm
 from .metrics import totals
 
 
@@ -105,7 +105,10 @@ class BoostListView(_BoostMixin, TemplateView):
             "previous_month": _month_key(*previous),
             "next_month": _month_key(*following),
             "client_pk": client_pk,
-            "clients": services.boost_clients(membership),
+            "filters": BoostFilterForm(
+                {"month": _month_key(year, month), "client": client_pk}, clients=services.boost_clients(membership)
+            ),
+            "clear_url": f"?month={_month_key(year, month)}",
             # Totals above come from every boost of the month; only the table is paged (Igor, 2026-12-28).
             "rows": paged(self.request, rows, "page", LIST_PAGE_SIZE),
             "totals": {

@@ -25,7 +25,7 @@
   {% if team_progress.seen %}
   <ul class="approval-list">
     {% for item in team_progress.seen %}
-      <li>{{ item.who }} · {% trans "first seen" %} <small>{{ item.first|date:"d M, H:i" }}</small> · {% trans "last seen" %} <small>{{ item.last|date:"d M, H:i" }}</small></li>
+      <li>{{ item.who }}{% if item.via_link %} · {% trans "via link" %}{% endif %} · {% trans "first seen" %} <small>{{ item.first|date:"d M, H:i" }}</small> · {% trans "last seen" %} <small>{{ item.last|date:"d M, H:i" }}</small></li>
     {% endfor %}
   </ul>
   {% else %}

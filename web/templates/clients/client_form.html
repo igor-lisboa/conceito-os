@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load filters i18n %}
 
 {% block content %}
   {% if client %}
@@ -20,9 +20,9 @@
       {% if field.name == "approval_mode" %}<div class="approval-rule" data-approval-rule-fields>{% endif %}
       {% if field.name == "approval_mode" or field.name == "approval_minimum" %}
         {# The rule can be a group of radio buttons, which cannot sit inside a <p>. #}
-        <div class="form-field">{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
+        <div class="form-field">{{ field.errors }}{% label field %} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</div>
       {% else %}
-        <p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+        <p>{{ field.errors }}{% label field %} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
       {% endif %}
       {% if field.name == "approval_minimum" %}</div>{% endif %}
     {% endfor %}

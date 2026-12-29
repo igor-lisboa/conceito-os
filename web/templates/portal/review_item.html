@@ -1,8 +1,9 @@
 {% load i18n %}
-<article class="card review-card" id="post-{{ item.pk }}">
+<article class="card review-card" id="post-{{ item.pk }}" data-post="{{ item.pk }}">
   <header class="review-card-head">
     <time>{{ item.day_label }}</time>
     <span class="review-networks-of-post">{{ item.formats_display }}</span>
+    {% if item.accounts_display %}<span class="review-networks-of-post">{% trans "Publish on" %} {{ item.accounts_display }}</span>{% endif %}
   </header>
   <h2 class="review-title">{{ item.title }}</h2>
   {% if item.latest.caption %}<p class="review-caption">{{ item.latest.caption|linebreaksbr }}</p>{% endif %}
@@ -24,7 +25,7 @@
       <label for="comment-{{ item.pk }}">{% trans "Message (required when requesting an adjustment)" %}</label>
       <textarea id="comment-{{ item.pk }}" name="comment" rows="3">{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.comment }}{% endif %}</textarea>
       <div class="review-actions">
-        <button class="button button-large" name="decision" value="request_changes" data-confirm="{% trans 'Ask for changes to this post? The team will see your message.' %}">{% trans "Request adjustment" %}</button>
+        <button class="button button-secondary button-large" name="decision" value="request_changes" data-confirm="{% trans 'Ask for changes to this post? The team will see your message.' %}">{% trans "Request adjustment" %}</button>
         <button class="button button-primary button-large" name="decision" value="approve" formnovalidate data-confirm="{% trans 'Approve this post?' %}">{% trans "Approve" %}</button>
       </div>
     </form>
@@ -36,7 +37,8 @@
     </form>
   {% endif %}
 
-  <details class="review-thread" open>
+  {# An empty chat starts closed, so the next post is near. A new message opens it (thread-poll.js). #}
+  <details class="review-thread"{% if item.thread or page.failed.chat_id == item.pk|stringformat:'s' %} open{% endif %}>
     <summary>{% trans "Chat" %} <small class="muted-text">{{ item.thread|length }}</small></summary>
     <div data-poll-url="{% if link_token %}{% url 'approval_link_chat_thread' link_token item.pk %}{% else %}{% url 'portal_chat_thread' item.pk %}{% endif %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
       {% include "components/chat_thread.html" with thread_messages=item.thread %}
@@ -51,7 +53,7 @@
       {% endif %}
       <label for="chat-body-{{ item.pk }}">{% trans "Write a message" %}</label>
       <textarea id="chat-body-{{ item.pk }}" name="body" rows="2" maxlength="2000" required>{% if page.failed.chat_id == item.pk|stringformat:'s' %}{{ page.failed.chat_body }}{% endif %}</textarea>
-      <div class="review-actions"><button class="button">{% trans "Send message" %}</button></div>
+      <div class="review-actions"><button class="button button-secondary">{% trans "Send message" %}</button></div>
     </form>
   </details>
 </article>

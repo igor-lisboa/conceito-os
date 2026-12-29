@@ -31,6 +31,7 @@ from apps.production.domain.content import (
 )
 from apps.production.domain.states import ContentState
 from apps.production.models import Comment, CommentKind, ContentItem
+from apps.production.post_views import record_views
 from apps.production.queries import visible_content
 
 TAB_WAITING = "waiting"
@@ -146,7 +147,7 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         to_attr="chat_messages",
     )
     visible = visible_content(actor).select_related("client").prefetch_related(
-        "versions", "networks", "approvals__version", chat,
+        "versions", "networks", "client__network_handles", "approvals__version", chat,
     )
     waiting_count = visible.filter(state=ContentState.CLIENT_REVIEW.value).count()
     states = [ContentState.CLIENT_REVIEW.value] if tab == TAB_WAITING else list(APPROVED_STATES)
@@ -221,6 +222,8 @@ def decide(actor, content_id, *, approve, comment, author=None, link=None, typed
             "user_agent": user_agent,
         }
     with transaction.atomic():
+        # Whoever decides has seen the post, also when the page's script did not say so (POR-027).
+        record_views(actor, [content_id], link=link, typed_name=typed_name)
         result = build_content_service().decide_client(
             actor, content_id, approve=approve, comment=comment, evidence=evidence,
         )

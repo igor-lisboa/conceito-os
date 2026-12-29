@@ -2,7 +2,7 @@
 id: met
 status: draft
 phase: MVP (manual entry) / P2 (imports and reports) — see D-01
-version: 1.4
+version: 1.6
 updated: 2026-12-29
 ---
 
@@ -21,6 +21,7 @@ updated: 2026-12-29
 - **MET-009** The end client only sees metrics for their own accounts.
 - **MET-010** Re-importing the same window MUST NOT duplicate snapshots. PROPOSAL.
 - **MET-011** The monthly report is **filter first** (answer 7B, Igor Lisboa, 2026-12-28): it opens with no client chosen and shows the empty state "Choose a client and a month, then press Show" until the person submits the form. The client is required: a submit without one, or with a client outside the person's scope, shows "Choose a client to see the report." and no fallback client. The month defaults to the current month once a client is chosen (Claude's call). Built 2026-12-28: `apps/reports/views.py` (`ReportView`), `web/templates/reports/report.html`; tests `apps/reports/tests/test_reports.py` (`ReportFilterFirstTests`). The shared filter bar is not used: its button is labelled "Filter", and this page's button is "Show". *Changed 2026-12-29 (D-173, Igor): in focus mode the report opens on the focus client, and a person with only one client gets that client directly. For everyone else it still opens empty, so answer 7B stands.*
+- **MET-012** Freelancers MUST NOT open reports or enter results (D-179, Igor, answer 2A). The capability is `READ_REPORTS`; the menu item is hidden and the server refuses. *Built 2026-12-29: `apps/core/tests/test_role_access_matrix.py`, `apps/core/tests/use_cases/`.*
 
 ## MVP vs P2 (pending D-01)
 
@@ -36,7 +37,7 @@ The source MVP includes a "report with manual entry or clearly labeled demo data
 
 ## Acceptance criteria
 
-- [ ] A report identifies source, dates and missing metrics.
+- [x] A report identifies source, dates and missing metrics. *Evidence 2026-12-29: `apps/reports/tests/test_reports.py`.*
 - [ ] No fictitious number without a demo label.
 - [ ] PDF export reproduces source and period.
 

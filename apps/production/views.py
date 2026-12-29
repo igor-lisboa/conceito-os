@@ -6,7 +6,7 @@ the result. Errors are translated by core/http.py.
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -23,7 +23,7 @@ from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
 from apps.core.chat import can_edit_now, deleted_view
 from apps.core.choices import translated_choices
-from apps.core.http import run_action
+from apps.core.http import action_error, run_action
 from apps.core.models import AuditEvent
 from apps.core.pagination import LIST_PAGE_SIZE
 from apps.tasks.queries import visible_tasks
@@ -53,10 +53,12 @@ from .forms import (
     PlannedDateForm,
     PostInformationForm,
     PostMediaForm,
+    PublishedLinksForm,
     format_values,
     with_client_approval,
 )
 from .models import CommentKind, ContentItem
+from .post_views import viewer_name
 from .queries import client_approval_progress, visible_content
 
 
@@ -140,6 +142,7 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
                 title=data["title"],
                 networks=data["networks"],
                 network_formats=data["network_formats"],
+                network_accounts=data["network_accounts"],
                 assignee_ids=[user.pk for user in data["assignees"]],
                 planned_for=data["planned_for"],
                 card_text=data["card_text"],
@@ -184,7 +187,7 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
                 "media_url": latest.media_url,
             }
         )
-        context["action_form"] = ContentActionForm()
+        context["action_form"] = ContentActionForm(link_accounts=self.object.link_accounts)
         # UXC-62: the tasks attached to this post, only those the person can see.
         context["tasks"] = visible_tasks(self.request.membership).filter(content=self.object).order_by("due_date", "id")
         context["approval_progress"] = client_approval_progress(self.object)
@@ -208,12 +211,19 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
 
 
 # Title, networks and formats come first (G-51: every version keeps them). Networks and formats show their labels.
-COMPARED_FIELDS = ("title", "networks", "formats", "caption", "cta", "script", "media_url")
+COMPARED_FIELDS = ("title", "networks", "accounts", "formats", "caption", "cta", "script", "media_url")
+
+
+def _as_sets(network_accounts):
+    """The accounts without their order, to know if the choice changed."""
+    return {code: set(chosen) for code, chosen in network_accounts.items() if chosen}
 
 
 def _compared_value(version, field):
     if field == "formats":
         return version.formats_display
+    if field == "accounts":
+        return version.accounts_display
     value = getattr(version, field)
     if field == "networks":
         names = dict(translated_choices(Network))
@@ -253,6 +263,7 @@ class ContentCompareView(CapabilityRequiredMixin, View):
         labels = {
             "title": gettext("Title"),
             "networks": gettext("Networks"),
+            "accounts": gettext("Publish on"),
             "formats": gettext("Formats"),
             "caption": gettext("Caption"),
             "cta": gettext("Call to action (CTA)"),
@@ -332,6 +343,7 @@ TAB_LABELS = {
 }
 
 # What the Status tab lists from the audit log (the history is kept for the team, never shown to the client).
+HISTORY_LIMIT = 100
 HISTORY_LABELS = {
     "content.created": _("Created"),
     "content.state_changed": _("Stage changed"),
@@ -341,6 +353,13 @@ HISTORY_LABELS = {
     "content.client_approval_removed": _("Client approval removed"),
     "content.details_changed": _("Internal fields changed"),
     "content.moved": _("Card moved"),
+}
+# The names people see for the internal fields the audit log keeps as identifiers.
+INTERNAL_FIELD_LABELS = {
+    "assignee_ids": _("Assignees"),
+    "campaign_id": _("Campaign"),
+    "card_text": _("Card text"),
+    "art_reference": _("Art reference"),
 }
 
 
@@ -405,6 +424,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
             data["title"] != content.title
             or sorted(data["networks"]) != sorted(n.network for n in content.networks.all())
             or data["network_formats"] != content.formats_by_network
+            or _as_sets(data["network_accounts"]) != _as_sets(content.network_accounts)
             or data["caption"] != latest.caption
             or data["cta"] != latest.cta
             or data["script"] != latest.script
@@ -421,6 +441,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                     VersionData(
                         title=data["title"],
                         network_formats=data["network_formats"],
+                        network_accounts=data["network_accounts"],
                         networks=tuple(sorted(data["networks"])),
                         caption=data["caption"],
                         cta=data["cta"],
@@ -499,6 +520,7 @@ class ContentEditView(CapabilityRequiredMixin, View):
                     "title": content.title,
                     "networks": [n.network for n in content.networks.all()],
                     "formats": format_values(content.formats_by_network),
+                    "accounts": [item for chosen in content.network_accounts.values() for item in chosen],
                     "base_version": latest.number,
                     "caption": latest.caption,
                     "cta": latest.cta,
@@ -548,22 +570,10 @@ class ContentEditView(CapabilityRequiredMixin, View):
             # The column chips of the Status tab apply the same rules as a drop on the board (PRO-050).
             context["move_targets"] = [{"pk": column.pk, "label": column_label(column)} for column in targets]
             context["move_approvers"] = client_approver_choices(content.organization_id, content.client_id)
+            context["link_fields"] = PublishedLinksForm(link_accounts=content.link_accounts).link_fields()
             context["move_url"] = reverse("content_move", args=[content.pk])
             context["move_next"] = _edit_url(content.pk, "status")
-            context["history"] = [
-                {
-                    "at": event.created_at,
-                    "actor": event.actor.email if event.actor else "",
-                    "label": HISTORY_LABELS.get(event.action, event.action),
-                    "detail": _history_detail(event),
-                }
-                for event in AuditEvent.objects.filter(
-                    organization_id=content.organization_id,
-                    entity_type="ContentItem",
-                    entity_id=content.pk,
-                ).select_related("actor")[:100]
-                if event.action in HISTORY_LABELS
-            ]
+            context["history"] = _history(content)
         return render(request, self.template_name, context, status=status)
 
 
@@ -571,13 +581,43 @@ def _edit_url(pk, tab):
     return f"{reverse('content_edit', args=[pk])}?tab={tab}"
 
 
+def _history(content):
+    """What happened to the post, newest first: the audit log and who saw it (PRO-037, PRO-045). Team only."""
+    events = AuditEvent.objects.filter(
+        organization_id=content.organization_id, entity_type="ContentItem", entity_id=content.pk,
+        action__in=HISTORY_LABELS,
+    ).select_related("actor")
+    rows = [
+        {
+            "at": event.created_at,
+            "actor": event.actor.email if event.actor else "",
+            "label": HISTORY_LABELS[event.action],
+            "detail": _history_detail(event),
+        }
+        for event in events.order_by("-created_at")[:HISTORY_LIMIT]
+    ]
+    views = content.approval_views.select_related("viewer", "version").order_by("-created_at")
+    rows += [
+        {
+            "at": view.created_at,
+            "actor": viewer_name(view),
+            "label": _("Seen by the client"),
+            "detail": gettext("Version %(number)d") % {"number": view.version.number},
+        }
+        for view in views[:HISTORY_LIMIT]
+    ]
+    return sorted(rows, key=lambda row: row["at"], reverse=True)[:HISTORY_LIMIT]
+
+
 def _history_detail(event):
     if event.action == "content.state_changed":
-        return f"{event.metadata.get('from', '')} → {event.metadata.get('to', '')}"
+        labels = dict(translated_choices(ContentState))
+        before, after = event.metadata.get("from", ""), event.metadata.get("to", "")
+        return f"{labels.get(before, before)} → {labels.get(after, after)}"
     if event.action == "content.planned_date_changed":
         return event.metadata.get("reason", "")
     if event.action == "content.details_changed":
-        return ", ".join(event.metadata.get("fields", []))
+        return ", ".join(str(INTERNAL_FIELD_LABELS.get(name, name)) for name in event.metadata.get("fields", []))
     if event.action == "content.moved":
         detail = f"{event.metadata.get('from_column', '')} → {event.metadata.get('to_column', '')}"
         reason = event.metadata.get("reason", "")
@@ -644,14 +684,13 @@ class ContentMoveView(CapabilityRequiredMixin, View):
         content = get_object_or_404(visible_content(actor), pk=pk)
         form = BoardMoveForm(
             request.POST,
+            link_accounts=content.link_accounts,
             approver_choices=client_approver_choices(membership.organization_id, content.client_id),
         )
-        if not form.is_valid():
-            messages.error(request, gettext("Check the fields you entered."))
-        else:
+        error = gettext("Check the fields you entered.")
+        if form.is_valid():
             data = form.cleaned_data
-            run_action(
-                request,
+            error = action_error(
                 lambda: build_content_service().move_card(
                     actor,
                     pk,
@@ -659,11 +698,19 @@ class ContentMoveView(CapabilityRequiredMixin, View):
                     reason=data["reason"],
                     when=data["scheduled_for"],
                     link=data["link"],
+                    links=data["links"],
                     approver_ids=data["approvers"],
                     confirmed=data["confirmed"],
-                ),
-                success_message="Card moved.",
+                )
             )
+        if request.headers.get("X-Requested-With") == "fetch":  # the board moves the card without a reload (PRO-060)
+            return JsonResponse(
+                {"ok": not error, "message": error or gettext("Card moved.")}, status=400 if error else 200
+            )
+        if error:
+            messages.error(request, error)
+        else:
+            messages.success(request, gettext("Card moved."))
         next_url = request.POST.get("next", "")
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
@@ -680,7 +727,7 @@ ACTION_HANDLERS = {
     "schedule": lambda s, a, i, d: s.schedule(a, i, when=d["scheduled_for"]),
     "undo_publish": lambda s, a, i, d: s.undo_publish(a, i, reason=d["comment"]),
     "unschedule": lambda s, a, i, d: s.unschedule(a, i),
-    "mark_published": lambda s, a, i, d: s.mark_published(a, i, url=d["link"]),
+    "mark_published": lambda s, a, i, d: s.mark_published(a, i, url=d["link"], links=d["links"]),
     "mark_failed": lambda s, a, i, d: s.mark_failed(a, i, reason=d["comment"]),
 }
 
@@ -694,7 +741,8 @@ class ContentActionView(CapabilityRequiredMixin, View):
         if handler is None:
             raise Http404("Unknown action.")
 
-        form = ContentActionForm(request.POST)
+        content = get_object_or_404(visible_content(actor_for(request.membership)), pk=pk)
+        form = ContentActionForm(request.POST, link_accounts=content.link_accounts)
         if not form.is_valid():
             messages.error(request, gettext("Check the fields you entered."))
         else:

@@ -44,12 +44,16 @@ def navigation(request):
         if has_capability(membership, Capability.MANAGE_TEAM):
             items.append(item("team_list", _("Team"), "users", "/accounts/team/"))
         # Brand X-ray is not in the menu: it opens from a client's page (Igor, 2026-12-28).
-        items += [item("content_board", _("Board"), "board"),
+        # The list, a post and its forms belong to the board: the menu shows where the person is.
+        board = item("content_board", _("Board"), "board", "/content/")
+        board["active"] = board["active"] and not calendar["active"]
+        items += [board,
                   item("team_approvals", _("Approvals"), "check"),
                   calendar]
         if has_capability(membership, Capability.MANAGE_BOOSTS):
             items.append(item("boosts_list", _("Boosts"), "boost", "/boosts/"))  # UXC-55: its own icon
-        items.append(item("report", _("Reports"), "chart"))
+        if has_capability(membership, Capability.READ_REPORTS):
+            items.append(item("report", _("Reports"), "chart"))
         groups = [{"label": None, "items": items}]
         # NAV-022: settings and the audit log sit in the person menu, not in the list.
         if has_capability(membership, Capability.MANAGE_TEAM):
@@ -62,9 +66,12 @@ def navigation(request):
     utility_labels = {
         "account": _("Account"), "mfa_setup": _("Security"),
         "mfa_verify": _("Security"), "notification_list": _("Notifications"),
+        "task_create": _("Agenda"), "task_edit": _("Agenda"), "task_deleted": _("Agenda"),
+        "brand_xray": _("Clients"),
     }
     route_name = request.resolver_match.url_name if request.resolver_match else ""
-    current = next((i["label"] for g in groups for i in g["items"] if i["active"]),
+    entries = [i for g in groups for i in g["items"]] + person_links
+    current = next((i["label"] for i in entries if i["active"]),
                    utility_labels.get(route_name, _("Workspace")))
     return {"navigation_groups": groups, "mobile_navigation": mobile, "current_section": current,
             "person_links": person_links}

@@ -2,13 +2,13 @@
 id: scr
 status: draft
 phase: all
-version: 2.16
+version: 2.19
 updated: 2026-12-29
 ---
 
 # Screen inventory and behavior
 
-**Convention (SCR-001):** every page implements empty, loading, success, recoverable-error and forbidden states. Actions that change sensitive data are audited. Filters live in the URL when possible. Breadcrumbs on desktop. Back preserves context. On mobile: step-by-step flows and reduced menus. Cards without a real action are not enough.
+**SCR-001** Convention: every page implements empty, loading, success, recoverable-error and forbidden states. *Loading, built 2026-12-29 (D-176): the button of a form shows it is sending, a screen reader hears "Sending…", and a second tap sends nothing.* Actions that change sensitive data are audited. Filters live in the URL when possible. Breadcrumbs on desktop. Back preserves context. On mobile: step-by-step flows and reduced menus. Cards without a real action are not enough.
 
 Routes are user-facing and are in English. The source spec used pt-BR paths; they were changed on 2026-11-04 (see [CHANGELOG](../CHANGELOG.md)). Names below are the target paths.
 
@@ -140,13 +140,15 @@ Rules for every block:
 - **SCR-041** Figures in the mockup are **demo data**. A build or presentation that shows them MUST label them as demo (product rule: demo data always labeled). Real figures MUST NOT be shown as demo, and missing figures MUST show `N/D`.
 - **SCR-042** Each block implements the empty, loading, success, recoverable-error and forbidden states (SCR-001); the mockup shows only the success state.
 
-Implementation status (2026-12-02; covers the layout before D-65; built, to change per D-65): **partially implemented.** Built: KPI cards (active clients, scheduled content, pending approvals, productivity), "Meu dia" (own open tasks due today or overdue), operations summary, and honest empty states for attention clients, content performance and Mia Insights. Not built: attention rules (thresholds N and X still to be supplied), Mia Insights generation, and the performance chart. Evidence: `apps/core/tests/test_dashboard_kpis.py` (productivity no-data and 50% cases, my-day scope), `apps/core/tests/test_client_wall.py` (dashboard counts visible only).
+Implementation status (2026-12-02; covers the layout before D-65; built, to change per D-65): **partially implemented.** Built: KPI cards (active clients, scheduled content, pending approvals, productivity), "Meu dia" (own open tasks due today or overdue), operations summary, and honest empty states for attention clients, content performance and Mia Insights. Not built: attention rules (thresholds N and X still to be supplied), Mia Insights generation, and the performance chart. Evidence: `apps/core/tests/test_dashboard_today.py` (productivity no-data and 50% cases, my-day scope), `apps/core/tests/test_client_wall.py` (dashboard counts visible only).
 
 ## MVP screens from the SocialMind simplification (2026-12-15)
 
-Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; G-NN Claude's calls; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Pending Beatriz's confirmation. **None is built.** All are phase **MVP** (D-52). The module spec in brackets owns the rules; this section lists the screen, its route and its five states (SCR-001). Routes are target paths; a built route that moves keeps a redirect (PROPOSAL). Wording of the empty states is PROPOSAL (layout patterns, SCR-059). "Forbidden" for another client's data is always answered as not found (SEC-017); for a feature the role may not use it is the forbidden page ([PRM](../product/01-roles-permissions.md)).
+Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; G-NN Claude's calls; [plan](../planning/simplification-socialmind.md) sections 3 and 4). Confirmed by Beatriz 2026-12-16 and built since; the module spec's Evidence says how. All are phase **MVP** (D-52). The module spec in brackets owns the rules; this section lists the screen, its route and its five states (SCR-001). Routes are target paths; a built route that moves keeps a redirect (PROPOSAL). Wording of the empty states is PROPOSAL (layout patterns, SCR-059). "Forbidden" for another client's data is always answered as not found (SEC-017); for a feature the role may not use it is the forbidden page ([PRM](../product/01-roles-permissions.md)).
 
 ### Board (SCR-044) · `/content/board/` · [PRO-026 to PRO-045, PRO-053](../modules/production-approval.md)
+
+- **SCR-044** The production board is one screen, `/content/board/`, with the five states of SCR-001.
 
 Today at `/content/board/`. Columns in the agency's order, each with its colour ([DSG-016](design-system.md)) and count; Unset only while it holds cards; Publicado grouped in month folders; filters (client, assignee, month) with "Clear filters"; cards with network icons, format, date, assignees, approval progress in Aprovação, and in Ajuste the latest adjustment message or "Publishing failed" (D-85). Phone: columns side by side, a card moves by press and hold (changed 2026-12-29, D-164, PRO-059).
 

@@ -12,7 +12,7 @@
   {% include "components/only_client.html" with client=only_client %}
   <section class="counts" aria-label="{% trans 'Key figures' %}">
     {% for counter in counters %}
-      <a class="card" href="{{ counter.url }}"><strong>{{ counter.value }}</strong> {{ counter.label }}</a>
+      <a class="card{% if counter.stage %} stage-counter {{ counter.stage }}{% endif %}" href="{{ counter.url }}"><strong>{{ counter.value }}</strong> {{ counter.label }}</a>
     {% endfor %}
   </section>
 

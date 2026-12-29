@@ -59,6 +59,7 @@ class ContentService:
         networks,
         content_format="",
         network_formats=None,
+        network_accounts=None,
         assignee_ids,
         planned_for,
         card_text="",
@@ -83,6 +84,7 @@ class ContentService:
             actor.organization_id, client_id, campaign_id
         ):
             raise NotFound("Campaign not found.")
+        self._check_accounts(actor, client_id, network_accounts)
 
         content = Content.create(
             organization_id=actor.organization_id,
@@ -92,6 +94,7 @@ class ContentService:
             networks=[Network(network) for network in networks or []],
             content_format=ContentFormat(content_format) if content_format else None,
             network_formats=network_formats or {},
+            network_accounts=network_accounts or {},
             client_approval_required=approval_required,
             planned_for=planned_for,
             card_text=card_text,
@@ -119,6 +122,9 @@ class ContentService:
     def add_version(self, actor, content_id, version, *, confirmed=False):
         """Add a version. Replacing an approved version needs `confirmed`: the approval is removed (PRO-024)."""
         require_capability(actor, Capability.EDIT_CONTENT)
+        if version.network_accounts:
+            content = self._load(actor, content_id)
+            self._check_accounts(actor, content.client_id, version.network_accounts, kept=content.network_accounts)
         return self._change(
             actor,
             content_id,
@@ -167,7 +173,8 @@ class ContentService:
         return self._change(actor, content_id, lambda c: c.move_to(ContentState(target)))
 
     def move_card(
-        self, actor, content_id, *, column_id, reason="", when=None, link="", approver_ids=(), confirmed=False
+        self, actor, content_id, *, column_id, reason="", when=None, link="", approver_ids=(), confirmed=False,
+        links=None,
     ):
         """A drop on the board (DLV-034, PRO-034 to PRO-042). Who may drop where is checked here, not only on the page.
 
@@ -201,6 +208,7 @@ class ContentService:
             reason=reason,
             when=when,
             link=link,
+            links=links,
             approver_ids=tuple(chosen),
             confirmed=confirmed,
         )
@@ -319,10 +327,10 @@ class ContentService:
         require_capability(actor, Capability.SCHEDULE_CONTENT)
         return self._change(actor, content_id, lambda c: c.unschedule())
 
-    def mark_published(self, actor, content_id, *, url=""):
-        """Record that a piece was published, with its link if there is one."""
+    def mark_published(self, actor, content_id, *, url="", links=None):
+        """Record that a piece was published, with its link, or `links` {account id: link} when it has several."""
         require_capability(actor, Capability.SCHEDULE_CONTENT)
-        return self._change(actor, content_id, lambda c: c.mark_published(now=self.clock(), url=url))
+        return self._change(actor, content_id, lambda c: c.mark_published(now=self.clock(), url=url, links=links))
 
     def undo_publish(self, actor, content_id, *, reason):
         """Undo a publication recorded by mistake (PRO-025)."""
@@ -353,8 +361,8 @@ class ContentService:
         content = self._load(actor, content_id)
         content.check_deletable()
         # Deleting cancels the open tasks, so the actor must be able to change every one of them (Igor, 2026-12-23).
-        open_clients = self.tasks.open_task_clients(actor.organization_id, content_id) if self.tasks else []
-        if not all(actor.can_change_task(client_id) for client_id in open_clients):
+        open_tasks = self.tasks.open_tasks(actor.organization_id, content_id) if self.tasks else []
+        if not all(actor.can_change_task(client_id, people) for client_id, *people in open_tasks):
             raise DomainError(
                 "This post has open tasks you cannot change, so you cannot delete it. "
                 "Ask someone who can change those tasks to delete it."
@@ -397,6 +405,17 @@ class ContentService:
         return content
 
     # --- internals ---------------------------------------------------------
+
+    def _check_accounts(self, actor, client_id, network_accounts, *, kept=None):
+        """Each account must be of this client and of that network, and in use (PRO-061, SEC-017). An account the post
+        already has stays valid after it came off the client, so saving the post never loses it."""
+        if not network_accounts:
+            return
+        in_use = self.repository.client_accounts(actor.organization_id, client_id)
+        for network, chosen in network_accounts.items():
+            allowed = set(in_use.get(network, [])) | set((kept or {}).get(network, []))
+            if not {str(account) for account in chosen} <= allowed:
+                raise DomainError("Choose accounts of this client only.")
 
     def _change(self, actor, content_id, operation):
         content = self._load(actor, content_id)

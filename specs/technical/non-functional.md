@@ -2,8 +2,8 @@
 id: nfr
 status: draft
 phase: all
-version: 1.5
-updated: 2026-12-28
+version: 1.8
+updated: 2026-12-29
 ---
 
 # Non-functional requirements
@@ -19,8 +19,8 @@ New in the review. The source spec states several qualities without targets; thi
 
 ## Accessibility
 
-- **NFR-010** Target WCAG 2.2 level AA. PROPOSAL — the source asks for "WCAG contrast", keyboard and touch targets without naming a level.
-- **NFR-011** Full keyboard operation, visible focus, touch targets suitable for mobile, no meaning by color alone. *Partly built 2026-12-28:* controls under 44 px on phones fixed in the phone block of `web/static/css/app.css` (test: `apps/core/tests/test_ux_rework_styles.py`, PhoneTouchTargetTests). Open: inline prose links, the login "Forgot your password?" link, footer links, one client list row and the social-network checkbox labels.
+- **NFR-010** Target WCAG 2.2 level AA. PROPOSAL — the source asks for "WCAG contrast", keyboard and touch targets without naming a level. *The main pages are checked at 360 px, with no sideways scroll, by `e2e/flow_pages.py` (2026-12-29).*
+- **NFR-011** Full keyboard operation, visible focus, touch targets suitable for mobile, no meaning by color alone. *Partly built 2026-12-28:* controls under 44 px on phones fixed in the phone block of `web/static/css/app.css` (test: `apps/core/tests/test_ux_rework_styles.py`, PhoneTouchTargetTests). *2026-12-29:* a keyboard walk of seven main pages finds every stop visible (date fields had no outline inside them; fixed). Open: inline prose links, the login "Forgot your password?" link, footer links, one client list row and the social-network checkbox labels.
 
 ## Compatibility
 
@@ -43,6 +43,7 @@ New in the review. The source spec states several qualities without targets; thi
 - **NFR-050** AI cost tracked per task, client and organization ([AI-003](../modules/ai-intelligence.md)).
 - **NFR-051** Storage quotas per organization; video storage cost monitored.
 - **NFR-052** Structured logs and alerts for job, webhook and integration failures.
+- **NFR-053** On phones the page MUST keep its size: focusing a field MUST NOT zoom, and no page is wider than the screen. The deliberate two-finger zoom MUST stay available (WCAG 1.4.4). (D-180.) *Built 2026-12-29: fields use 16 px text on phones; `e2e/flow_pages.py` checks the width at 360 px. Not checked on a real phone.*
 
 ## Open decisions
 

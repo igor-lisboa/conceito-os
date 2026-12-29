@@ -139,7 +139,7 @@ class DeleteNeedsTaskPermissionTests(TestCase):
     """Igor, 2026-12-23 (answer 1A): deleting cancels the open tasks, so the actor must be able to change each one.
 
     Under the current rules a task on a post has that post's client (TaskForm refuses any other), so the check
-    matters for a task with no client: only the owner and the account manager can change those.
+    matters for a freelancer, who may change only the tasks given to them or written by them (D-188, D-190).
     """
 
     def setUp(self):
@@ -152,13 +152,14 @@ class DeleteNeedsTaskPermissionTests(TestCase):
         self.bakery = Client.objects.create(organization=self.agency, name="Padaria")
         self.creative = make_membership(self.agency, Role.CREATIVE, username="criativa")
         self.manager = make_membership(self.agency, Role.ACCOUNT_MANAGER, username="gerente")
-        for membership in (self.creative, self.manager):
+        self.freelancer = make_membership(self.agency, Role.FREELANCER, username="freela")
+        for membership in (self.creative, self.manager, self.freelancer):
             ClientAccess.objects.create(organization=self.agency, client=self.bakery, membership=membership)
         self.piece_id = build_content_service().create(
             actor_for(self.owner),
             client_id=self.bakery.pk,
             networks=["instagram"],
-            assignee_ids=[self.owner.user_id, self.creative.user_id, self.manager.user_id],
+            assignee_ids=[self.owner.user_id, self.creative.user_id, self.manager.user_id, self.freelancer.user_id],
             planned_for=PLANNED_FOR,
             title="Bolo de cenoura",
             content_format=ContentFormat.FEED.value,
@@ -171,13 +172,23 @@ class DeleteNeedsTaskPermissionTests(TestCase):
             owner=self.owner.user, due_date=DUE, content_id=self.piece_id,
         )
 
-    def test_a_creative_cannot_delete_a_post_whose_open_task_they_cannot_change(self):
-        self.agency_task()
+    def test_a_freelancer_cannot_delete_a_post_with_an_open_task_of_somebody_else(self):
+        task = self.agency_task()
 
         with self.assertRaises(DomainError):
-            build_content_service().delete(actor_for(self.creative), self.piece_id)
-
+            build_content_service().delete(actor_for(self.freelancer), self.piece_id)
         self.assertTrue(ContentItem.objects.filter(pk=self.piece_id).exists())
+
+        Task.objects.filter(pk=task.pk).update(owner=self.freelancer.user)
+        build_content_service().delete(actor_for(self.freelancer), self.piece_id)
+        self.assertFalse(ContentItem.objects.filter(pk=self.piece_id).exists())
+
+    def test_a_creative_can_delete_it_because_agency_tasks_are_the_whole_teams(self):
+        self.agency_task()
+
+        build_content_service().delete(actor_for(self.creative), self.piece_id)
+
+        self.assertFalse(ContentItem.objects.filter(pk=self.piece_id).exists())
 
     def test_the_account_manager_can_delete_it_because_they_can_change_agency_tasks(self):
         self.agency_task()
@@ -200,7 +211,7 @@ class DeleteNeedsTaskPermissionTests(TestCase):
         task = self.agency_task()
 
         with self.assertRaises(DomainError):
-            build_content_service().delete(actor_for(self.creative), self.piece_id)
+            build_content_service().delete(actor_for(self.freelancer), self.piece_id)
 
         task.refresh_from_db()
         self.assertIsNone(task.canceled_at)

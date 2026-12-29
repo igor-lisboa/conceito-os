@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
 from apps.core.timezones import company_today
 from apps.reports.models import MetricEntry
 
@@ -124,3 +124,23 @@ class ReportFilterFirstTests(TestCase):
         self.assertEqual(response.context["client"], self.bakery)
         self.assertEqual(response.context["month"], company_today(self.agency).replace(day=1))
         self.assertEqual(len(response.context["rows"]), 7)  # every expected metric, N/D when missing
+
+
+class MetricLanguageTests(TestCase):
+    """The metric names follow the language of the page, for the team and for the client (UI language rule)."""
+
+    def test_metric_names_are_translated_on_the_report_and_in_the_portal(self):
+        agency = make_organization()
+        bakery = Client.objects.create(organization=agency, name="Padaria")
+        contact = add_client_contact(agency, bakery)
+
+        self.client.force_login(make_owner(agency).user)
+        report = self.client.get(
+            reverse("report"), {"client": bakery.pk, "month": "2026-11"}, HTTP_ACCEPT_LANGUAGE="pt-br"
+        )
+        self.client.force_login(contact.user)
+        results = self.client.get(reverse("portal_results"), HTTP_ACCEPT_LANGUAGE="pt-br")
+
+        for page in (report, results):
+            self.assertContains(page, "Alcance")
+            self.assertNotContains(page, "Reach")

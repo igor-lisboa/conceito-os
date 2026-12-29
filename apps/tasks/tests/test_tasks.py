@@ -43,6 +43,13 @@ class TaskTests(TestCase):
         creative = make_membership(self.agency, Role.CREATIVE)
         self.assertEqual(self.titles_for(creative.user, self.bakery.pk), set())
 
+    def test_a_creative_sees_the_agency_tasks(self):
+        """D-190 (Igor, 1A): the tasks without a client are the whole team's; a freelancer keeps to their own."""
+        creative = make_membership(self.agency, Role.CREATIVE)
+        self.assertEqual(self.titles_for(creative.user, "agency"), {"Revisar preços"})
+        freelancer = make_membership(self.agency, Role.FREELANCER, username="freela-agencia")
+        self.assertEqual(self.titles_for(freelancer.user, "agency"), set())
+
     def test_no_client_chosen_loads_no_tasks_and_says_so(self):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("content_calendar"), {"client": ""})

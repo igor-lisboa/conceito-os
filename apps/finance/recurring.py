@@ -161,6 +161,8 @@ def update_future(membership, entry_pk, fields):
         raise DomainError("This entry does not repeat.")
     count = 0
     for other in series_future_pending(entry).exclude(pk=entry.pk):
+        if any(name in fields and getattr(other, name) != fields[name] for name in ("amount", "currency")):
+            other.edited_by_hand = True  # a later change of the client's fee leaves it as it is (FIN-017)
         for name, value in fields.items():
             setattr(other, name, value)
         other.save()
@@ -189,6 +191,7 @@ def stop_repeating(membership, entry_pk):
         status=EntryStatus.PENDING.value,
     )
     removed = 0
+    future.update(fee_month=None)  # a stopped fee no longer holds its months: saving the fee again fills them
     for other in future:
         other.delete()  # soft delete (DAT-007)
         removed += 1

@@ -10,7 +10,6 @@ Outcomes, per role and route:
   None         not asserted: the spec does not say, or the rule is still open. Listed in the report instead.
 """
 
-import unittest
 import uuid
 
 from django.test import Client as HttpClient
@@ -23,7 +22,7 @@ from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ContentFormat, VersionData
-from apps.production.tests.post_data import PLANNED_FOR
+from apps.production.tests.post_data import PLANNED_FOR, send_to_client
 
 ALLOW, DENY, NOT_FOUND = "allow", "deny", "not_found"
 
@@ -77,6 +76,7 @@ class RoleAccessMatrixTests(TestCase):
             content_format=ContentFormat.FEED.value,
             version=VersionData(caption="Legenda"),
         )
+        send_to_client(self.owner, self.piece)  # the portal rows are about a post the client was sent (POR-029)
 
         self.browsers = {}
         for role in ROLES:
@@ -242,11 +242,8 @@ class RoleAccessMatrixTests(TestCase):
             )),
         ])
 
-    @unittest.expectedFailure
-    def test_known_gap_a_freelancer_cannot_read_metrics_by_default(self):
-        # Known gap, found by this matrix on 2026-12-22. The matrix says freelancers do not read metrics by default
-        # ("Not by default"), but the report answers 200 to a freelancer. Open for Igor: is this a bug or a new
-        # per-person flag? Remove the decorator when it is decided and fixed.
+    def test_a_freelancer_cannot_read_reports(self):
+        # MET-012, D-179 (Igor, 2026-12-29, answer 2A). Found by this matrix on 2026-12-22.
         self.run_cases([("GET", "report", {}, row(freelancer=DENY))])
 
     # --- changes -----------------------------------------------------------

@@ -28,7 +28,7 @@
   </details>
 
   <div class="table-shell"><table aria-label="{% trans "Team members" %}" class="data-table">
-    <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th></th></tr></thead>
+    <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Clients" %}</th><th>{% trans "CRM" %}</th><th><span class="visually-hidden">{% trans "Action" %}</span></th></tr></thead>
     <tbody>
       {% for member in members %}
         <tr>
@@ -80,15 +80,19 @@
     <p>{% trans "Their access is off. Their records stay. Anonymizing replaces their name and email; this cannot be undone." %}</p>
     {% if removed_members %}
       <div class="table-shell"><table aria-label="{% trans "Removed people" %}" class="data-table">
-        <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Removed on" %}</th><th></th></tr></thead>
+        <thead><tr><th>{% trans "Email" %}</th><th>{% trans "Role" %}</th><th>{% trans "Removed on" %}</th><th><span class="visually-hidden">{% trans "Action" %}</span></th></tr></thead>
         <tbody>
           {% for member, anonymized in removed_members %}
             <tr>
               <td data-label="{% trans 'Email' %}">{% if anonymized %}{% trans "Anonymized" %}{% else %}{{ member.user.email }}{% endif %}</td>
               <td data-label="{% trans 'Role' %}">{{ member.get_role_display }}</td>
-              <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"Y-m-d H:i" }}</td>
+              <td data-label="{% trans 'Removed on' %}">{{ member.deleted_at|date:"j M Y, H:i" }}</td>
               <td class="row-actions" data-label="{% trans 'Action' %}">
                 {% if not anonymized %}
+                  <form method="post" action="{% url 'team_data_export' member.pk %}" data-download>
+                    {% csrf_token %}
+                    <button class="button-secondary button-small">{% trans "Download data" %}</button>
+                  </form>
                   <form method="post" action="{% url 'team_restore' member.pk %}">
                     {% csrf_token %}
                     <button class="button-secondary button-small">{% trans "Restore access" %}</button>

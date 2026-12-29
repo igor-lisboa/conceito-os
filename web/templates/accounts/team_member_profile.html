@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Profile" %} · MídiaOS{% endblock %}
 
@@ -24,7 +24,8 @@
       </div>
       <div class="account-body">
         {% include "components/field.html" with field=form.job_title_choice %}
-        {% include "components/field.html" with field=form.job_title_other %}
+        {# Only when "Other" is the choice (AUTH-037, D-182). Without JavaScript it always shows. #}
+        <div data-show-when="job_title_choice=other">{% include "components/field.html" with field=form.job_title_other %}</div>
       </div>
     </section>
 
@@ -56,4 +57,14 @@
       <button type="submit" class="button-primary">{% trans "Save" %}</button>
     </div>
   </form>
+
+  <script src="{% static 'js/form-conditions.js' %}" defer></script>
+  <section class="card">
+    <h2>{% trans "Personal data" %}</h2>
+    <p>{% trans "When this person asks for a copy of their data, download it here. The file is in JSON format." %}</p>
+    <form method="post" action="{% url 'team_data_export' target.pk %}" data-download>
+      {% csrf_token %}
+      <button class="button-secondary button-small">{% trans "Download data" %}</button>
+    </form>
+  </section>
 {% endblock %}

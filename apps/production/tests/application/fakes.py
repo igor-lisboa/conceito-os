@@ -41,6 +41,9 @@ class InMemoryContentRepository:
             return None
         return getattr(self, "policies", {}).get((organization_id, client_id), ClientApprovalPolicy(contacts=1))
 
+    def client_accounts(self, organization_id, client_id):
+        return getattr(self, "accounts", {})
+
     def campaign_belongs_to_client(self, organization_id, client_id, campaign_id):
         return getattr(self, "campaigns", {}).get(campaign_id) == (organization_id, client_id)
 

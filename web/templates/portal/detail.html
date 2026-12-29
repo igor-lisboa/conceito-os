@@ -1,22 +1,25 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load filters i18n %}
 
-{% block title %}{{ object.title }} · MídiaOS{% endblock %}
+{% block title %}{{ client_title }} · MídiaOS{% endblock %}
 
 {% block content %}
-  <h1>{{ object.title }}</h1>
-  <p><small>{{ object.client.name }} · {{ object.formats_display }}</small></p>
+  {# Everything here comes from the version the client may read, never from the post being worked on (POR-029). #}
+  <h1>{{ client_title }}</h1>
+  <p><small>{{ object.client.name }}{% if latest %} · {{ latest.formats_display }}{% endif %}{% if client_date %} · {{ client_date|date:"j M Y, H:i" }}{% endif %}</small></p>
+  {% if latest.accounts_display %}<p><small>{% trans "Publish on" %} {{ latest.accounts_display }}</small></p>{% endif %}
 
-  <section class="card">
+  {% if being_reworked %}<p class="card" role="status">{% trans "Your agency is working on this post. The new version shows here when it is ready for you." %}</p>{% endif %}
+  {% if latest %}<section class="card">
     <h2>{% trans "Version" %} {{ latest.number }}</h2>
     <p>{{ latest.caption|linebreaksbr }}</p>
     {% if latest.cta %}<p><strong>{% trans "Call to action:" %}</strong> {{ latest.cta }}</p>{% endif %}
     {% if latest.script %}<p><strong>{% trans "Script:" %}</strong> {{ latest.script|linebreaksbr }}</p>{% endif %}
     {% if latest.media_url %}<p><a href="{{ latest.media_url }}">{% trans "View file" %}</a></p>{% endif %}
-  </section>
+  </section>{% endif %}
 
   {% if object.state == 'client_review' %}
-    <div class="card" data-poll-url="{% url 'portal_approval_progress' object.pk %}" class="chat-thread" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
+    <div class="card chat-thread" data-poll-url="{% url 'portal_approval_progress' object.pk %}" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
       {% include "portal/_approval_progress.html" %}
     </div>
     <form method="post" class="card">
@@ -25,10 +28,10 @@
         <legend>{% trans "Your decision" %}</legend>
         {{ decision_form.decision }}
       </fieldset>
-      {{ decision_form.comment.label_tag }} {{ decision_form.comment }}
+      {% label decision_form.comment %} {{ decision_form.comment }}
       <button type="submit">{% trans "Submit decision" %}</button>
     </form>
-  {% else %}
+  {% elif not being_reworked %}
     <p class="card">{% trans "This content is not waiting for your decision." %}</p>
   {% endif %}
 
@@ -49,7 +52,7 @@
     <h2>{% trans "Your previous decisions" %}</h2>
     {% for approval in client_approvals %}
       <p class="card">{% trans "Version" %} {{ approval.version.number }} · {{ approval.get_decision_display }}
-        {% if approval.comment %}<br>“{{ approval.comment }}”{% endif %}</p>
+        {% if approval.by_team %}<br><small>{% trans "Recorded by the agency" %}</small>{% elif approval.comment %}<br>“{{ approval.comment }}”{% endif %}</p>
     {% empty %}
       <p class="card">{% trans "No previous decisions." %}</p>
     {% endfor %}

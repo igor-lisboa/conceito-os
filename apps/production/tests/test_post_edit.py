@@ -10,13 +10,14 @@ from django.urls import reverse
 
 from apps.clients.models import Campaign, Client
 from apps.core.actors import actor_for
+from apps.core.models import AuditEvent
 from apps.core.testing import add_client_contact, make_organization, make_owner
 from apps.production.comments import add_chat_message
 from apps.production.composition import build_content_service
 from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
-from apps.production.tests.post_data import PLANNED_FOR
+from apps.production.tests.post_data import PLANNED_FOR, send_to_client
 
 
 class PostEditBase(TestCase):
@@ -85,7 +86,7 @@ class TabsTests(PostEditBase):
         for tab, heading in (
             ("information", "Changing a field the client sees saves a new version"),
             ("media", "The media link is shown to the client"),
-            ("status", "Move history"),
+            ("status", "Post history"),
             ("feedbacks", "The post chat. The client sees these messages."),
         ):
             response = self.client.get(self.url(tab))
@@ -244,6 +245,19 @@ class StatusAndFeedbacksTests(PostEditBase):
         response = self.client.get(self.url("status"))
         self.assertContains(response, "NOTA-INTERNA-XYZ")
         self.assertContains(response, "Stage changed")
+        # PRO-037: the history uses the names people see, not the stored codes.
+        self.assertContains(response, "In production → Internal review")
+        self.assertNotContains(response, "internal_review →")
+
+    def test_the_history_names_the_internal_fields_that_changed(self):
+        """PRO-037."""
+        AuditEvent.objects.create(
+            organization=self.item().organization, entity_type="ContentItem", entity_id=self.piece_id,
+            action="content.details_changed", metadata={"fields": ["assignee_ids", "card_text"]},
+        )
+        response = self.client.get(self.url("status"))
+        self.assertContains(response, "Assignees, Card text")
+        self.assertNotContains(response, "assignee_ids")
 
     def test_client_messages_are_on_feedbacks_and_not_among_the_internal_notes(self):
         # A client message is a chat message (D-63), written the way the portal writes it.
@@ -274,6 +288,7 @@ class ClientNeverSeesInternalFieldsTests(PostEditBase):
             reverse("content_edit", args=[self.piece_id]),
             self.information(card_text="CARD-SECRETO", art_reference="ARTE-SECRETA", title="Título público"),
         )
+        send_to_client(self.owner, self.piece_id)
         self.client.force_login(self.contact.user)
         response = self.client.get(reverse("portal_detail", args=[self.piece_id]))
         self.assertNotContains(response, "CARD-SECRETO")
