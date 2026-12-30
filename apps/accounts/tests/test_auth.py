@@ -1,7 +1,6 @@
 """Sign-in by email, password recovery, welcome email and the first administrator."""
 
 import re
-from unittest import mock
 
 from django.core import mail
 from django.db import IntegrityError, transaction
@@ -9,6 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
+from apps.core.testing import broken_mail_server
 
 
 class EmailSignInTests(TestCase):
@@ -116,13 +116,13 @@ class WelcomeEmailTests(TestCase):
         self.assertEqual(mail.outbox, [])
 
     def test_a_failing_mail_server_does_not_break_creating_the_account(self):
-        with mock.patch("apps.accounts.emails.send_mail", side_effect=OSError("smtp down")):
-            with self.assertLogs("apps.accounts.emails", level="ERROR") as logs:
+        with broken_mail_server():
+            with self.assertLogs("apps.emails.services", level="ERROR") as logs:
                 with self.captureOnCommitCallbacks(execute=True):
                     user = User.objects.create_user("fabi", email="fabi@conceito.com.br", password="x")
 
         self.assertTrue(User.objects.filter(pk=user.pk).exists())
-        self.assertIn("Could not send the welcome email", logs.output[0])
+        self.assertIn("Could not send email", logs.output[0])
 
 
 class _Silent:

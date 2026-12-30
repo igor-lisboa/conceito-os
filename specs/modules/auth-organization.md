@@ -2,7 +2,7 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.20
+version: 2.22
 updated: 2026-12-30
 ---
 
@@ -34,7 +34,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-011** Invite members by email with a role, client scope and permission flags. Invitations expire. Changed 2026-12-15 by D-80 (G-26 Claude's call): the invitation is the activation email (AUTH-032), and it expires after 7 days (AUTH-033). *Built as the activation email (DLV-011).*
 - **AUTH-012** Revoke a member's access immediately, including active sessions. *Implemented 2026-11-02: removal ends every open session of that person (`apps/accounts/sessions.py`); the account and its history stay.*
 - **AUTH-013** One user MAY belong to more than one organization (memberships); the top bar lets them switch organization. PROPOSAL, implied by the "organization selector" in the source spec. *Switcher implemented 2026-12-09: it lists only the person's own organizations, appears only when there are two or more, and any other membership answers not found (SEC-017). Creating organizations is AUTH-029 (platform administrators only, [D-47](../planning/risks-open-decisions.md)). The same email may belong to several organizations, as one account with one membership each; the same person may work in several at the same time.*
-- **AUTH-014** Organization settings: timezone (list per AUTH-047), brand identity of the agency, notification defaults. Built 2026-12-10 (requested by Igor Lisboa): the number of days before a task's due date that its responsible person is reminded (`task_reminder_days`, default 3; PROPOSAL range 1 to 30; see [NTF-007](notifications.md)).
+- **AUTH-014** Organization settings: timezone (list per AUTH-047), brand identity of the agency, notification defaults. Built 2026-12-10 (requested by Igor Lisboa): the number of days before a task's due date that its responsible person is reminded (`task_reminder_days`, default 3; PROPOSAL range 1 to 30; see [NTF-007](notifications.md)). Built 2026-12-30 (D-221): the contact email the agency's clients see in the portal (`contact_email`, optional; [POR-031](client-portal.md)). *Evidence: `apps/notifications/tests/test_task_and_email_settings.py`.*
 
 ### Administration
 
@@ -62,7 +62,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 ### People profiles (D-76)
 
 - **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.) Entry (DLV-217, UXC-34, UXC-35): birthday as a day dropdown and a month-name dropdown; phone as a country selector and then the number, stored as one string with the country code. PROPOSAL (Claude's call): the selector lists 12 common codes, Brazil first; any other country is typed with its own "+"; a number has 6 to 15 digits. *Changed 2026-12-29 (D-182): the free text shows only when Other is chosen.*
-- **AUTH-038** A client person with a login has job title (typed), birthday (day and month, no year), phone and notes. Birthday and phone are optional (D-86). (D-76; G-24.)
+- **AUTH-038** A client person with a login has job title (typed), birthday (day and month, no year), phone and notes. Birthday and phone are optional (D-86). (D-76; G-24.) *Fixed 2026-12-30: the page gave client people the list of the agency's job titles; now they type it. Test: `apps/accounts/tests/test_profile_time_zones_birthdays.py`.*
 - **AUTH-039** A profile is edited only by the person and the owner. Team members who can see a client see the profiles of that client's people (SEC-017). Client people MUST NOT see team members' phones or birthdays. Checked on the backend. (G-24.)
 - **AUTH-040** Phones and birthdays of real people are entered only after the D-45 lawyer gate ([risks](../planning/risks-open-decisions.md)). The data types and their legal basis are recorded in [`docs/data-types.md`](../../docs/data-types.md) (G-28). Today's birthdays on the dashboard are listed in [screens](../ux/screens.md) (G-13). *Not checked by a test: it is a rule for people. The gate was waived by Beatriz (D-91).*
 - **AUTH-043** On a person's birthday, in their own time zone (AUTH-046), each full page load shows them a short fireworks and "Happy birthday" animation, under 3 seconds, that never blocks clicks or covers focus. A "Stop for today" button turns it off until the end of that day (remembered in the browser). With the system's "reduce motion" setting on, a static birthday banner replaces the animation. (D-87, Igor's rule; G-39.)

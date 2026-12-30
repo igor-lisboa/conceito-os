@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load i18n filters %}
 
-{% block title %}{% trans "Calendar" %} · MídiaOS{% endblock %}
+{% block title %}{% trans "Agenda" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header calendar-header"><div><h1>{% trans "Calendar" %}</h1></div>
+  <div class="page-header calendar-header"><div><h1>{% trans "Agenda" %}</h1></div>
     {% if not needs_client %}<div class="page-actions">
       <a class="button button-secondary" href="{% url 'my_hours' %}">{% trans "My hours" %}</a>
       {% if can_create_task %}<a class="button button-secondary" href="{% url 'task_create' %}?client={{ chosen_client.pk }}">{% trans "New task" %}</a>{% endif %}
@@ -22,7 +22,7 @@
         {% for client in client_options %}<option value="{{ client.pk }}"{% if client == chosen_client %} selected{% endif %}>{{ client.name }}</option>{% endfor %}
         <option value="{{ agency_value }}"{% if agency_tasks %} selected{% endif %}>{% trans "Agency tasks (no client)" %}</option>
       </select>
-      <button class="button-primary">{% if needs_client %}{% trans "Open calendar" %}{% else %}{% trans "Show" %}{% endif %}</button>
+      <button class="button-primary">{% if needs_client %}{% trans "Open the agenda" %}{% else %}{% trans "Show" %}{% endif %}</button>
     </div>
     {% if not needs_client %}
     <details class="more-filters"{% if filters.is_bound and filters.errors %} open{% endif %}>
@@ -38,8 +38,8 @@
 
   {% if needs_client %}
     <div class="card empty-state">{% include 'components/icon.html' with name='calendar' %}
-      <h2>{% trans "Choose a client to open its calendar" %}</h2>
-      <p class="muted-text">{% trans "The calendar shows one client at a time: its posts and its tasks, day by day." %}</p>
+      <h2>{% trans "Choose a client to open its agenda" %}</h2>
+      <p class="muted-text">{% trans "The agenda shows one client at a time: its posts and its tasks, day by day." %}</p>
     </div>
   {% else %}
 
@@ -155,7 +155,7 @@
     <ul class="calendar-legend" aria-label="{% trans 'Legend' %}">
       {% for entry in legend_content %}<li class="legend-item status-{{ entry.key }}"><span aria-hidden="true">{{ entry.icon }}</span> {{ entry.label }}</li>{% endfor %}
     </ul>
-    <p>{% trans "The calendar shows pieces by their planned or scheduled date and tasks by their expected date. Each entry shows its status." %}</p>
+    <p>{% trans "The agenda shows pieces by their planned or scheduled date and tasks by their expected date. Each entry shows its status." %}</p>
     <p>{% trans "A planned date can be changed while the piece is still being prepared. Pieces waiting for the client, and scheduled pieces, keep their date." %}</p>
   </details>
 

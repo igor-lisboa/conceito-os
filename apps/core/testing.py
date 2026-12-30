@@ -4,6 +4,8 @@ Keep test setup readable: a test should say what matters (a role, an
 organization) and let these helpers fill in the rest.
 """
 
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 
 from apps.accounts.models import Membership, Organization, Role
@@ -37,3 +39,8 @@ def add_client_contact(organization, client):
 
 def make_owner(organization):
     return make_membership(organization, Role.OWNER)
+
+
+def broken_mail_server():
+    """Every email fails, the way an SMTP server that is down fails."""
+    return mock.patch("django.core.mail.backends.locmem.EmailBackend.send_messages", side_effect=OSError("smtp down"))

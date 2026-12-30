@@ -74,10 +74,15 @@ def navigation(request):
         "task_create": _("Agenda"), "task_edit": _("Agenda"), "task_deleted": _("Agenda"),
         "my_hours": _("Agenda"), "seasonal_dates": _("Agenda"),
         "brand_xray": _("Clients"),
+        "onboarding": _("Onboarding"), "onboarding_standard": _("Onboarding"),
+        "notification_settings": _("Notifications"),
+        "organization_list": _("Companies"), "organization_create": _("Companies"),
+        "email_list": _("Emails sent"), "email_detail": _("Emails sent"),
     }
     route_name = request.resolver_match.url_name if request.resolver_match else ""
     entries = [i for g in groups for i in g["items"]] + person_links
     current = next((i["label"] for i in entries if i["active"]),
                    utility_labels.get(route_name, _("Workspace")))
     return {"navigation_groups": groups, "mobile_navigation": mobile, "current_section": current,
+            "more_is_current": bool(entries) and not any(i["active"] for i in mobile),
             "person_links": person_links}

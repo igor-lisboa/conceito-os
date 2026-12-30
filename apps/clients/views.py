@@ -161,7 +161,8 @@ class ClientDetailView(CapabilityRequiredMixin, DetailView):
         context["contacts_page"] = paged(request, contacts, "people_page")
         groups = campaigns_by_moment(self.object, company_today(request.membership.organization))
         context["open_campaigns"] = groups[ACTIVE] + groups[UPCOMING]
-        context["can_add_campaign"] = has_capability(request.membership, Capability.CREATE_CONTENT)
+        context["can_create"] = has_capability(request.membership, Capability.CREATE_CONTENT)
+        context["can_add_campaign"] = context["can_create"]
         context["library_page"] = paged(request, self.object.assets.order_by("kind", "title", "pk"), "library_page")
         context["can_edit"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
         # The Social networks tab is not for freelancers (role matrix, D-67); they see the accounts on their own posts.

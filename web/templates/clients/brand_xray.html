@@ -14,7 +14,7 @@
       {% for card in cards %}
         <p><label for="xray-{{ card.name }}">{{ card.label }}</label>
           {% if can_edit %}<textarea id="xray-{{ card.name }}" name="{{ card.name }}" rows="3">{{ card.value }}</textarea>
-          {% else %}<span class="xray-readonly">{{ card.value|default:"" }}</span>{% endif %}</p>
+          {% else %}<span class="xray-readonly">{{ card.value|default:"N/D" }}</span>{% endif %}</p>
       {% endfor %}
       {% if can_edit %}<div class="form-actions"><button type="submit" class="button-primary">{% trans "Save brand X-ray" %}</button></div>{% endif %}
     </form>
@@ -46,7 +46,7 @@
     {% if history %}
       <ul class="plain-list">
         {% for task in history %}
-          <li>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}{% if task.xray_item %} · {{ task.xray_item.text }}{% endif %}</small></li>
+          <li><a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a> <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}{% if task.xray_item %} · {{ task.xray_item.text }}{% endif %}</small></li>
         {% endfor %}
       </ul>
     {% else %}

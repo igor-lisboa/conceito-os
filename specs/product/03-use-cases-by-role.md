@@ -2,7 +2,7 @@
 id: ucr
 status: in-progress
 phase: MVP
-version: 1.4
+version: 1.5
 updated: 2026-12-30
 ---
 
@@ -61,6 +61,9 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-032 | See every company on the platform | no | no | no | no | no | no | no | no | yes |
 | UCR-033 | Create a company | no | no | no | no | no | no | no | no | yes |
 | UCR-034 | See the design guide | no | no | no | no | no | no | no | no | yes |
+| UCR-285 | See the emails the platform sent | no | no | no | no | no | no | no | no | yes |
+| UCR-286 | Open one email, its history and its openings | no | no | no | no | no | no | no | no | yes |
+| UCR-287 | Send an email again | no | no | no | no | no | no | no | no | yes |
 
 ## Clients
 

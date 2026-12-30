@@ -5,8 +5,16 @@
 
 {% block content %}
   <h1>{% trans "Contact" %}</h1>
-  <p class="card">
-    {% trans "For questions about your content, write to" %}
-    <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.
-  </p>
+  <section class="card" aria-labelledby="contact-chat">
+    <h2 id="contact-chat">{% trans "Talk to your agency here" %}</h2>
+    <p>{% trans "Messages, approvals, files and your briefing are all in this space, so nothing gets lost." %}</p>
+    <div class="actions">
+      {% for client in chat_clients %}
+        <a class="button button-primary" href="{% url 'portal_list' %}#general-chat-{{ client.pk }}">{% trans "Open the chat" %}{% if chat_clients|length > 1 %}: {{ client.name }}{% endif %}</a>
+      {% endfor %}
+    </div>
+  </section>
+  {% if contact_email %}
+    <p class="muted-text">{% trans "Email is only for a first contact:" %} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+  {% endif %}
 {% endblock %}

@@ -7,7 +7,6 @@ no margins, no other clients, no internal notes.
 import datetime as dt
 from collections import defaultdict
 
-from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -27,6 +26,9 @@ from apps.production.queries import CLIENT_READS, visible_content
 from apps.reports.models import EXPECTED_METRICS, MetricEntry, Platform
 from apps.tasks.agenda import shift_month
 
+from .general_chat import client_chats_for
+from .review import client_state
+
 
 class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
     required_capability = Capability.ACCESS_PORTAL
@@ -44,6 +46,7 @@ class PortalCalendarView(CapabilityRequiredMixin, TemplateView):
         )
         by_day = defaultdict(list)
         for item in items:
+            item.client_state = client_state(item)
             by_day[timezone.localdate(item.scheduled_for)].append(item)
         context.update({"today": today, "agenda": [(day, by_day[day]) for day in sorted(by_day)]})
         return context
@@ -128,10 +131,14 @@ class PortalDocumentView(CapabilityRequiredMixin, View):
 
 
 class PortalContactView(CapabilityRequiredMixin, TemplateView):
+    """The way to the general chat. The agency's email, when it has one, is for a first contact only (POR-031)."""
+
     required_capability = Capability.ACCESS_PORTAL
     template_name = "portal/contact.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["contact_email"] = settings.CONTACT_EMAIL
+        organization = self.request.membership.organization
+        context["contact_email"] = organization.contact_email
+        context["chat_clients"] = client_chats_for(actor_for(self.request.membership), organization).order_by("name")
         return context

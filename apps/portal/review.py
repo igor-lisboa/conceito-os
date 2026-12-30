@@ -84,7 +84,7 @@ def _latest(item):
     return max(versions, key=lambda version: version.number) if versions else None
 
 
-def _undo_available(item, user_id):
+def undo_available(item, user_id):
     """Can this signed-in client person undo her own approval of this post right now (D-126, D-142)?
 
     Link visitors never can (D-142, answer 11B), so the caller passes no user id for them."""
@@ -124,6 +124,31 @@ def _undo_available(item, user_id):
         elif approval.decision == ApprovalDecision.APPROVED and approval.method == "link":
             counting.add(("link", index))
     return len(counting) <= 1
+
+
+def approved_by(item, user_id):
+    """Did this signed-in person already approve the version that is waiting for more approvals (PRO-007)?"""
+    version = _latest(item)
+    if user_id is None or version is None or item.state != ContentState.CLIENT_REVIEW.value:
+        return False
+    approved = False
+    for row in sorted(item.approvals.all(), key=lambda row: row.created_at):
+        if row.stage != ApprovalStage.CLIENT.value or row.version_id != version.pk:
+            continue
+        if row.decision == ApprovalDecision.APPROVAL_REMOVED.value:
+            approved = False
+        elif row.decision == ApprovalDecision.APPROVED.value and row.actor_id == user_id:
+            approved = True
+    return approved
+
+
+def client_state(item):
+    """Where the post is, in the client's words. While the team works on it, only that (POR-029)."""
+    if item.state == ContentState.CLIENT_REVIEW.value:
+        return gettext("Waiting for your approval")
+    if item.state in APPROVED_STATES:
+        return item.get_state_display()
+    return gettext("In production")
 
 
 def undo(actor, content_id):
@@ -167,7 +192,9 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         when = item.planned_for.astimezone(zone).date() if item.planned_for else None
         item.day = when
         item.day_label = friendly_day(when, today)
-        item.undo_available = _undo_available(item, undo_user_id)
+        item.undo_available = undo_available(item, undo_user_id)
+        item.approved_by_me = approved_by(item, undo_user_id)
+        item.client_state = client_state(item)
         items.append(item)
 
     groups = []
@@ -185,9 +212,11 @@ def review_page(actor, organization, *, tab=TAB_WAITING, view=VIEW_LIST, network
         for value, label in translated_choices(Network)
         if value in in_use
     ]
+    failed = dict(failed or {})
+    failed["shown_on_the_post"] = any(str(item.pk) == failed.get("id") for item in items)
     return ReviewPage(
         tab=tab, view=view, network=network, waiting_count=waiting_count,
-        items=items, groups=groups, networks=networks, listing=listing, failed=failed or {},
+        items=items, groups=groups, networks=networks, listing=listing, failed=failed,
         general_chats=general_chats(actor, organization, viewer),
     )
 

@@ -7,8 +7,8 @@ Removing a column keeps it with its history and sends its cards to Unset. Every 
 
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from apps.accounts.permissions import Capability, require_capability
 from apps.core.audit import record_event
@@ -66,7 +66,7 @@ def _name_of(column):
 
 # Names of the standard columns for the screen (translated at the edge, DLV-034).
 STANDARD_LABELS = {
-    "cronograma": _("Schedule"),
+    "cronograma": pgettext_lazy("board column", "Schedule"),
     "revisao_copy": _("Copy review"),
     "copia_aprovada": _("Approved copy"),
     "gravacao": _("Recording"),
@@ -85,7 +85,7 @@ def column_label(column):
     """The name the team sees: the name an agency typed, or the translated name of a standard column."""
     if column.name:
         return column.name
-    return gettext(STANDARD_LABELS.get(column.standard_key, column.standard_key))
+    return str(STANDARD_LABELS.get(column.standard_key, column.standard_key))
 
 
 @transaction.atomic
@@ -115,6 +115,8 @@ def rename_column(membership, column_id, name):
     if column.kind == PUBLISHED:
         raise DomainError("Published cannot be changed.")
     name = _clean_name(name)
+    if name == column_label(column):  # a standard name stays translated until someone really changes it
+        return column
     before = _name_of(column)
     column.name = name
     column.save(update_fields=["name"])

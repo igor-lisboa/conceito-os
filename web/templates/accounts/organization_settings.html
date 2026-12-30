@@ -10,6 +10,7 @@
     {{ form.non_field_errors }}
     <h2 class="form-section-title">{% trans "Company" %}</h2>
     {% include "components/field.html" with field=form.name %}
+    {% include "components/field.html" with field=form.contact_email %}
     {% include "components/field.html" with field=form.task_reminder_days %}
     <h2 class="form-section-title">{% trans "Time zone" %}</h2>
     <p class="form-help">{% trans "Dates on screen follow this time zone. Times are stored in UTC." %}</p>

@@ -7,10 +7,10 @@ screenshot of every page each role sees, including the refusal pages, for the UX
 Usage, from the project root:
     python scripts/audit/ux_audit.py                         # all devices and roles, starts its own server
     python scripts/audit/ux_audit.py --devices iphone-se,tablet-portrait --roles owner,client
-    python scripts/audit/ux_audit.py --base-url http://127.0.0.1:8000   # a server you already run (demo data)
+    python scripts/audit/ux_audit.py --base-url http://127.0.0.1:8000   # a server you already run
 
 Its own server uses config.settings.ux and a throwaway SQLite file (UX_DB_PATH, under the output folder),
-seeded with the demo accounts. It never touches the development or production database.
+filled with the people and the work of every use case. It never touches the development or production database.
 
 Output (default .ux-audit/, ignored by git):
     report.json                      every page, device and role, with its checks
@@ -32,14 +32,17 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PASSWORD = "demo-senha-123"  # demo accounts only (seed_demo_accounts)
-EMAILS = {
-    "owner": "demo.owner@example.test",
-    "manager": "demo.manager@example.test",
-    "creative": "demo.creative@example.test",
-    "freelancer": "demo.freelancer@example.test",
-    "client": "demo.client@example.test",
-}
+PASSWORD = "senha-de-teste-123"  # the people of the use-case world only (apps/core/tests/use_cases/world.py)
+# The people and the work of every use case (specs/product/03): one of each kind of user, one of each thing.
+WORLD = """
+import json
+from apps.core.tests.use_cases import world as w
+made = w.World()
+people = {"owner": w.OWNER, "manager": w.CRM_MANAGER, "creative": w.CREATIVE, "freelancer": w.FREELANCER,
+          "client": w.CLIENT}
+found = {role: made.people[kind].user.email for role, kind in people.items()}
+print("WORLD " + json.dumps({**found, "admin": made.admin.email, "link": made.link.token}))
+"""
 
 # width, height, device scale factor, phone (is_mobile), touch.
 DEVICES = {
@@ -47,6 +50,7 @@ DEVICES = {
     "iphone-17": (393, 852, 3, True, True),          # iPhone 17 class, 6.3 inch
     "tablet-portrait": (820, 1180, 2, False, True),  # iPad Air class, portrait
     "tablet-landscape": (1180, 820, 2, False, True),
+    "notebook": (1024, 700, 1, False, False),        # a small notebook, or a laptop with the page enlarged
     "laptop": (1280, 800, 1, False, False),
     "desktop": (1920, 1080, 1, False, False),
     "tv": (3840, 2160, 1, False, False),             # TV browser at 4K, read from a distance
@@ -67,15 +71,13 @@ PAGES = {
                  "/tasks/", "/accounts/team/"],
     "freelancer": ["/dashboard/", "/clients/", "/content/", "/content/board/", "/tasks/"],
     "client": ["/portal/", "/portal/calendar/", "/portal/results/", "/portal/files/", "/portal/contact/"],
+    "admin": ["/accounts/organizations/", "/accounts/organizations/new/", "/emails/", "/design/"],
     "visitor": ["/", "/accounts/login/", "/contact/"],
+    "link": ["/review/{token}/"],
 }
-DETAIL_LINKS = {  # link pattern on a list page -> how many detail pages to visit
-    "owner": ("/clients/", r"^/clients/[0-9a-f-]{36}/$"),
-    "manager": ("/clients/", r"^/clients/[0-9a-f-]{36}/$"),
-    "creative": ("/content/", r"^/content/[0-9a-f-]{36}/$"),
-    "client": ("/portal/", r"^/portal/[0-9a-f-]{36}/$"),
-}
-
+# Where the walk starts. The other pages are found by following the links a person of that role sees.
+UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+NOT_PAGES = re.compile(r"/(data|export|download|print|open|logout)/?$|\.\w+$|^/(static|admin|i18n|api|mail)/")
 CHECK_JS = r"""
 () => {
   const vw = window.innerWidth;
@@ -139,14 +141,16 @@ def log(message):
 
 
 def prepare(out_dir):
-    """A throwaway SQLite database with the demo accounts, migrated with the audit settings."""
+    """A throwaway SQLite database with the world of the use cases, migrated with the audit settings."""
     db_path = out_dir / "ux-demo.sqlite3"
     if db_path.exists():
         db_path.unlink()
     env = dict(os.environ, UX_DB_PATH=str(db_path), DJANGO_SETTINGS_MODULE="config.settings.ux")
-    for command in (["migrate", "--noinput"], ["seed_demo_accounts", "--confirm"]):
-        subprocess.run([sys.executable, "manage.py", *command], cwd=ROOT, env=env, check=True,
-                       stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], cwd=ROOT, env=env, check=True,
+                   stdout=subprocess.DEVNULL)
+    made = subprocess.run([sys.executable, "manage.py", "shell", "-c", WORLD], cwd=ROOT, env=env, check=True,
+                          capture_output=True, text=True).stdout
+    (out_dir / "people.json").write_text(re.search(r"^WORLD (.+)$", made, re.M)[1], encoding="utf-8")
     return env
 
 
@@ -179,15 +183,23 @@ def sign_in(page, base, email):
     return "/accounts/login" not in page.url
 
 
-def discover(page, base, role):
-    """Add one detail page from a list page, so the detail layout is reviewed too."""
-    if role not in DETAIL_LINKS:
-        return []
-    list_path, pattern = DETAIL_LINKS[role]
-    page.goto(base + list_path, wait_until="networkidle")
-    hrefs = page.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))")
-    found = [h for h in hrefs if h and re.match(pattern, h)]
-    return found[:1]
+def walk(page, base, starts):
+    """Every page reached from `starts` by its links, one of each kind: two clients are the same kind of page."""
+    paths, seen, queue = [], set(), list(starts)
+    while queue:
+        path = queue.pop(0)
+        kind = UUID.sub("*", path)
+        if kind in seen or NOT_PAGES.search(path):
+            continue
+        seen.add(kind)
+        response = page.goto(base + path, wait_until="domcontentloaded")
+        if response is None or "text/html" not in response.headers.get("content-type", ""):
+            continue
+        paths.append(path)
+        links = page.eval_on_selector_all("a[href]", "els => els.map(e => new URL(e.href))"
+                                          ".filter(u => u.origin === location.origin).map(u => u.pathname)")
+        queue += [link for link in links if UUID.sub("*", link) not in seen]
+    return paths
 
 
 def audit_page(context, base, device, role, path, out_dir, report):
@@ -231,10 +243,11 @@ def run(args):
         env = prepare(out_dir)
         server, base = start_server(env, args.port)
         log(f"audit server on {base}")
+    people = json.loads((out_dir / "people.json").read_text(encoding="utf-8"))
 
     from playwright.sync_api import sync_playwright
 
-    report = []
+    report, found = [], {}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -246,14 +259,17 @@ def run(args):
                         is_mobile=phone, has_touch=touch, locale="pt-BR",
                     )
                     page = context.new_page()
-                    if role != "visitor" and not sign_in(page, base, EMAILS[role]):
+                    starts = [path.format(token=people["link"]) for path in PAGES[role]]
+                    signed_in = role not in ("visitor", "link")
+                    if signed_in and not sign_in(page, base, people[role]):
                         log(f"{device}/{role}: sign-in failed, skipped")
                         report.append({"device": device, "role": role, "path": "(sign-in)", "status": None,
                                        "error": "sign-in failed"})
                         context.close()
                         continue
-                    paths = PAGES[role] + ([] if role == "visitor" else COMMON)
-                    paths = paths + discover(page, base, role)
+                    if role not in found:
+                        found[role] = walk(page, base, starts + (COMMON if signed_in else []))
+                    paths = found[role]
                     page.close()
                     for path in paths:
                         audit_page(context, base, device, role, path, out_dir, report)
@@ -299,7 +315,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--devices", help="comma-separated, default all: " + ", ".join(DEVICES))
     parser.add_argument("--roles", help="comma-separated, default all: " + ", ".join(PAGES))
-    parser.add_argument("--base-url", help="use a server that is already running (it must hold the demo data)")
+    parser.add_argument("--base-url", help="use a server already running (run the audit once, on its database)")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--out", default=str(ROOT / ".ux-audit"))
     run(parser.parse_args())

@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans %}Welcome to MídiaOS{% endblocktrans %}
+{% load i18n %}{% autoescape off %}{% blocktrans %}Welcome to MídiaOS{% endblocktrans %}{% endautoescape %}

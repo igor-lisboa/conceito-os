@@ -22,7 +22,7 @@
                 <input type="hidden" name="action" value="rename">
                 <input type="hidden" name="column" value="{{ column.pk }}">
                 <label class="visually-hidden" for="name-{{ column.pk }}">{% trans "Column name" %}</label>
-                <input id="name-{{ column.pk }}" name="name" value="{% if column.name %}{{ column.name }}{% else %}{{ column.standard_key|title }}{% endif %}" maxlength="40"{% if column.kind == 'published' %} disabled{% endif %}>
+                <input id="name-{{ column.pk }}" name="name" value="{{ column.shown_name }}" maxlength="40"{% if column.kind == 'published' %} disabled{% endif %}>
                 {% if column.kind != 'published' %}<button type="submit" class="button button-secondary button-small">{% trans "Rename" %}</button>{% endif %}
               </form>
             </td>
@@ -62,7 +62,7 @@
     </form>
     {% if removed %}
       <h3>{% trans "Removed columns" %}</h3>
-      <ul>{% for column in removed %}<li>{{ column.name|default:column.standard_key }}</li>{% endfor %}</ul>
+      <ul>{% for column in removed %}<li>{{ column.shown_name }}</li>{% endfor %}</ul>
     {% else %}
       <p class="muted-text">{% trans "No removed columns." %}</p>
     {% endif %}

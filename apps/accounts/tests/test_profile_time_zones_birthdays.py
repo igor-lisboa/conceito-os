@@ -118,6 +118,16 @@ class MembershipProfileTests(TestCase):
         self.user.save()
         self.client.force_login(self.user)
 
+    def test_a_client_person_types_the_job_title(self):  # AUTH-038
+        person = make_membership(self.agency, Role.CLIENT, username="cliente-cargo")
+        self.client.force_login(person.user)
+
+        self.assertNotContains(self.client.get(reverse("account")), "job_title_choice")
+        self.post_profile(job_title_other="Dona da padaria")
+
+        person.refresh_from_db()
+        self.assertEqual(person.job_title, "Dona da padaria")
+
     def post_profile(self, **overrides):
         data = {
             "section": "membership",

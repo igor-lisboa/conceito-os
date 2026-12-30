@@ -24,6 +24,7 @@ from apps.core.data_export import export_member_data, export_own_data
 from apps.core.exceptions import DomainError
 from apps.core.http import client_address, json_download, run_action, translated_message
 from apps.core.pagination import LIST_PAGE_SIZE
+from apps.core.timezones import zone_choices
 
 from . import activation, emails, mfa_views, team, throttle
 from .admin_view import (
@@ -49,10 +50,11 @@ from .models import EMAIL_LANGUAGE_CHOICES, Membership, Organization, User
 from .roles import Role
 
 
-def member_crumbs(membership, current):
-    """The trail of a team member's page: Team, then the person, then the page (SCR-001)."""
+def member_crumbs(membership, current=None):
+    """The trail of a team member's page: Team, then the person (their profile), then the page (SCR-001)."""
     name = membership.user.get_full_name() or membership.user.username
-    return crumbs((_("Team"), reverse("team_list")), (name, None), (current, None))
+    trail = [(_("Team"), reverse("team_list")), (name, reverse("team_profile", args=[membership.pk]))]
+    return crumbs(*trail, (current, None)) if current else crumbs(trail[0], (name, None))
 
 
 class ThrottledLoginView(auth_views.LoginView):
@@ -255,7 +257,7 @@ class TeamMemberProfileView(CapabilityRequiredMixin, FormView):
         return kwargs
 
     def get_context_data(self, **kwargs):
-        crumb = member_crumbs(self.target, _("Profile"))
+        crumb = member_crumbs(self.target)
         return super().get_context_data(target=self.target, breadcrumbs=crumb, **kwargs)
 
     def form_valid(self, form):
@@ -514,8 +516,10 @@ class OrganizationListView(LoginRequiredMixin, TemplateView):
         # Counts and dates only, never the company's content (AUTH-031, SEC-010).
         from apps.core.platform_overview import company_usage
 
+        zones = dict(zone_choices())
         context["overview"] = [
-            {"organization": organization, "usage": company_usage(organization)}
+            {"organization": organization, "usage": company_usage(organization),
+             "zone": zones.get(organization.timezone, organization.timezone)}
             for organization in Organization.objects.order_by("name")
         ]
         context["open_organization_id"] = str(open_id) if open_id else ""

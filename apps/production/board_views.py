@@ -23,6 +23,8 @@ class BoardSettingsView(CapabilityRequiredMixin, View):
         removed = BoardColumn.objects.filter(
             organization=request.membership.organization, archived_at__isnull=False,
         ).order_by("archived_at")
+        for column in [*columns, *removed]:
+            column.shown_name = settings_service.column_label(column)
         return render(request, self.template_name, {"columns": columns, "removed": removed})
 
 

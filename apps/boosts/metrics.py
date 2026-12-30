@@ -47,7 +47,8 @@ def totals(rows):
 
     budget, budget_missing = column("budget", "budget_currency")
     spent, spent_missing = column("spent", "spent_currency")
-    new = sum((row.new_results for row in rows if row.new_results is not None), 0)
+    known = [row.new_results for row in rows if row.new_results is not None]
+    new = sum(known) if known else None  # nothing known is N/D, never 0
     new_missing = sum(1 for row in rows if row.new_results is None)
     cost = {}
     for code in {row.spent_currency for row in rows if row.spent is not None and row.new_results is not None}:

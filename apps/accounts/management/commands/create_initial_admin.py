@@ -68,5 +68,5 @@ class Command(BaseCommand):
                 defaults={"role": Role.OWNER.value},
             )
             if created:
-                transaction.on_commit(lambda: activation.send_activation_email(user, organization.name))
+                transaction.on_commit(lambda: activation.send_activation_email(user, organization))
         self.stdout.write(f"Owner of organization '{organization.name}'.")

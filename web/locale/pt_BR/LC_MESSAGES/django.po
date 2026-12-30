@@ -47,7 +47,7 @@ msgid "Waiting for client"
 msgstr "Aguardando cliente"
 
 msgid "Scheduled"
-msgstr "Agendados"
+msgstr "Agendado"
 
 msgid "Publishing failures"
 msgstr "Falhas na publicação"
@@ -62,7 +62,7 @@ msgid ""
 "Your account is not linked to any organization. Ask the agency owner to "
 "grant you access."
 msgstr ""
-"Sua conta não está vinculada a nenhuma organização. Peça à proprietária da "
+"Sua conta não está vinculada a nenhuma organização. Peça ao proprietário da "
 "agência para liberar o seu acesso."
 
 # --- Clients
@@ -368,7 +368,7 @@ msgid "TikTok video"
 msgstr "Vídeo TikTok"
 
 msgid "Owner / admin"
-msgstr "Proprietária / admin"
+msgstr "Proprietário / admin"
 
 msgid "Account manager"
 msgstr "Gestor de conta"
@@ -596,7 +596,7 @@ msgstr "Clientes que esta pessoa pode ver"
 
 msgid "Owners see every client, so this is only needed for other roles."
 msgstr ""
-"Proprietárias veem todos os clientes; esta lista só é necessária para os "
+"Proprietários veem todos os clientes; esta lista só é necessária para os "
 "demais papéis."
 
 msgid "This person is already a member of this organization."
@@ -606,7 +606,7 @@ msgid "You cannot remove your own access."
 msgstr "Você não pode remover o próprio acesso."
 
 msgid "The last owner of the organization cannot be removed."
-msgstr "A última proprietária da organização não pode ser removida."
+msgstr "O último proprietário da organização não pode ser removida."
 
 msgid "This membership belongs to another organization."
 msgstr "Este vínculo pertence a outra organização."
@@ -951,9 +951,6 @@ msgstr "Digite seu código"
 
 msgid "Files"
 msgstr "Arquivos"
-
-msgid "For questions about your content, write to"
-msgstr "Para dúvidas sobre o seu conteúdo, escreva para"
 
 msgid "Main"
 msgstr "Principal"
@@ -1394,7 +1391,7 @@ msgid ""
 "the details and continue in your email app."
 msgstr ""
 "Um pouco de contexto ajuda a entender sua marca e o que você precisa. "
-"Preencha os dados e continue no seu aplicativo de email."
+"Preencha os dados e continue no seu aplicativo de e-mail."
 
 msgid "A little more flow. A lot more concept."
 msgstr "Mais fluidez. Muito mais conceito."
@@ -1490,8 +1487,8 @@ msgid ""
 "Continue in your email app, review the draft and send it when you're ready. "
 "No email has been sent yet."
 msgstr ""
-"Continue no seu aplicativo de email, revise o rascunho e envie quando "
-"quiser. Nenhum email foi enviado ainda."
+"Continue no seu aplicativo de e-mail, revise o rascunho e envie quando "
+"quiser. Nenhum e-mail foi enviado ainda."
 
 msgid "Creative team"
 msgstr "Equipe criativa"
@@ -1579,7 +1576,7 @@ msgstr "Ideias em movimento"
 
 msgid "If your email app doesn't open, send your project details to:"
 msgstr ""
-"Se o aplicativo de email não abrir, envie os detalhes do seu projeto para:"
+"Se o aplicativo de e-mail não abrir, envie os detalhes do seu projeto para:"
 
 msgid "Illustrative example"
 msgstr "Exemplo ilustrativo"
@@ -1654,7 +1651,7 @@ msgid "Open menu"
 msgstr "Abrir menu"
 
 msgid "Open my email app"
-msgstr "Abrir meu aplicativo de email"
+msgstr "Abrir meu aplicativo de e-mail"
 
 msgid "Open workspace"
 msgstr "Acessar painel"
@@ -1678,7 +1675,7 @@ msgid "Planning"
 msgstr "Planejamento"
 
 msgid "Prepare my email"
-msgstr "Preparar meu email"
+msgstr "Preparar meu e-mail"
 
 msgid "Production"
 msgstr "Produção"
@@ -1739,7 +1736,7 @@ msgid "The right space for everyone"
 msgstr "O espaço certo para cada pessoa"
 
 msgid "Use your email and password to access your workspace."
-msgstr "Use seu email e sua senha para acessar seu espaço."
+msgstr "Use seu e-mail e sua senha para acessar seu espaço."
 
 msgid "View my answers"
 msgstr "Ver minhas respostas"
@@ -1760,14 +1757,14 @@ msgid ""
 "Your answers are used only to prepare this email. This form does not create "
 "an account."
 msgstr ""
-"Suas respostas servem apenas para preparar este email. O formulário não cria"
-" uma conta."
+"Suas respostas servem apenas para preparar este e-mail. O formulário não "
+"cria uma conta."
 
 msgid ""
 "Your answers prepare an email draft. You can review everything before "
 "sending it to our team."
 msgstr ""
-"Suas respostas preparam um rascunho de email. Você pode revisar tudo antes "
+"Suas respostas preparam um rascunho de e-mail. Você pode revisar tudo antes "
 "de enviar para nossa equipe."
 
 msgid ""
@@ -1776,7 +1773,7 @@ msgstr ""
 "Seus clientes, sua equipe e sua próxima ideia. Continue de onde parou."
 
 msgid "Your email"
-msgstr "Seu email"
+msgstr "Seu e-mail"
 
 msgid "Your introduction is ready."
 msgstr "Sua apresentação está pronta."
@@ -1874,7 +1871,7 @@ msgid "An anonymized lead cannot be changed."
 msgstr "Um lead anonimizado não pode ser alterado."
 
 msgid "Another account already uses this email."
-msgstr "Outra conta já usa este email."
+msgstr "Outra conta já usa este e-mail."
 
 msgid "Back to leads"
 msgstr "Voltar aos leads"
@@ -1910,11 +1907,11 @@ msgid ""
 "Emails from MídiaOS are sent in the website language you chose with the "
 "language selector:"
 msgstr ""
-"Os emails do MídiaOS são enviados no idioma do site escolhido no seletor de "
-"idioma:"
+"Os e-mails do MídiaOS são enviados no idioma do site escolhido no seletor de"
+" idioma:"
 
 msgid "Enter your current password to change your email."
-msgstr "Digite sua senha atual para alterar seu email."
+msgstr "Digite sua senha atual para alterar seu e-mail."
 
 msgid "Everyone"
 msgstr "Todas as pessoas"
@@ -1938,7 +1935,7 @@ msgid "Media link (optional)"
 msgstr "Link da mídia (opcional)"
 
 msgid "Only needed to change your email."
-msgstr "Só é necessário para alterar seu email."
+msgstr "Só é necessário para alterar seu e-mail."
 
 msgid "Open"
 msgstr "Aberta"
@@ -1986,7 +1983,7 @@ msgid "The personal data of this lead was anonymized on"
 msgstr "Os dados pessoais deste lead foram anonimizados em"
 
 msgid "Your details"
-msgstr "Seus dados"
+msgstr "Suas informações"
 
 msgid "Client saved."
 msgstr "Cliente salvo."
@@ -2035,10 +2032,10 @@ msgid "Two-step sign-in is off."
 msgstr "A confirmação em duas etapas foi desligada."
 
 msgid "Your name, sign-in email, password and two-step sign-in."
-msgstr "Seu nome, o email de acesso, a senha e a verificação em duas etapas."
+msgstr "Seu nome, o e-mail de acesso, a senha e a verificação em duas etapas."
 
 msgid "Your name, and the email you sign in with."
-msgstr "Seu nome e o email com que você entra."
+msgstr "Seu nome e o e-mail com que você entra."
 
 msgid "Changing it signs out your other browsers."
 msgstr "Alterá-la desconecta seus outros navegadores."
@@ -2218,20 +2215,20 @@ msgid "Company name"
 msgstr "Nome da empresa"
 
 msgid "Owner's name"
-msgstr "Nome da proprietária"
+msgstr "Nome do proprietário"
 
 msgid "Owner's email"
-msgstr "E-mail da proprietária"
+msgstr "E-mail do proprietário"
 
 msgid ""
 "The owner gets an invitation to set a password. If this email already has an"
 " account, it is added to the company."
 msgstr ""
-"A proprietária recebe um convite para definir a senha. Se este e-mail já "
+"O proprietário recebe um convite para definir a senha. Se este e-mail já "
 "tiver conta, ela é adicionada à empresa."
 
 msgid "Company created. Its owner has been invited by email."
-msgstr "Empresa criada. A proprietária foi convidada por e-mail."
+msgstr "Empresa criada. O proprietário foi convidado por e-mail."
 
 msgid "Applies when client approval is required."
 msgstr "Vale quando a aprovação do cliente é exigida."
@@ -2571,7 +2568,7 @@ msgid ""
 "Creates the company and invites its first owner. The owner then manages the "
 "company's own team. You do not join the company, so you cannot see its data."
 msgstr ""
-"Cria a empresa e convida a primeira proprietária. Depois, ela gerencia a "
+"Cria a empresa e convida o primeiro proprietário. Depois, ele gerencia a "
 "própria equipe. Você não entra na empresa, então não vê os dados dela."
 
 msgid "The number cannot be negative."
@@ -2801,10 +2798,10 @@ msgid "Search"
 msgstr "Buscar"
 
 msgid "Active"
-msgstr "Ativos"
+msgstr "Ativo"
 
 msgid "Inactive"
-msgstr "Inativos"
+msgstr "Inativo"
 
 msgid "Logo of %(name)s"
 msgstr "Logo de %(name)s"
@@ -2901,7 +2898,7 @@ msgid ""
 msgstr "Desligar arquiva o cliente. Nada é apagado, e ele pode ser reativado."
 
 msgid "Only the owner sees this tab."
-msgstr "Só o dono vê esta aba."
+msgstr "Só o proprietário vê esta aba."
 
 msgid "Save administrative"
 msgstr "Salvar administrativo"
@@ -3071,7 +3068,7 @@ msgid "Board columns"
 msgstr "Colunas do quadro"
 
 msgid "Only the owner changes these. Every change is recorded."
-msgstr "Só a proprietária altera isto. Cada mudança é registrada."
+msgstr "Só o proprietário altera isto. Cada mudança é registrada."
 
 msgid "Back to the board"
 msgstr "Voltar ao quadro"
@@ -4069,7 +4066,7 @@ msgid "The onboarding has not started for this client."
 msgstr "O onboarding ainda não começou para este cliente."
 
 msgid "Only the owner can start the offboarding."
-msgstr "Somente o dono pode iniciar o offboarding."
+msgstr "Somente o proprietário pode iniciar o offboarding."
 
 msgid "Start offboarding"
 msgstr "Iniciar offboarding"
@@ -4276,8 +4273,8 @@ msgid ""
 "Only the owner sees finance. An archived category stays on old entries and "
 "in totals."
 msgstr ""
-"Só o dono vê o financeiro. Uma categoria arquivada continua nos lançamentos "
-"antigos e nos totais."
+"Só o proprietário vê o financeiro. Uma categoria arquivada continua nos "
+"lançamentos antigos e nos totais."
 
 msgid "Archived"
 msgstr "Arquivada"
@@ -4329,7 +4326,7 @@ msgid "Finance"
 msgstr "Financeiro"
 
 msgid "Only the owner sees finance. Amounts are in reais."
-msgstr "Só o dono vê o financeiro. Valores em reais."
+msgstr "Só o proprietário vê o financeiro. Valores em reais."
 
 msgid "Categories"
 msgstr "Categorias"
@@ -4964,13 +4961,6 @@ msgstr "Tarefa atrasada"
 
 msgid "Four days"
 msgstr "Quatro dias"
-
-msgid ""
-"The calendar shows pieces by their planned or scheduled date and tasks by "
-"their expected date. Each entry shows its status."
-msgstr ""
-"O calendário mostra os posts pela data planejada ou agendada e as tarefas "
-"pela data prevista. Cada item mostra o seu status."
 
 msgid "Add task"
 msgstr "Adicionar tarefa"
@@ -6181,9 +6171,6 @@ msgstr "Campanhas por momento"
 msgid "Change client"
 msgstr "Trocar cliente"
 
-msgid "Choose a client to open its calendar"
-msgstr "Escolha um cliente para abrir o calendário"
-
 msgid "Choose a network above to see its formats."
 msgstr "Escolha uma rede acima para ver os formatos dela."
 
@@ -6273,9 +6260,6 @@ msgstr "Nenhum post nesta campanha ainda."
 msgid "Only the team sees this chat. The client never does."
 msgstr "Só a equipe vê este chat. O cliente nunca vê."
 
-msgid "Open calendar"
-msgstr "Abrir calendário"
-
 msgid ""
 "Past and deleted campaigns cannot be chosen on a post or a filter. Open one "
 "to see its posts and its chat."
@@ -6321,13 +6305,6 @@ msgstr "Toque em um dia para ver os posts e as tarefas."
 
 msgid "Team chat"
 msgstr "Chat da equipe"
-
-msgid ""
-"The calendar shows one client at a time: its posts and its tasks, day by "
-"day."
-msgstr ""
-"O calendário mostra um cliente por vez: os posts e as tarefas dele, dia a "
-"dia."
 
 msgid "This entry repeats"
 msgstr "Este lançamento se repete"
@@ -7562,8 +7539,8 @@ msgid ""
 "What one hour of each person costs the agency, in %(currency)s. Only the "
 "owner sees it."
 msgstr ""
-"Quanto custa para a agência uma hora de cada pessoa, em %(currency)s. Só a "
-"proprietária vê."
+"Quanto custa para a agência uma hora de cada pessoa, em %(currency)s. Só o "
+"proprietário vê."
 
 msgid "Today:"
 msgstr "Hoje:"
@@ -7576,7 +7553,7 @@ msgstr "A partir de %(day)s: %(amount)s"
 
 msgid "The time you spent on each client. Only you and the owner see it."
 msgstr ""
-"O tempo que você dedicou a cada cliente. Só você e a proprietária veem."
+"O tempo que você dedicou a cada cliente. Só você e o proprietário veem."
 
 msgid "Add time"
 msgstr "Adicionar tempo"
@@ -7885,7 +7862,7 @@ msgstr ""
 "escrito por IA."
 
 msgid "The owner or an account manager approves the plan."
-msgstr "Quem aprova o plano é a dona da agência ou o atendimento."
+msgstr "Quem aprova o plano é o proprietário da agência ou o atendimento."
 
 msgid ""
 "The plan uses the pillars of the approved strategy and the dates chosen for "
@@ -8721,3 +8698,225 @@ msgstr "Copiado"
 
 msgid "Copy message"
 msgstr "Copiar mensagem"
+
+msgid "Emails sent"
+msgstr "E-mails enviados"
+
+msgid "Not confirmed"
+msgstr "Não confirmado"
+
+msgid "Failed"
+msgstr "Falhou"
+
+msgid "Opened"
+msgstr "Aberto"
+
+msgid "Message"
+msgstr "Mensagem"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Send again"
+msgstr "Reenviar"
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "Recipient or subject"
+msgstr "Destinatário ou assunto"
+
+msgid "Pages of emails"
+msgstr "Páginas de e-mails"
+
+msgid "No email matches these filters."
+msgstr "Nenhum e-mail com estes filtros."
+
+msgid "No email was sent yet."
+msgstr "Nenhum e-mail foi enviado ainda."
+
+msgid "Send this email to %(to)s again?"
+msgstr "Enviar este e-mail de novo para %(to)s?"
+
+msgid "The email was not sent."
+msgstr "O e-mail não foi enviado."
+
+msgid "The mail server answered:"
+msgstr "O servidor de e-mail respondeu:"
+
+msgid "Email details"
+msgstr "Detalhes do e-mail"
+
+msgid ""
+"The personal link is hidden, because it gives access to the account. Sending"
+" again makes a new one."
+msgstr ""
+"O link pessoal fica oculto, porque dá acesso à conta. Ao reenviar, um novo "
+"link é criado."
+
+msgid "[personal link, not stored]"
+msgstr "[link pessoal, não guardado]"
+
+msgid "The email as it was sent"
+msgstr "O e-mail como foi enviado"
+
+msgid "The text was removed with this person's data."
+msgstr "O texto foi removido junto com os dados desta pessoa."
+
+msgid "Sending history"
+msgstr "Histórico de envio"
+
+msgid "Pages of the sending history"
+msgstr "Páginas do histórico de envio"
+
+msgid "Sent by"
+msgstr "Enviado por"
+
+msgid "The server stopped before the result was known. Try again to be sure."
+msgstr ""
+"O servidor parou antes de saber o resultado. Tente de novo para ter certeza."
+
+msgid "Openings"
+msgstr "Aberturas"
+
+msgid ""
+"Counted when the mail program loads an invisible image. Some programs block "
+"it, and others load it by themselves, so this is a sign and not a proof."
+msgstr ""
+"Contadas quando o programa de e-mail carrega uma imagem invisível. Alguns "
+"programas a bloqueiam e outros a carregam sozinhos, então isto é um indício,"
+" não uma prova."
+
+msgid "Mail service, not the person"
+msgstr "Serviço de e-mail, não a pessoa"
+
+msgid "Everything the request sent"
+msgstr "Tudo o que a requisição enviou"
+
+msgid "Only the first %(max_opens)s openings are kept."
+msgstr "Só as primeiras %(max_opens)s aberturas são guardadas."
+
+msgid "Pages of openings"
+msgstr "Páginas de aberturas"
+
+msgid "Not opened yet."
+msgstr "Ainda não foi aberto."
+
+msgid "Email sent again."
+msgstr "E-mail reenviado."
+
+msgid "The email was not sent. The reason is in the history below."
+msgstr "O e-mail não foi enviado. O motivo está no histórico abaixo."
+
+msgid "This person's data was removed, so the email cannot be sent again."
+msgstr ""
+"Os dados desta pessoa foram removidos, então o e-mail não pode ser "
+"reenviado."
+
+msgid "This account changed, so this email can no longer be sent."
+msgstr "Esta conta mudou, então este e-mail não pode mais ser enviado."
+
+msgid ""
+"This person has already set a password, or the account changed. Nothing was "
+"sent."
+msgstr "Esta pessoa já definiu uma senha, ou a conta mudou. Nada foi enviado."
+
+msgid "Welcome"
+msgstr "Boas-vindas"
+
+msgid "Invitation to set a password"
+msgstr "Convite para definir a senha"
+
+msgid "New password"
+msgstr "Nova senha"
+
+msgid "Recipient"
+msgstr "Destinatário"
+
+msgid "Email subject"
+msgstr "Assunto do e-mail"
+
+msgid "Sent out"
+msgstr "Enviado"
+
+msgctxt "clients"
+msgid "Active"
+msgstr "Ativos"
+
+msgctxt "clients"
+msgid "Inactive"
+msgstr "Inativos"
+
+msgctxt "board column"
+msgid "Schedule"
+msgstr "Cronograma"
+
+msgctxt "entry"
+msgid "Paid"
+msgstr "Pago"
+
+msgctxt "entry"
+msgid "Overdue"
+msgstr "Atrasado"
+
+msgid "Cost per result"
+msgstr "Custo por resultado"
+
+msgid "Waiting for the internal review of an owner or account manager."
+msgstr "Aguardando a revisão interna de um proprietário ou gestor de conta."
+
+msgid "Waiting for the client's decision."
+msgstr "Aguardando a decisão do cliente."
+
+msgid "Approved. An owner or account manager schedules it."
+msgstr "Aprovado. Um proprietário ou gestor de conta faz o agendamento."
+
+msgid "Scheduled. An owner or account manager records the publication."
+msgstr "Agendado. Um proprietário ou gestor de conta registra a publicação."
+
+msgid "Published. There is nothing left to do."
+msgstr "Publicado. Não há mais nada a fazer."
+
+msgid "Contact email for clients"
+msgstr "E-mail de contato para os clientes"
+
+msgid ""
+"Your clients see it on the Contact page, for a first contact only. Leave it "
+"empty to show only the chat."
+msgstr ""
+"Seus clientes veem este e-mail na página Contato, só para um primeiro "
+"contato. Deixe vazio para mostrar apenas o chat."
+
+msgid "Talk to your agency here"
+msgstr "Fale com a sua agência por aqui"
+
+msgid ""
+"Messages, approvals, files and your briefing are all in this space, so "
+"nothing gets lost."
+msgstr ""
+"Mensagens, aprovações, arquivos e o seu briefing ficam todos neste espaço, "
+"para nada se perder."
+
+msgid "Open the chat"
+msgstr "Abrir o chat"
+
+msgid "Email is only for a first contact:"
+msgstr "O e-mail é só para um primeiro contato:"
+
+msgid "Open the agenda"
+msgstr "Abrir a agenda"
+
+msgid "Choose a client to open its agenda"
+msgstr "Escolha um cliente para abrir a agenda"
+
+msgid ""
+"The agenda shows one client at a time: its posts and its tasks, day by day."
+msgstr ""
+"A agenda mostra um cliente por vez: os posts e as tarefas dele, dia a dia."
+
+msgid ""
+"The agenda shows pieces by their planned or scheduled date and tasks by "
+"their expected date. Each entry shows its status."
+msgstr ""
+"A agenda mostra os posts pela data planejada ou agendada e as tarefas pela "
+"data prevista. Cada item mostra o seu status."

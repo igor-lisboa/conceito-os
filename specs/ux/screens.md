@@ -2,7 +2,7 @@
 id: scr
 status: draft
 phase: all
-version: 2.22
+version: 2.24
 updated: 2026-12-30
 ---
 
@@ -42,6 +42,7 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/onboarding` | Checklist templates, pending items, triggers. *Changed 2026-12-15 by D-75: onboarding and offboarding checklists (SCR-054); moved to MVP* | MVP (checklists) / P2 (templates) |
 | `/seasonal/` | All dates with source and year, days of preparation, the agency's own dates. *Built 2026-12-30* | P2 |
 | `/design/` | Design guide: tokens and components in use; platform administrator only (DSG-022). *Built 2026-12-30* | P2 |
+| `/emails/`, `/emails/<id>/` | Emails sent: list with filters, one email with its HTML, sending history, openings and Send again; platform administrator only (NTF-017 to NTF-022). *Built 2026-12-30* | MVP |
 | `/metrics` | Network, period, series, source, export, connect account | MVP manual / P2 (D-01) |
 | `/reports` | Preview, reviewable text, export, history | MVP simple / P2 (D-01) |
 | `/finance` | Contracts, expenses, hours, margin, alerts. *Changed 2026-12-15 by D-68: entries, cash flow and annual view in the MVP (SCR-050); hours and margin stay P2* | MVP (entries) / P2 (hours, margin) |
@@ -235,6 +236,8 @@ Two views: people × days and month; filters by person and client; six coloured 
 - Forbidden: client people never reach it; tasks of clients the person cannot see are not listed (CAL-026).
 
 ### Content calendar (SCR-052) · `/content/calendar/` · [CAL-014 to CAL-020](../modules/calendar-seasonal.md)
+
+*Changed 2026-12-30 by D-221: the page is titled Agenda, like its menu item (NAV-021). The address is the same.*
 
 *UXC-39, built 2026-12-23: tasks load only after a client is chosen, or with "Show the agency's own tasks" (no client). With several clients and no choice, the posts show and the tasks do not. The people × days view is the "People" month view (D-148).*
 

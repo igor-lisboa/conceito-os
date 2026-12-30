@@ -266,8 +266,14 @@ class PostInformationForm(NetworkFormatsForm):
         help_text=_("Internal, never shown to the client. A link, a Drive folder or a description."),
     )
 
-    def __init__(self, *args, membership, content, **kwargs):
+    # What the client sees. Disabled fields keep the saved value, whatever the browser sends.
+    SHOWN_TO_THE_CLIENT = ("title", "networks", "formats", "accounts", "caption", "cta", "script")
+
+    def __init__(self, *args, membership, content, locked=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.locked = locked
+        for name in self.SHOWN_TO_THE_CLIENT if locked else ():
+            self.fields[name].disabled = True
         internal = Membership.objects.filter(organization=membership.organization).exclude(role=Role.CLIENT.value)
         self.fields["assignees"].queryset = User.objects.filter(memberships__in=internal).distinct()
         self.fields["campaign"].queryset = selectable_campaigns(membership, keep=content.campaign_id).filter(

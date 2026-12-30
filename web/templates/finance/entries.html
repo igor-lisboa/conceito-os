@@ -80,8 +80,8 @@
               <td data-label="{% trans 'Amount' %}">{{ entry.amount_display }}</td>
               <td data-label="{% trans 'Due date' %}"><time datetime="{{ entry.due_date|date:'Y-m-d' }}">{{ entry.due_date|date:"d/m/Y" }}</time></td>
               <td data-label="{% trans 'Status' %}">
-                {% if entry.overdue %}<span class="state-badge">{% trans "Overdue" %}</span>
-                {% else %}{{ entry.get_status_display }}{% endif %}
+                {% if entry.overdue %}<span class="state-badge">{% trans "Overdue" context "entry" %}</span>
+                {% else %}{% if entry.status == "paid" %}{% trans "Paid" context "entry" %}{% else %}{% trans "Pending" %}{% endif %}{% endif %}
                 <form method="post" action="{% url 'finance_entry_status' entry.pk %}" class="inline-editor">
                   {% csrf_token %}
                   <label class="visually-hidden" for="status-{{ entry.pk }}">{% trans "Status" %}</label>

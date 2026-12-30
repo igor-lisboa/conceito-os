@@ -23,7 +23,8 @@ from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
 from apps.core.chat import can_edit_now, deleted_view
 from apps.core.choices import translated_choices
-from apps.core.http import action_error, run_action
+from apps.core.exceptions import DomainError
+from apps.core.http import action_error, run_action, translated_message
 from apps.core.models import AuditEvent
 from apps.core.pagination import LIST_PAGE_SIZE
 from apps.tasks.queries import visible_tasks
@@ -41,8 +42,9 @@ from .comments import (
     update_comment,
 )
 from .composition import build_content_service
+from .domain.board import ColumnKind
 from .domain.content import Network, VersionData
-from .domain.states import ContentState
+from .domain.states import ContentState, state_after_edit
 from .forms import (
     BoardMoveForm,
     ContentActionForm,
@@ -80,6 +82,25 @@ def _available_actions(actor, state):
         "reschedule": can_edit and state not in (ContentState.SCHEDULED, ContentState.PUBLISHED),
         "undo_publish": can_schedule and state == ContentState.PUBLISHED,
     }
+
+
+def _locked_reason(state):
+    """Why what the client sees cannot change now, or "" when it can. The service refuses it too (PRO-013)."""
+    try:
+        state_after_edit(ContentState(state))
+    except DomainError as error:
+        return translated_message(error)
+    return ""
+
+
+# UXC-47: a person with no button to press still reads what the post is waiting for.
+WHO_ACTS_NEXT = {
+    ContentState.INTERNAL_REVIEW.value: _("Waiting for the internal review of an owner or account manager."),
+    ContentState.CLIENT_REVIEW.value: _("Waiting for the client's decision."),
+    ContentState.APPROVED.value: _("Approved. An owner or account manager schedules it."),
+    ContentState.SCHEDULED.value: _("Scheduled. An owner or account manager records the publication."),
+    ContentState.PUBLISHED.value: _("Published. There is nothing left to do."),
+}
 
 
 class ContentListView(CapabilityRequiredMixin, ListView):
@@ -218,6 +239,11 @@ class ContentDetailView(CapabilityRequiredMixin, DetailView):
         context["actions"] = _available_actions(actor_for(self.request.membership), self.object.state)
         context["can_edit"] = has_capability(actor_for(self.request.membership), Capability.EDIT_CONTENT)
         # A change to the planned date or the text asks for confirmation while the client approval counts (PRO-024).
+        actor = actor_for(self.request.membership)
+        context["can_create"] = has_capability(actor, Capability.CREATE_CONTENT)
+        context["locked_reason"] = _locked_reason(self.object.state)
+        if not any(shown for name, shown in context["actions"].items() if name != "reschedule"):
+            context["who_acts_next"] = WHO_ACTS_NEXT.get(self.object.state, "")
         context["client_approved_now"] = bool(context["approval_progress"] and context["approval_progress"]["approved"])
         return context
 
@@ -275,7 +301,7 @@ class ContentCompareView(CapabilityRequiredMixin, View):
         labels = {
             "title": gettext("Title"),
             "networks": gettext("Networks"),
-            "accounts": gettext("Publish on"),
+            "accounts": gettext("Accounts"),
             "formats": gettext("Formats"),
             "caption": gettext("Caption"),
             "cta": gettext("Call to action (CTA)"),
@@ -413,7 +439,10 @@ class ContentEditView(CapabilityRequiredMixin, View):
 
     def save_information(self, request, content):
         actor = actor_for(request.membership)
-        form = PostInformationForm(request.POST, membership=request.membership, content=content)
+        form = PostInformationForm(
+            request.POST, membership=request.membership, content=content, initial=self._saved_values(content),
+            locked=bool(_locked_reason(content.state)),
+        )
         if not form.is_valid():
             return self.render_tab(request, content, "information", information_form=form, status=400)
 
@@ -520,6 +549,24 @@ class ContentEditView(CapabilityRequiredMixin, View):
 
     # --- showing -----------------------------------------------------------
 
+    @staticmethod
+    def _saved_values(content):
+        latest = content.versions.order_by("-number").first()
+        return {
+            "title": content.title,
+            "networks": [n.network for n in content.networks.all()],
+            "formats": format_values(content.formats_by_network),
+            "accounts": [item for chosen in content.network_accounts.values() for item in chosen],
+            "base_version": latest.number,
+            "caption": latest.caption,
+            "cta": latest.cta,
+            "script": latest.script,
+            "assignees": [user.pk for user in content.assignees.all()],
+            "campaign": content.campaign_id,
+            "card_text": content.card_text,
+            "art_reference": content.art_reference,
+        }
+
     def render_tab(self, request, content, tab, *, information_form=None, media_form=None, status=200):
         actor = actor_for(request.membership)
         latest = content.versions.order_by("-number").first()
@@ -528,32 +575,22 @@ class ContentEditView(CapabilityRequiredMixin, View):
             information_form = PostInformationForm(
                 membership=request.membership,
                 content=content,
-                initial={
-                    "title": content.title,
-                    "networks": [n.network for n in content.networks.all()],
-                    "formats": format_values(content.formats_by_network),
-                    "accounts": [item for chosen in content.network_accounts.values() for item in chosen],
-                    "base_version": latest.number,
-                    "caption": latest.caption,
-                    "cta": latest.cta,
-                    "script": latest.script,
-                    "assignees": [user.pk for user in content.assignees.all()],
-                    "campaign": content.campaign_id,
-                    "card_text": content.card_text,
-                    "art_reference": content.art_reference,
-                },
+                locked=bool(_locked_reason(content.state)),
+                initial=self._saved_values(content),
             )
         if media_form is None and tab == "media":
             media_form = PostMediaForm(initial={"media_url": latest.media_url})
 
         context = {
             "object": content,
+            "latest": latest,
             "tab": tab,
             "tabs": [(name, _edit_url(content.pk, name), TAB_LABELS[name]) for name in POST_TABS],
             "information_form": information_form,
             "media_form": media_form,
             "client_approved_now": bool(progress and progress["approved"]),
             "can_edit": has_capability(actor, Capability.EDIT_CONTENT),
+            "locked_reason": _locked_reason(content.state),
             "comments_next": _edit_url(content.pk, tab),
             "breadcrumbs": crumbs(
                 (_("Content"), reverse("content_list")),
@@ -581,8 +618,14 @@ class ContentEditView(CapabilityRequiredMixin, View):
             )
             # The column chips of the Status tab apply the same rules as a drop on the board (PRO-050).
             context["move_targets"] = [{"pk": column.pk, "label": column_label(column)} for column in targets]
-            context["move_approvers"] = client_approver_choices(content.organization_id, content.client_id)
-            context["link_fields"] = PublishedLinksForm(link_accounts=content.link_accounts).link_fields()
+            # Only what the offered columns ask for: a creative is never asked for an approval, a date or a link.
+            kinds = {column.kind for column in targets}
+            context["asks_reason"] = bool(kinds & {ColumnKind.ADJUSTMENT.value, ColumnKind.APPROVED.value})
+            context["asks_date"] = ColumnKind.SCHEDULED.value in kinds
+            if ColumnKind.APPROVED.value in kinds:
+                context["move_approvers"] = client_approver_choices(content.organization_id, content.client_id)
+            if ColumnKind.PUBLISHED.value in kinds:
+                context["link_fields"] = PublishedLinksForm(link_accounts=content.link_accounts).link_fields()
             context["move_url"] = reverse("content_move", args=[content.pk])
             context["move_next"] = _edit_url(content.pk, "status")
             context["history"] = _history(content)

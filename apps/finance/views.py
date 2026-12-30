@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils.translation import gettext
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import FormView, TemplateView
@@ -164,7 +164,8 @@ class EntriesView(CapabilityRequiredMixin, RepeatsFilledMixin, TemplateView):
             "entries": paged(self.request, rows, "page", LIST_PAGE_SIZE),
             "status_filter": status_filter,
             "status_filters": [(value, label) for value, label in (
-                ("all", _("All")), ("pending", _("Pending")), ("paid", _("Paid")), ("overdue", _("Overdue")),
+                ("all", _("All")), ("pending", _("Pending")), ("paid", pgettext_lazy("entry", "Paid")),
+                ("overdue", pgettext_lazy("entry", "Overdue")),
             )],
             "currency_totals": [
                 {
@@ -174,7 +175,7 @@ class EntriesView(CapabilityRequiredMixin, RepeatsFilledMixin, TemplateView):
                 }
                 for code in cashflow.currencies_in_use(membership)
             ],
-            "status_choices": [("pending", _("Pending")), ("paid", _("Paid"))],
+            "status_choices": [("pending", _("Pending")), ("paid", pgettext_lazy("entry", "Paid"))],
             "openings": _openings(membership, year, month),
             "tab": "entries",
         })

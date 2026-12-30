@@ -5,12 +5,10 @@ approve piece 12"). This module decides WHO must know, using the same visibility
 rules as the rest of the app, and records one notification per person.
 """
 
-import logging
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
@@ -19,15 +17,35 @@ from django.utils import timezone, translation
 from apps.accounts.models import Membership
 from apps.accounts.roles import Role
 from apps.clients.models import Client
+from apps.emails.services import send_email
 
 from .models import KIND_MESSAGES, Notification
 from .preferences import email_is_off
 
 CHAT_EMAIL_INTERVAL = timedelta(hours=1)
 
-logger = logging.getLogger(__name__)
-
 CLIENT_KINDS = {"client_review", "client_approval_progress"}
+# What each role can choose on the settings page (NTF-005): only the kinds that can reach that role.
+CLIENT_CHOICES = CLIENT_KINDS | {"strategy_sent", "identity_sent", "chat_message", "general_chat_message"}
+CLIENT_ONLY = CLIENT_KINDS | {"strategy_sent", "identity_sent"}
+OWNER_ONLY = {"entry_overdue"}
+MANAGERS_ONLY = {
+    "briefing_sent", "strategy_approved", "strategy_returned", "identity_approved", "identity_returned",
+}
+
+
+def kinds_for(role):
+    """The kinds of notification this role can receive, in the order of KIND_MESSAGES."""
+    if role == Role.CLIENT.value:
+        return [kind for kind in KIND_MESSAGES if kind in CLIENT_CHOICES]
+    hidden = set(CLIENT_ONLY)
+    if role is not None and role != Role.OWNER.value:
+        hidden |= OWNER_ONLY
+        if role != Role.ACCOUNT_MANAGER.value:
+            hidden |= MANAGERS_ONLY
+    return [kind for kind in KIND_MESSAGES if kind not in hidden]
+
+
 REJECTION_KINDS = {"internal_rejected"}
 # Used when a person has not chosen an email language. Confirmed (NTF-010): matches the welcome and
 # invitation emails (pt-BR).
@@ -210,7 +228,7 @@ class DjangoNotifier:
 def _send_email(notification):
     """Email copy of a notification, in the recipient's chosen language (NTF-010).
 
-    A failed send is logged; the in-app notification stays.
+    A failed send is recorded with the email (NTF-017); the in-app notification stays.
     """
     recipient = notification.recipient
     if not recipient.email:
@@ -219,16 +237,16 @@ def _send_email(notification):
         return  # the person turned this kind of email off (NTF-005)
     if notification.thread_key and _chat_email_sent_recently(notification):
         return  # NTF-015: one chat email per chat per person per hour
-    with translation.override(recipient.language or DEFAULT_EMAIL_LANGUAGE):
+    language = recipient.language or DEFAULT_EMAIL_LANGUAGE
+    with translation.override(language):
         message = notification.message
         body = f"{message}\n\n{settings.SITE_URL}{notification.url}\n\n-- MídiaOS"
         subject = f"MídiaOS: {message}"
-    try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient.email])
-    except Exception:
-        logger.exception("Could not email notification %s", notification.pk)
-        return
-    if notification.thread_key:
+    sent = send_email(
+        kind=notification.kind, to=recipient.email, recipient=recipient, organization=notification.organization,
+        subject=subject, text=body, language=language,
+    )
+    if sent and notification.thread_key:
         notification.emailed_at = timezone.now()
         notification.save(update_fields=["emailed_at"])
 

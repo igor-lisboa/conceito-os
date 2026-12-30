@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     "apps.onboarding",
     "apps.strategy",
     "apps.ai",
+    "apps.emails",
     "apps.finance",
     "apps.holidays",
     "apps.boosts",
@@ -104,6 +105,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.PersonLanguageMiddleware",  # the signed-in person's own language (NFR-005)
     "apps.core.middleware.StaffOnlyAdminMiddleware",  # D-127: /admin/ is a 404 for non-staff
     "apps.accounts.middleware.ActiveMembershipMiddleware",
     "apps.accounts.middleware.OrganizationTimezoneMiddleware",
@@ -194,6 +196,11 @@ LANGUAGE_CODE = "en"
 LANGUAGES = [
     ("en", "English"),
     ("pt-br", "Português (Brasil)"),
+    ("pt-pt", "Português (Portugal)"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("it", "Italiano"),
+    ("de", "Deutsch"),
 ]
 LOCALE_PATHS = [BASE_DIR / "web" / "locale"]
 TIME_ZONE = "UTC"

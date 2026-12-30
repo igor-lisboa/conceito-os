@@ -28,7 +28,7 @@ class WebsiteLanguageTests(TestCase):
         self.assertEqual(self.user.language, "pt-br")
 
     def test_an_unknown_language_changes_nothing_on_the_account(self):
-        self.client.post(reverse("website_language"), {"language": "fr", "next": "/"})
+        self.client.post(reverse("website_language"), {"language": "ja", "next": "/"})
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.language, "")

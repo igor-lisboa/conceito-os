@@ -55,7 +55,7 @@
         {{ membership_form.non_field_errors }}
         {% for field in membership_form %}
           {# "Other" shows its text only when it is the choice (AUTH-037, D-182). #}
-          <div class="account-field"{% if field.name == "job_title_other" %} data-show-when="job_title_choice=other"{% endif %}>
+          <div class="account-field"{% if field.name == "job_title_other" and membership_form.is_team %} data-show-when="job_title_choice=other"{% endif %}>
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
             {{ field.errors }}

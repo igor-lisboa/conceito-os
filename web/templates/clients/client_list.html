@@ -24,8 +24,8 @@
 
   <nav class="chips" aria-label="{% trans 'Show' %}">
     <a class="chip{% if status == 'all' %} is-active{% endif %}" href="?status=all{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'all' %}aria-current="page"{% endif %}>{% trans "All" %}</a>
-    <a class="chip{% if status == 'active' %} is-active{% endif %}" href="?status=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'active' %}aria-current="page"{% endif %}>{% trans "Active" %}</a>
-    <a class="chip{% if status == 'inactive' %} is-active{% endif %}" href="?status=inactive{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'inactive' %}aria-current="page"{% endif %}>{% trans "Inactive" %}</a>
+    <a class="chip{% if status == 'active' %} is-active{% endif %}" href="?status=active{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'active' %}aria-current="page"{% endif %}>{% trans "Active" context "clients" %}</a>
+    <a class="chip{% if status == 'inactive' %} is-active{% endif %}" href="?status=inactive{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if status == 'inactive' %}aria-current="page"{% endif %}>{% trans "Inactive" context "clients" %}</a>
   </nav>
 
   {% if clients %}

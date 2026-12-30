@@ -206,6 +206,8 @@ class PortalReviewDecisionView(CapabilityRequiredMixin, View):
             failed = {"id": str(pk), "comment": comment, "message": translated_message(error)}
             return _review_response(request, failed=failed, status=400)
         messages.success(request, gettext("Thank you! Your decision was recorded."))
+        if approve:
+            messages.info(request, gettext("You can undo your approval for 2 minutes after you gave it."))
         return redirect("portal_list")
 
 
@@ -258,7 +260,9 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
         context["client_approvals"] = Approval.objects.filter(
             content=self.object, stage=ApprovalStage.CLIENT.value
         ).select_related("version").annotate(by_team=recorded_by_team())
-        context["decision_form"] = ClientDecisionForm()
+        self.object.client_state = review.client_state(self.object)
+        self.object.undo_available = review.undo_available(self.object, self.request.user.pk)
+        self.object.approved_by_me = review.approved_by(self.object, self.request.user.pk)
         # Opening the post is recorded for the team's "who saw" (POR-027). It is not an approval.
         if not context["being_reworked"]:
             build_content_service().record_view(actor_for(self.request.membership), self.object.pk)
@@ -271,22 +275,24 @@ class PortalDetailView(CapabilityRequiredMixin, DetailView):
         content = self.get_object()
         form = ClientDecisionForm(request.POST)
         if not form.is_valid():
-            messages.error(request, gettext("Choose approve or request changes."))
-            return redirect("portal_detail", pk=content.pk)
+            return self._refused(content, gettext("Choose approve or request changes."))
 
         approve = form.cleaned_data["decision"] == ClientDecisionForm.APPROVE
-        run_action(
-            request,
-            lambda: review.decide(
-                actor_for(request.membership),
-                content.pk,
-                approve=approve,
-                comment=form.cleaned_data["comment"],
+        try:
+            review.decide(
+                actor_for(request.membership), content.pk, approve=approve, comment=form.cleaned_data["comment"],
                 author=request.user,
-            ),
-            success_message="Thank you! Your decision was recorded.",
-        )
+            )
+        except DomainError as error:
+            return self._refused(content, translated_message(error))
+        messages.success(request, gettext("Thank you! Your decision was recorded."))
         return redirect("portal_detail", pk=content.pk)
+
+    def _refused(self, content, message):
+        """The same page again, with the reason and what was typed (POR-028)."""
+        self.object = content
+        failed = {"id": str(content.pk), "comment": self.request.POST.get("comment", ""), "message": message}
+        return self.render_to_response(self.get_context_data(object=content, failed=failed), status=400)
 
 
 class PortalCommentView(CapabilityRequiredMixin, View):

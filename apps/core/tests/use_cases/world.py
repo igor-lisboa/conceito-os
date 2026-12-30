@@ -26,6 +26,8 @@ from apps.clients.services import add_xray_action
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
 from apps.crm.models import DocumentTemplate, Lead, OutreachDraft, Proposal, ProposalDocument
+from apps.emails.models import Email
+from apps.emails.services import send_email
 from apps.finance.entries import create_entry
 from apps.finance.models import AgencyInvoice, FinanceCategory, FinanceEntry, TimeEntry
 from apps.finance.recurring import create_recurring
@@ -75,6 +77,9 @@ class World:
         self.service, self.boss = build_content_service(), actor_for(self.owner)
         self._posts()
         self._work()
+        send_email(kind="mention", to=self.owner.user.email, subject="Oi", text="Oi", language="pt-br",
+                   organization=self.agency)
+        self.email = Email.objects.filter(kind="mention", subject="Oi").first()
 
     def _member(self, role, username, crm_access=False):
         member = make_membership(self.agency, role, username=username)

@@ -117,6 +117,9 @@ NOT_COPIED = {
     "strategy.SeasonalLeadTime": "How the agency works, not client data.",
     "crm.DocumentTemplate": "The agency's own texts, not a client's. The documents made from them travel.",
     "holidays.Holiday": "Public holidays, loaded on each instance.",
+    "emails.Email": "Emails this instance sent, read by its platform administrator only.",
+    "emails.EmailAttempt": "Travels with nothing: the history of those emails.",
+    "emails.EmailOpen": "Travels with nothing: when those emails were opened.",
     "ai.AiCall": "What this instance asked of the AI and its cost, not client data.",
     "core.ScheduledRun": "Technical: when a daily job last ran here.",
 }

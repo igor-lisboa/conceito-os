@@ -6,7 +6,8 @@
 {% block content %}
   {# Everything here comes from the version the client may read, never from the post being worked on (POR-029). #}
   <h1>{{ client_title }}</h1>
-  <p><small>{{ object.client.name }}{% if latest %} · {{ latest.formats_display }}{% endif %}{% if client_date %} · {{ client_date|date:"j M Y, H:i" }}{% endif %}</small></p>
+  <p><small>{{ object.client.name }}{% if latest %} · {{ latest.formats_display }}{% endif %}{% if client_date %} · {{ client_date|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</small></p>
+  <p><span class="state-badge">{{ object.client_state }}</span></p>
   {% if latest.accounts_display %}<p><small>{% trans "Publish on" %} {{ latest.accounts_display }}</small></p>{% endif %}
 
   {% if being_reworked %}<p class="card" role="status">{% trans "Your agency is working on this post. The new version shows here when it is ready for you." %}</p>{% endif %}
@@ -22,17 +23,13 @@
     <div class="card chat-thread" data-poll-url="{% url 'portal_approval_progress' object.pk %}" tabindex="0" role="log" aria-label="{% trans 'Messages' %}" data-thread>
       {% include "portal/_approval_progress.html" %}
     </div>
-    <form method="post" class="card">
-      {% csrf_token %}
-      <fieldset>
-        <legend>{% trans "Your decision" %}</legend>
-        {{ decision_form.decision }}
-      </fieldset>
-      {% label decision_form.comment %} {{ decision_form.comment }}
-      <button type="submit">{% trans "Submit decision" %}</button>
-    </form>
-  {% elif not being_reworked %}
-    <p class="card">{% trans "This content is not waiting for your decision." %}</p>
+    <div class="card" id="post-{{ object.pk }}">
+      <h2>{% trans "Your decision" %}</h2>
+      {% url 'portal_detail' object.pk as action_url %}
+      {% include "portal/decision.html" with item=object waiting=True %}
+    </div>
+  {% elif object.undo_available %}
+    <div class="card">{% include "portal/decision.html" with item=object waiting=False %}</div>
   {% endif %}
 
   <section class="card" aria-labelledby="chat-title">

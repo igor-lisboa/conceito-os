@@ -116,7 +116,7 @@ class BoostListView(_BoostMixin, TemplateView):
                 "budget_missing": figures["budget_missing"],
                 "spent": _money_lines(figures["spent"]),
                 "spent_missing": figures["spent_missing"],
-                "new_results": str(figures["new_results"]),
+                "new_results": _count_or_nd(figures["new_results"]),
                 "new_results_missing": figures["new_results_missing"],
                 "cost_per_result": _money_lines(figures["cost_per_result"]),
             },
@@ -173,6 +173,10 @@ class _BoostFormView(_BoostMixin, FormView):
 
 class BoostCreateView(_BoostFormView):
     success_message = _("Boost saved.")
+
+    def get_context_data(self, **kwargs):
+        trail = crumbs((_("Boosts"), reverse("boosts_list")), (_("New boost"), None))
+        return super().get_context_data(breadcrumbs=trail, **kwargs)
 
     def get_initial(self):
         return {**super().get_initial(), "client_pk": self.request.GET.get("client", "")}

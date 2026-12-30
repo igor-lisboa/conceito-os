@@ -11,7 +11,10 @@ from apps.core.models import SoftDeleteModel, UUIDModel
 from .fields import EncryptedSecretField
 from .roles import Role
 
-EMAIL_LANGUAGE_CHOICES = [("en", "English"), ("pt-br", "Português (Brasil)")]
+EMAIL_LANGUAGE_CHOICES = [
+    ("en", "English"), ("pt-br", "Português (Brasil)"), ("pt-pt", "Português (Portugal)"), ("es", "Español"),
+    ("fr", "Français"), ("it", "Italiano"), ("de", "Deutsch"),
+]
 
 
 class User(AbstractUser):
@@ -55,6 +58,8 @@ class Organization(UUIDModel):
     task_reminder_days = models.PositiveSmallIntegerField(
         default=3, validators=[MinValueValidator(1), MaxValueValidator(30)]
     )
+    # Shown to the agency's clients in the portal, for a first contact only (POR-031). Empty: only the chat shows.
+    contact_email = models.EmailField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

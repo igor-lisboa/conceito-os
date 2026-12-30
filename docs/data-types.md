@@ -44,6 +44,8 @@ Legal bases in Brazilian law (LGPD, art. 7): consent; legal or regulatory obliga
 | 21 | Client people profile: job title, phone, birthday (day and month, no year), notes | accounts, clients (planned) | Client staff with a login | Contract performance, phone and birthday optional (chosen D-86; lawyer confirms) | Anonymize at contract end, on request |
 | 22 | Chat messages (post chat and client general chat): text, author or typed name "via link", time | production, portal (planned) | Client and team staff, and link users | Contract performance (PROPOSAL) | Kept; author names anonymized with the person, like row 8 |
 | 23 | Personal time zone (optional) | accounts (planned) | Team members and client people with a login | Contract performance (PROPOSAL, D-89) | Kept with the account; cleared when the account is anonymized |
+| 24 | Emails sent by the platform: address, subject, text, result of each try | emails | Team members and client people | Contract performance (PROPOSAL) | Kept, no period decided (D-220); emptied when the person is anonymized |
+| 25 | Openings of those emails: date and time, IP address, device and browser, request headers | emails | Team members and client people | Not decided: legitimate interest or consent (D-220) | Kept, no period decided; emptied when the person is anonymized |
 
 ## What the lawyer must decide, per row
 
@@ -52,6 +54,7 @@ Legal bases in Brazilian law (LGPD, art. 7): consent; legal or regulatory obliga
 - Any legal period that must be respected before anonymizing (rows 4, 9, 15).
 - Whether IP address and device may be kept as proof of approval, and for how long before anonymizing (rows 17, 18).
 - Whether birthday and phone need consent (rows 20, 21).
+- Whether recording the opening of an email needs consent or only a line in the privacy notice, and for how long rows 24 and 25 are kept.
 - Whether anonymizing a name in a published or sent message is enough, or the message must also be recalled (row 10).
 
 ## Rules the platform already follows

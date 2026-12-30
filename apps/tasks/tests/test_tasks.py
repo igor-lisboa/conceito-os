@@ -56,7 +56,7 @@ class TaskTests(TestCase):
 
         self.assertEqual(response.context["undated_tasks"], [])
         self.assertTrue(response.context["needs_client"])
-        self.assertContains(response, "Choose a client to open its calendar")
+        self.assertContains(response, "Choose a client to open its agenda")
         self.assertContains(response, '<option value="agency">')
 
     def test_mine_filter_shows_only_tasks_owned_by_me(self):

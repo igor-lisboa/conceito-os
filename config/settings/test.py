@@ -58,3 +58,6 @@ WHITENOISE_AUTOREFRESH = True
 
 # The AI drafts are off by default; the tests use the provider that calls nobody (D-214).
 AI_PROVIDER = "simulated"
+
+# Every test starts in the default language, whatever the one before it opened.
+TEST_RUNNER = "apps.core.test_runner.ProjectTestRunner"

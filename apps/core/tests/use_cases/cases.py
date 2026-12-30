@@ -150,6 +150,9 @@ action("UCR-030", "organization_settings",
 page("UCR-031", "audit_log")
 page("UCR-032", "organization_list")
 page("UCR-034", "design_guide")
+page("UCR-285", "email_list")
+page("UCR-286", "email_detail", args=lambda w: [w.email.pk])
+action("UCR-287", "email_resend", args=lambda w: [w.email.pk], done=lambda w: w.email.attempts.count() == 2)
 action("UCR-033", "organization_create",
        data=lambda w: {"name": "Outra empresa", "timezone": "America/Sao_Paulo", "owner_name": "Lia",
                        "owner_email": "lia@example.com"},
@@ -637,6 +640,7 @@ ROUTES_WITHOUT_A_CASE = {
     "transfer_summary": "for machines, with a token and off by default; tested in apps/transfer",
     "transfer_export": "for machines, with a token and off by default; tested in apps/transfer",
     "transfer_import": "for machines, with a token and off by default; tested in apps/transfer",
+    "email_image": "asked for by mail programs, open to everybody; tested in apps/emails",
     "logout": "ends the session; tested in apps/accounts",
     "website_language": "the language switch, open to everybody; tested in apps/accounts",
     "set_language": "the same switch, Django's own address",

@@ -148,8 +148,9 @@ class TeamAndClientEditBreadcrumbTests(BreadcrumbBase):
 
         links, _ = self.trail_links(self.client.get(reverse("team_edit", args=[person.pk])))
 
-        self.assertEqual(links, [reverse("team_list")])
-        self.assertEqual(self.client.get(links[0]).status_code, 200)
+        self.assertEqual(links, [reverse("team_list"), reverse("team_profile", args=[person.pk])])
+        for link in links:
+            self.assertEqual(self.client.get(link).status_code, 200)
 
     def test_the_team_profile_trail_opens_the_team_list(self):
         person = make_membership(self.agency, Role.CREATIVE, username="criativa-perfil")

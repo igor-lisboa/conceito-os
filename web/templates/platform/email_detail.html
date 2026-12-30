@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ email.subject|default:kind_label }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <p><a class="page-back" href="{% url 'email_list' %}{% if list_query %}?{{ list_query }}{% endif %}">{% trans "Emails sent" %}</a></p>
+  <div class="page-header">
+    <div><h1>{{ email.subject|default:kind_label }}</h1></div>
+    {% if email.text %}<form method="post" action="{% url 'email_resend' email.pk %}{% if list_query %}?{{ list_query }}{% endif %}" class="page-actions" data-confirm="{% blocktrans with to=email.to %}Send this email to {{ to }} again?{% endblocktrans %}">{% csrf_token %}<button class="button-primary">{% if email.status == 'sent' %}{% trans "Send again" %}{% else %}{% trans "Try again" %}{% endif %}</button></form>{% endif %}
+  </div>
+
+  {% if email.status == 'failed' %}<div class="message message-error" role="alert"><strong>{% trans "The email was not sent." %}</strong> {% trans "The mail server answered:" %} <code>{{ last_attempt.error|default:"N/D" }}</code></div>{% endif %}
+
+  <section class="card email-facts" aria-label="{% trans 'Email details' %}">
+    <dl class="figure-list">
+      <div><dt>{% trans "Recipient" %}</dt><dd>{{ email.to }}</dd></div>
+      <div><dt>{% trans "Company" %}</dt><dd>{{ email.organization.name|default:"N/D" }}</dd></div>
+      <div><dt>{% trans "Type" %}</dt><dd>{{ kind_label }}</dd></div>
+      <div><dt>{% trans "Status" %}</dt><dd><span class="state-badge{% if email.status == 'failed' %} is-alert{% endif %}">{{ email.get_status_display }}</span></dd></div>
+      <div><dt>{% trans "Created" %}</dt><dd>{{ email.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>{% trans "Message" %}</h2>
+    {% if email.html %}
+      {% if email.secret %}<p class="muted-text">{% trans "The personal link is hidden, because it gives access to the account. Sending again makes a new one." %}</p>{% endif %}
+      {# No scripts, no forms and no navigation: the email is only looked at. #}
+      <iframe class="email-preview" sandbox="" srcdoc="{{ html }}" title="{% trans 'The email as it was sent' %}"></iframe>
+    {% else %}<p>{% trans "The text was removed with this person's data." %}</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% trans "Sending history" %}</h2>
+    {% if attempts %}
+      <div class="table-shell"><table class="data-table" aria-label="{% trans 'Sending history' %}">
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Result" %}</th><th>{% trans "Sent by" %}</th></tr></thead>
+        <tbody>{% for attempt in attempts %}<tr>
+          <td data-label="{% trans 'Date' %}">{{ attempt.at|date:"SHORT_DATETIME_FORMAT" }}</td>
+          <td data-label="{% trans 'Result' %}"><span class="state-badge{% if not attempt.worked %} is-alert{% endif %}">{% if attempt.worked %}{% trans "Sent out" %}{% else %}{% trans "Failed" %}{% endif %}</span>{% if attempt.error %} <code>{{ attempt.error }}</code>{% endif %}</td>
+          <td data-label="{% trans 'Sent by' %}">{% if attempt.asked_by %}{{ attempt.asked_by.get_full_name|default:attempt.asked_by.email }}{% else %}{% trans "Automatic" %}{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% trans "Pages of the sending history" as attempts_label %}{% include 'components/pagination.html' with page=attempts label=attempts_label %}
+    {% else %}<p>{% trans "The server stopped before the result was known. Try again to be sure." %}</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% trans "Openings" %}</h2>
+    <p class="muted-text">{% trans "Counted when the mail program loads an invisible image. Some programs block it, and others load it by themselves, so this is a sign and not a proof." %}</p>
+    {% if opens %}
+      <div class="table-shell"><table class="data-table" aria-label="{% trans 'Openings' %}">
+        <thead><tr><th>{% trans "Date" %}</th><th>{% trans "IP address" %}</th><th>{% trans "Device and browser" %}</th></tr></thead>
+        <tbody>{% for open in opens %}<tr>
+          <td data-label="{% trans 'Date' %}">{{ open.at|date:"SHORT_DATETIME_FORMAT" }}</td>
+          <td data-label="{% trans 'IP address' %}">{{ open.address|default:"N/D" }}{% if open.by_mail_service %}<small class="muted-text">{% trans "Mail service, not the person" %}</small>{% endif %}</td>
+          <td data-label="{% trans 'Device and browser' %}">{{ open.device|default:"N/D" }}{% if open.headers %}<details class="request-data"><summary>{% trans "Everything the request sent" %}</summary><dl>{% for name, value in open.headers.items %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></details>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if opens.paginator.count >= max_opens %}<p class="muted-text">{% blocktrans %}Only the first {{ max_opens }} openings are kept.{% endblocktrans %}</p>{% endif %}
+      {% trans "Pages of openings" as opens_label %}{% include 'components/pagination.html' with page=opens label=opens_label %}
+    {% else %}<p>{% trans "Not opened yet." %}</p>{% endif %}
+  </section>
+{% endblock %}

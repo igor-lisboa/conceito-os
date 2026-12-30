@@ -2,7 +2,7 @@
 id: nfr
 status: draft
 phase: all
-version: 1.10
+version: 1.11
 updated: 2026-12-30
 ---
 
@@ -12,8 +12,9 @@ New in the review. The source spec states several qualities without targets; thi
 
 ## Locale
 
-- **NFR-001** The UI is available in English (default) and Brazilian Portuguese (pt-BR). Each visitor chooses the language on every page; the choice is kept per browser. Business messages are translated at the web edge, never in the domain. Other languages are not planned (D-24).
-- **NFR-002** Every entry in the pt-BR catalog has a translation; an untranslated entry fails the test suite. Strings missing from the catalog are a review item, not a test failure. Error pages (404, 403, 500) are translated the same way. Evidence: `apps/core/tests/test_i18n.py`, `apps/core/tests/test_error_pages.py`.
+- **NFR-001** The UI is available in English (default), Brazilian Portuguese, European Portuguese, Spanish, French, Italian and German (D-218). Each visitor chooses the language on every page; the choice is kept per browser. Business messages are translated at the web edge, never in the domain. 
+- **NFR-002** Every language has the same texts, all translated, with the same fields in place; an untranslated entry fails the test suite. Strings missing from the catalog are a review item, not a test failure. Error pages (404, 403, 500) are translated the same way. Evidence: `apps/core/tests/test_i18n.py`, `apps/core/tests/test_error_pages.py`. `apps/core/tests/test_languages.py`.
+- **NFR-005** Somebody who never chose a language MUST get the one of their device, and English when the device asks for a language the site does not have or says nothing. For a signed-in person it becomes their language, used in their emails and on other devices, until they choose another (D-218). *Built 2026-12-30:* `apps/accounts/middleware.py`; test `apps/core/tests/test_languages.py`.
 - **NFR-004** Currency BRL; Brazilian date/number formats in the UI. PROPOSAL. Date and month fields drawn by the browser MUST open with the saved date in both UI languages: their value is always written as `2026-12-30`, and the browser shows it in the person's format. *Built 2026-12-30:* `apps/core/date_inputs.py`; test `apps/core/tests/test_date_inputs.py`.
 - **NFR-003** Timezone per organization, default `America/Sao_Paulo`; publishing date/time per channel. PROPOSAL for the default. Since 2026-12-15 (D-89) each user may also have their own time zone, and the list is the full IANA list ([AUTH-045 to AUTH-047](../modules/auth-organization.md)).
 

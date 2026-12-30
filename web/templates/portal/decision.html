@@ -1,0 +1,28 @@
+{% load i18n %}
+{# The decision on one post, the same on the review page, the approval link and the post page (POR-013, POR-028). #}
+{# Pass `item`, `failed`, `action_url` and `waiting`. #}
+{% if waiting %}
+  {% if failed.id == item.pk|stringformat:'s' %}<p class="message message-error" role="alert">{{ failed.message }}</p>{% endif %}
+  {% if item.approved_by_me %}<p class="form-help" role="status">{% trans "You already approved this version." %}</p>{% endif %}
+  <form method="post" action="{{ action_url }}#post-{{ item.pk }}" class="review-decision">
+    {% csrf_token %}
+    {% if link_token %}
+      <label for="name-{{ item.pk }}">{% trans "Your name" %}</label>
+      <input id="name-{{ item.pk }}" class="review-name" name="typed_name" type="text" maxlength="160" required autocomplete="name"
+             value="{% if failed.id == item.pk|stringformat:'s' %}{{ failed.typed_name }}{% endif %}">
+    {% endif %}
+    <label for="comment-{{ item.pk }}">{% trans "Message (required when requesting an adjustment)" %}</label>
+    <textarea id="comment-{{ item.pk }}" name="comment" rows="3">{% if failed.id == item.pk|stringformat:'s' %}{{ failed.comment }}{% endif %}</textarea>
+    <div class="review-actions">
+      <button class="button button-secondary button-large" name="decision" value="request_changes" data-confirm="{% trans 'Ask for changes to this post? The team will see your message.' %}">{% trans "Request adjustment" %}</button>
+      {% if not item.approved_by_me %}<button class="button button-primary button-large" name="decision" value="approve" data-confirm="{% trans 'Approve this post?' %}">{% trans "Approve" %}</button>{% endif %}
+    </div>
+  </form>
+{% endif %}
+{% if item.undo_available %}
+  <form method="post" action="{% url 'portal_review_undo' item.pk %}" class="review-decision review-undo" data-confirm="{% trans 'Undo your approval of this post? It goes back to waiting for your decision.' %}">
+    {% csrf_token %}
+    <p class="form-help">{% trans "You can undo your approval for 2 minutes after you gave it." %}</p>
+    <button class="button button-secondary">{% trans "Undo my approval" %}</button>
+  </form>
+{% endif %}

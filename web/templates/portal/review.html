@@ -11,7 +11,7 @@
       <p>{% if page.waiting_count == 1 %}{% trans "1 post is waiting for you." %}{% else %}{% blocktrans with count=page.waiting_count %}{{ count }} posts are waiting for you.{% endblocktrans %}{% endif %}</p>
     </header>
 
-    {% if page.failed.message %}<p class="message message-error" role="alert">{{ page.failed.message }}</p>{% endif %}
+    {% if page.failed.message and not page.failed.shown_on_the_post %}<p class="message message-error" role="alert">{{ page.failed.message }}</p>{% endif %}
 
     <nav class="segmented review-tabs" aria-label="{% trans 'Posts' %}">
       <a href="?tab=waiting&amp;view={{ page.view }}{% if page.network %}&amp;network={{ page.network }}{% endif %}"{% if page.tab == "waiting" %} aria-current="page"{% endif %}>{% trans "Waiting" %} ({{ page.waiting_count }})</a>

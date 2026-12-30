@@ -127,6 +127,18 @@ class TaskDueSoonTests(TestCase):
         self.agency.refresh_from_db()
         self.assertEqual(self.agency.task_reminder_days, 5)
 
+    def test_the_company_sets_its_contact_email_and_a_wrong_one_is_refused(self):  # AUTH-014, POR-031
+        self.client.force_login(self.owner.user)
+        data = {"name": self.agency.name, "timezone": "America/Sao_Paulo", "task_reminder_days": "3",
+                "currencies": ["BRL"]}
+
+        self.client.post(reverse("organization_settings"), {**data, "contact_email": "ola@agencia.example.com"})
+        refused = self.client.post(reverse("organization_settings"), {**data, "contact_email": "not-an-email"})
+
+        self.assertEqual(refused.status_code, 200)
+        self.agency.refresh_from_db()
+        self.assertEqual(self.agency.contact_email, "ola@agencia.example.com")
+
     def test_the_days_must_be_between_one_and_thirty(self):
         self.client.force_login(self.owner.user)
         response = self.client.post(reverse("organization_settings"), {

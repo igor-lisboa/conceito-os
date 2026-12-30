@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Emails sent" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <p><a class="page-back" href="{% url 'organization_list' %}">{% trans "Companies" %}</a></p>
+  <div class="page-header"><div><h1>{% trans "Emails sent" %}</h1></div></div>
+
+  {% url 'email_list' as clear_url %}
+  {% include 'components/filter_bar.html' with fields=filters active=filtering clear_url=clear_url %}
+
+  {% if emails %}
+    <div class="table-shell"><table class="data-table" aria-label="{% trans 'Emails sent' %}">
+      <thead><tr><th>{% trans "Email subject" %}</th><th>{% trans "Recipient" %}</th><th>{% trans "Company" %}</th><th>{% trans "Status" %}</th><th>{% trans "Opened" %}</th><th>{% trans "Date" %}</th></tr></thead>
+      <tbody>
+        {% for email in emails %}
+          <tr>
+            <td data-label="{% trans 'Email subject' %}"><a href="{% url 'email_detail' email.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">{{ email.subject|default:email.kind_label }}</a><small class="muted-text">{{ email.kind_label }}</small></td>
+            <td data-label="{% trans 'Recipient' %}">{{ email.to }}</td>
+            <td data-label="{% trans 'Company' %}">{{ email.organization.name|default:"N/D" }}</td>
+            <td data-label="{% trans 'Status' %}"><span class="state-badge{% if email.status == 'failed' %} is-alert{% endif %}">{{ email.get_status_display }}</span></td>
+            <td data-label="{% trans 'Opened' %}">{% if email.open_count %}{% trans "Yes" %} ({{ email.open_count }}){% else %}{% trans "No" %}{% endif %}</td>
+            <td data-label="{% trans 'Date' %}">{{ email.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% trans "Pages of emails" as pages_label %}{% include 'components/pagination.html' with page=page_obj label=pages_label %}
+  {% elif filtering %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='mail' %}<h2>{% trans "No email matches these filters." %}</h2></div>
+  {% else %}
+    <div class="card empty-state">{% include 'components/icon.html' with name='mail' %}<h2>{% trans "No email was sent yet." %}</h2></div>
+  {% endif %}
+{% endblock %}

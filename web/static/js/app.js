@@ -100,6 +100,8 @@
   // One listener on the page, so forms that arrive later (chat messages, CRM months) ask too.
   document.addEventListener("click", function (event) {
     const button = event.target.closest("button[data-confirm]");
+    // A required field left empty is shown by the browser first, instead of asking and then refusing.
+    if (button && button.form && !button.formNoValidate && !button.form.checkValidity()) return;
     if (button && !window.confirm(button.dataset.confirm)) event.preventDefault();
   });
   document.addEventListener("submit", function (event) {

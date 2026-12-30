@@ -24,8 +24,9 @@
     <a class="button button-secondary" href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a>
     <a class="button button-secondary" href="{% url 'client_answers' client.pk %}">{% trans "Client's briefing" %}</a>
     <a class="button button-secondary" href="{% url 'client_dna' client.pk %}">{% trans "DNA and strategy" %}</a>
+    <a class="button button-secondary" href="{% url 'onboarding' %}?client={{ client.pk }}">{% trans "Onboarding" %}</a>
     <a class="button button-secondary" href="{% url 'client_chat' client.pk %}">{% trans "General chat" %}</a>
-    <a class="button" href="{% url 'content_create' %}?client={{ client.pk }}">{% trans "New content" %}</a>
+    {% if can_create %}<a class="button" href="{% url 'content_create' %}?client={{ client.pk }}">{% trans "New content" %}</a>{% endif %}
   </div>
 
   {% if can_see_accounts %}
@@ -73,7 +74,7 @@
   {% endif %}
 
   <h2>{% trans "Library" %}</h2>
-  <p><a class="button button-secondary" href="{% url 'client_asset_create' client.pk %}">{% trans "Add link" %}</a></p>
+  {% if can_see_accounts %}<p><a class="button button-secondary" href="{% url 'client_asset_create' client.pk %}">{% trans "Add link" %}</a></p>{% endif %}
   {% for asset in library_page %}
     <p class="card"><span class="state-badge">{{ asset.get_kind_display }}</span>
       <a href="{{ asset.url }}" rel="noopener">{{ asset.title }}</a></p>

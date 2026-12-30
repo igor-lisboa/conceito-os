@@ -3,39 +3,22 @@
   <header class="review-card-head">
     <time>{{ item.day_label }}</time>
     <span class="review-networks-of-post">{{ item.formats_display }}</span>
+    {% if page.tab != "waiting" %}<span class="state-badge">{{ item.client_state }}</span>{% endif %}
     {% if item.accounts_display %}<span class="review-networks-of-post">{% trans "Publish on" %} {{ item.accounts_display }}</span>{% endif %}
   </header>
   <h2 class="review-title">{{ item.title }}</h2>
   {% if item.latest.caption %}<p class="review-caption">{{ item.latest.caption|linebreaksbr }}</p>{% endif %}
+  {% if item.latest.cta %}<p class="review-caption"><strong>{% trans "Call to action:" %}</strong> {{ item.latest.cta }}</p>{% endif %}
+  {% if item.latest.script %}<p class="review-caption"><strong>{% trans "Script:" %}</strong> {{ item.latest.script|linebreaksbr }}</p>{% endif %}
   {% if item.latest.media_url %}<p><a href="{{ item.latest.media_url }}" target="_blank" rel="noopener noreferrer">{% trans "Open the media" %}</a></p>{% endif %}
 
-  {% if page.tab == "waiting" %}
-    {% if link_token %}
-      {% url 'approval_link_decide' link_token item.pk as action_url %}
-    {% else %}
-      {% url 'portal_review_decision' item.pk as action_url %}
-    {% endif %}
-    <form method="post" action="{{ action_url }}" class="review-decision">
-      {% csrf_token %}
-      {% if link_token %}
-        <label for="name-{{ item.pk }}">{% trans "Your name" %}</label>
-        <input id="name-{{ item.pk }}" class="review-name" name="typed_name" type="text" maxlength="160" required autocomplete="name"
-               value="{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.typed_name }}{% endif %}">
-      {% endif %}
-      <label for="comment-{{ item.pk }}">{% trans "Message (required when requesting an adjustment)" %}</label>
-      <textarea id="comment-{{ item.pk }}" name="comment" rows="3">{% if page.failed.id == item.pk|stringformat:'s' %}{{ page.failed.comment }}{% endif %}</textarea>
-      <div class="review-actions">
-        <button class="button button-secondary button-large" name="decision" value="request_changes" data-confirm="{% trans 'Ask for changes to this post? The team will see your message.' %}">{% trans "Request adjustment" %}</button>
-        <button class="button button-primary button-large" name="decision" value="approve" formnovalidate data-confirm="{% trans 'Approve this post?' %}">{% trans "Approve" %}</button>
-      </div>
-    </form>
-  {% elif item.undo_available %}
-    <form method="post" action="{% url 'portal_review_undo' item.pk %}" class="review-decision review-undo" data-confirm="{% trans 'Undo your approval of this post? It goes back to waiting for your decision.' %}">
-      {% csrf_token %}
-      <p class="form-help">{% trans "You can undo your approval for 2 minutes after you gave it." %}</p>
-      <button class="button button-secondary">{% trans "Undo my approval" %}</button>
-    </form>
+  {% if link_token %}
+    {% url 'approval_link_decide' link_token item.pk as action_url %}
+  {% else %}
+    {% url 'portal_review_decision' item.pk as action_url %}
   {% endif %}
+  {% if page.tab == "waiting" %}{% include "portal/decision.html" with waiting=True failed=page.failed %}
+  {% else %}{% include "portal/decision.html" with waiting=False %}{% endif %}
 
   {# An empty chat starts closed, so the next post is near. A new message opens it (thread-poll.js). #}
   <details class="review-thread"{% if item.thread or page.failed.chat_id == item.pk|stringformat:'s' %} open{% endif %}>

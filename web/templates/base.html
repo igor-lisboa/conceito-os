@@ -59,8 +59,8 @@
       <button class="icon-button sidebar-toggle" type="button" data-sidebar-toggle aria-controls="workspace-menu" aria-expanded="true" aria-label="{% trans 'Hide menu' %}" title="{% trans 'Hide menu' %}" data-hide-label="{% trans 'Hide menu' %}" data-show-label="{% trans 'Show menu' %}">{% include 'components/icon.html' with name='menu' %}</button>
       <div class="workspace-context"><span>MídiaOS</span><span class="context-divider">/</span><strong>{{ current_section }}</strong></div>
     {% else %}
-      {% include 'components/brand.html' with destination='landing' %}
-      <nav class="public-nav" aria-label="{% trans 'Main' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a></nav>
+      {% if user.is_authenticated and not public_page and not link_token %}{% include 'components/brand.html' with destination='home' %}{% else %}{% include 'components/brand.html' with destination='landing' %}{% endif %}
+      {% if public_page or not user.is_authenticated %}{% if not link_token %}<nav class="public-nav" aria-label="{% trans 'Main' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a></nav>{% endif %}{% endif %}
     {% endif %}
     <div class="header-actions">
       {% if user.is_authenticated and not public_page %}
@@ -89,7 +89,8 @@
           <div class="dropdown-panel"><div class="account-identity"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.email }}</small></div>
             {% for link in person_links %}<a href="{{ link.url }}">{% include 'components/icon.html' with name=link.icon %}{{ link.label }}</a>{% endfor %}
             <a href="{% url 'account' %}">{% include 'components/icon.html' with name='user' %}{% trans "Account" %}</a>
-            {% if user.is_superuser %}<a href="{% url 'organization_list' %}">{% include 'components/icon.html' with name='layers' %}{% trans "Companies" %}</a>{% endif %}
+            {% if user.is_superuser %}<a href="{% url 'organization_list' %}">{% include 'components/icon.html' with name='layers' %}{% trans "Companies" %}</a>
+            <a href="{% url 'email_list' %}">{% include 'components/icon.html' with name='mail' %}{% trans "Emails sent" %}</a>{% endif %}
             {% if request.focus.can_choose %}
               <details class="focus-switcher menu-section">
                 <summary>{% include 'components/icon.html' with name='focus' %}<span>{% trans "Focus mode" %}{% if request.focus.chosen %}<small>{{ request.focus.chosen.name }}</small>{% endif %}</span></summary>
@@ -115,7 +116,7 @@
       {% else %}
         <button type="button" class="icon-button theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="{% trans 'Dark mode' %}" title="{% trans 'Dark mode' %}"><span class="theme-moon">{% include 'components/icon.html' with name='moon' %}</span><span class="theme-sun">{% include 'components/icon.html' with name='sun' %}</span></button>
         <details class="dropdown language-menu"><summary aria-label="{% trans 'Language' %}" title="{% trans 'Language' %}">{% include 'components/icon.html' with name='globe' %}</summary><div class="dropdown-panel">{% include 'components/language_switch.html' %}</div></details>
-        {% if request.resolver_match.url_name != 'login' %}<a class="button button-small header-signin" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{% trans "Open workspace" %}{% else %}{% trans "Sign in" %}{% endif %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}
+        {% if request.resolver_match.url_name != 'login' and not link_token %}<a class="button button-small header-signin" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{% trans "Open workspace" %}{% else %}{% trans "Sign in" %}{% endif %}{% include 'components/icon.html' with name='arrow' %}</a>{% endif %}
       {% endif %}
     </div>
   </header>
@@ -137,11 +138,11 @@
     {% block content %}{% endblock %}
   </main>
   {% if user.is_authenticated and request.membership and not public_page %}
-    <nav class="bottom-nav" aria-label="{% trans 'Quick navigation' %}">{% for item in mobile_navigation %}{% include 'components/nav_link.html' %}{% endfor %}<button type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false">{% include 'components/icon.html' with name='menu' %}<span>{% trans "More" %}</span></button></nav>
+    <nav class="bottom-nav" aria-label="{% trans 'Quick navigation' %}">{% for item in mobile_navigation %}{% include 'components/nav_link.html' %}{% endfor %}<button type="button" data-menu-toggle aria-controls="workspace-menu" aria-expanded="false"{% if more_is_current %} class="is-current"{% endif %}>{% include 'components/icon.html' with name='menu' %}<span>{% trans "More" %}</span></button></nav>
   {% else %}
     <footer class="public-footer">
       {% include 'components/brand.html' with destination='landing' %}
-      <nav aria-label="{% trans 'Footer' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a><a href="{% url 'contact' %}">{% trans "Let's talk" %}</a></nav>
+      {% if public_page or not user.is_authenticated %}{% if not link_token %}<nav aria-label="{% trans 'Footer' %}"><a href="{% url 'landing' %}#features">{% trans "Features" %}</a><a href="{% url 'landing' %}#how-it-works">{% trans "How it works" %}</a><a href="{% url 'contact' %}">{% trans "Let's talk" %}</a></nav>{% endif %}{% endif %}
       <span>&copy; {% now 'Y' %} MídiaOS</span>
     </footer>
   {% endif %}

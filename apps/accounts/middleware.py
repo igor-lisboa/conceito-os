@@ -3,10 +3,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from .admin_view import admin_membership, open_company_id
-from .models import Membership, MFADevice, Organization
+from .models import Membership, MFADevice, Organization, User
 
 ACTIVE_MEMBERSHIP_SESSION_KEY = "active_membership_id"
 
@@ -62,6 +62,29 @@ class OrganizationTimezoneMiddleware:
                 timezone.activate(ZoneInfo(viewer_zone_name(getattr(request, "user", None), membership)))
             except (ZoneInfoNotFoundError, ValueError):
                 timezone.activate(ZoneInfo("UTC"))
+        return self.get_response(request)
+
+
+class PersonLanguageMiddleware:
+    """The language of a signed-in person (NFR-005).
+
+    Somebody who never chose gets the language of their device (Django's LocaleMiddleware reads it, English when it is
+    not one of ours). From then on it is theirs: their emails use it, and so does any other device they sign in on.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = request.user
+        chosen_here = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
+        if not user.is_authenticated or (chosen_here and user.language):
+            return self.get_response(request)
+        if user.language:
+            translation.activate(user.language)
+            request.LANGUAGE_CODE = user.language
+        elif chosen_here or request.headers.get("Accept-Language"):
+            User.objects.filter(pk=user.pk, language="").update(language=translation.get_language())
         return self.get_response(request)
 
 

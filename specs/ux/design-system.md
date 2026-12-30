@@ -2,7 +2,7 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.19
+version: 1.21
 updated: 2026-12-30
 ---
 
@@ -152,6 +152,8 @@ Approved by Beatriz on 2026-12-16 (D-90, answers 1A, 2A, 3A): the light Publicad
 - **DSG-020** Shared parts: one filter panel (`filter_bar.html`), one period control with arrows (`period_nav.html`), one searchable picker (`picker.js`), one field layout (`field.html`) and choice chips. A new page MUST use them instead of its own version. Forms and their page titles share one left edge. (D-187.) *Built 2026-12-29.*
 - **DSG-021** The brand in the product is the pink tile with a dark M and the wordmark MídiaOS, with no tagline (D-195, Igor). Public pages use the interface font only, no text under 12 px, and a petrol band at the top in both themes. Every page of access (sign-in, code, password, activation, link states, 403, 404 and no organization) uses one card, `web/templates/components/access_page.html`. PROPOSAL for the layout. *Built 2026-12-29. Evidence: `apps/core/tests/test_access_pages.py`.*
 - **DSG-022** The design guide is a page of the product, `/design/`, for the platform administrator only. It reads the tokens from the stylesheet in use and shows the shared components in their states, so it cannot differ from the product. Text sizes are in `rem`, so the browser's own text size counts. (DLV-215, D-209.) *Built 2026-12-30: `apps/core/design_guide.py`, `apps/core/design_tokens.py`.*
+- **DSG-023** A table MUST follow the room it has, not the width of the screen. With 760 px or less it turns into rows with the name on top and each value under its label, side by side; on a phone, one value per line. Above that, a column is never narrower than its longest word. *Built 2026-12-30 (D-219, Igor):* `web/static/css/app.css`; every page of every role checked at 375, 1024 and 1280 px with `scripts/audit/ux_audit.py`.
+- **DSG-024** On a phone, tabs and view switches MUST wrap, so none hides past the edge without a sign. In a page header, the buttons take a line of their own before the title is squeezed. The bar of a form that is not a card stays inside the width of its cards. (D-219, from the review of 2026-12-30; checked on photos of a phone and of a 1024 px notebook.)
 
 ## Visual reference
 

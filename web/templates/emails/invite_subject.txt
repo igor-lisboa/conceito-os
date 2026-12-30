@@ -1,1 +1,1 @@
-{% load i18n %}{% blocktrans with org=organization %}You were invited to {{ org }} on MídiaOS{% endblocktrans %}
+{% load i18n %}{% autoescape off %}{% blocktrans with org=organization %}You were invited to {{ org }} on MídiaOS{% endblocktrans %}{% endautoescape %}

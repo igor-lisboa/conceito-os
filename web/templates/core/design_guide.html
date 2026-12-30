@@ -4,6 +4,7 @@
 {% block title %}{% trans "Design guide" %} · MídiaOS{% endblock %}
 
 {% block content %}<div class="design-guide">
+  <p><a class="page-back" href="{% url 'organization_list' %}">{% trans "Companies" %}</a></p>
   <div class="page-header"><div>
     <h1>{% trans "Design guide" %}</h1>
     <p>{% trans "The tokens and the shared components, read from the stylesheet in use. Change a value there and it changes here." %}</p>
@@ -30,7 +31,7 @@
   <ul class="guide-swatches">{% for name in stages %}<li><svg aria-hidden="true"><rect width="100%" height="100%" fill="var(--{{ name }})"></rect></svg><strong>{{ name }}</strong></li>{% endfor %}</ul>
 
   <h2>{% trans "Text sizes" %}</h2>
-  <div class="card">{% for name, value in type_sizes %}<svg width="100%" height="50" role="img" aria-label="{{ name }}, {{ value }}"><text x="0" y="38" fill="currentColor" font-size="{{ value }}">{{ name }} · {{ value }}</text></svg>{% endfor %}</div>
+  <div class="card">{% for name, value in type_sizes %}<svg width="100%" height="50" role="img" aria-label="{{ name }}, {{ value }}"><text x="0" y="38" fill="currentColor" font-size="{{ value }}">{{ name }}</text></svg><small class="muted-text">{{ value }}</small>{% endfor %}</div>
 
   <h2>{% trans "Space, corners and shadows" %}</h2>
   <div class="table-container"><table class="data-table">

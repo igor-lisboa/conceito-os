@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.accounts.views import set_website_language
+from apps.emails.views import EmailImageView
 from apps.portal.link_views import (
     LinkChatThreadView,
     LinkChatView,
@@ -48,6 +49,8 @@ urlpatterns = [
          name="approval_link_general_edit"),
     path("review/<str:token>/general-message/<uuid:pk>/delete/", LinkGeneralDeleteView.as_view(),
          name="approval_link_general_delete"),
+    path("emails/", include("apps.emails.urls")),  # the platform administrator only (NTF-020)
+    path("mail/<uuid:pk>/v.png", EmailImageView.as_view(), name="email_image"),  # inside each email (NTF-021)
     path("notifications/", include("apps.notifications.urls")),
     path("crm/", include("apps.crm.urls")),
     path("onboarding/", include("apps.onboarding.urls")),

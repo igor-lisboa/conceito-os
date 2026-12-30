@@ -18,6 +18,7 @@ from django.db import transaction
 from apps.clients.models import Client, ClientAccess
 from apps.core.audit import record_event
 from apps.core.exceptions import DomainError
+from apps.emails.services import forget_person
 
 from . import activation
 from .models import Membership, MFADevice, Organization
@@ -257,6 +258,7 @@ def anonymize_member(membership, target):
     if Membership.objects.filter(user=user).exists():
         raise DomainError("This account is still in use, so it cannot be anonymized. Contact support.")
 
+    old_address = user.email
     marker = f"anonymous-{uuid.uuid4().hex[:12]}"
     user.email = f"{marker}@{ANONYMOUS_DOMAIN}"
     user.username = marker
@@ -266,6 +268,7 @@ def anonymize_member(membership, target):
     user.is_active = False
     user.set_unusable_password()
     user.save()
+    forget_person(user, old_address)
     # The profile is personal data as well (docs/data-types.md, rows 20, 21 and 23).
     Membership.all_objects.filter(user=user).update(
         phone="", birthday_day=None, birthday_month=None, job_title="", responsibilities="", notes=""
@@ -287,9 +290,9 @@ def _owner_count(organization):
     return Membership.objects.filter(organization=organization, role=Role.OWNER.value).count()
 
 
-def send_invitation_email(user, organization_name):
-    """Email the activation link (7 days, G-26). A failed send is logged; the invitation stays valid."""
-    activation.send_activation_email(user, organization_name)
+def send_invitation_email(user, organization):
+    """Email the activation link (7 days, G-26). A failed send is recorded; the invitation stays valid."""
+    activation.send_activation_email(user, organization)
 
 
 def resend_activation(membership, target):
@@ -313,7 +316,7 @@ def resend_activation(membership, target):
 def send_invitation(membership, target):
     """Email the activation link now. Returns False when the email could not be sent (D-125)."""
     require_capability(membership, Capability.MANAGE_TEAM)
-    return activation.send_activation_email(target.user, membership.organization.name)
+    return activation.send_activation_email(target.user, membership.organization)
 
 
 @transaction.atomic
@@ -343,5 +346,5 @@ def create_organization(platform_user, *, name, timezone_name, owner_name, owner
         entity=organization,
         metadata={"timezone": timezone_name},
     )
-    transaction.on_commit(lambda: send_invitation_email(user, organization.name))
+    transaction.on_commit(lambda: send_invitation_email(user, organization))
     return organization

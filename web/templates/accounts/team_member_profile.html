@@ -6,7 +6,6 @@
 {% block content %}
   <div class="page-header">
     <div>
-      <p><a href="{% url 'team_list' %}">&larr; {% trans "Back to the team" %}</a></p>
       <h1>{% trans "Profile" %}</h1>
       <p class="piece-meta">{{ target.user.email }}</p>
     </div>
@@ -23,16 +22,15 @@
         <p>{% trans "The job title in this company. Choose one from the list, or write another." %}</p>
       </div>
       <div class="account-body">
-        {% include "components/field.html" with field=form.job_title_choice %}
+        {% if form.is_team %}{% include "components/field.html" with field=form.job_title_choice %}{% endif %}
         {# Only when "Other" is the choice (AUTH-037, D-182). Without JavaScript it always shows. #}
-        <div data-show-when="job_title_choice=other">{% include "components/field.html" with field=form.job_title_other %}</div>
+        <div{% if form.is_team %} data-show-when="job_title_choice=other"{% endif %}>{% include "components/field.html" with field=form.job_title_other %}</div>
       </div>
     </section>
 
     <section class="account-section card" aria-labelledby="profile-birthday-title">
       <div class="account-intro">
         <h2 id="profile-birthday-title">{% trans "Birthday" %}</h2>
-        <p>{% trans "Only the day and the month are stored, never the year." %}</p>
       </div>
       <div class="account-body">
         {% include "components/field.html" with field=form.birthday_day %}

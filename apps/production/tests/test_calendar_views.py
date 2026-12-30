@@ -61,7 +61,7 @@ class CalendarViewsTests(TestCase):
 
         for client in ("", "x", Client.objects.create(organization=make_organization("Outra"), name="De fora").pk):
             response = self.view(month="2030-03", client=client)
-            self.assertContains(response, "Choose a client to open its calendar")
+            self.assertContains(response, "Choose a client to open its agenda")
             self.assertNotContains(response, "Da padaria")
             self.assertEqual(self.shown_titles(response), set())
 

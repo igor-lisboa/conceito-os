@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.95
+version: 1.98
 updated: 2026-12-30
 ---
 
@@ -171,6 +171,10 @@ Planned from the decisions D-124 to D-135 and the owner's concern lists in the U
 | [x] | DLV-235 | Proposal currency, new repeats, company currencies in finance, lead card, menu top, public and access pages | D-195; ONB-018, FIN-014, FIN-024 to FIN-026, CRM-019, NAV-015, SCR-030 | Built 2026-12-29: `apps/crm/tests/test_proposal_currency.py`, `apps/crm/tests/test_lead_card.py`, `apps/finance/tests/test_repeat_days.py`, `apps/finance/tests/test_currency_cash_flow.py`, `apps/core/tests/test_access_pages.py`. Not checked on PostgreSQL nor on a real phone. |
 | [x] | DLV-236 | Repeats filled for this year and the next, and again each new year | D-196; FIN-014, FIN-015 | Built 2026-12-29: `apps/finance/tests/test_recurring.py`. Migration tried on a throwaway SQLite database. Not checked on PostgreSQL. |
 | [x] | DLV-237 | Client fee filled for this year and the next, with its currency | D-197; FIN-016, FIN-017, CLI-028 | Built 2026-12-29: `apps/finance/tests/test_client_fee.py`. Not checked on PostgreSQL. |
+| [x] | DLV-238 | Seven languages, and the device's language on a first visit | D-218; NFR-001, NFR-002, NFR-005 | Built 2026-12-30: `apps/core/tests/test_languages.py` |
+| [x] | DLV-239 | Emails kept, seen, sent again and followed by the platform administrator | D-220; NTF-017 to NTF-022 | Built 2026-12-30: `apps/emails/tests/test_emails.py` |
+| [x] | DLV-240 | Tables by the room they have, focus mode block, role names, and a review of every page of every role | D-219; DSG-023, NAV-026 | Built 2026-12-30: `scripts/audit/ux_audit.py` walks every page of 8 kinds of user; about 45 faults found by six reviews were fixed (see NTF-005, POR-013, PRO-050, BST-007, AUTH-038, NAV-021, DSG-024). Its three questions were answered the same day (D-221) and built in DLV-241 |
+| [x] | DLV-241 | Contact page that leads to the chat, agency contact email, call to action and script on the review page, Agenda title | D-221; POR-031, POR-012, AUTH-014, NAV-021 | Built 2026-12-30: migration `accounts/0012`; `apps/portal/tests/test_sections.py`, `apps/portal/tests/test_review_page.py`, `apps/notifications/tests/test_task_and_email_settings.py` |
 
 ### Next items, in order
 

@@ -6,21 +6,20 @@ The link is single-use: the stored password changes on activation, which changes
 """
 
 import hashlib
-import logging
 
 from django.conf import settings
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
-from .models import User
+from apps.core.exceptions import DomainError
+from apps.emails.services import send_email
 
-logger = logging.getLogger(__name__)
+from .models import User
 
 SALT = "apps.accounts.activation"
 DEFAULT_TIMEOUT_SECONDS = 7 * 24 * 60 * 60  # 7 days (G-26)
@@ -68,21 +67,27 @@ def activation_link(user):
     return f"{settings.SITE_URL}{reverse('account_activate', args=[uid, make_token(user)])}"
 
 
-def send_activation_email(user, organization_name):
+def link_to_send(email):
+    """A new link for an invitation that is sent again (NTF-019)."""
+    user = email.recipient
+    if user is None or user.email != email.to or not user.is_active or not is_waiting(user):
+        raise DomainError("This person has already set a password, or the account changed. Nothing was sent.")
+    return activation_link(user)
+
+
+def send_activation_email(user, organization):
     """Email the link to set a password. Returns False when the send fails (D-125).
 
-    The failure is logged without the link. The caller tells the owner and shows the link once,
-    so the link is never written to the audit log or to a notification.
+    The caller tells the owner and shows the link once, so the link is never written to the audit log, to a
+    notification or to the stored copy of the email.
     """
     with translation.override(INVITATION_LANGUAGE):
-        context = {"organization": organization_name, "link": activation_link(user)}
+        context = {"organization": organization.name, "link": activation_link(user)}
         subject = render_to_string("emails/invite_subject.txt", context).strip()
         body = render_to_string("emails/invite.txt", context)
     if settings.DEBUG:
         print(f"Activation link for {user.email}: {context['link']}")  # development only: the link is printed too
-    try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:
-        logger.exception("Could not send the activation email to user %s", user.pk)
-        return False
-    return True
+    return send_email(
+        kind="activation", to=user.email, recipient=user, organization=organization, subject=subject, text=body,
+        language=INVITATION_LANGUAGE, secret="activation", link=context["link"],
+    )

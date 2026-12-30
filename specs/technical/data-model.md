@@ -2,7 +2,7 @@
 id: dat
 status: draft
 phase: all
-version: 1.45
+version: 1.47
 updated: 2026-12-30
 ---
 
@@ -12,7 +12,7 @@ updated: 2026-12-30
 
 | Entities | Responsibility |
 | --- | --- |
-| `organizations` | Companies/agencies; future subscriptions |
+| `organizations` | Companies/agencies; future subscriptions. `contact_email` (optional, added 2026-12-30, D-221): what the agency's clients see in the portal |
 | `users`, `memberships`, `roles` | Users and permissions |
 | `clients`, `social_accounts` | Clients and authorized social accounts |
 | `brand_dna`, `strategies`, `strategy_versions` | Knowledge and versioned strategy. *Strategy versions built 2026-12-30 as `StrategyVersion`; no `brand_dna` table (D-208).* |
@@ -81,6 +81,9 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | `MonthPlan` | organization, client, strategy, starts_on, formats, assignee, rows, state (`draft`, `approved`, `discarded`), approved_by, posts_created | *Built 2026-12-30.* | CAL-010 |
 | `OutreachDraft` | organization, lead, text, evidence and its date, provider, edited_at, approved_by, approved_at | One not approved per lead. Deleted when the lead is anonymized. *Built 2026-12-30.* | [CRM-020](../modules/crm-prospecting.md) |
 | `AiCall` | organization, task, provider, units, cost, worked, who and when | Never the text. Not copied with a client. *Built 2026-12-30.* | AI-003 |
+| `Email` | organization, recipient, kind, address, subject, language, text, HTML, secret kind, status, date | Never a personal link. Platform administrator only. Not copied with a client. *Built 2026-12-30.* | NTF-017, NTF-018 |
+| `EmailAttempt` | company (empty when the email has none), email, date, worked, error, who asked | Only added. *Built 2026-12-30.* | NTF-019 |
+| `EmailOpen` | company, email, date, IP address, device, headers | At most 200 per email. *Built 2026-12-30.* | NTF-021, NTF-022 |
 | `DocumentTemplate` (`document_templates`) | organization, kind (`proposal`, `contract`), name, sections, reviewed_by, reviewed_on, deleted_at | Not copied with a client. *Built 2026-12-30.* | ONB-021 |
 | `ProposalDocument` (`proposal_documents`) | organization, proposal, kind, number, sections, created_by, sent_on, sent_by, in_portal, accepted, answered_on, answered_by, signed_url, recorded_by | One row per version; frozen once sent. *Built 2026-12-30.* | ONB-021 |
 | `AgencyInvoice` (`agency_invoices`) | organization, client, number, issued_on, amount, currency, url, canceled_at | `FinanceEntry.invoice` points to it. The number is unique among the ones not canceled. *Built 2026-12-30.* | [FIN-031](../modules/agency-finance.md) |

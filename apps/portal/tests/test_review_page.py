@@ -165,7 +165,7 @@ class LinkReviewPageTests(ReviewTestBase):
         self.assertContains(response, "Pão de queijo")
         self.assertNotContains(response, "Clareamento")
         self.assertNotContains(response, "texto-do-cartao-interno")
-        self.assertContains(response, f'action="{self.decide_url}"')
+        self.assertContains(response, f'action="{self.decide_url}#post-{self.bakery_piece.pk}"')
 
     def test_a_link_cannot_decide_on_another_clients_post(self):
         """POR-008, POR-018: a link holder cannot decide on a post of another client (ID swap refused)."""
@@ -253,6 +253,29 @@ class LinkReviewPageTests(ReviewTestBase):
 
         self.assertEqual(response["Referrer-Policy"], "same-origin")
         self.assertEqual(response["X-Robots-Tag"], "noindex")
+
+
+class WholePostOnTheReviewPageTests(ReviewTestBase):
+    """Whoever approves reads the call to action and the script too, signed in or by the link (POR-012, D-221)."""
+
+    def both_pages(self):
+        link = links.create_link(self.owner, self.bakery)
+        by_link = HttpClient().get(reverse("approval_link_page", args=[link.token]))
+        self.client.force_login(self.person.user)
+        return {"link": by_link, "signed in": self.client.get(reverse("portal_list"))}
+
+    def test_the_call_to_action_and_the_script_show_when_filled(self):
+        self.bakery_piece.versions.update(cta="Peça pelo site", script="Cena 1: o forno abre")
+        for who, response in self.both_pages().items():
+            with self.subTest(who=who):
+                self.assertContains(response, "Peça pelo site")
+                self.assertContains(response, "Cena 1: o forno abre")
+
+    def test_empty_ones_leave_no_label(self):
+        for who, response in self.both_pages().items():
+            with self.subTest(who=who):
+                self.assertNotContains(response, "Call to action:")
+                self.assertNotContains(response, "Script:")
 
 
 class LinkPageCsrfTests(ReviewTestBase):

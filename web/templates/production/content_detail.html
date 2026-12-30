@@ -24,7 +24,7 @@
           <dd>{{ object.networks_display|default:"N/D" }}</dd>
         </div>
         <div>
-          <dt>{% trans "Publish on" %}</dt>
+          <dt>{% trans "Accounts" %}</dt>
           <dd>{{ object.accounts_display|default:"N/D" }}</dd>
         </div>
         <div>
@@ -53,6 +53,7 @@
   {# The step the piece is at: one place for the buttons that move it on. #}
   <section class="card piece-section" aria-labelledby="next-step-title">
     <h2 id="next-step-title">{% trans "Next step" %}</h2>
+    {% if who_acts_next %}<p>{{ who_acts_next }}</p>{% endif %}
     {% include "components/approval_panel.html" %}
 
     <div class="actions">
@@ -131,7 +132,7 @@
       {% if versions|length > 1 %}<a href="{% url 'content_compare' object.pk %}">{% trans "Compare versions" %}</a>{% endif %}
     </p>
 
-    <details class="content-disclosure">
+    {% if locked_reason %}<p class="muted-text">{{ locked_reason }}</p>{% else %}<details class="content-disclosure">
       <summary>{% trans "Edit text (saves a new version)" %}{% include "components/disclosure_hint.html" %}</summary>
       <form method="post" action="{% url 'content_version' object.pk %}" class="piece-subform"{% if client_approved_now %} data-confirm-approval="{% trans 'The client already approved this version. Confirm the change: the approval is removed and the piece goes back to internal review.' %}"{% endif %}>
         {% csrf_token %}
@@ -144,7 +145,7 @@
         </div>
         <button>{% trans "Save new version" %}</button>
       </form>
-    </details>
+    </details>{% endif %}
   </section>
 
   {# Closed by default: the date is shown, and the form opens only when the person asks for it (PRO-019). #}
@@ -221,7 +222,7 @@
     <summary><span>{% trans "Tasks" %}</span> <small class="muted-text">{{ tasks|length }}</small>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
       {% for task in tasks %}
-        <p>{{ task.title }} <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}</small></p>
+        <p><a href="{% url 'task_edit' task.pk %}">{{ task.title }}</a> <small class="muted-text">{% if task.is_canceled %}{% trans "Canceled" %}{% elif task.done_at %}{% trans "Done" %}{% else %}{% trans "Open" %}{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j M Y" }}{% endif %}</small></p>
       {% empty %}
         <p class="muted-text">{% trans "No task on this post yet." %}</p>
       {% endfor %}
@@ -232,11 +233,11 @@
   <details class="card piece-section piece-activity">
     <summary><span>{% trans "More actions" %}</span>{% include "components/disclosure_hint.html" %}</summary>
     <div class="piece-activity-body">
-      <form method="post" action="{% url 'content_duplicate' object.pk %}">
+      {% if can_create %}<form method="post" action="{% url 'content_duplicate' object.pk %}">
         {% csrf_token %}
         <p class="form-help">{% trans "Creates a new draft with the latest text of this piece. This piece stays as it is." %}</p>
         <button class="button-secondary">{% trans "Duplicate as a new draft" %}</button>
-      </form>
+      </form>{% endif %}
       <form method="post" action="{% url 'content_delete' object.pk %}" class="piece-subform" data-confirm="{% trans 'Delete this post? Its open tasks will be canceled, and the reason will show what we knew.' %}">
         {% csrf_token %}
         <p class="form-help">{% trans "Deleting keeps the record for audit, hides it from every screen and cancels its open tasks. A scheduled or published post must be unscheduled or unpublished first." %}</p>

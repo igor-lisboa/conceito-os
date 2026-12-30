@@ -67,7 +67,7 @@ class NetworkAccountsTests(TestCase):
         _response, item = self.create(networks=["facebook"], formats=["facebook:static"])
 
         self.assertEqual(item.network_accounts, {})
-        self.assertContains(self.client.get(reverse("content_detail", args=[item.pk])), "<dt>Publish on</dt>")
+        self.assertContains(self.client.get(reverse("content_detail", args=[item.pk])), "<dt>Accounts</dt>")
 
     def test_an_account_of_another_client_or_agency_is_refused(self):
         shop = Client.objects.create(organization=self.agency, name="Loja")

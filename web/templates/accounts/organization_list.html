@@ -10,6 +10,7 @@
       <p>{% trans "Open a company to see and do everything in it, as platform administrator. Only one company is open at a time, and each opening is recorded in the audit log." %}</p>
     </div>
     <div class="page-actions">
+      <a class="button button-secondary" href="{% url 'email_list' %}">{% trans "Emails sent" %}</a>
       <a class="button button-secondary" href="{% url 'design_guide' %}">{% trans "Design guide" %}</a>
       <a class="button button-primary" href="{% url 'organization_create' %}">{% trans "Create a company" %}{% include 'components/icon.html' with name='arrow' %}</a>
     </div>
@@ -30,7 +31,7 @@
         <li class="card company-item">
           <div>
             <strong>{{ organization.name }}</strong>
-            <small class="muted-text">{{ organization.timezone }}</small>
+            <small class="muted-text">{{ row.zone }}</small>
             <small class="company-usage">
               {% blocktrans with members=usage.members clients=usage.clients pieces=usage.content_pieces %}{{ members }} people · {{ clients }} clients · {{ pieces }} content pieces{% endblocktrans %}
             </small>

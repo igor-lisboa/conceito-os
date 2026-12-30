@@ -3,7 +3,7 @@
 The activation link is a secret: it is shown to the owner once and is never written to the audit log.
 """
 
-from unittest import mock
+
 
 from django.core import mail
 from django.test import TestCase
@@ -16,7 +16,7 @@ from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
 from apps.core.audit import AuditEvent
 from apps.core.exceptions import DomainError
-from apps.core.testing import make_membership, make_organization, make_owner
+from apps.core.testing import broken_mail_server, make_membership, make_organization, make_owner
 
 
 class RestoreRemovedPersonTests(TestCase):
@@ -89,7 +89,7 @@ class ActivationEmailFailureTests(TestCase):
         self.client.force_login(self.owner.user)
 
     def test_a_failed_invitation_email_shows_an_error_and_the_link_once(self):
-        with mock.patch("apps.accounts.activation.send_mail", side_effect=OSError("smtp down")):
+        with broken_mail_server():
             response = self.client.post(
                 reverse("team_invite"), {"email": "nova@conceito.com.br", "role": Role.CREATIVE.value}
             )
@@ -103,7 +103,7 @@ class ActivationEmailFailureTests(TestCase):
         self.assertNotContains(again, "The activation email was not sent")
 
     def test_the_link_is_never_written_to_the_audit_log(self):
-        with mock.patch("apps.accounts.activation.send_mail", side_effect=OSError("smtp down")):
+        with broken_mail_server():
             self.client.post(reverse("team_invite"), {"email": "nova@conceito.com.br", "role": Role.CREATIVE.value})
 
         for event in AuditEvent.objects.all():
@@ -122,7 +122,7 @@ class ActivationEmailFailureTests(TestCase):
         waiting = make_membership(self.agency, Role.CREATIVE, username="waiting-person")
         waiting.user.set_unusable_password()
         waiting.user.save()
-        with mock.patch("apps.accounts.activation.send_mail", side_effect=OSError("smtp down")):
+        with broken_mail_server():
             self.client.post(reverse("team_resend_activation", args=[waiting.pk]))
 
         page = self.client.get(reverse("team_list"))

@@ -59,6 +59,9 @@ class MetricTests(TestCase):
         # only the first row has both spent and new results: 100 / 10
         self.assertEqual(figures["cost_per_result"], {"BRL": Decimal("10.00")})
 
+    def test_nothing_known_is_not_zero(self):  # BST-007: missing data is N/D
+        self.assertIsNone(metrics.totals([brl(budget=None, spent=None, new_results=None)])["new_results"])
+
 
 class LedgerBase(TestCase):
     def setUp(self):

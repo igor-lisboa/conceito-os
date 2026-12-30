@@ -2,7 +2,7 @@
 id: bst
 status: partially-implemented
 phase: MVP
-version: 1.4
+version: 1.5
 updated: 2026-12-30
 ---
 
@@ -24,7 +24,7 @@ The owner, and account managers for the clients they can see, view and edit the 
 - **BST-004** *Built 2026-12-22 (DLV-076): `apps/boosts/metrics.py`.* New results MUST be computed as after − before. When before or after is empty, new results show **N/D**.
 - **BST-005** *Built 2026-12-22 (DLV-076).* Cost per result MUST be computed as total spent ÷ new results. It shows **N/D** when new results is N/D or not above zero, or when total spent is empty (G-25). It is never stored as typed.
 - **BST-006** The ledger MUST filter by month and by client (D-79). PROPOSAL: the month filter uses the boost's date, and defaults to the current month.
-- **BST-007** *Built 2026-12-22 (DLV-076): totals row with the left-out counts per column.* *Changed 2026-12-23 by D-130: budget and total spent are sums per currency, one line each, never added across currencies; the cost per result is per spent currency.* A totals row MUST sum, for the rows shown by the filters: budget, total spent and new results. Rows with N/D are left out of the sum they lack, and the row says how many were left out. PROPOSAL: the total cost per result is total spent ÷ total new results, using only rows where both are known; N/D when that is not above zero.
+- **BST-007** *Built 2026-12-22 (DLV-076): totals row with the left-out counts per column.* *Changed 2026-12-23 by D-130: budget and total spent are sums per currency, one line each, never added across currencies; the cost per result is per spent currency.* A totals row MUST sum, for the rows shown by the filters: budget, total spent and new results. Rows with N/D are left out of the sum they lack, and the row says how many were left out. PROPOSAL: the total cost per result is total spent ÷ total new results, using only rows where both are known; N/D when that is not above zero. *Changed 2026-12-30: when no boost of the page has results, the total is N/D, never 0; the column no longer says R$, because each boost has its currency.*
 - **BST-008** Metric, status, phase and result use fixed option lists (D-83, Beatriz's lists from the SocialMind screenshots, 2026-12-15). Labels are in English in the code and translated to pt-BR (the pt-BR words are the source):
   - Metric (required): Followers (Seguidores), Messages (Mensagens), Clicks (Cliques).
   - Status (required; a new boost starts in Analysis): Analysis (Análise), Active (Ativo), Finished (Finalizado).

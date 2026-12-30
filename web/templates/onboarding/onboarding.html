@@ -7,7 +7,7 @@
   <div class="page-header"><div><h1>{% trans "Onboarding" %}</h1></div>{% if can_edit_standard %}<div class="page-actions"><a class="button button-secondary" href="{% url 'onboarding_standard' %}?kind={{ kind }}">{% trans "Standard steps" %}</a></div>{% endif %}</div>
 
 
-  <form method="get" action="{% url 'onboarding' %}" class="inline-editor">
+  <form method="get" action="{% url 'onboarding' %}" class="inline-editor onboarding-client">
     <input type="hidden" name="kind" value="{{ kind }}">
     <label for="onboarding-client">{% trans "Client" %}</label>
     <select name="client" id="onboarding-client">

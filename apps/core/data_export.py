@@ -12,6 +12,7 @@ from apps.accounts.admin_view import is_saved_membership
 from apps.accounts.permissions import Capability, require_capability
 from apps.accounts.roles import Role
 from apps.clients.models import CampaignMessage, ClientAccess
+from apps.emails.models import Email, EmailOpen
 from apps.notifications.models import Notification, NotificationPreference
 from apps.portal.models import ClientChatMessage
 from apps.production.models import Approval, ApprovalView, Comment, ContentItem, ContentVersion
@@ -121,6 +122,14 @@ def _company_data(membership):
         "notifications": _rows(
             Notification.objects.filter(recipient=user, **mine), kind="kind", at="created_at", read="read_at",
         ),
+        # Same rule: the kind and the dates, not the text.
+        "emails_received": _rows(
+            Email.objects.filter(recipient=user, **mine), kind="kind", result="status", at="created_at",
+        ),
+        "emails_opened": _rows(
+            EmailOpen.objects.filter(email__recipient=user, email__organization=organization),
+            kind="email__kind", ip_address="address", device="device", at="at",
+        ),
         "notification_choices": _rows(
             NotificationPreference.objects.filter(user=user),
             kind="kind", in_app="inbox_enabled", email="email_enabled",
@@ -134,6 +143,6 @@ def _company_data(membership):
 
 def _rows(queryset, **fields):
     """[{label: value}] with the labels given, oldest first."""
-    order = next((path for path in ("created_at", "id") if path in fields.values()), "pk")
+    order = next((path for path in ("created_at", "at", "id") if path in fields.values()), "pk")
     names = list(fields)
     return [dict(zip(names, row, strict=True)) for row in queryset.order_by(order).values_list(*fields.values())]

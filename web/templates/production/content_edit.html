@@ -29,12 +29,13 @@
       <form method="post" action="{% url 'content_edit' object.pk %}" class="crud-form">
         {% csrf_token %}
         <input type="hidden" name="tab" value="information">
+        {% if locked_reason %}<p class="message message-warning">{{ locked_reason }}</p>{% endif %}
         {{ information_form.non_field_errors }}
         {{ information_form.base_version }}
         <div class="form-grid">
           {% include "components/field.html" with field=information_form.title %}
-          {% include "components/chips.html" with field=information_form.networks %}
-          {% include "components/network_formats.html" with form=information_form %}
+          {% if not locked_reason %}{% include "components/chips.html" with field=information_form.networks %}
+          {% include "components/network_formats.html" with form=information_form %}{% endif %}
           {% include "components/people_picker.html" with field=information_form.assignees %}
           {% include "components/field.html" with field=information_form.campaign %}
           {% include "components/field.html" with field=information_form.card_text %}
@@ -44,7 +45,7 @@
           {% include "components/field.html" with field=information_form.script %}
         </div>
         <p class="muted-text">{% trans "Changing a field the client sees saves a new version. Changing only internal fields does not." %}</p>
-        {% if client_approved_now %}
+        {% if client_approved_now and not locked_reason %}
           <p class="message message-error">
             <label><input type="checkbox" name="confirmed" value="1"> {% trans "The client already approved this version. Confirm: the approval is removed and the piece goes back to internal review." %}</label>
           </p>
@@ -62,6 +63,9 @@
       <p class="muted-text">{% trans "The media link is shown to the client. Saving a new link makes a new version." %}</p>
       {% if not can_edit %}
         <p class="message message-error">{% trans "You can read this post but not change it." %}</p>
+      {% elif locked_reason %}
+        <p class="message message-warning">{{ locked_reason }}</p>
+        <p>{% if latest.media_url %}<a href="{{ latest.media_url }}" target="_blank" rel="noopener noreferrer">{% trans "Open the media" %}</a>{% else %}N/D{% endif %}</p>
       {% else %}
       <form method="post" action="{% url 'content_edit' object.pk %}" class="crud-form">
         {% csrf_token %}
@@ -69,7 +73,7 @@
         <div class="form-grid">
           {% include "components/field.html" with field=media_form.media_url %}
         </div>
-        {% if client_approved_now %}
+        {% if client_approved_now and not locked_reason %}
           <p class="message message-error">
             <label><input type="checkbox" name="confirmed" value="1"> {% trans "The client already approved this version. Confirm: the approval is removed and the piece goes back to internal review." %}</label>
           </p>
@@ -98,11 +102,11 @@
             <label class="chip-option"><input type="radio" name="column" value="{{ target.pk }}"{% if forloop.first %} required{% endif %}> {{ target.label }}</label>
           {% endfor %}
         </fieldset>
-        <label for="status-reason">{% trans "Reason" %} <small class="muted-text">{% trans "Needed for Adjustment and Approved." %}</small></label>
-        <textarea id="status-reason" name="reason" rows="2"></textarea>
-        <label for="status-when">{% trans "Publish on" %} <small class="muted-text">{% trans "Needed for Scheduled." %}</small></label>
-        <input id="status-when" name="scheduled_for" type="datetime-local">
-        {% if object.link_accounts %}<p>{% trans "Link to the published post on each account:" %}</p>{% endif %}
+        {% if asks_reason %}<label for="status-reason">{% trans "Reason" %} <small class="muted-text">{% trans "Needed for Adjustment and Approved." %}</small></label>
+        <textarea id="status-reason" name="reason" rows="2"></textarea>{% endif %}
+        {% if asks_date %}<label for="status-when">{% trans "Publish on" %} <small class="muted-text">{% trans "Needed for Scheduled." %}</small></label>
+        <input id="status-when" name="scheduled_for" type="datetime-local">{% endif %}
+        {% if link_fields and object.link_accounts %}<p>{% trans "Link to the published post on each account:" %}</p>{% endif %}
         {% for field in link_fields %}
           <label for="status-{{ field.name }}">{{ field.label }} <small class="muted-text">{% trans "Needed for Published." %}</small></label>
           <input id="status-{{ field.name }}" name="{{ field.name }}" type="url" maxlength="500">

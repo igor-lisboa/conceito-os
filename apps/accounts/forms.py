@@ -218,10 +218,17 @@ class OrganizationForm(forms.ModelForm):
 
     class Meta:
         model = Organization
-        fields = ["name", "timezone", "task_reminder_days"]
+        fields = ["name", "contact_email", "timezone", "task_reminder_days"]
         labels = {
             "name": _("Organization name"),
+            "contact_email": _("Contact email for clients"),
             "task_reminder_days": _("Remind about tasks this many days before they are due"),
+        }
+        help_texts = {
+            "contact_email": _(
+                "Your clients see it on the Contact page, for a first contact only. "
+                "Leave it empty to show only the chat."
+            ),
         }
 
     def __init__(self, *args, can_finance=False, **kwargs):
@@ -291,7 +298,12 @@ class MembershipProfileForm(forms.ModelForm):
         self.is_team = is_team
         if not is_team:
             self.fields.pop("responsibilities")
+            self.fields.pop("job_title_choice")  # a client person types it (AUTH-038)
+            self.fields["job_title_other"].label = _("Job title")
         if not self.is_bound and self.instance.pk:
+            if not is_team:
+                self.initial["job_title_other"] = self.instance.job_title
+                return
             known = self.instance.job_title in JOB_TITLE_VALUES
             if known:
                 self.initial["job_title_choice"] = self.instance.job_title
@@ -303,7 +315,9 @@ class MembershipProfileForm(forms.ModelForm):
         cleaned = super().clean()
         choice = cleaned.get("job_title_choice", "")
         other = (cleaned.get("job_title_other") or "").strip()
-        if choice == "other":
+        if not self.is_team:
+            cleaned["job_title"] = other
+        elif choice == "other":
             cleaned["job_title"] = other
             if not other:
                 self.add_error("job_title_other", _("Type the job title, or pick one from the list."))

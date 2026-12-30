@@ -21,6 +21,7 @@ PUBLIC_NAMES = {
     "landing", "contact", "login", "logout", "website_language", "set_language",
     "account_activate", "password_reset", "password_reset_done", "password_reset_confirm",
     "password_reset_complete",
+    "email_image",  # a mail program has no session (NTF-021)
 }
 # Each signed-in person may use these for their own account, notifications and two-step sign-in (PRM, AUTH).
 PERSONAL_NAMES = {

@@ -83,9 +83,26 @@ class PortalSectionsTests(ContentFixtureMixin, TestCase):
             with self.subTest(page=page):
                 self.assertEqual(self.client.get(reverse(page)).status_code, 200)
 
-    def test_contact_page_shows_the_configured_address(self):
+    # POR-031: the chat is the way to talk; the agency's own email shows only when it has one.
+    def test_contact_page_leads_to_the_chat_and_never_shows_the_platforms_address(self):
         response = self.client.get(reverse("portal_contact"))
-        self.assertContains(response, "contato@conceito.com.br")
+
+        chat = f"general-chat-{self.bakery.pk}"
+        self.assertContains(response, f'href="{reverse("portal_list")}#{chat}"')
+        self.assertNotContains(response, str(self.clinic.pk))
+        self.assertNotContains(response, "mailto:")
+        self.assertContains(self.client.get(reverse("portal_list")), f'id="{chat}"')
+
+    def test_contact_page_shows_the_email_of_the_persons_own_agency(self):
+        make_organization("Outra")
+        type(self.agency).objects.exclude(pk=self.agency.pk).update(contact_email="outra@example.com")
+        self.agency.contact_email = "ola@agencia.example.com"
+        self.agency.save(update_fields=["contact_email"])
+
+        response = self.client.get(reverse("portal_contact"))
+
+        self.assertContains(response, "mailto:ola@agencia.example.com")
+        self.assertNotContains(response, "outra@example.com")
 
     def test_team_members_cannot_use_the_portal_sections(self):
         creative = make_membership(self.agency, Role.CREATIVE)

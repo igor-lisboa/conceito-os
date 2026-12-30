@@ -17,7 +17,7 @@
   {% endif %}
 
   <details class="role-legend">
-    <summary>{% trans "What each role can do" %}</summary>
+    <summary>{% trans "What each role can do" %}{% include "components/disclosure_hint.html" %}</summary>
     <ul>
       <li><strong>{% trans "Owner / admin" %}</strong>: {% trans "everything in the company, including finance, team and settings." %}</li>
       <li><strong>{% trans "Account manager" %}</strong>: {% trans "the clients they are given; sends posts to the client and approves internally." %}</li>

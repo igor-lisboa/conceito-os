@@ -67,6 +67,18 @@ class BoardSettingsRulesTests(TestCase):
         service.move_column(self.owner, self.column("design").pk, "up")
         self.assertEqual(self.column("design").position, before - 1)
 
+    def test_saving_the_name_that_is_shown_keeps_the_standard_name(self):
+        """The page shows the translated name; pressing Rename without a change must not freeze it in one language."""
+        column = self.column("revisao_copy")
+        service.rename_column(self.owner, column.pk, service.column_label(column))
+        self.assertEqual(self.column("revisao_copy").name, "")
+
+    def test_the_page_shows_the_names_the_board_shows(self):
+        self.client.force_login(self.owner.user)
+        page = self.client.get(reverse("board_settings"))
+        self.assertContains(page, 'value="Copy review"')
+        self.assertNotContains(page, "Revisao_Copy")
+
     def test_empty_or_long_name_is_refused(self):
         with self.assertRaises(DomainError):
             service.add_column(self.owner, "   ")

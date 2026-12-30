@@ -9,6 +9,6 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}{% include "components/field.html" with field=field %}{% endfor %}
-    <div class="form-actions"><a class="button button-secondary" href="{% url 'report' %}">{% trans "Back to report" %}</a><button type="submit" class="button-primary">{% trans "Save value" %}</button></div>
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'report' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">{% trans "Back to report" %}</a><button type="submit" class="button-primary">{% trans "Save value" %}</button></div>
   </form>
 {% endblock %}
