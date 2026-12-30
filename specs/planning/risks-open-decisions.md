@@ -2,7 +2,7 @@
 id: rsk
 status: draft
 phase: all
-version: 1.73
+version: 1.74
 updated: 2026-12-30
 ---
 
@@ -165,6 +165,7 @@ Open, for Igor to confirm (Claude's calls, built 2026-12-23): the eight currenci
 | D-219 | Role names, focus mode and tables (NAV-026, DSG-023) | 2026-12-30 | Igor, 2026-12-30: roles are written in the masculine in Portuguese ("Proprietário"); the open focus mode is a darker block; tables must read well on a small notebook. |
 | D-220 | Emails kept and followed (NTF-017 to NTF-022) | 2026-12-30 | Igor, 2026-12-30: every email is recorded with its HTML, status, error, history, openings and a way to send again, for the platform administrator only. Claude's calls, to confirm: personal links are never stored; reading an email is audited in the company; 200 openings per email. Open: how long emails and openings are kept, and telling people in the privacy notice that openings are recorded (LGPD, GDPR); the lawyer's list has both. |
 | D-221 | Contact page, whole post on the review page, Agenda title (POR-031, POR-012, AUTH-014, NAV-021) | 2026-12-30 | Igor, 2026-12-30: 1A with a rule: everything a client has to do is in the platform; email is only for a first contact, passwords and notifications. So the Contact page leads to the chat, and the agency's own email shows under it when filled in. 2A: the review page and the approval link show the call to action and the script. 3A: "Agenda" in the menu and on the page. |
+| D-222 | A network needs a format before saving (PRO-056) | 2026-12-30 | Igor, 2026-12-30: while a network is selected, at least one of its formats must be chosen, or the save is blocked. The server already refused it; now the browser stops it too, before anything is sent. |
 | D-154 | Approval link Referrer-Policy (SEC-022, CSRF on the link page) | 2026-12-28 | Answered 2026-12-28 by Igor (1A): `same-origin` on the approval link pages, so the POSTs from the link page work and no referrer leaves the site. |
 | D-155 | Approval link host | 2026-12-28 | Answered 2026-12-28 by Igor (2A): the host comes from the request. Where there is no request (emails from background jobs), a setting is the fallback (Claude's call). |
 | D-41 | Earlier answers pending Beatriz's confirmation | 2026-12-15 | Closed. 12a: grace period is one environment variable, default 3 days (D-09 changed). 12b withdrawn: invoices stay two tables, one per financial context (D-11 stands; answer 7A). 12c superseded by D-54. 12d answered by D-84. 12e (D-25) and 12g (D-32 to D-38) confirmed. 12f closed by D-59: the four-tab post modal is the phone editor (answer 8A). Igor Lisboa, 2026-12-15, second round of the [simplification plan](simplification-socialmind.md) section 3; gaps filled by Claude's calls G-37 to G-41; pending Beatriz's confirmation (she confirms herself). |

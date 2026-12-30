@@ -23,6 +23,7 @@
       <div class="form-chip-list">
         {% for item in group.formats %}<label class="form-chip"><input type="checkbox" name="formats" value="{{ item.value }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}
       </div>
+      <p class="format-missing" data-format-missing hidden>{% trans "Choose at least one format." %}</p>
       {% if group.formats|length > 1 %}<button type="button" class="link-button" data-select-formats hidden data-all="{% trans 'Select all' %}" data-none="{% trans 'Clear' %}" aria-label="{% blocktrans with network=group.label %}Select or clear all formats of {{ network }}{% endblocktrans %}">{% trans "Select all" %}</button>{% endif %}
     </fieldset>
   {% endfor %}

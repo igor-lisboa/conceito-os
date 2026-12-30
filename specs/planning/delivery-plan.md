@@ -2,7 +2,7 @@
 id: dlv
 status: draft
 phase: all
-version: 1.98
+version: 1.99
 updated: 2026-12-30
 ---
 
@@ -175,6 +175,7 @@ Planned from the decisions D-124 to D-135 and the owner's concern lists in the U
 | [x] | DLV-239 | Emails kept, seen, sent again and followed by the platform administrator | D-220; NTF-017 to NTF-022 | Built 2026-12-30: `apps/emails/tests/test_emails.py` |
 | [x] | DLV-240 | Tables by the room they have, focus mode block, role names, and a review of every page of every role | D-219; DSG-023, NAV-026 | Built 2026-12-30: `scripts/audit/ux_audit.py` walks every page of 8 kinds of user; about 45 faults found by six reviews were fixed (see NTF-005, POR-013, PRO-050, BST-007, AUTH-038, NAV-021, DSG-024). Its three questions were answered the same day (D-221) and built in DLV-241 |
 | [x] | DLV-241 | Contact page that leads to the chat, agency contact email, call to action and script on the review page, Agenda title | D-221; POR-031, POR-012, AUTH-014, NAV-021 | Built 2026-12-30: migration `accounts/0012`; `apps/portal/tests/test_sections.py`, `apps/portal/tests/test_review_page.py`, `apps/notifications/tests/test_task_and_email_settings.py` |
+| [x] | DLV-242 | A chosen network without a format stops the save in the browser | D-222; PRO-047, PRO-056, PRO-063 | Built 2026-12-30: `web/static/js/app.js`, `web/templates/components/network_formats.html`; `e2e/flow_team.py` |
 
 ### Next items, in order
 

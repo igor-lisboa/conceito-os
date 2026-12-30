@@ -205,6 +205,59 @@ class NewPostFlow(BrowserTestCase):
         page.wait_for_url(lambda url: "/content/new/" not in url)
         self.assertEqual(ContentItem.objects.get(title="Fornada").state, "internal_review")
 
+    def test_a_chosen_network_without_a_format_stops_the_save(self):
+        """PRO-047, D-222: the browser names it inside the network, before anything is sent."""
+        page = self.open_browser(self.owner)
+        page.goto(reverse("content_create"))
+        page.select_option("main [name=client]", str(self.bakery.pk))
+        page.fill("[name=title]", "Fornada")
+        page.fill("[name=planned_for]", "2030-01-20T10:00")
+        page.locator("[name=assignees] + span").first.click()
+        for name in ("Instagram", "Facebook"):
+            page.locator("[name=networks] + span", has_text=name).click()
+        page.locator("[name=formats][value='instagram:reels'] + span").click()
+        page.evaluate("() => { window.samePage = true; }")
+        missing = page.locator("[data-network=facebook] [data-format-missing]")
+        expect(missing).to_be_hidden()
+
+        page.locator("[data-steps-final]").click()
+        expect(missing).to_be_visible()
+        expect(page.locator("[data-network=instagram] [data-format-missing]")).to_be_hidden()
+        self.assertTrue(page.evaluate("() => window.samePage === true"))
+        self.assertFalse(ContentItem.objects.exists())
+
+        page.locator("[name=networks] + span", has_text="Facebook").click()  # without that network, it saves
+        page.locator("[data-steps-final]").click()
+        page.wait_for_url(lambda url: "/content/new/" not in url)
+        post = ContentItem.objects.get()
+
+        page.goto(reverse("content_edit", args=[post.pk]))  # the edit page follows the same rule
+        page.locator("[name=formats][value='instagram:reels'] + span").click()
+        page.locator("main .form-actions .button-primary").click()
+        expect(page.locator("[data-network=instagram] [data-format-missing]")).to_be_visible()
+        post.refresh_from_db()
+        self.assertEqual(post.formats_by_network, {"instagram": ["reels"]})
+
+    def test_on_a_phone_a_network_without_a_format_does_not_open_the_next_step(self):
+        """PRO-063, D-222."""
+        page = self.open_browser(self.owner, PHONE)
+        page.goto(reverse("content_create"))
+        page.select_option("main [name=client]", str(self.bakery.pk))
+        page.fill("[name=title]", "Fornada")
+        following = page.locator("[data-steps-next]")
+        for _step in range(2):
+            following.click()
+        page.fill("[name=planned_for]", "2030-01-20T10:00")
+        page.locator("[name=networks] + span", has_text="Instagram").click()
+        following.click()
+        expect(page.locator("[data-steps-title]")).to_have_text("Date and networks")
+        expect(page.locator("[data-network=instagram] [data-format-missing]")).to_be_visible()
+
+        page.locator("[name=formats][value='instagram:reels'] + span").click()
+        expect(page.locator("[data-network=instagram] [data-format-missing]")).to_be_hidden()
+        following.click()
+        expect(page.locator("[data-steps-review]")).to_be_visible()
+
     def test_on_a_phone_the_server_error_opens_its_own_step(self):
         page = self.open_browser(self.owner, PHONE)
         page.goto(reverse("content_create"))

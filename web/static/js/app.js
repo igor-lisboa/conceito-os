@@ -134,7 +134,8 @@
 })();
 
 /* Post form (PRO-047, PRO-056, D-170): each chosen network shows its own formats, with "Select all" for that
-   network. A network with only one format has it ticked. The server checks everything again. */
+   network. A network with only one format has it ticked. A chosen network without a format stops the save, and
+   "Next" on a phone, with the message inside that network. The server checks everything again. */
 (function () {
   document.querySelectorAll("[data-network-formats]").forEach(function (box) {
     const form = box.closest("form");
@@ -166,6 +167,10 @@
         syncAccounts(group, chosen);
         if (chosen) shown += 1;
         if (chosen && formats.length === 1) formats[0].checked = true;
+        const missing = group.querySelector("[data-format-missing]");
+        const without = chosen && !formats.some(function (input) { return input.checked; });
+        formats[0].setCustomValidity(without ? missing.textContent : "");
+        if (!without) missing.hidden = true;
         const all = group.querySelector("[data-select-formats]");
         if (!all) return;
         const full = formats.every(function (input) { return input.checked; });
@@ -182,6 +187,11 @@
       formats.forEach(function (input) { input.checked = !full; });
       sync();
     });
+    // Only after the person tried to go on: the message stays in the network until a format is chosen.
+    box.addEventListener("invalid", function (event) {
+      if (event.target.name !== "formats") return;
+      event.target.closest("[data-network]").querySelector("[data-format-missing]").hidden = false;
+    }, true);
     form.addEventListener("change", sync);
     sync();
   });
