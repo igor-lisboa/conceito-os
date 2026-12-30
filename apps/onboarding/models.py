@@ -73,3 +73,71 @@ class ChecklistStep(SoftDeleteModel):
 
     def __str__(self):
         return self.title
+
+
+class StandardStep(SoftDeleteModel):
+    """One step of the agency's own standard list (ONB-019, D-199). New checklists start from these rows.
+
+    The rows are written the first time the owner opens the list; until then the lists of D-81 apply.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=20, choices=translated_choices(ChecklistKind))
+    area = models.CharField(max_length=20, choices=translated_choices(ChecklistArea))
+    # The step of D-81 this row comes from (an English identifier, translated on display). Empty = added by the owner.
+    standard_title = models.CharField(max_length=200, blank=True, default="")
+    # What the owner wrote. Empty = the D-81 wording, in each person's language.
+    name = models.CharField(max_length=200, blank=True, default="")
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "checklist_standard_steps"
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def title(self):
+        return self.name or self.standard_title
+
+
+class Briefing(UUIDModel):
+    """What the client answers in the portal (ONB-005, ONB-020). The team's own notes are the Brand X-ray (CLI-020).
+
+    `answers` is the draft the client is writing. The team reads only what was sent: the versions.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.OneToOneField("clients.Client", on_delete=models.CASCADE, related_name="client_answers")
+    answers = models.JSONField(default=dict, blank=True)
+    # Goes up on every save, so two people of the client never overwrite each other without knowing.
+    revision = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "briefings"
+
+    def __str__(self):
+        return f"Briefing · {self.client}"
+
+
+class BriefingVersion(UUIDModel):
+    """A briefing as it was sent. Never changed afterwards: the history of what the client said."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    briefing = models.ForeignKey(Briefing, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveIntegerField()
+    answers = models.JSONField(default=dict)
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "briefing_versions"
+        ordering = ["-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["briefing", "number"], name="unique_briefing_version_number"),
+        ]
+
+    def __str__(self):
+        return f"{self.briefing} · {self.number}"

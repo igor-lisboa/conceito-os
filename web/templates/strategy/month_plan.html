@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+  {% if plan %}
+    <section class="card"><h2>{% trans "The load of the team" %}</h2>
+      <p>{% blocktrans with name=plan.assignee|default:"—" posts=load.posts tasks=load.tasks new=load.new %}In these 30 days {{ name }} already has posts to finish: {{ posts }}, and open tasks: {{ tasks }}. This plan adds posts: {{ new }}.{% endblocktrans %}</p>
+      <p class="muted-text">{% for network in networks %}{{ network }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ plan.post_time|time:"H:i" }}</p></section>
+    <form method="post" class="card crud-form plan-form">{% csrf_token %}<input type="hidden" name="plan" value="{{ plan.pk }}">
+      <h2>{% trans "Suggested posts" %} <span class="state-badge">{% trans "Draft" %}</span></h2>
+      <p class="form-help">{% trans "Each line has a day, a pillar of the approved strategy and a working title. Change what you need and untick what you do not want." %}</p>
+      <ol class="plan-rows">{% for row in rows %}{% with n=forloop.counter0 %}<li>
+        <label class="plan-keep"><input type="checkbox" name="keep{{ n }}" value="1"{% if row.keep %} checked{% endif %}><span class="visually-hidden">{% trans "Keep" %}: {{ row.title }}</span></label>
+        <input type="date" name="day{{ n }}" value="{{ row.day }}" aria-label="{% trans 'Day' %}">
+        <input type="text" name="title{{ n }}" value="{{ row.title }}" maxlength="200" aria-label="{% trans 'Title' %}"></li>{% endwith %}{% endfor %}</ol>
+      {% if can_send %}
+        <p><label><input type="checkbox" name="editorial" value="1"> {% trans "I reviewed the days and the titles." %}</label></p>
+        <p><label><input type="checkbox" name="capacity" value="1"> {% trans "The team can do this much work." %}</label></p>
+        <p class="form-help">{% trans "Approving creates the posts as drafts. Nothing goes to the client or to a network." %}</p>
+      {% else %}<p class="form-help">{% trans "The owner or an account manager approves the plan." %}</p>{% endif %}
+      <div class="form-actions"><button class="link-button" name="action" value="discard">{% trans "Discard" %}</button><button class="button-secondary" name="action" value="save">{% trans "Save draft" %}</button>{% if can_send %}<button class="button-primary" name="action" value="approve">{% trans "Approve and create the posts" %}</button>{% endif %}</div>
+    </form>
+  {% elif not strategy %}
+    <div class="empty-state"><h2>{% trans "The 30-day plan needs a strategy the client approved." %}</h2><a class="button button-primary" href="{% url 'client_strategy' client.pk %}">{% trans "Open the strategy" %}</a></div>
+  {% else %}
+    <form method="post" class="card crud-form">{% csrf_token %}<input type="hidden" name="action" value="create">
+      <p class="form-help">{% trans "The plan uses the pillars of the approved strategy and the dates chosen for this client. You review it before any post is created." %}</p>
+      <div class="field-row"><div><label for="plan-start">{% trans "First day" %}</label><input id="plan-start" type="date" name="starts_on" min="{{ today|date:'Y-m-d' }}" value="{{ typed.starts_on }}" required></div>
+        <div><label for="plan-time">{% trans "Time of the posts" %}</label><input id="plan-time" type="time" name="post_time" value="{{ typed.post_time }}" required></div>
+        <div><label for="plan-week">{% trans "Posts a week" %}</label><input id="plan-week" type="number" name="per_week" min="1" max="7" value="{{ typed.per_week }}" required></div>
+        <div><label for="plan-person">{% trans "Who takes care of them" %}</label><select id="plan-person" name="assignee" required><option value="">—</option>{% for person in team %}<option value="{{ person.pk }}">{{ person.get_full_name|default:person.email }}</option>{% endfor %}</select></div></div>
+      {% for group in format_groups %}<fieldset class="form-field form-chip-group"><legend>{{ group.label }}</legend><div class="form-chip-list">{% for item in group.formats %}<label class="form-chip"><input type="checkbox" name="formats" value="{{ item.value }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+      <div class="form-actions"><button class="button-primary">{% trans "Suggest the posts" %}</button></div></form>
+  {% endif %}
+  </div>
+{% endblock %}

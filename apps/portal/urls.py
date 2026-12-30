@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import sections, views
+from . import briefing, sections, strategy, views
 
 urlpatterns = [
     path("", views.PortalListView.as_view(), name="portal_list"),
@@ -23,5 +23,8 @@ urlpatterns = [
     path("calendar/", sections.PortalCalendarView.as_view(), name="portal_calendar"),
     path("results/", sections.PortalResultsView.as_view(), name="portal_results"),
     path("files/", sections.PortalFilesView.as_view(), name="portal_files"),
+    path("briefing/", briefing.PortalBriefingView.as_view(), name="portal_briefing"),
+    path("strategy/", strategy.PortalStrategyView.as_view(), name="portal_strategy"),
+    path("documents/<uuid:pk>/", sections.PortalDocumentView.as_view(), name="portal_document"),
     path("contact/", sections.PortalContactView.as_view(), name="portal_contact"),
 ]

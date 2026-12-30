@@ -54,6 +54,7 @@ class ChatNotificationTests(ReviewTestBase):
         note = Notification.objects.get(recipient=self.person.user, kind="chat_message")
         self.assertEqual(note.url, reverse("portal_detail", args=[self.piece.pk]))
 
+    # NTF-009
     def test_a_message_from_another_client_is_never_sent_to_this_client(self):
         from apps.accounts.roles import Role
         from apps.core.testing import make_membership
@@ -92,6 +93,7 @@ class ChatNotificationTests(ReviewTestBase):
 
         self.assertEqual(len([m for m in mail.outbox if m.to == [self.owner.user.email]]), 1)
 
+    # POR-005
     def test_a_person_who_turned_chat_email_off_gets_the_notification_but_no_email(self):
         from apps.notifications.models import NotificationPreference
 

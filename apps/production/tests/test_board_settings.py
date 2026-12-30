@@ -35,6 +35,7 @@ class BoardSettingsRulesTests(TestCase):
             with self.subTest(key=key), self.assertRaises(DomainError):
                 service.remove_column(self.owner, self.column(key).pk)
 
+    # PRO-029
     def test_publicado_cannot_change(self):
         publicado = self.column("publicado")
         with self.assertRaises(DomainError):
@@ -72,6 +73,7 @@ class BoardSettingsRulesTests(TestCase):
         with self.assertRaises(DomainError):
             service.add_column(self.owner, "x" * 41)
 
+    # DAT-014
     def test_removing_a_work_column_sends_its_cards_to_unset_and_keeps_history(self):
         bakery = Client.objects.create(organization=self.agency, name="Padaria")
         content_id = build_content_service().create(

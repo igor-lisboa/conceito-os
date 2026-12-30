@@ -72,18 +72,18 @@ Phase 1 code scope is complete except the items marked *partly* in the P1 table.
 
 | ID | Debt | Spec reference | Size |
 | --- | --- | --- | --- |
-| TD-16 | Briefing with conditional questions, identity and onboarding checklist. | ONB-005, ONB-006 | M |
-| TD-17 | Identity audit and redesign with moodboards and before/after comparison. | BRD-001..010, UC-15 | L |
-| TD-18 | Strategy, DNA and per-network strategy with versions and approvals. | STR-001..008, UC-05 | L |
+| TD-16 | [checklist done: ONB-011 to ONB-019] Briefing with conditional questions, identity and onboarding checklist. | ONB-005, ONB-006 | M |
+| TD-17 | [done 2026-12-30, DLV-208; the files of BRD-008 wait for D-14] Identity audit and redesign with moodboards and before/after comparison. | BRD-001..010, UC-15 | L |
+| TD-18 | [done 2026-12-30, DLV-207] Strategy, DNA and per-network strategy with versions and approvals. | STR-001..008, UC-05 | L |
 | TD-19 | Metrics imported from the networks through their APIs; charts; PDF export. | MET-001, MET-004, MET-006, MET-007 | L |
 | TD-20 | Social network connections: OAuth, token renewal, publishing through the APIs, fallback to manual. | INT-001..009, PD-05 | L |
-| TD-24 | Agency finance: contracts, instalments, costs, hours, margin and overdue alerts. | FIN-001..009, UC-12 | L |
-| TD-28 | Seasonal calendar with Brazilian dates and assisted 30-day planning. | CAL-007..010, UC-06 | M |
-| TD-51 | Piece editor in steps on phones (text, media, date, review), moved from P1 by D-29. | NAV-002, 18.1 | M |
+| TD-24 | [done 2026-12-30, DLV-205 and DLV-206] Agency finance: contracts, instalments, costs, hours, margin and overdue alerts. | FIN-001..009, UC-12 | L |
+| TD-28 | [done 2026-12-30, DLV-209] Seasonal calendar with Brazilian dates and assisted 30-day planning. | CAL-007..010, UC-06 | M |
+| TD-51 | [done 2026-12-30, DLV-214] Piece editor in steps on phones (text, media, date, review), moved from P1 by D-29. | NAV-002, 18.1 | M |
 | TD-52 | Browser check of the 2026-12-23 batches (Agenda merge, post delete and its task check, undo of an approval, country picker, landscape board, back links, the People month view, the client rule for tasks, the Grid and List tabs, the links panel, boost currencies), with ui-flow-tester on the throwaway database. | D-137 to D-148, UXC-37 to UXC-57 | S |
 | TD-54 | UI flow test of 2026-12-23 (throwaway database, five roles, two viewports) found items not yet fixed: breadcrumbs and phone tap targets, English option labels in the boosts form and report metrics, the audit log showing raw codes, calendar start-of-week and the view reset to the 1st, ISO dates on the lead page, usernames shown in assignee labels, archive without confirmation, the calendar legend taking most of a phone screen. Decisions D-154 and D-155 are open for the link page. Fixed in the same batch: New content shown to freelancers, CRM column titles in English, the no-login and link-expiry toggles, the breadcrumb trail hidden on desktop. | UXC-06, UXC-07, UXC-09, UXC-10, UXC-12, UXC-27, UXC-29, SCR-001, NFR-010 | M |
 | TD-53 | Money in the finance module is still in reais only; the boosts have their own currencies (D-130, UXC-57). Finance entries need the same per-amount currency. | FIN-027, D-130 | M | D-130 confirmation of the finance rules |
-| TD-35 | Formal design system: SVG logo, token validation, component states guide. | DSG-006, DSG-008 | M |
+| TD-35 | [done 2026-12-30, DLV-215; the logo is final, D-216] Formal design system: SVG logo, token validation, component states guide. | DSG-006, DSG-008 | M |
 | TD-37 | [partly 2026-12-29: `e2e/`, 12 flows run by hand; run by hand by decision (D-178); role matrix check built, PRM-016] End-to-end browser tests of the main flows, and a check that the role matrix is complete. | section 12 | M |
 | TD-38 | Performance targets and a load test. Script built (`scripts/load/latency_check.py`); the run against production PostgreSQL is pending (DLV-007, DLV-091). | NFR-030..032 | S |
 

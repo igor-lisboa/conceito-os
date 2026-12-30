@@ -12,11 +12,13 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
 from apps.accounts.permissions import Capability, has_capability
+from apps.ai.services import provider as ai_provider
 from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import DomainError
 from apps.core.http import json_download, run_action, translated_message
 from apps.core.pagination import LIST_PAGE_SIZE, paged
 
+from . import drafts
 from .anonymize import anonymize_lead
 from .conversion import convert_lead
 from .data_export import export_lead_data
@@ -106,6 +108,8 @@ class LeadDetailView(CapabilityRequiredMixin, DetailView):
             "due_date", "id"
         )
         context["can_convert"] = has_capability(self.request.membership, Capability.CREATE_CLIENT)
+        context["ai_provider"] = ai_provider()
+        context["drafts"] = self.object.drafts.select_related("approved_by") if context["ai_provider"] else []
         context["breadcrumbs"] = crumbs((_("CRM"), reverse("lead_board")), (self.object.name, None))
         return context
 
@@ -185,6 +189,29 @@ class LeadUpdateView(CapabilityRequiredMixin, UpdateView):
         return reverse("lead_detail", args=[self.object.pk])
 
 
+class LeadDraftView(CapabilityRequiredMixin, View):
+    """The AI draft of the first message to a lead: ask, change, approve, discard (CRM-020)."""
+
+    required_capability = Capability.MANAGE_CRM
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        if ai_provider() is None:
+            raise Http404("The AI drafts are turned off.")
+        membership, text = request.membership, request.POST.get("text", "")
+        actions = {
+            "write": (lambda: drafts.generate(membership, pk), "Draft written. Read it before you use it."),
+            "save": (lambda: drafts.save(membership, pk, text), "Draft saved."),
+            "approve": (lambda: drafts.approve(membership, pk, text), "Message approved. Copy it to send it yourself."),
+            "discard": (lambda: drafts.discard(membership, pk), "Draft discarded."),
+        }
+        if request.POST.get("action") not in actions:
+            raise Http404("Unknown action.")
+        action, done = actions[request.POST["action"]]
+        run_action(request, action, done)
+        return redirect(reverse("lead_detail", args=[pk]) + "#draft")
+
+
 class LeadAnonymizeView(CapabilityRequiredMixin, View):
     """Owner or CRM person action: anonymize a lead's personal data on request (D-17)."""
 
@@ -223,12 +250,13 @@ class LeadStageView(CapabilityRequiredMixin, View):
         stage = request.POST.get("stage", "")
         wants_json = request.headers.get("X-Requested-With") == "fetch"
         try:
-            move_lead(request.membership, lead, stage)
+            move_lead(request.membership, lead, stage, request.POST.get("reason", ""))
         except DomainError as error:
             if wants_json:
                 return JsonResponse({"ok": False, "message": translated_message(error)}, status=400)
             messages.error(request, translated_message(error))
-            return redirect("lead_board")
+            # The lead's page has the field for the reason; the card has only the list of stages.
+            return redirect("lead_detail", pk=lead.pk) if stage == LeadStage.DECLINED.value else redirect("lead_board")
         if wants_json:
             return JsonResponse({"ok": True, "stage": lead.stage, "message": gettext("Lead moved.")})
         messages.success(request, gettext("Stage updated."))

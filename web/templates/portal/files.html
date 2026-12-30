@@ -5,6 +5,15 @@
 
 {% block content %}
   <h1>{% trans "Files" %}</h1>
+  {% if documents %}
+    <h2>{% trans "Proposals and contracts" %}</h2>
+    {% for document in documents %}
+      <p class="card"><span class="state-badge">{{ document.get_kind_display }}</span>
+        <a href="{% url 'portal_document' document.pk %}">{{ document.proposal.title }}</a><br>
+        <small>{% blocktrans with number=document.number %}Version {{ number }}{% endblocktrans %} · {{ document.sent_on|date:"SHORT_DATE_FORMAT" }}</small></p>
+    {% endfor %}
+    <h2>{% trans "Brand files" %}</h2>
+  {% endif %}
   {% for asset in assets %}
     <p class="card"><span class="state-badge">{{ asset.get_kind_display }}</span>
       <a href="{{ asset.url }}" rel="noopener">{{ asset.title }}</a><br><small>{{ asset.client.name }}</small></p>

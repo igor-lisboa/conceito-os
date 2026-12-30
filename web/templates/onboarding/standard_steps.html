@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Standard steps" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Standard steps" %}</h1><p>{% trans "New checklists start with these steps. Checklists that already started do not change." %}</p></div></div>
+
+  <nav class="segmented" aria-label="{% trans 'Checklist type' %}">
+    <a href="?kind=onboarding"{% if kind == 'onboarding' %} aria-current="page"{% endif %}>{% trans "Onboarding" %}</a>
+    <a href="?kind=offboarding"{% if kind == 'offboarding' %} aria-current="page"{% endif %}>{% trans "Offboarding" %}</a>
+  </nav>
+
+  <div class="finance-admin standard-steps">
+    {% for area in areas %}
+      <section class="card" aria-labelledby="standard-{{ area.value }}">
+        <h2 id="standard-{{ area.value }}">{{ area.label }}</h2>
+        <ul class="finance-categories">
+          {% for item in area.steps %}
+            <li>
+              <form method="post" action="{% url 'onboarding_standard_change' %}" class="inline-editor">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="action" value="rename"><input type="hidden" name="step" value="{{ item.step.pk }}">
+                <label class="visually-hidden" for="standard-{{ item.step.pk }}">{% trans "Name" %}</label>
+                <input id="standard-{{ item.step.pk }}" name="title" type="text" value="{{ item.label }}" maxlength="200" required>
+                <button class="button-secondary button-small">{% trans "Rename" %} <span class="visually-hidden">{{ item.label }}</span></button>
+              </form>
+              <form method="post" action="{% url 'onboarding_standard_change' %}" class="inline-actions">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="step" value="{{ item.step.pk }}">
+                <button class="button-secondary button-small" name="action" value="up"{% if forloop.first %} disabled{% endif %}>{% trans "Move up" %} <span class="visually-hidden">{{ item.label }}</span></button>
+                <button class="button-secondary button-small" name="action" value="down"{% if forloop.last %} disabled{% endif %}>{% trans "Move down" %} <span class="visually-hidden">{{ item.label }}</span></button>
+                <button class="button-secondary button-small" name="action" value="remove">{% trans "Remove" %} <span class="visually-hidden">{{ item.label }}</span></button>
+              </form>
+            </li>
+          {% empty %}
+            <li class="muted-text">{% trans "No steps in this area." %}</li>
+          {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'onboarding_standard_change' %}" class="inline-editor">
+          {% csrf_token %}
+          <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="action" value="add"><input type="hidden" name="area" value="{{ area.value }}">
+          <label class="visually-hidden" for="new-{{ area.value }}">{% trans "New step" %}</label>
+          <input id="new-{{ area.value }}" name="title" type="text" maxlength="200" placeholder="{% trans 'New step' %}" required>
+          <button class="button-secondary button-small">{% trans "Add step" %}</button>
+        </form>
+      </section>
+    {% endfor %}
+
+    <section class="card" aria-labelledby="standard-restore">
+      <h2 id="standard-restore">{% trans "Restore the standard steps" %}</h2>
+      <p class="form-help">{% trans "Brings back the standard steps that were removed. Your own steps and names stay." %}</p>
+      <form method="post" action="{% url 'onboarding_standard_change' %}">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <button class="button-secondary" name="action" value="restore">{% trans "Restore" %}</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

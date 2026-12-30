@@ -107,6 +107,11 @@ class FinanceEntry(SoftDeleteModel):
     series = models.ForeignKey(
         RecurringSeries, null=True, blank=True, on_delete=models.SET_NULL, related_name="entries"
     )
+    # The tax invoice that covers this income (FIN-031). The entry keeps its amount while it is there.
+    invoice = models.ForeignKey(
+        "finance.AgencyInvoice", null=True, blank=True, on_delete=models.SET_NULL, related_name="entries",
+        editable=False,
+    )
     # Client fee entries only (FIN-016): the first day of the month this fee is for. It stays the same when the owner
     # moves the due date to another month, so the fee of that month is never created twice.
     fee_month = models.DateField(null=True, blank=True, editable=False)
@@ -146,3 +151,80 @@ class MonthOpeningBalance(UUIDModel):
                 fields=["organization", "year", "month", "currency"], name="uniq_finance_opening_month_currency",
             ),
         ]
+
+
+class AgencyInvoice(UUIDModel):
+    """A tax invoice the agency issued to a client, outside this platform (D-11, FIN-031). A record, not a charge.
+
+    It covers one or more income entries of one client in one currency. Paid and overdue come from those entries.
+    A canceled invoice stays in the records and frees its entries.
+    """
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="agency_invoices")
+    number = models.CharField(max_length=40)
+    issued_on = models.DateField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value)
+    url = models.URLField(max_length=500, blank=True, default="")
+    canceled_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "agency_invoices"
+        ordering = ["-issued_on", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "number"], condition=models.Q(canceled_at__isnull=True),
+                name="unique_active_agency_invoice_number",
+            ),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class TimeEntry(SoftDeleteModel):
+    """Time one person of the team spent on one client in one day (FIN-032)."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="time_entries")
+    membership = models.ForeignKey("accounts.Membership", on_delete=models.PROTECT, related_name="time_entries")
+    day = models.DateField()
+    minutes = models.PositiveSmallIntegerField()
+    note = models.CharField(max_length=200, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "time_entries"
+        ordering = ["-day", "-created_at"]
+
+
+class PersonRate(UUIDModel):
+    """What one hour of a person costs the agency from a day on (FIN-033). Older days keep the older cost."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    membership = models.ForeignKey("accounts.Membership", on_delete=models.CASCADE, related_name="rates")
+    starts_on = models.DateField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=translated_choices(Currency), default=Currency.BRL.value)
+
+    class Meta:
+        db_table = "person_rates"
+        ordering = ["-starts_on"]
+        constraints = [
+            models.UniqueConstraint(fields=["membership", "starts_on"], name="unique_person_rate_per_day"),
+        ]
+
+
+class ClientScope(UUIDModel):
+    """What was agreed with a client, for the alerts of FIN-034. Empty = no alert: there is no built-in number."""
+
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="+")
+    client = models.OneToOneField("clients.Client", on_delete=models.CASCADE, related_name="scope")
+    minimum_margin = models.PositiveSmallIntegerField(null=True, blank=True)  # percent
+    monthly_hours = models.PositiveSmallIntegerField(null=True, blank=True)
+    revisions_per_post = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "client_scopes"

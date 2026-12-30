@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+    {% include "strategy/_version_bar.html" %}
+    {% if editing %}
+      <form method="post" class="card crud-form">{% csrf_token %}
+        <h2>{% blocktrans with number=shown.number %}Version {{ number }}{% endblocktrans %} <span class="state-badge">{{ shown.get_state_display }}</span></h2>
+        <input type="hidden" name="version" value="{{ shown.pk }}"><input type="hidden" name="revision" value="{{ revision }}">
+        <h3>{% trans "What the client asked for" %}</h3>
+        {% for field in briefing_fields %}<p><label for="identity-{{ field.key }}">{{ field.label }}</label><textarea id="identity-{{ field.key }}" name="{{ field.key }}" rows="2" maxlength="5000">{{ field.text }}</textarea></p>{% endfor %}
+        <h3>{% trans "Profile audit" %}</h3>
+        <div class="audit-grid">{% for field in audit_fields %}
+          <div><label for="audit-{{ field.key }}">{{ field.label }}</label>
+            <select id="audit-{{ field.key }}" name="audit_{{ field.key }}">{% for value, label in verdicts %}<option value="{{ value }}"{% if value == field.verdict %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <input type="text" name="audit_{{ field.key }}_note" value="{{ field.note }}" maxlength="500" aria-label="{% trans 'Note' %}: {{ field.label }}" placeholder="{% trans 'Note' %}"></div>
+        {% endfor %}</div>
+        <h3>{% trans "Diagnosis" %}</h3>
+        {% for field in diagnosis_fields %}<p><label for="identity-{{ field.key }}">{{ field.label }}</label><textarea id="identity-{{ field.key }}" name="{{ field.key }}" rows="2" maxlength="5000">{{ field.text }}</textarea></p>{% endfor %}
+        <fieldset class="form-field form-chip-group"><legend>{% trans "Recommendation" %}</legend><div class="form-chip-list">
+          {% for value, label in recommendations %}<label class="form-chip"><input type="radio" name="recommendation" value="{{ value }}"{% if value == recommendation %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+        <p><label for="identity-reason">{% trans "Reason" %}</label><textarea id="identity-reason" name="reason" rows="2" maxlength="5000">{{ reason }}</textarea></p>
+        <h3>{% trans "Visual directions" %}</h3>
+        <p class="form-help">{% trans "A redesign needs 2 or 3. Write colours as #RRGGBB to see them painted. Use only images and fonts the client has the right to use." %}</p>
+        {% for direction in direction_forms %}
+          <details class="content-disclosure"{% if direction.is_open %} open{% endif %}><summary>{% blocktrans with number=direction.number %}Direction {{ number }}{% endblocktrans %}</summary><div class="direction-fields">
+            {% for field in direction.fields %}<p><label for="{{ field.key }}">{{ field.label }}</label>{% if field.is_name %}<input type="text" id="{{ field.key }}" name="{{ field.key }}" maxlength="120" value="{{ field.text }}">{% else %}<textarea id="{{ field.key }}" name="{{ field.key }}" rows="2" maxlength="5000">{{ field.text }}</textarea>{% endif %}</p>{% endfor %}
+            {% for field in direction.links %}<p><label for="{{ field.key }}">{{ field.label }}</label><input type="url" id="{{ field.key }}" name="{{ field.key }}" maxlength="500" value="{{ field.text }}"></p>{% endfor %}
+          </div></details>
+        {% endfor %}
+        {% include "strategy/_draft_actions.html" %}
+      </form>
+    {% elif shown %}{% include "strategy/_reading.html" %}{% endif %}
+  </div>
+{% endblock %}

@@ -4,6 +4,7 @@ import uuid
 
 from django.core import mail
 from django.test import TestCase
+from django.utils import translation
 
 from apps.accounts.roles import Role
 from apps.clients.models import Client, ClientAccess
@@ -81,7 +82,8 @@ class NotifierRecipientsTests(TestCase):
         self.notify("client_review", actor=self.manager)
 
         notification = Notification.objects.get(recipient=self.client_user.user)
-        self.assertEqual(notification.message, "“Pão de queijo” for Padaria is waiting for your approval.")
+        with translation.override("en"):
+            self.assertEqual(notification.message, "“Pão de queijo” for Padaria is waiting for your approval.")
         self.assertEqual(notification.url, f"/portal/{CONTENT_ID}/")
 
     def test_failure_reason_appears_in_the_message(self):

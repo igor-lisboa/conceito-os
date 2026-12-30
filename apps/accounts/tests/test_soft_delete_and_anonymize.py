@@ -111,7 +111,7 @@ class AnonymizeTests(TestCase):
         self.assertEqual(comment.author_id, self.person.user.pk)
 
     def test_the_profile_is_cleared_too(self):
-        """DAT-011, docs/data-types.md rows 20, 21 and 23: phone, birthday, notes and time zone are personal data."""
+        """DAT-011, DAT-018 (data-types.md, rows 20, 21, 23): phone, birthday, notes and time zone are personal data."""
         Membership.objects.filter(pk=self.person.pk).update(
             phone="+55 11 98765-4321", birthday_day=3, birthday_month=5, job_title="Designer",
             responsibilities="Artes", notes="Prefere manhãs",

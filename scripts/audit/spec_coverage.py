@@ -7,7 +7,9 @@ Usage (from the project root):
 Standard library only, so it runs on any machine without the virtualenv.
 Errors: duplicate IDs, a module marked `implemented` without Evidence, Evidence paths that
 do not exist. Warnings: a cited ID the specs do not declare, `[x]` boxes without Evidence,
-partial status without Evidence. Info: declared IDs that no code, test or doc cites.
+partial status without Evidence. Info: declared IDs that no code, test or doc cites. Those
+are split in two (DLV-084): the ones whose spec says why there is no code yet (a later phase,
+superseded, or a "not built" note), and the MVP gaps, which need a test, code or a reason.
 """
 
 import re
@@ -20,7 +22,13 @@ SPEC_DIR = ROOT / "specs"
 DECLARED = re.compile(r"\*\*([A-Z]{2,4}-\d{3})\b")  # also "**NAV-002 Mobile**"
 ANY_ID = re.compile(r"\b([A-Z]{2,4}-\d{3})\b")
 EVIDENCE_PATH = re.compile(r"`((?:apps|web|api|config|scripts|docs|specs)/[^`\s]+)`")
-CITING_DIRS = ["apps", "web", "api", "config", "scripts", "docs", "README.md"]
+CITING_DIRS = ["apps", "e2e", "web", "api", "config", "scripts", "docs", "README.md"]
+# How a requirement's own text says that there is no code to look for.
+REASON = re.compile(
+    r"superseded|dropped|not built|not in the MVP|not checked by a test"
+    r"|(?:stays|moved to|in|for|as|is) (?:Phase [234]|P[234])\b|\bP[234]\+?[.;)]",
+    re.IGNORECASE,
+)
 SKIP_PARTS = {"migrations", "__pycache__", "CHANGELOG.md"}
 
 
@@ -51,6 +59,17 @@ def citing_files():
         for path in base.rglob("*"):
             if path.is_file() and path.suffix in {".py", ".html", ".md", ".po"} and not (SKIP_PARTS & set(path.parts)):
                 yield path
+
+
+def explained_ids(text):
+    """The IDs that need no code yet: the whole module is a later phase, or the requirement says why."""
+    later_phase = re.match(r"P[234]", front_matter(text).get("phase", "")) is not None
+    explained = set()
+    for block in re.split(r"\n(?=- |\n|#)", text):  # one bullet, with its continuation lines
+        match = DECLARED.search(block)
+        if match and (later_phase or REASON.search(block)):
+            explained.add(match.group(1))
+    return explained
 
 
 def check_spec_file(path, declared, errors, warnings):
@@ -84,12 +103,26 @@ def find_citations():
     return cited
 
 
-def print_report(declared, cited, untraced, errors, warnings):
+def print_gaps(untraced, explained):
+    """The IDs nothing cites, MVP gaps apart from the ones the spec explains."""
+    groups = (
+        ("MVP gaps: not cited, and the spec does not say why", lambda req_id: req_id not in explained),
+        ("Not cited, and the spec says why (later phase, superseded or not built)", lambda req_id: req_id in explained),
+    )
+    for title, belongs in groups:
+        by_prefix = defaultdict(list)
+        for req_id in untraced:
+            if belongs(req_id):
+                by_prefix[req_id.split("-")[0]].append(req_id)
+        print(f"\n{title}: {sum(map(len, by_prefix.values()))}")
+        for prefix in sorted(by_prefix):
+            print(f"  {prefix}: {', '.join(sorted(by_prefix[prefix]))}")
+
+
+def print_report(declared, cited, untraced, explained, errors, warnings):
     print(f"Declared requirement IDs: {len(declared)}")
     print(f"Cited by code, tests or docs: {sum(1 for r in declared if r in cited)}")
-    print("\nNot cited anywhere outside specs (traceability gap, by prefix):")
-    for prefix in sorted(untraced):
-        print(f"  {prefix}: {len(untraced[prefix])}  e.g. {', '.join(sorted(untraced[prefix])[:6])}")
+    print_gaps(untraced, explained)
     for title, items in (("ERRORS", errors), ("WARNINGS", warnings)):
         print(f"\n{title} ({len(items)})")
         for item in items:
@@ -99,8 +132,10 @@ def print_report(declared, cited, untraced, errors, warnings):
 def main(strict):
     errors, warnings = [], []
     declared = defaultdict(list)  # ID -> [file]
+    explained = set()
     for path in spec_files():
         check_spec_file(path, declared, errors, warnings)
+        explained |= explained_ids(path.read_text(encoding="utf-8"))
 
     for req_id, files in declared.items():
         if len(files) > 1:
@@ -112,12 +147,9 @@ def main(strict):
         if req_id.split("-")[0] in prefixes and req_id not in declared:
             warnings.append(f"{req_id} is cited in {', '.join(sorted(cited[req_id])[:3])} but not declared in specs")
 
-    untraced = defaultdict(list)
-    for req_id in declared:
-        if req_id not in cited:
-            untraced[req_id.split("-")[0]].append(req_id)
+    untraced = [req_id for req_id in declared if req_id not in cited]
 
-    print_report(declared, cited, untraced, errors, warnings)
+    print_report(declared, cited, untraced, explained, errors, warnings)
     return 1 if (strict and errors) else 0
 
 

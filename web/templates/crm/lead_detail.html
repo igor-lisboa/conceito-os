@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% if lead.is_anonymized %}{% trans "Anonymized lead" %}{% else %}{{ lead.name }}{% endif %} · MídiaOS{% endblock %}
 
@@ -26,12 +26,44 @@
       <dt>{% trans "Lookup date" %}</dt><dd>{% if lead.lookup_date %}{{ lead.lookup_date|date:"j M Y" }}{% else %}{% trans "N/D" %}{% endif %}</dd>
       <dt>{% trans "Fit assessment" %}</dt><dd>{% if lead.fit %}{{ lead.get_fit_display }}{% else %}{% trans "N/D" %}{% endif %}</dd>
       <dt>{% trans "Owner" %}</dt><dd>{% if lead.owner_id %}{{ lead.owner.user.get_full_name|default:lead.owner.user.email }}{% else %}{% trans "N/D" %}{% endif %}</dd>
+      {% if lead.stage == "declined" %}<dt>{% trans "Why the lead declined" %}</dt><dd>{{ lead.decline_reason|default:"N/D" }}</dd>{% endif %}
       <dt>{% trans "Rationale" %}</dt><dd>{{ lead.rationale|linebreaksbr|default:"N/D" }}</dd>
       <dt>{% trans "Notes" %}</dt><dd>{{ lead.notes|linebreaksbr|default:"N/D" }}</dd>
       <dt>{% trans "Created" %}</dt><dd>{{ lead.created_at|date:"j M Y, H:i" }}</dd>
       <dt>{% trans "Opted out" %}</dt><dd>{% if lead.opted_out %}{% trans "Yes. No new contact." %}{% else %}{% trans "No" %}{% endif %}</dd>
     </dl>
   </section>
+
+  {% if ai_provider and not lead.is_anonymized %}
+    <section class="card" id="draft" aria-labelledby="draft-title">
+      <h2 id="draft-title">{% trans "First message" %}</h2>
+      {% if lead.opted_out %}
+        <p class="muted-text">{% trans "This person asked for no new contact, so there is no draft." %}</p>
+      {% else %}
+        {% if ai_provider.simulated %}<p><span class="state-badge">{% trans "Simulated" %}</span> <small class="muted-text">{% trans "No AI is connected. The text is a fixed example, to try the steps." %}</small></p>{% endif %}
+        <p class="muted-text">{% trans "The AI writes from the rationale only. You review and approve it, then copy it and send it yourself: the platform sends nothing." %}</p>
+        {% for draft in drafts %}
+          {% if draft.approved_at %}
+            <blockquote><p>{{ draft.text|linebreaksbr }}</p>
+              <footer><small class="muted-text">{% trans "Approved by" %} {{ draft.approved_by.get_full_name|default:draft.approved_by.email|default:"N/D" }}, {{ draft.approved_at|date:"j M Y, H:i" }} · {% if draft.edited_at %}{% trans "Written by the AI and changed by a person" %}{% else %}{% trans "Written by the AI" %}{% endif %}</small></footer>
+            </blockquote>
+            <p><button type="button" class="button-secondary button-small" data-copy="{{ draft.text }}" data-copied="{% trans 'Copied' %}">{% trans "Copy message" %}</button></p>
+          {% else %}
+            <form method="post" action="{% url 'lead_draft' lead.pk %}" class="stacked-form">
+              {% csrf_token %}
+              <p><label for="draft-text">{% trans "Draft, not approved" %}</label>
+                <textarea id="draft-text" name="text" rows="7" maxlength="2000" required>{{ draft.text }}</textarea>
+                <span class="helptext">{% if draft.edited_at %}{% trans "Written by the AI and changed by a person" %}{% else %}{% trans "Written by the AI" %}{% endif %} · {% trans "From the rationale of" %} {{ draft.evidence_date|date:"j M Y" }}: “{{ draft.evidence|truncatechars:160 }}”</span></p>
+              <p class="button-row"><button name="action" value="approve" class="button-primary">{% trans "Approve message" %}</button>
+                <button name="action" value="save" class="button-secondary">{% trans "Save draft" %}</button>
+                <button name="action" value="discard" class="link-button" formnovalidate>{% trans "Discard" %}</button></p>
+            </form>
+          {% endif %}
+        {% endfor %}
+        <form method="post" action="{% url 'lead_draft' lead.pk %}">{% csrf_token %}<button name="action" value="write" class="button-secondary">{% if drafts %}{% trans "Write another draft" %}{% else %}{% trans "Write a draft" %}{% endif %}</button></form>
+      {% endif %}
+    </section>
+  {% endif %}
 
   {% if lead.client_id %}
     <section class="card"><p>{% trans "Client" %}: <a href="{% url 'client_detail' lead.client_id %}">{{ lead.client.name }}</a></p></section>
@@ -54,6 +86,7 @@
             <option value="{{ value }}"{% if value == lead.stage %} selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
+        <div data-show-when="stage=declined"><label for="detail-reason">{% trans "Why the lead declined" %}</label> <input type="text" name="reason" id="detail-reason" maxlength="300" value="{{ lead.decline_reason }}"></div>
         <button class="button-secondary">{% trans "Move" %}</button>
       </form>
     </section>
@@ -108,4 +141,6 @@
       </form>
     </section>
   {% endif %}
+  <script src="{% static 'js/form-conditions.js' %}" defer></script>
+  {% if drafts %}<script src="{% static 'js/copy-text.js' %}" defer></script>{% endif %}
 {% endblock %}

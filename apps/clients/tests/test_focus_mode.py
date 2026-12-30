@@ -37,6 +37,7 @@ class FocusModeTests(TestCase):
             ClientAccess.objects.create(organization=self.agency, client=client, membership=member)
         return member
 
+    # NAV-011
     def test_every_page_with_a_client_filter_opens_on_the_focus_client(self):
         self.focus(self.bakery)
 

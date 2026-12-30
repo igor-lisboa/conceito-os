@@ -134,10 +134,13 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
 
     def form_valid(self, form):
         data = form.cleaned_data
-        created = run_action(
-            self.request,
-            lambda: build_content_service().create(
-                actor_for(self.request.membership),
+        actor = actor_for(self.request.membership)
+        service = build_content_service()
+        new_ids = []
+
+        def create():
+            new_ids.append(service.create(
+                actor,
                 client_id=data["client"].pk,
                 title=data["title"],
                 networks=data["networks"],
@@ -154,10 +157,19 @@ class ContentCreateView(CapabilityRequiredMixin, FormView):
                     script=data["script"],
                     media_url=data["media_url"],
                 ),
-            ),
-            success_message="Content created.",
-        )
-        return super().form_valid(form) if created else self.form_invalid(form)
+            ))
+
+        if not run_action(self.request, create, success_message="Content created."):
+            return self.form_invalid(form)
+        if self.request.POST.get("send_to_review") == "1":
+            # The post is already saved: if it cannot be sent, the message says why and the post stays as a draft.
+            run_action(
+                self.request,
+                lambda: service.send_new_to_review(actor, new_ids[0]),
+                success_message="Sent to internal review.",
+            )
+            return redirect("content_detail", pk=new_ids[0])
+        return super().form_valid(form)
 
 
 class ContentDetailView(CapabilityRequiredMixin, DetailView):

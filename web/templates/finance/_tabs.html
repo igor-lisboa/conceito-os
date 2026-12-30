@@ -3,5 +3,7 @@
   <a href="{% url 'finance_entries' %}"{% if tab == 'entries' %} aria-current="page"{% endif %}>{% trans "Entries" %}</a>
   <a href="{% url 'finance_cash_flow' %}"{% if tab == 'cash_flow' %} aria-current="page"{% endif %}>{% trans "Cash flow" %}</a>
   <a href="{% url 'finance_annual' %}"{% if tab == 'annual' %} aria-current="page"{% endif %}>{% trans "Annual view" %}</a>
+  <a href="{% url 'finance_invoices' %}"{% if tab == 'invoices' %} aria-current="page"{% endif %}>{% trans "Invoices" %}</a>
+  <a href="{% url 'finance_margin' %}"{% if tab == 'margin' %} aria-current="page"{% endif %}>{% trans "Margin" %}</a>
 </nav>
 {% if repeats_waiting %}<p class="message message-warning">{% trans "Some repeats on a business day stop early: the holidays of next year are not imported yet. They continue on their own after the import." %}</p>{% endif %}

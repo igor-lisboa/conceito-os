@@ -22,9 +22,9 @@ from apps.clients.models import (
 )
 from apps.core.models import AuditEvent
 from apps.core.testing import make_membership, make_organization, make_owner
-from apps.crm.models import Lead, LeadMove, Proposal
-from apps.finance.models import FinanceCategory, FinanceEntry, RecurringSeries
-from apps.onboarding.models import Checklist, ChecklistStep
+from apps.crm.models import Lead, LeadMove, OutreachDraft, Proposal, ProposalDocument
+from apps.finance.models import AgencyInvoice, ClientScope, FinanceCategory, FinanceEntry, RecurringSeries, TimeEntry
+from apps.onboarding.models import Briefing, BriefingVersion, Checklist, ChecklistStep
 from apps.portal.models import ApprovalLink, ApprovalLinkAccess, ClientChatMessage
 from apps.production.models import (
     Approval,
@@ -36,6 +36,15 @@ from apps.production.models import (
     ContentVersion,
 )
 from apps.reports.models import MetricEntry
+from apps.strategy.models import (
+    Competitor,
+    IdentityVersion,
+    MonthPlan,
+    ResearchClaim,
+    SeasonalPick,
+    SeasonalProfile,
+    StrategyVersion,
+)
 from apps.tasks.models import Task
 from apps.transfer.registry import COPIED
 
@@ -87,17 +96,44 @@ class Sample:
 
         checklist = Checklist.objects.create(kind="onboarding", started_by=person, **its)
         ChecklistStep.objects.create(checklist=checklist, title="Contrato", done_by=person, done_at=NOW, **mine)
+        briefing = Briefing.objects.create(answers={"products": "Pão"}, revision=2, **its)
+        BriefingVersion.objects.create(
+            briefing=briefing, number=1, answers={"products": "Pão"}, sent_by=self.contact.user, **mine)
+        SeasonalProfile.objects.create(segments=["food"], **its)
+        SeasonalPick.objects.create(
+            key="coffee_day", name="Dia do Café", day=TODAY, source="CNA", picked_by=person, **its)
+        rival = Competitor.objects.create(name="Pão & Cia", created_by=person, **its)
+        ResearchClaim.objects.create(
+            kind="fact", topic="competitors", competitor=rival, text="Posta todo dia", source="Instagram",
+            observed_on=TODAY, created_by=person, **its)
+        strategy = StrategyVersion.objects.create(
+            number=1, state="approved", content={"goals": "Vender"}, created_by=person, sent_by=self.owner.user,
+            answered_by=self.contact.user, answered_at=NOW, **its)
+        IdentityVersion.objects.create(number=1, content={"keep": "O logo"}, created_by=person, **its)
+        MonthPlan.objects.create(
+            strategy=strategy, starts_on=TODAY, post_time=NOW.time(), posts_per_week=3, assignee=person,
+            network_formats={"instagram": ["reels"]}, rows=[{"day": "2026-12-30", "title": "A", "keep": True}],
+            created_by=person, **its)
         self.category = FinanceCategory.objects.create(type="income", name="Consultoria", **mine)
         series = RecurringSeries.objects.create(kind="client_fee", frequency="monthly", starts_on=TODAY, **its)
+        invoice = AgencyInvoice.objects.create(number="NF 1", issued_on=TODAY, amount=Decimal("1500.55"), **its)
+        TimeEntry.objects.create(membership=self.creative, day=TODAY, minutes=90, note="Fotos", **its)
+        ClientScope.objects.create(minimum_margin=30, **its)
         FinanceEntry.objects.create(
-            description="Mensalidade", type="income", category=self.category, amount=Decimal("1500.55"),
-            due_date=TODAY, series=series, **its)
+            invoice=invoice, description="Mensalidade", type="income", category=self.category,
+            amount=Decimal("1500.55"), due_date=TODAY, series=series, **its)
         boost = Boost.objects.create(date=TODAY, theme="Natal", budget=Decimal("50.10"), **its)
         MetricEntry.objects.create(
             platform="instagram", metric="followers", month=TODAY.replace(day=1), value=1200, created_by=person, **its)
         self.lead = Lead.objects.create(name="Padaria", owner=self.creative, **mine)  # only its task leads here
         LeadMove.objects.create(lead=self.lead, from_stage="", to_stage="new", moved_by=person, **mine)
-        Proposal.objects.create(lead=self.lead, title="Plano", amount=Decimal("99.90"), **its)
+        OutreachDraft.objects.create(
+            lead=self.lead, text="Olá", evidence="Bio sem link", evidence_date=TODAY, provider="simulated",
+            created_by=person, approved_by=person, approved_at=NOW, **mine)
+        proposal = Proposal.objects.create(lead=self.lead, title="Plano", amount=Decimal("99.90"), **its)
+        ProposalDocument.objects.create(
+            proposal=proposal, kind="contract", number=1, sections={"text": "Contrato"}, created_by=self.owner.user,
+            sent_on=TODAY, accepted=True, answered_on=TODAY, answered_by="Dona Rosa", **mine)
         self.task = Task.objects.create(
             title="Fotografar", content=self.post, boost=boost, xray_item=action, lead=self.lead, owner=person,
             created_by=self.owner.user, canceled_at=NOW,

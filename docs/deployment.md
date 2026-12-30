@@ -67,6 +67,8 @@ In **Project → Settings → Environment Variables** (Production), add:
 | `DB_CONNECT_TIMEOUT` | `5` | Seconds. |
 | `DB_STATEMENT_TIMEOUT_MS` | `15000` | A query longer than this is stopped by the server. |
 | `DB_PRIMARY_STICKY_SECONDS` | `5` | After a change, the same person reads from the primary for this long (PROPOSAL). |
+| `AI_PROVIDER` | empty | Empty = the AI drafts are off. `simulated` shows them with fixed text (no AI, no cost). |
+| `AI_MONTHLY_CALLS` | `100` | Texts one company can ask the AI for in a month (PROPOSAL). |
 
 Then trigger a new deployment (Deployments → Redeploy) so the variables apply.
 

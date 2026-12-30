@@ -54,6 +54,7 @@ class StandardColumnsTests(TestCase):
             BoardColumn.objects.get(organization=self.agency, standard_key="gravacao").pk,
         )
 
+    # EVT-005
     def test_each_state_lands_in_its_column(self):
         expected = {
             ContentState.DRAFT: "cronograma",

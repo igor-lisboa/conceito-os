@@ -93,6 +93,7 @@ class OneLinkPerAccountTests(PublishedLinkTests):
     def links(self):
         return {f"link_{key}": f"https://www.instagram.com/p/{number}/" for number, key in enumerate(self.keys)}
 
+    # DAT-023
     def test_each_account_keeps_its_own_link(self):
         self.go_to(self.accounts)
         page = self.client.get(reverse("content_detail", args=[self.piece.pk]))

@@ -24,6 +24,7 @@ from apps.clients.models import XrayActionItem
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.breadcrumbs import crumbs
+from apps.core.date_inputs import DayInput
 from apps.core.exceptions import NotFound
 from apps.core.pagination import LIST_PAGE_SIZE
 from apps.crm.models import Lead
@@ -66,8 +67,8 @@ class TaskForm(forms.ModelForm):
             "deadline": _("Optional. The last day it can be done. It cannot be before the expected date."),
         }
         widgets = {
-            "due_date": forms.DateInput(attrs={"type": "date"}),
-            "deadline": forms.DateInput(attrs={"type": "date"}),
+            "due_date": DayInput(),
+            "deadline": DayInput(),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 

@@ -2,8 +2,8 @@
 id: rdm
 status: draft
 phase: all
-version: 1.3
-updated: 2026-12-15
+version: 1.4
+updated: 2026-12-30
 ---
 
 # Roadmap
@@ -31,7 +31,7 @@ Scope widened on 2026-12-15 by the SocialMind simplification ([plan](simplificat
 - Proposal, contract, campaign, seasonality and report templates.
 - Time, cost and profitability tracking (FIN-001, FIN-002, moved here by D-68).
 - Full strategy (STR) and identity (BRD) modules, built on the MVP brand X-ray (D-78).
-- First social network integrations and collection of authorized metrics.
+- First social network integrations and collection of authorized metrics. *Future since 2026-12-30 (D-211): only after real clients use the product.*
 
 ## Phase 3 — Differentiating intelligence
 

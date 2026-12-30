@@ -51,3 +51,10 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0
+
+# Look a static file up when it is asked for. Otherwise every test browser indexes all of them again, which was most
+# of the time of the suite.
+WHITENOISE_AUTOREFRESH = True
+
+# The AI drafts are off by default; the tests use the provider that calls nobody (D-214).
+AI_PROVIDER = "simulated"

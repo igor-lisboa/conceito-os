@@ -1,6 +1,7 @@
 """Client portal sections: calendar, results, files and contact (TD-26)."""
 
 from datetime import timedelta
+from decimal import Decimal
 
 from django.test import TestCase
 from django.urls import reverse
@@ -9,6 +10,8 @@ from django.utils import timezone
 from apps.accounts.roles import Role
 from apps.clients.models import BrandAsset, Client, ClientAccess
 from apps.core.testing import add_client_contact, make_membership, make_organization, make_owner
+from apps.finance.entries import create_entry
+from apps.finance.models import FinanceCategory
 from apps.production.tests.test_comments_and_planning import ContentFixtureMixin
 from apps.reports.models import MetricEntry
 
@@ -34,6 +37,7 @@ class PortalSectionsTests(ContentFixtureMixin, TestCase):
         self.assertContains(response, "Da padaria")
         self.assertNotContains(response, "Da clínica")
 
+    # VIS-007
     def test_results_show_entered_values_and_nd_for_the_rest(self):
         month = timezone.localdate().replace(day=1)
         MetricEntry.objects.create(
@@ -49,6 +53,7 @@ class PortalSectionsTests(ContentFixtureMixin, TestCase):
         saves = next(row for row in blocks["Padaria"] if row["metric"] == "Saves")
         self.assertEqual(saves["value"], "N/D")
 
+    # MET-009
     def test_results_never_show_another_brand(self):
         MetricEntry.objects.create(
             organization=self.agency, client=self.clinic, platform="instagram", metric="reach",
@@ -65,6 +70,18 @@ class PortalSectionsTests(ContentFixtureMixin, TestCase):
 
         self.assertContains(response, "Logo da padaria")
         self.assertNotContains(response, "Logo da clínica")
+
+    # POR-009, FIN-005: money owed never closes the portal by itself.
+    def test_a_client_with_an_overdue_fee_still_uses_the_portal(self):
+        create_entry(
+            self.owner, description="Mensalidade", entry_type="income", amount=Decimal("900"),
+            category_pk=FinanceCategory.objects.create(organization=self.agency, name="Fee", type="income").pk,
+            due_date=timezone.localdate() - timedelta(days=60), client_pk=self.bakery.pk,
+        )
+
+        for page in ("portal_list", "portal_calendar", "portal_results", "portal_files", "portal_contact"):
+            with self.subTest(page=page):
+                self.assertEqual(self.client.get(reverse(page)).status_code, 200)
 
     def test_contact_page_shows_the_configured_address(self):
         response = self.client.get(reverse("portal_contact"))

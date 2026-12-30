@@ -2,8 +2,8 @@
 id: int
 status: draft
 phase: P2
-version: 1.3
-updated: 2026-12-29
+version: 1.4
+updated: 2026-12-30
 ---
 
 # Integrations: Instagram and TikTok
@@ -15,6 +15,8 @@ updated: 2026-12-29
 | Publishing | Per approved types and permissions | Per Content Posting API, review and permissions |
 | Competitors | Only allowed public data | Only allowed public sources |
 | Strategy | Relationship, authority, discovery | Discovery, retention, native language |
+
+*2026-12-30 (D-211, Igor): connecting the networks is future work, looked at only after real clients use the product. This spec stays as the plan.*
 
 ## Requirements
 

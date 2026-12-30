@@ -9,7 +9,10 @@ class DailyJobsMiddleware:
     Only GET requests trigger a job, so a form post never waits for it.
     """
 
-    JOBS = {"due_reminders": "apps.tasks.notify:send_due_reminders"}
+    JOBS = {
+        "due_reminders": "apps.tasks.notify:send_due_reminders",
+        "overdue_alerts": "apps.finance.overdue:send_overdue_alerts",
+    }
 
     def __init__(self, get_response):
         self.get_response = get_response

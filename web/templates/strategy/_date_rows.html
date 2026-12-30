@@ -1,0 +1,3 @@
+{% load i18n %}{# Dates to choose from. Usage: with dates=suggested #}
+<ul class="memory-list">{% for row in dates %}<li class="date-row"><div><strong>{{ row.day|date:"SHORT_DATE_FORMAT" }} · {{ row.name }}</strong>{% if row.because %}<br><small>{% trans "Because of:" %} {{ row.because }}</small>{% endif %}<br>{% include "strategy/_source.html" %}</div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="key" value="{{ row.key }}"><button class="button-secondary button-small" name="action" value="pick">{% trans "Choose" %} <span class="visually-hidden">{{ row.name }}</span></button></form></li>{% endfor %}</ul>

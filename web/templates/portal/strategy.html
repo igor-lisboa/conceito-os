@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Strategy" %} · MídiaOS{% endblock %}
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Strategy" %}</h1><p>{% trans "What the agency proposes for your brand. Read it, then approve it or ask for changes." %}</p></div></div>
+  {% if clients|length > 1 %}
+    <nav class="segmented" aria-label="{% trans 'Brand' %}">{% for brand in clients %}<a href="?client={{ brand.pk }}"{% if brand.pk == client.pk %} aria-current="page"{% endif %}>{{ brand.name }}</a>{% endfor %}</nav>
+  {% endif %}
+  <div class="strategy-page">
+  {% if not client %}<p class="card">{% trans "No brand is linked to your access yet. Ask the agency." %}</p>{% endif %}
+  {% for block in blocks %}
+    <h2>{{ block.title }} <span class="state-badge">{% if block.waiting %}{% trans "Waiting for you" %}{% else %}{{ block.shown.get_state_display }}{% endif %}</span></h2>
+    <p class="muted-text">{% blocktrans with date=block.shown.sent_at|date:"SHORT_DATE_FORMAT" number=block.shown.number %}Version {{ number }}, sent on {{ date }}.{% endblocktrans %}{% if block.shown.answered_at %} {% blocktrans with date=block.shown.answered_at|date:"SHORT_DATETIME_FORMAT" %}Answered on {{ date }}{% endblocktrans %}.{% endif %}</p>
+    {% if block.shown.answer_comment %}<blockquote class="card">{{ block.shown.answer_comment|linebreaksbr }}</blockquote>{% endif %}
+    {% include "strategy/_reading.html" with reading=block.reading %}
+    {% if block.waiting %}
+      <form method="post" action="{% url 'portal_strategy' %}?client={{ client.pk }}" class="card crud-form">{% csrf_token %}
+        <input type="hidden" name="document" value="{{ block.code }}"><input type="hidden" name="version" value="{{ block.shown.pk }}">
+        {% if block.reading.directions|length > 1 %}<fieldset class="form-field form-chip-group"><legend>{% trans "Which direction do you prefer?" %}</legend><div class="form-chip-list">{% for direction in block.reading.directions %}<label class="form-chip"><input type="radio" name="direction" value="{{ forloop.counter0 }}"><span>{{ direction.name }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+        <p><label for="answer-{{ block.code }}">{% trans "Comment (needed when you ask for changes)" %}</label><textarea id="answer-{{ block.code }}" name="comment" rows="3" maxlength="2000">{{ block.typed.comment }}</textarea></p>
+        <div class="form-actions"><button class="button-secondary" name="answer" value="return">{% trans "Ask for changes" %}</button><button class="button-primary" name="answer" value="approve">{% trans "Approve" %}</button></div></form>
+    {% endif %}
+    {% if block.earlier %}<details class="card content-disclosure"><summary>{% trans "Earlier versions" %}</summary><ul class="memory-list disclosure-body">{% for version in block.earlier %}<li><strong>{% blocktrans with number=version.number %}Version {{ number }}{% endblocktrans %}</strong> · {{ version.get_state_display }} · {{ version.sent_at|date:"SHORT_DATE_FORMAT" }}{% if version.answer_comment %}<br>{{ version.answer_comment|linebreaksbr }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+  {% empty %}{% if client %}<p class="card">{% trans "No strategy sent yet. It will appear here when the agency sends one." %}</p>{% endif %}{% endfor %}
+  </div>
+{% endblock %}

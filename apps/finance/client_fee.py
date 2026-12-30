@@ -196,6 +196,7 @@ def _change_pending(membership, series, fee, currency, due_day, first):
         status=EntryStatus.PENDING.value,
         due_date__gte=first,
         edited_by_hand=False,
+        invoice__isnull=True,
     )
     updated = 0
     for entry in pending:
@@ -275,6 +276,7 @@ def future_fee_entries(membership, client):
         series__kind=SeriesKind.CLIENT_FEE.value,
         status=EntryStatus.PENDING.value,
         due_date__gt=today,
+        invoice__isnull=True,
     )
 
 

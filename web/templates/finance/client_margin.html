@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Margin" %} · {{ client.name }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{{ client.name }}</h1><p>{% trans "Estimated margin" %}</p></div></div>
+  {% trans "Month" as period_label %}{% trans "Previous month" as previous_label %}{% trans "Next month" as next_label %}
+  {% include "components/period_nav.html" with label=period_label title=month_first|date:"F Y" %}
+  <div class="document-blocks margin-blocks">
+    {% if row %}
+      <section class="card" aria-labelledby="margin-month"><h2 id="margin-month">{% trans "The month" %}</h2>
+        <dl class="figure-list">
+          <div><dt>{% trans "Income" %}</dt><dd>{{ row.income_text }}</dd></div>
+          <div><dt>{% trans "Expenses" %}</dt><dd>{{ row.expenses_text }}</dd></div>
+          <div><dt>{% trans "Hours" %}</dt><dd>{{ row.hours_text }}</dd></div>
+          <div><dt>{% trans "Cost of the hours" %}</dt><dd>{{ row.hours_cost_text }}</dd></div>
+          <div><dt>{% trans "Margin" %}</dt><dd><strong>{{ row.margin_text }}</strong> ({{ row.percent_text }})</dd></div>
+        </dl>
+        {% if row.reason_text %}<p class="muted-text">{{ row.reason_text }}</p>{% endif %}
+        {% for alert in row.alert_labels %}<p><span class="state-badge is-alert">{{ alert }}</span></p>{% endfor %}
+      </section>
+      <section class="card" aria-labelledby="margin-people"><h2 id="margin-people">{% trans "Who worked on it" %}</h2>
+        {% if people %}<dl class="figure-list">{% for name, time in people %}<div><dt>{{ name }}</dt><dd>{{ time }}</dd></div>{% endfor %}</dl>
+        {% else %}<p class="muted-text">{% trans "No hours recorded this month." %}</p>{% endif %}
+      </section>
+      <section class="card" aria-labelledby="margin-revisions"><h2 id="margin-revisions">{% trans "Posts the client sent back this month" %}</h2>
+        {% if row.revisions %}<ul class="document-versions">{% for post in row.revisions %}<li><a href="{% url 'content_detail' post.content.pk %}">{{ post.content.title }}</a> <span class="muted-text">{% trans "Times sent back:" %} {{ post.count }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="muted-text">{% trans "None." %}</p>{% endif %}
+      </section>
+    {% else %}
+      <p class="card">{% trans "Nothing recorded for this client this month." %}</p>
+    {% endif %}
+    <section class="card" aria-labelledby="margin-agreed"><h2 id="margin-agreed">{% trans "What was agreed" %}</h2>
+      <p class="form-help">{% trans "An alert shows when a month goes past one of these. Leave it empty for no alert." %}</p>
+      <form method="post" class="document-step-form">
+        {% csrf_token %}
+        <div><label for="minimum-margin">{% trans "Minimum margin (percent)" %}</label><input id="minimum-margin" type="number" name="minimum_margin" min="0" max="100" value="{{ agreed.minimum_margin|default_if_none:'' }}"></div>
+        <div><label for="monthly-hours">{% trans "Hours per month" %}</label><input id="monthly-hours" type="number" name="monthly_hours" min="0" max="5000" value="{{ agreed.monthly_hours|default_if_none:'' }}"></div>
+        <div><label for="revisions-per-post">{% trans "Revisions per post" %}</label><input id="revisions-per-post" type="number" name="revisions_per_post" min="0" max="100" value="{{ agreed.revisions_per_post|default_if_none:'' }}"></div>
+        <button class="button-primary">{% trans "Save" %}</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

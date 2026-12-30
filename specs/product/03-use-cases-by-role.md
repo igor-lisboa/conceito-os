@@ -2,8 +2,8 @@
 id: ucr
 status: in-progress
 phase: MVP
-version: 1.2
-updated: 2026-12-29
+version: 1.4
+updated: 2026-12-30
 ---
 
 # Use cases by kind of user
@@ -60,6 +60,7 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-031 | Read the audit log | yes | no | no | no | no | no | no | no | yes |
 | UCR-032 | See every company on the platform | no | no | no | no | no | no | no | no | yes |
 | UCR-033 | Create a company | no | no | no | no | no | no | no | no | yes |
+| UCR-034 | See the design guide | no | no | no | no | no | no | no | no | yes |
 
 ## Clients
 
@@ -164,6 +165,9 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-144 | Hide a standard step | yes | yes | yes | no | no | no | no | no | yes |
 | UCR-145 | Delete a step the team added | yes | yes | yes | no | no | no | no | no | yes |
 | UCR-146 | Start offboarding | yes | no | no | no | no | no | no | no | yes |
+| UCR-147 | See the standard steps of the agency | yes | no | no | no | no | no | no | no | yes |
+| UCR-148 | Change the standard steps | yes | no | no | no | no | no | no | no | yes |
+| UCR-149 | Read what the client answered in the briefing | yes | yes | yes | yes | yes | no | no | no | yes |
 
 ## Leads and proposals (CRM)
 
@@ -178,9 +182,25 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-156 | Download a lead's data | yes | no | yes | no | no | no | no | no | yes |
 | UCR-157 | Anonymize a lead | yes | no | yes | no | no | no | no | no | yes |
 | UCR-158 | See the leads signed or declined in a month | yes | no | yes | no | no | no | no | no | yes |
+| UCR-281 | Ask for the draft of a first message | yes | no | yes | no | no | no | no | no | yes |
+| UCR-282 | Change the draft of a first message | yes | no | yes | no | no | no | no | no | yes |
+| UCR-283 | Approve a first message | yes | no | yes | no | no | no | no | no | yes |
+| UCR-284 | Discard the draft of a first message | yes | no | yes | no | no | no | no | no | yes |
 | UCR-159 | See proposals | yes | no | yes | no | no | no | no | no | yes |
 | UCR-160 | Add a proposal | yes | no | yes | no | no | no | no | no | yes |
 | UCR-161 | Change the status of a proposal | yes | no | yes | no | no | no | no | no | yes |
+| UCR-162 | Open a proposal and its texts | yes | no | yes | no | no | no | no | no | yes |
+| UCR-163 | Start a version of the proposal text from a template | yes | no | yes | no | no | no | no | no | yes |
+| UCR-164 | Write the text of a draft | yes | no | yes | no | no | no | no | no | yes |
+| UCR-165 | Print a text or save it as PDF | yes | no | yes | no | no | no | no | no | yes |
+| UCR-166 | Record that a text was sent | yes | no | yes | no | no | no | no | no | yes |
+| UCR-167 | Record the answer to a text | yes | no | yes | no | no | no | no | no | yes |
+| UCR-168 | See the templates | yes | no | yes | no | no | no | no | no | yes |
+| UCR-169 | Add a template | yes | no | yes | no | no | no | no | no | yes |
+| UCR-183 | Change a template | yes | no | yes | no | no | no | no | no | yes |
+| UCR-184 | Delete a template | yes | no | yes | no | no | no | no | no | yes |
+| UCR-185 | Open the contract of a proposal | yes | no | no | no | no | no | no | no | yes |
+| UCR-186 | Record the legal review of a contract template | yes | no | no | no | no | no | no | no | yes |
 
 ## Finance
 
@@ -199,6 +219,40 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-180 | Add a category | yes | no | no | no | no | no | no | no | yes |
 | UCR-181 | Rename a category | yes | no | no | no | no | no | no | no | yes |
 | UCR-182 | Archive a category | yes | no | no | no | no | no | no | no | yes |
+| UCR-250 | See the invoices | yes | no | no | no | no | no | no | no | yes |
+| UCR-251 | Record an invoice | yes | no | no | no | no | no | no | no | yes |
+| UCR-252 | Cancel an invoice | yes | no | no | no | no | no | no | no | yes |
+| UCR-253 | See the margin per client | yes | no | no | no | no | no | no | no | yes |
+| UCR-254 | Write what was agreed with a client | yes | no | no | no | no | no | no | no | yes |
+| UCR-255 | Set what an hour of a person costs | yes | no | no | no | no | no | no | no | yes |
+| UCR-256 | Record one's own hours | yes | yes | yes | yes | yes | no | no | no | no |
+| UCR-257 | Delete one's own hours | yes | yes | yes | yes | yes | no | no | no | no |
+
+## Strategy, identity and seasonal dates
+
+| ID | Use case | Owner | Manager | Manager + CRM | Creative | Freelancer | Client | Link visitor | Visitor | Platform admin |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UCR-260 | Read a client's DNA | yes | yes | yes | yes | yes | no | no | no | yes |
+| UCR-261 | See the research about a client | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-262 | Record a fact or a hypothesis | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-263 | Add a competitor | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-264 | See a client's strategy | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-265 | Start a new version of the strategy | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-266 | Write the draft of the strategy | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-267 | Approve the strategy and send it to the client | yes | yes | yes | no | no | no | no | no | yes |
+| UCR-268 | Record an answer the client gave outside the platform | yes | yes | yes | no | no | no | no | no | yes |
+| UCR-269 | See a client's visual identity | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-270 | Write the draft of the visual identity | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-271 | See the seasonal dates of a client | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-272 | Say what a client does, for the suggestions | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-273 | Choose a date for a client | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-274 | Create the tasks of a chosen date | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-275 | See all the seasonal dates and their sources | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-276 | Set the days of preparation | yes | yes | yes | no | no | no | no | no | yes |
+| UCR-277 | Add a date of the agency | yes | yes | yes | no | no | no | no | no | yes |
+| UCR-278 | See the 30-day plan | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-279 | Ask for a 30-day plan | yes | yes | yes | yes | no | no | no | no | yes |
+| UCR-280 | Approve the 30-day plan and create the posts | yes | yes | yes | no | no | no | no | no | yes |
 
 ## Boosts and reports
 
@@ -235,6 +289,11 @@ A refusal is an answer of 302, 403 or 404; the approval link, which has one page
 | UCR-217 | See the files | no | no | no | no | no | yes | no | no | no |
 | UCR-218 | See the contact page | no | no | no | no | no | yes | no | no | no |
 | UCR-219 | Open a post that was not sent to the client yet | – | – | – | – | – | no | – | – | – |
+| UCR-220 | Open the briefing | no | no | no | no | no | yes | no | no | no |
+| UCR-221 | Send the briefing to the agency | no | no | no | no | no | yes | no | no | no |
+| UCR-222 | Read a proposal or contract the team put in the portal | no | no | no | no | no | yes | no | no | no |
+| UCR-223 | Read the strategy and the visual identity the agency sent | no | no | no | no | no | yes | no | no | no |
+| UCR-224 | Approve the strategy or ask for changes | no | no | no | no | no | yes | no | no | no |
 
 ## Approval link (no sign-in; here "Visitor" is a person with a wrong or revoked link)
 

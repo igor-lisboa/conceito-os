@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Design guide" %} · MídiaOS{% endblock %}
+
+{% block content %}<div class="design-guide">
+  <div class="page-header"><div>
+    <h1>{% trans "Design guide" %}</h1>
+    <p>{% trans "The tokens and the shared components, read from the stylesheet in use. Change a value there and it changes here." %}</p>
+  </div></div>
+
+  <h2>{% trans "Logo" %}</h2>
+  <div class="card guide-samples">{% include 'components/brand.html' with destination='design_guide' %}</div>
+
+  <h2>{% trans "Colours of the light theme" %}</h2>
+  <ul class="guide-swatches">{% for name, value in light.items %}<li><svg aria-hidden="true"><rect width="100%" height="100%" fill="{{ value }}"></rect></svg><strong>{{ name }}</strong><span>{{ value }}</span></li>{% endfor %}</ul>
+  <h2>{% trans "Colours of the dark theme" %}</h2>
+  <ul class="guide-swatches on-petrol">{% for name, value in dark.items %}<li><svg aria-hidden="true"><rect width="100%" height="100%" fill="{{ value }}"></rect></svg><strong>{{ name }}</strong><span>{{ value }}</span></li>{% endfor %}</ul>
+  <p>{% trans "Pink and the light fills are never text, a link or the only border of a field." %}</p>
+
+  <h2>{% trans "Contrast of text" %}</h2>
+  <p>{% trans "At least 4.5 to 1 in both themes. A test fails when a pair is under it." %}</p>
+  <div class="table-container"><table class="data-table">
+    <thead><tr><th scope="col">{% trans "Text" %}</th><th scope="col">{% trans "Surface" %}</th><th scope="col">{% trans "Light" %}</th><th scope="col">{% trans "Dark" %}</th></tr></thead>
+    <tbody>{% for text, surface, light_ratio, dark_ratio in pairs %}<tr><td data-label="{% trans 'Text' %}">{{ text }}</td><td data-label="{% trans 'Surface' %}">{{ surface }}</td><td data-label="{% trans 'Light' %}">{{ light_ratio|floatformat:1 }}</td><td data-label="{% trans 'Dark' %}">{{ dark_ratio|floatformat:1 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% trans "Colours of the stages" %}</h2>
+  <p>{% trans "The name of the stage is always written beside the colour." %}</p>
+  <ul class="guide-swatches">{% for name in stages %}<li><svg aria-hidden="true"><rect width="100%" height="100%" fill="var(--{{ name }})"></rect></svg><strong>{{ name }}</strong></li>{% endfor %}</ul>
+
+  <h2>{% trans "Text sizes" %}</h2>
+  <div class="card">{% for name, value in type_sizes %}<svg width="100%" height="50" role="img" aria-label="{{ name }}, {{ value }}"><text x="0" y="38" fill="currentColor" font-size="{{ value }}">{{ name }} · {{ value }}</text></svg>{% endfor %}</div>
+
+  <h2>{% trans "Space, corners and shadows" %}</h2>
+  <div class="table-container"><table class="data-table">
+    <thead><tr><th scope="col">{% trans "Token" %}</th><th scope="col">{% trans "Value" %}</th></tr></thead>
+    <tbody>{% for name, value in measures %}<tr><td data-label="{% trans 'Token' %}">{{ name }}</td><td data-label="{% trans 'Value' %}">{{ value }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% trans "Buttons" %}</h2>
+  <div class="card guide-samples">
+    <button type="button" class="button-primary">{% trans "Main action" %}</button>
+    <button type="button" class="button-secondary">{% trans "Other action" %}</button>
+    <button type="button" class="button-secondary button-small">{% trans "Small" %}</button>
+    <button type="button" class="link-button">{% trans "As a link" %}</button>
+    <button type="button" class="button-primary" disabled>{% trans "Not available" %}</button>
+  </div>
+  <p>{% trans "One main action per page. Use the Tab key to see the focus outline, and the pointer to see the hover." %}</p>
+
+  <h2>{% trans "Fields" %}</h2>
+  <form class="card crud-form" novalidate>{% for field in form %}{% if field.name == 'chosen' %}{% include 'components/chips.html' %}{% else %}{% include 'components/field.html' %}{% endif %}{% endfor %}</form>
+
+  <h2>{% trans "Messages" %}</h2>
+  <ul class="messages">
+    <li class="message message-success">{% trans "It worked: what was done." %}</li>
+    <li class="message message-warning">{% trans "Attention: what to check." %}</li>
+    <li class="message message-error">{% trans "It did not work: why, and what to do." %}</li>
+  </ul>
+
+  <h2>{% trans "Nothing to show" %}</h2>
+  {% trans "Nothing here yet" as nothing %}{% trans "Main action" as action %}
+  {% include 'components/empty_state.html' with icon='layers' heading=nothing action_url='#main-content' action_label=action %}
+  </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Invoices" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Finance" %}</h1>
+    <p class="muted-text">{% trans "Invoices you issued in your own system. MídiaOS keeps the record: it issues and sends nothing." %}</p></div></div>
+  {% include "finance/_tabs.html" %}
+
+  <section class="card" aria-labelledby="invoice-new">
+    <h2 id="invoice-new">{% trans "Record an invoice" %}</h2>
+    {% if clients %}
+      <form method="get" action="{% url 'finance_invoice_create' %}" class="document-step-form">
+        <div><label for="invoice-client">{% trans "Client" %}</label>
+          <select id="invoice-client" name="client">{% for client in clients %}<option value="{{ client.pk }}">{{ client.name }}</option>{% endfor %}</select></div>
+        <button class="button-primary">{% trans "Choose the entries" %}</button>
+      </form>
+    {% else %}<p class="muted-text">{% trans "No clients yet." %}</p>{% endif %}
+  </section>
+
+  {% if invoices %}
+    <div class="table-wrap"><table class="data-table">
+      <caption class="visually-hidden">{% trans "Invoices" %}</caption>
+      <thead><tr><th scope="col">{% trans "Number" %}</th><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Date" %}</th><th scope="col">{% trans "Amount" %}</th><th scope="col">{% trans "Status" %}</th><th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
+      <tbody>
+        {% for invoice in invoices %}
+          <tr>
+            <td data-label="{% trans 'Number' %}">{% if invoice.url %}<a href="{{ invoice.url }}" rel="noopener noreferrer" target="_blank">{{ invoice.number }}</a>{% else %}{{ invoice.number }}{% endif %}</td>
+            <td data-label="{% trans 'Client' %}">{{ invoice.client.name }}</td>
+            <td data-label="{% trans 'Date' %}">{{ invoice.issued_on|date:"d/m/Y" }}</td>
+            <td data-label="{% trans 'Amount' %}">{{ invoice.amount_display }}</td>
+            <td data-label="{% trans 'Status' %}"><span class="state-badge">{{ invoice.state_label }}</span></td>
+            <td class="row-actions">{% if invoice.state != "canceled" %}<form method="post" action="{% url 'finance_invoice_cancel' invoice.pk %}" data-confirm="{% trans 'Cancel this invoice here? Cancel it in your own system too. The record stays, marked as canceled.' %}">{% csrf_token %}<button class="link-button danger-link">{% trans "Cancel invoice" %}</button></form>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody></table>
+      {% trans "Invoices" as list_label %}{% include "components/pagination.html" with page=invoices label=list_label %}</div>
+  {% else %}
+    <div class="empty-state"><h2>{% trans "No invoices yet" %}</h2></div>
+  {% endif %}
+{% endblock %}

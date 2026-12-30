@@ -1,0 +1,27 @@
+{% load static i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!doctype html>
+<html lang="{{ CURRENT_LANGUAGE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ document.get_kind_display }} - {{ proposal.title }}</title>
+  <link rel="stylesheet" href="{% static 'css/print.css' %}">
+  <script src="{% static 'js/print.js' %}" defer></script>
+</head>
+<body>
+  <nav class="screen-only" aria-label="{% trans 'Document' %}">
+    <a href="{{ back }}">{% trans "Back" %}</a>
+    <button type="button" data-print>{% trans "Print or save as PDF" %}</button>
+    <p>{% trans "To get a PDF, choose “Save as PDF” as the printer." %}</p>
+  </nav>
+  <main>
+    <header>
+      <p>{{ document.organization.name }}</p>
+      <h1>{{ proposal.title }}</h1>
+      <p>{{ document.get_kind_display }}{% if client %} · {{ client.name }}{% elif proposal.lead %} · {{ proposal.lead.name }}{% endif %} · {% blocktrans with number=document.number %}Version {{ number }}{% endblocktrans %}{% if document.sent_on %} · {{ document.sent_on|date:"DATE_FORMAT" }}{% endif %}</p>
+      {% if document.is_draft %}<p class="draft">{% trans "Draft: not sent yet" %}</p>{% endif %}
+    </header>
+    {% for label, text in sections %}<section>{% if document.kind == "proposal" %}<h2>{{ label }}</h2>{% endif %}{{ text|linebreaks }}</section>{% empty %}<p>{% trans "No text yet." %}</p>{% endfor %}
+  </main>
+</body>
+</html>

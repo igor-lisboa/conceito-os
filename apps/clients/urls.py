@@ -1,4 +1,6 @@
-from django.urls import path
+from django.urls import include, path
+
+from apps.onboarding.views import ClientAnswersView
 
 from . import approval_link_views, campaign_views, chat_views, focus, views
 
@@ -11,6 +13,8 @@ urlpatterns = [
     path("<uuid:pk>/edit/", views.ClientUpdateView.as_view(), name="client_edit"),
     path("<uuid:pk>/edit/networks/", views.ClientNetworksView.as_view(), name="client_edit_networks"),
     path("<uuid:pk>/edit/admin/", views.ClientAdministrativeView.as_view(), name="client_edit_admin"),
+    path("<uuid:pk>/answers/", ClientAnswersView.as_view(), name="client_answers"),
+    path("<uuid:pk>/", include("apps.strategy.urls")),
     path("<uuid:pk>/briefing/", views.BriefingRedirectView.as_view(), name="client_briefing"),
     path("xray/", views.BrandXrayView.as_view(), name="brand_xray"),
     path("xray/items/new/", views.XrayItemAddView.as_view(), name="xray_item_add"),

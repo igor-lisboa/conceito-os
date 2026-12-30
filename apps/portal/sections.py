@@ -8,8 +8,11 @@ import datetime as dt
 from collections import defaultdict
 
 from django.conf import settings
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
+from django.views import View
 from django.views.generic import TemplateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
@@ -18,6 +21,8 @@ from apps.clients.models import BrandAsset
 from apps.clients.queries import visible_clients
 from apps.core.actors import actor_for
 from apps.core.timezones import company_today
+from apps.crm import documents
+from apps.crm.document_views import print_page
 from apps.production.queries import CLIENT_READS, visible_content
 from apps.reports.models import EXPECTED_METRICS, MetricEntry, Platform
 from apps.tasks.agenda import shift_month
@@ -108,7 +113,18 @@ class PortalFilesView(CapabilityRequiredMixin, TemplateView):
             client__in=visible_clients(self.request.membership),
         ).select_related("client")
         context["assets"] = assets
+        context["documents"] = documents.portal_documents(self.request.membership)
         return context
+
+
+class PortalDocumentView(CapabilityRequiredMixin, View):
+    """A proposal or contract the team put in the portal, ready to read or save as PDF (ONB-021)."""
+
+    required_capability = Capability.ACCESS_PORTAL
+
+    def get(self, request, pk):
+        document = get_object_or_404(documents.portal_documents(request.membership), pk=pk)
+        return print_page(request, document, reverse("portal_files"))
 
 
 class PortalContactView(CapabilityRequiredMixin, TemplateView):

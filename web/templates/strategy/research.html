@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+    <form method="post" class="card crud-form">{% csrf_token %}<input type="hidden" name="action" value="claim">
+      <h2>{% trans "Record what was found" %}</h2>
+      <p class="form-help">{% trans "A fact needs the source and the date it was seen. Without them, record it as a hypothesis. Only the team sees this page." %}</p>
+      <div class="field-row">
+        <div><label for="claim-kind">{% trans "Type" %}</label><select id="claim-kind" name="kind">{% for value, label in kinds %}<option value="{{ value }}"{% if typed.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label for="claim-topic">{% trans "Subject" %}</label><select id="claim-topic" name="topic">{% for value, label in topics %}<option value="{{ value }}"{% if typed.topic == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        {% if competitors %}<div><label for="claim-competitor">{% trans "Competitor (optional)" %}</label><select id="claim-competitor" name="competitor"><option value="">—</option>{% for row in competitors %}<option value="{{ row.pk }}">{{ row.name }}</option>{% endfor %}</select></div>{% endif %}
+      </div>
+      <p><label for="claim-text">{% trans "What was found" %}</label><textarea id="claim-text" name="text" rows="3" maxlength="1000" required>{{ typed.text }}</textarea></p>
+      <div class="field-row">
+        <div><label for="claim-source">{% trans "Where it was seen" %}</label><input id="claim-source" type="text" name="source" maxlength="500" value="{{ typed.source }}"></div>
+        <div><label for="claim-date">{% trans "Seen on" %}</label><input id="claim-date" type="date" name="observed_on" max="{{ today|date:'Y-m-d' }}" value="{{ typed.observed_on }}"></div>
+      </div>
+      <div class="form-actions"><button class="button-primary">{% trans "Save" %}</button></div>
+    </form>
+    {% for group in groups %}
+      <section class="card"><h2>{{ group.label }}</h2><ul class="memory-list">
+        {% for claim in group.claims %}<li><span class="state-badge">{{ claim.get_kind_display }}</span>{% if claim.competitor %} <strong>{{ claim.competitor.name }}</strong>{% endif %}
+          <p>{{ claim.text|linebreaksbr }}</p>
+          <p class="form-help">{% if claim.source %}{% trans "Source:" %} {{ claim.source|urlize }}{% if claim.observed_on %} · {{ claim.observed_on|date:"SHORT_DATE_FORMAT" }}{% endif %}{% else %}{% trans "No source" %}{% endif %}</p>
+          <form method="post">{% csrf_token %}<input type="hidden" name="row" value="{{ claim.pk }}"><button class="link-button" name="action" value="delete_claim">{% trans "Delete" %} <span class="visually-hidden">{{ claim.text|truncatechars:60 }}</span></button></form></li>{% endfor %}
+      </ul></section>
+    {% empty %}<p class="card">{% trans "Nothing recorded yet." %}</p>{% endfor %}
+    <section class="card"><h2>{% trans "Competitors we follow" %}</h2>
+      {% if competitors %}<ul class="memory-list">{% for row in competitors %}<li><strong>{{ row.name }}</strong>{% if row.url %} <a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">{% trans "Visit" %}</a>{% endif %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="row" value="{{ row.pk }}"><button class="link-button" name="action" value="delete_competitor">{% trans "Delete" %} <span class="visually-hidden">{{ row.name }}</span></button></form></li>{% endfor %}</ul>
+      {% else %}<p class="muted-text">{% trans "No competitor yet." %}</p>{% endif %}
+      <form method="post" class="document-step-form">{% csrf_token %}<input type="hidden" name="action" value="competitor">
+        <div><label for="competitor-name">{% trans "Name" %}</label><input id="competitor-name" type="text" name="name" maxlength="120" required></div>
+        <div><label for="competitor-url">{% trans "Link (optional)" %}</label><input id="competitor-url" type="url" name="url" maxlength="500"></div>
+        <button class="button-secondary">{% trans "Add competitor" %}</button></form></section>
+  </div>
+{% endblock %}

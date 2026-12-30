@@ -1,20 +1,20 @@
 ---
 id: nav
-status: draft
+status: partially-implemented
 phase: MVP
-version: 2.15
-updated: 2026-12-29
+version: 2.16
+updated: 2026-12-30
 ---
 
 # Navigation and responsiveness
 
 ## Platforms (approved decision)
 
-- **NAV-001 Desktop**: primary experience; reference width ≥ 1024 px, prioritizing 1280–1440 px; sidebar and dense tables.
+- **NAV-001 Desktop**: primary experience; reference width ≥ 1024 px, prioritizing 1280–1440 px; sidebar and dense tables. *Not checked by a test: it is a design reference; pages were reviewed by screenshot.*
 - **NAV-002 Mobile**: truly responsive (360–430 px), not a shrunk desktop.
 - **NAV-003 Tablet**: NO dedicated experience, layouts or tests at this stage; if opened on a tablet, one of the responsive variants shows, with no specific optimization promised. **Do not build a separate tablet interface.**
 - **NAV-004** Both allow: sign in, browse clients/tasks/content/calendar, approve/reject materials, receive alerts and follow indicators. Advanced strategy editing, bulk CRM, reports and settings prioritize desktop, but stay reachable on mobile through simplified flows when essential.
-- **NAV-005** Browsers: current Chrome, Safari, Edge, Firefox; test Safari on iPhone and Chrome on Android.
+- **NAV-005** Browsers: current Chrome, Safari, Edge, Firefox; test Safari on iPhone and Chrome on Android. *Not checked by a test: it needs real browsers and phones. The browser tests use Chromium only.*
 - **NAV-006** Priorities: accessibility, keyboard, contrast, touch targets, offline/error states.
 
 ## Desktop (≥ 1024 px)
@@ -130,7 +130,7 @@ Decided 2026-12-15 (D-53 answer 2A, D-66 answer 15C, by Igor Lisboa; G-01 and G-
 - **NAV-022** Settings, the audit log, companies (platform administrator only) and the account page MUST sit in the person menu at the bottom of the sidebar, not in the list. (G-01.)
 - **NAV-023** Below 1024 px the bottom bar MUST be: Home, Clients, Agenda, More (changed 2026-12-23 by D-141: Calendar is merged into Agenda; the fourth slot stays empty: confirmed by Igor 2026-12-23, answer 3A, D-149). More opens the full list. The client variant (NAV-018) is unchanged. (G-01, D-03.)
 - *Built 2026-12-16 (DLV-014), evidence in `apps/core/tests/test_navigation_flat.py`. Shown now: Home, Clients, CRM (label was Sales), Team, Agenda (label was Tasks), Brand X-ray, Board, Calendar, Reports. Calls: the first item keeps the label Home (the spec says Dashboard; Home is also NAV-023's word, so one name is used); Content is not in the list, as the NAV-021 text says, but the dashboard still links to it. **Open divergence for Beatriz to confirm:** whether Content returns to the sidebar; until she answers, the list follows the spec.*
-- **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.) *Changed 2026-12-29 (D-195, Igor): the top of the sidebar was redrawn: the brand sits in a row as tall as the top bar, the organization below it without a frame, and the current item has a soft fill and a short pink bar. Width, icons, items, hide button and drawer are the same.*
+- **NAV-024** The sidebar's look MUST NOT change: same width, icons, active indicator, colours, hide button (NAV-008) and drawer on phones. Only the items and their order change. (D-53.) *Changed 2026-12-29 (D-195, Igor): the top of the sidebar was redrawn: the brand sits in a row as tall as the top bar, the organization below it without a frame, and the current item has a soft fill and a short pink bar. Width, icons, items, hide button and drawer are the same.* *Not checked by a test: the look is reviewed by eye.*
 - **NAV-025** A WhatsApp support button MUST float at the bottom right of every app page for team users only. It opens `https://wa.me/<number>` in a new tab with `rel="noopener"`. The number comes only from the environment variable `SUPPORT_WHATSAPP_NUMBER` (digits with country code), never from the code. The button MUST be hidden when the variable is empty, and MUST NOT show in the client portal, on the approval link page or on public pages. It has an accessible name ("Support on WhatsApp", translated) and does not cover the phone bottom bar. (D-66, G-14.)
 - **NAV-026** Focus mode puts the whole workspace on one client. The selector sits in the person menu (NAV-028) and MUST show only to team people who see more than one client. While it is on, a bar names the client, and every page with a client filter (home, clients, content, calendar, board, approvals, boosts, reports, onboarding, Brand X-ray, audit log) MUST open with that client in its address. Leaving MUST NOT remove the filters of the page. A person who sees one client is always on it, with no selector. The choice never gives access: the client is checked against the client wall on every request ([SEC-017](../technical/security-privacy.md)). (D-173, Igor 2026-12-29.) Claude's calls: another client in the address is replaced, with a message; the pages of one record stay reachable; finance, CRM and team have no client filter and are not changed; new-item forms (post, task, boost, metric) come with the client filled in and changeable; the choice lasts for the session, per organization. *Built 2026-12-29: `apps/clients/focus.py`; tests `apps/clients/tests/test_focus_mode.py`.*
 - **NAV-027** A page with filters MUST show which ones are in use, by name, without opening the filter panel. (D-173, Igor 2026-12-29.) *Built 2026-12-29: `web/templates/components/filters_in_use.html`; tests `apps/clients/tests/test_focus_mode.py`.*
@@ -174,7 +174,7 @@ Moving the built routes to the target paths is PROPOSAL (English-route rule); ol
 - **NAV-012** No unnecessary horizontal scrolling on desktop or mobile. *Changed 2026-12-29 (D-164): the leads and production boards keep their columns side by side on phones and scroll inside their own area; the page does not.*
   Workspace menus fit within the viewport. The leads and production boards wrap
   their stage columns into rows as space narrows and stack them on phones.
-- **NAV-013** Forms, uploads, alerts and confirmations work by touch and keyboard.
+- **NAV-013** Forms, uploads, alerts and confirmations work by touch and keyboard. *Not checked by a test: forms, questions and drag were tried by keyboard and emulated touch on 2026-12-29; a real phone is still open.*
 - **NAV-014** Filter bars on the board, content list and calendar are collapsed by default and open when a filter is set (D-29). Confirmed (D-29): keeps phones free of a permanent filter block, and keeps the active filter visible. *Changed 2026-12-29: on the calendar the client is always visible and required (CAL-045); the other filters stay folded, and the ones in use are shown (NAV-027).* *Changed 2026-12-29 (D-185): every list uses the same panel (`web/templates/components/filter_bar.html`), boosts included; the filters in use are chips, each with its own remove button, and one button clears all.*
 
 ## Main flow

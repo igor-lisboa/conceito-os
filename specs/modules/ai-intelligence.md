@@ -1,9 +1,9 @@
 ---
 id: ai
-status: draft
+status: partially-implemented
 phase: P2 (DNA) / P3 (other engines)
-version: 1.2
-updated: 2026-12-01
+version: 1.4
+updated: 2026-12-30
 ---
 
 # Artificial intelligence — six engines
@@ -12,18 +12,18 @@ updated: 2026-12-01
 
 - **AI-001** AI is an explainable copilot; external actions require human approval.
 - **AI-002** Data is isolated per client; knowledge retrieval is per client; no leakage across clients or tenants.
-- **AI-003** Provider-agnostic layer; cost per task, usage limits and logs.
+- **AI-003** Provider-agnostic layer; cost per task, usage limits and logs. *Built 2026-12-30 with a simulated provider only (D-214): `apps/ai/`. Each request keeps who asked, how much it used, its cost (N/D when the provider does not say) and whether it worked. A company has a monthly limit.*
 - **AI-004** **Minimum output format**: recommendation; client/goal; sources/date; confidence/limitations; rationale; adaptation; effort; who approves; test and later result.
 - **AI-005** Agent architecture: an orchestrator plus specialized functions (strategy, creation, research, trends, metrics, commercial, documentation). Each agent has scoped tools, data and budget, with controls and logs.
 - **AI-006** Never promise virality, nor detecting international trends before they reach Brazil.
-- **AI-007** AI-generated content is labeled as AI-generated until a human edits/approves it. PROPOSAL.
+- **AI-007** AI-generated content is labeled as AI-generated until a human edits/approves it. PROPOSAL. *Built for the CRM drafts (2026-12-30, CRM-020).*
 
 ## Engines
 
 ### Conceito DNA — brand strategic memory (P2)
 
-- **AI-010** History of tone of voice, positioning, guidelines, approved decisions, campaigns, constraints, feedback and tests.
-- **AI-011** Recommendations are justified with the relevant records.
+- **AI-010** History of tone of voice, positioning, guidelines, approved decisions, campaigns, constraints, feedback and tests. *Built 2026-12-30 without AI (D-208): `/clients/:id/dna/` reads what already exists: tone of voice, approved strategy and identity, decisions, campaigns, and the client's requests for changes. Nothing is copied or generated; what is missing is `N/D`. Tests are of the Lab (AI-020), not built.*
+- **AI-011** Recommendations are justified with the relevant records. *Each line of the DNA links to its record (2026-12-30). AI recommendations are not built.*
 
 ### Conceito Lab — experimentation (P3)
 
@@ -97,4 +97,4 @@ Rules for the candidate:
 
 ## Evidence
 
-—
+- Conceito DNA page (AI-010): `apps/strategy/tests/test_versions.py`, `apps/core/tests/use_cases/`.

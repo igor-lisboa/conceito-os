@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import translated_choices
 from apps.core.currency import Currency
+from apps.core.date_inputs import DayInput
 from apps.core.exceptions import DomainError
 from apps.finance.money import parse_amount
 
@@ -28,7 +29,7 @@ class BoostFilterForm(forms.Form):
 
 
 class BoostForm(forms.Form):
-    date = forms.DateField(label=_("Date"), widget=forms.DateInput(attrs={"type": "date"}))
+    date = forms.DateField(label=_("Date"), widget=DayInput())
     client_pk = forms.ChoiceField(label=_("Client"))
     theme = forms.CharField(required=False, max_length=200, label=_("Theme"))
     content_link = forms.URLField(required=False, max_length=500, label=_("Content link"))

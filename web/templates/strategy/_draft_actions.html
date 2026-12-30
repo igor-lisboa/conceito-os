@@ -1,0 +1,6 @@
+{% load i18n %}
+<p class="form-help">{% trans "A draft is seen only by the team. When it is sent, it can no longer change, and the client answers in the portal." %}</p>
+<div class="form-actions">
+  <button class="button-secondary" name="action" value="save">{% trans "Save draft" %}</button>
+  {% if can_send %}<button class="button-primary" name="action" value="send">{% trans "Approve and send to the client" %}</button>{% endif %}
+</div>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Margin" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Finance" %}</h1>
+    <p class="muted-text">{% trans "An estimate: income of the month, minus the client's expenses, minus the team's hours." %}</p></div>
+    <div class="page-actions"><a class="button button-secondary" href="{% url 'finance_rates' %}">{% trans "Hourly cost" %}</a></div></div>
+  {% include "finance/_tabs.html" %}
+  {% trans "Month" as period_label %}{% trans "Previous month" as previous_label %}{% trans "Next month" as next_label %}
+  {% include "components/period_nav.html" with label=period_label title=month_first|date:"F Y" %}
+  {% if rows %}
+    <div class="table-wrap"><table class="data-table">
+      <caption class="visually-hidden">{% trans "Margin per client" %}</caption>
+      <thead><tr><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Income" %}</th><th scope="col">{% trans "Expenses" %}</th><th scope="col">{% trans "Hours" %}</th><th scope="col">{% trans "Cost of the hours" %}</th><th scope="col">{% trans "Margin" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td data-label="{% trans 'Client' %}"><div><a href="{% url 'finance_client_margin' row.client.pk %}?month={{ month_key }}">{{ row.client.name }}</a>
+              {% for alert in row.alert_labels %}<br><small class="state-badge is-alert">{{ alert }}</small>{% endfor %}</div></td>
+            <td data-label="{% trans 'Income' %}">{{ row.income_text }}</td>
+            <td data-label="{% trans 'Expenses' %}">{{ row.expenses_text }}</td>
+            <td data-label="{% trans 'Hours' %}">{{ row.hours_text }}</td>
+            <td data-label="{% trans 'Cost of the hours' %}">{{ row.hours_cost_text }}</td>
+            <td data-label="{% trans 'Margin' %}"><div><strong>{{ row.margin_text }}</strong> ({{ row.percent_text }}){% if row.reason_text %}<br><small class="muted-text">{{ row.reason_text }}</small>{% endif %}</div></td>
+          </tr>
+        {% endfor %}
+      </tbody></table></div>
+  {% else %}
+    <div class="empty-state"><h2>{% trans "No clients yet." %}</h2></div>
+  {% endif %}
+{% endblock %}

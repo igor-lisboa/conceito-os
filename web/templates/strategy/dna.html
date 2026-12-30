@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Conceito DNA · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+    <p class="muted-text">{% trans "The memory of the brand, read from what was approved and recorded. Nothing here was written by AI." %}</p>
+    <section class="card"><h2>{% trans "Tone of voice" %}</h2>
+      {% if tone %}<p>{{ tone|linebreaksbr }}</p>{% else %}<p>N/D</p>{% endif %}
+      <p class="form-help">{% trans "From:" %} <a href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a></p></section>
+    <section class="card"><h2>{% trans "Approved strategy" %}</h2>
+      {% if strategy %}
+        <dl class="reading-list">{% for row in strategy_rows %}{% if row.text %}<div><dt>{{ row.label }}</dt><dd>{{ row.text|linebreaksbr }}</dd></div>{% endif %}{% endfor %}
+          <div><dt>{% trans "Editorial pillars" %}</dt><dd><ul class="pillar-list">{% for pillar in strategy.content.pillars %}<li><strong>{{ pillar.name }}</strong>{% if pillar.description %}<br>{{ pillar.description }}{% endif %}</li>{% endfor %}</ul></dd></div></dl>
+        <p class="form-help">{% trans "From:" %} {% blocktrans with number=strategy.number date=strategy.answered_at|date:"SHORT_DATE_FORMAT" %}strategy version {{ number }}, approved on {{ date }}{% endblocktrans %}</p>
+      {% else %}<p>N/D</p>{% endif %}</section>
+    <section class="card"><h2>{% trans "Approved visual identity" %}</h2>
+      {% if identity %}
+        {% if direction_view %}<h3>{{ direction_view.name }}</h3>{% include "strategy/_direction.html" with direction=direction_view %}{% else %}<p>{{ identity.content.reason|linebreaksbr }}</p>{% endif %}
+        <dl class="reading-list">{% for row in identity_limits %}{% if row.text %}<div><dt>{{ row.label }}</dt><dd>{{ row.text|linebreaksbr }}</dd></div>{% endif %}{% endfor %}</dl>
+        <p class="form-help">{% trans "From:" %} {% blocktrans with number=identity.number date=identity.answered_at|date:"SHORT_DATE_FORMAT" %}identity version {{ number }}, approved on {{ date }}{% endblocktrans %}</p>
+      {% else %}<p>N/D</p>{% endif %}</section>
+    <section class="card"><h2>{% trans "Decisions of the client" %}</h2>
+      {% if decisions %}<ul class="memory-list">{% for version in decisions %}<li><strong>{{ version.get_state_display }}</strong> · {% if version.content.recommendation %}{% trans "Visual identity" %}{% else %}{% trans "Strategy" %}{% endif %} {{ version.number }} · {{ version.answered_at|date:"SHORT_DATE_FORMAT" }}{% if version.answer_comment %}<br>{{ version.answer_comment|linebreaksbr }}{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="muted-text">{% trans "No decision recorded yet." %}</p>{% endif %}</section>
+    <section class="card"><h2>{% trans "What the client asked to change in posts" %}</h2>
+      {% if feedback %}<ul class="memory-list">{% for row in feedback %}<li>{{ row.created_at|date:"SHORT_DATE_FORMAT" }} · {{ row.content.title }}<br>{{ row.comment|linebreaksbr }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted-text">{% trans "No request recorded yet." %}</p>{% endif %}</section>
+    <section class="card"><h2>{% trans "Campaigns" %}</h2>
+      {% if campaigns %}<ul class="memory-list">{% for campaign in campaigns %}<li><strong>{{ campaign.name }}</strong>{% if campaign.objective %}<br>{{ campaign.objective }}{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="muted-text">{% trans "No campaign yet." %}</p>{% endif %}</section>
+  </div>
+{% endblock %}

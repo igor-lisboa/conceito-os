@@ -14,6 +14,7 @@ from apps.clients.campaigns import selectable_campaigns
 from apps.clients.models import ClientNetworkHandle
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
+from apps.core.date_inputs import DayInput
 
 from .domain.content import (
     ALLOWED_FORMATS,
@@ -389,9 +390,9 @@ class ContentListFilterForm(forms.Form):
     assignee = forms.ModelChoiceField(label=_("Assignee"), queryset=None, required=False, empty_label=_("Everyone"))
     campaign = forms.ModelChoiceField(label=_("Campaign"), queryset=None, required=False, empty_label=_("All"))
     date_from = forms.DateField(
-        label=_("Date from"), required=False, widget=forms.DateInput(attrs={"type": "date"})
+        label=_("Date from"), required=False, widget=DayInput()
     )
-    date_to = forms.DateField(label=_("Date to"), required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    date_to = forms.DateField(label=_("Date to"), required=False, widget=DayInput())
     client_approval = forms.ChoiceField(
         label=_("Client approval"),
         required=False,

@@ -2,8 +2,8 @@
 id: prm
 status: draft
 phase: MVP
-version: 1.18
-updated: 2026-12-29
+version: 1.20
+updated: 2026-12-30
 ---
 
 # Roles and permissions
@@ -75,6 +75,20 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Paid boosts ledger: view and edit ([BST](../modules/paid-boosts.md), D-79, G-25) | Yes | Assigned | No | No | No | No |
 | Onboarding and offboarding: tick a step, add a note or a custom step ([ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23) | Yes | Assigned | No | No | No | No |
 | Start offboarding (G-23) | Yes | No | No | No | No | No |
+| Standard onboarding and offboarding steps: view and edit (ONB-019, D-199, `EDIT_STANDARD_STEPS`) | Yes | No | No | No | No | No |
+| Client's briefing: fill in and send, in the portal (ONB-020) | No | No | No | No | Yes, own brands | No |
+| Client's briefing: read what was sent (ONB-020) | Yes | Yes, own clients | Yes, own clients | Yes, own clients | No | No |
+| Proposal texts and their templates (ONB-021, `MANAGE_CRM`) | Yes | With CRM access | No | No | Only what was put in the portal, own brands | No |
+| Contract texts, their templates and the legal review (ONB-021, `EDIT_CLIENT_ADMIN`) | Yes | No | No | No | Only what was put in the portal, own brands | No |
+| Agency invoices, hourly cost, margin, what was agreed (FIN-031 to FIN-034, `MANAGE_FINANCE`) | Yes | No | No | No | No | No |
+| Own hours (FIN-032) | Yes | Yes | Yes | Yes | No | No |
+| Strategy, visual identity, research and chosen dates of a client: read and write drafts (STR-009, BRD, CAL-046, `EDIT_BRIEFING`) | Yes | Assigned | Assigned | No | No | No |
+| Send a strategy or identity version; record an answer given outside the platform (STR-009, `APPROVE_INTERNAL`) | Yes | Assigned | No | No | No | No |
+| Read and answer the versions sent (STR-009) | No | No | No | No | Own brands; answers when they approve | No |
+| Conceito DNA: read (AI-010) | Yes | Assigned | Assigned | Assigned | No | No |
+| Days of preparation and the agency's own dates (CAL-007, CAL-009, `APPROVE_INTERNAL`) | Yes | Yes | No | No | No | No |
+| 30-day plan: ask for it and change it (CAL-010, `EDIT_BRIEFING`) | Yes | Assigned | Assigned | No | No | No |
+| 30-day plan: approve it and create the posts (CAL-010, `APPROVE_INTERNAL`) | Yes | Assigned | No | No | No | No |
 | Brand X-ray and its action plan: view and edit ([CLI](../modules/clients-briefing.md), D-78, G-27) | Yes | Assigned | Assigned | View, relevant materials only | No | No |
 | Team agenda tasks: create, edit, tick done ([CAL](../modules/calendar-seasonal.md), D-72, G-20). *A task without a client that is linked to a CRM lead is hidden from creatives without CRM access, unless it is their own (D-190).* | Yes | Assigned clients and tasks without a client | Assigned clients and tasks without a client | Own tasks only: given to them or written by them (D-188) | No | No |
 | Reports: open, enter results (MET-012, D-179) | Yes | Assigned | Assigned | No | Own results, in the portal | No |
@@ -88,6 +102,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | Resend an activation email (D-80, G-26) | Yes | No | No | No | No | No |
 | WhatsApp support button (D-66, G-14) | Sees it | Sees it | Sees it | Sees it | No | No |
 | Move a lead on the CRM board (D-74) | Yes | Only with CRM access (D-16) | No | No | No | No |
+| Draft of a first message: ask, change, approve (CRM-020, `MANAGE_CRM`) | Yes | Only with CRM access (D-16) | No | No | No | No |
 
 Notes:
 
@@ -112,8 +127,8 @@ Use cases name job functions that are not roles. Until D-20 is settled:
 - **PRM-001** Every permission MUST be enforced on the backend; hiding it in the UI is not enough.
 - **PRM-002** Isolation by `organization_id` in the database (RLS where applicable) and by client in authorization.
 - **PRM-003** Changing an ID in a URL or API call MUST NOT expose another client's or tenant's data (no IDOR).
-- **PRM-004** File links MUST be signed and short-lived.
-- **PRM-005** Network tokens MUST be encrypted; no secrets in the browser.
+- **PRM-004** File links MUST be signed and short-lived. *Not built: there are no stored files; media is a link (D-106).*
+- **PRM-005** Network tokens MUST be encrypted; no secrets in the browser. *Not built: no network is connected yet, so there are no network tokens (DLV-210). The sign-in secrets are encrypted: `apps/accounts/tests/test_mfa_encryption.py`.*
 - **PRM-006** Approvals and publishing MUST produce audit events.
 - **PRM-007** Invitations MUST expire; access MUST be revocable.
 - **PRM-008** Least privilege: "not by default" permissions change only through explicit owner configuration.

@@ -48,6 +48,7 @@ class DocumentStructureTests(SimpleTestCase):
 class FormControlTests(SimpleTestCase):
     CONTROL = re.compile(r"<(input|select|textarea)\b([^>]*)>", re.S)
 
+    # NAV-006
     def test_every_visible_control_has_a_name(self):
         # A control needs a <label for>, a wrapping <label>, or aria-label/aria-labelledby.
         problems = []

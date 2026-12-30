@@ -6,12 +6,13 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.clients.models import ClientNetworkHandle
+from apps.crm.models import Lead
 from apps.finance.models import FinanceEntry
 from apps.finance.services import ensure_default_categories
 from apps.production.domain.states import ContentState
 from apps.production.models import ContentItem
 
-from .base import BrowserTestCase
+from .base import PHONE, BrowserTestCase
 
 
 class BoardFlow(BrowserTestCase):
@@ -161,7 +162,7 @@ class NewPostFlow(BrowserTestCase):
         page.locator("[name=assignees] + span").first.click()
         for value in ("instagram:reels", "youtube:shorts"):
             page.locator(f"[name=formats][value='{value}'] + span").click()
-        save = page.locator(".content-form button[type=submit]").last
+        save = page.locator("[data-steps-final]")
         save.click()
         expect(page.locator(".errorlist")).to_contain_text("Instagram")
 
@@ -171,3 +172,83 @@ class NewPostFlow(BrowserTestCase):
         post = ContentItem.objects.get(title="Fornada")
         self.assertIn("@padaria.rio", post.accounts_display)
         self.assertIn("@padaria-tv", post.accounts_display)
+
+    def test_on_a_phone_the_form_comes_in_steps_and_ends_in_a_review(self):
+        """PRO-063: text, media, date and networks, review. A wrong step does not open the next one."""
+        page = self.open_browser(self.owner, PHONE)
+        page.goto(reverse("content_create"))
+        step, following = page.locator("[data-steps-title]"), page.locator("[data-steps-next]")
+        expect(step).to_have_text("Text")
+        expect(page.locator("[name=planned_for]")).to_be_hidden()
+        page.select_option("main [name=client]", str(self.bakery.pk))
+        following.click()
+        expect(step).to_have_text("Text")  # the title is required
+
+        page.fill("[name=title]", "Fornada")
+        page.press("[name=title]", "Enter")
+        expect(step).to_have_text("Media")
+        following.click()
+        expect(step).to_have_text("Date and networks")
+        page.fill("[name=planned_for]", "2030-01-20T10:00")
+        page.locator("[name=networks] + span", has_text="Instagram").click()
+        page.locator("[name=formats][value='instagram:reels'] + span").click()
+        page.locator("[name=assignees] + span").first.click()
+        following.click()
+
+        review = page.locator("[data-steps-review]")
+        for text in ("Padaria", "Fornada", "Instagram: Reels", "Not filled in"):
+            expect(review).to_contain_text(text)
+        page.locator("[data-steps-back]").click()
+        expect(page.locator("[name=planned_for]")).to_have_value("2030-01-20T10:00")
+        following.click()
+        page.locator("[name=send_to_review]").click()
+        page.wait_for_url(lambda url: "/content/new/" not in url)
+        self.assertEqual(ContentItem.objects.get(title="Fornada").state, "internal_review")
+
+    def test_on_a_phone_the_server_error_opens_its_own_step(self):
+        page = self.open_browser(self.owner, PHONE)
+        page.goto(reverse("content_create"))
+        page.select_option("main [name=client]", str(self.bakery.pk))
+        page.fill("[name=title]", "Fornada")
+        for _step in range(2):
+            page.locator("[data-steps-next]").click()
+        page.fill("[name=planned_for]", "2030-01-20T10:00")
+        page.locator("[data-steps-next]").click()
+        page.locator("[data-steps-final]").click()  # no network was chosen: only the server checks it
+        expect(page.locator("[data-steps-title]")).to_have_text("Date and networks")
+        expect(page.locator(".errorlist").first).to_be_visible()
+
+    def test_on_a_computer_the_whole_form_is_on_the_page(self):
+        page = self.open_browser(self.owner)
+        page.goto(reverse("content_create"))
+        for name in ("title", "caption", "media_url", "planned_for"):
+            expect(page.locator(f"[name={name}]")).to_be_visible()
+        expect(page.locator("[data-steps-next]")).to_be_hidden()
+        expect(page.locator("[name=send_to_review]")).to_be_hidden()
+
+
+class LeadBoardFlow(BrowserTestCase):
+    def test_a_lead_declines_only_with_a_reason(self):
+        """CRM-010: the drag and the Move menu ask why. Cancel puts the card back."""
+        lead = Lead.objects.create(organization=self.agency, name="Clínica Sorriso", owner=self.owner, stage="hot")
+        page = self.open_browser(self.owner)
+        page.goto(reverse("lead_board"))
+        declined = page.locator(".lead-column[data-stage=declined]")
+        card = page.locator(f"[data-lead-id='{lead.pk}']")
+        declined.scroll_into_view_if_needed()  # the board scrolls: Hot and Declined are visible together
+        card.drag_to(declined)
+        dialog = page.locator("#decline-dialog")
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(page.locator(".lead-column[data-stage=hot]").locator(".lead-card")).to_have_count(1)
+        self.assertEqual(Lead.objects.get().stage, "hot")
+
+        card.locator("summary").click()
+        card.locator("select").select_option("declined")
+        card.locator(".lead-stage-form button").click()
+        page.fill("#decline-reason", "Sem verba este ano")
+        dialog.get_by_role("button", name="Move to Declined").click()
+
+        expect(page.locator("#board-status")).to_have_text("Lead moved.")
+        moved = Lead.objects.get()
+        self.assertEqual((moved.stage, moved.decline_reason), ("declined", "Sem verba este ano"))

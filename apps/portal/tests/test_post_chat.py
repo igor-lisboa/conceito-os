@@ -174,6 +174,7 @@ class PollingTests(ReviewTestBase):
         self.assertContains(response, "data-poll-url=")
 
     @override_settings(REALTIME_POLL_SECONDS=0)
+    # ARC-017, ARC-020
     def test_zero_turns_the_polling_off(self):
         self.client.force_login(self.person.user)
         response = self.client.get(reverse("portal_list"))

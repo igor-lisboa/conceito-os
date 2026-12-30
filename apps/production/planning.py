@@ -360,6 +360,14 @@ def _undated_tasks(membership, filters):
     return list(tasks)
 
 
+def _seasonal_dates(filters, first, last):
+    """The dates a person chose for the client on this period (CAL-046). They are not posts or tasks."""
+    from apps.strategy.models import SeasonalPick
+
+    client = _chosen_client(filters)
+    return SeasonalPick.objects.filter(client=client, day__range=(first, last)) if client else []
+
+
 def _cell(day, items, today, in_month=True, limit=CHIPS_PER_DAY):
     return {
         "date": day,
@@ -462,6 +470,7 @@ class ContentCalendarView(CapabilityRequiredMixin, TemplateView):
                 "agenda": [(day, by_day[day]) for day in sorted(by_day) if by_day[day]],
                 "weekday_names": [gettext(name) for name in _weekday_names()],
                 "undated_tasks": _undated_tasks(membership, filters),
+                "seasonal_dates": _seasonal_dates(filters, first, last),
                 "needs_client": _task_scope(filters) is None,
                 "chosen_client": _chosen_client(filters),
                 "client_options": visible_clients(membership).order_by("name"),

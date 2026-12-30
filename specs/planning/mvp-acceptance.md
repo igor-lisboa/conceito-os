@@ -2,8 +2,8 @@
 id: acc
 status: draft
 phase: MVP
-version: 1.17
-updated: 2026-12-29
+version: 1.18
+updated: 2026-12-30
 ---
 
 # MVP acceptance criteria
@@ -13,7 +13,7 @@ Tick `[x]` only with evidence (test/PR) recorded in the corresponding module.
 | Criterion | Owner spec |
 | --- | --- |
 | [x] Admin creates organization, user and client; isolation between organizations proven | [AUTH](../modules/auth-organization.md), [SEC](../technical/security-privacy.md) |
-| [ ] Briefing creates a structured record with files and history | [CLI](../modules/clients-briefing.md) |
+| [x] Briefing creates a structured record with files and history (ONB-020; files are links, D-106) | [CLI](../modules/clients-briefing.md) |
 | [x] Calendar creates and filters content by client, channel, state and date (evidence: `apps/production/tests/test_planning_filters.py`, `test_planned_date.py`) | [CAL](../modules/calendar-seasonal.md) |
 | [x] Kanban changes state with permission checks and an audit trail | [PRO](../modules/production-approval.md) |
 | [ ] Content has briefing, artwork/file, script, caption, CTA and versions | [PRO](../modules/production-approval.md) |
@@ -50,7 +50,7 @@ Added 2026-12-15 by D-52 (answer 1C by Igor Lisboa): this scope ships before go-
 | [x] On a person's birthday they see the celebration (static with reduce motion, "Stop for today"), and allowed viewers see a 🎂 after their name (D-87). *Evidence 2026-12-28: `apps/accounts/tests/test_profile_time_zones_birthdays.py` (celebration, cake, client viewers get none, "Stop for today" in the page); `apps/core/tests/test_reduced_motion.py`.* | [AUTH](../modules/auth-organization.md) |
 | [x] The dashboard shows the greeting and date, five counters, today's posts with a quick preview, my agenda tasks today with the overdue count and today's birthdays, all within the client wall (D-65, G-13) | [SCR](../ux/screens.md) |
 | [x] The sidebar is one flat list in the NAV-021 order (Agenda after Approvals; Onboarding not a sidebar item, D-162) with the current look; the phone bottom bar is Home, Clients, Agenda, More (D-53, G-01, D-141, D-149, D-162) (evidence: `apps/core/tests/test_navigation_flat.py` `test_owner_sees_the_built_items_in_spec_order`, `test_phone_bar_is_home_clients_agenda_then_more`) | [NAV](../ux/navigation-responsive.md) |
-| [ ] Every new screen has empty, loading, success, recoverable-error and forbidden states (SCR-001) | [SCR](../ux/screens.md) |
+| [x] Every new screen has empty, loading, success, recoverable-error and forbidden states (SCR-001) (evidence 2026-12-30: empty `apps/core/tests/test_empty_states.py`, loading `test_sending_state.py`, errors and forbidden `test_error_pages.py`, refusals and successes `use_cases/`) | [SCR](../ux/screens.md) |
 
 ## Responsive screens
 

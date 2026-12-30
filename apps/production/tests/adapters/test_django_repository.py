@@ -56,6 +56,7 @@ class DjangoContentRepositoryTests(TestCase):
 
         self.assertIsNone(self.repository.get(other_agency.pk, content.id))
 
+    # DAT-005
     def test_only_new_versions_and_approvals_are_inserted_on_each_save(self):
         content = self.new_content()
         self.repository.save(content)

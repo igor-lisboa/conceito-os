@@ -6,6 +6,9 @@ from django.utils.translation import gettext as _
 from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
 
+# The phone bar of the client portal; the other sections are under "More" (NAV-023).
+PORTAL_PHONE_BAR = ("portal_list", "portal_calendar", "portal_files", "portal_contact")
+
 
 def navigation(request):
     membership = getattr(request, "membership", None)
@@ -14,7 +17,7 @@ def navigation(request):
 
     def item(route, label, icon, prefix=None):
         url = reverse(route)
-        return {"url": url, "label": label, "icon": icon,
+        return {"route": route, "url": url, "label": label, "icon": icon,
                 "active": request.path.startswith(prefix or url)}
 
     person_links = []
@@ -22,13 +25,15 @@ def navigation(request):
         work = [item("portal_list", _("Approvals"), "check", "/portal/"),
                 item("portal_calendar", _("Calendar"), "calendar"),
                 item("portal_results", _("Results"), "chart"),
+                item("portal_briefing", _("Briefing"), "list"),
+                item("portal_strategy", _("Strategy"), "trend"),
                 item("portal_files", _("Files"), "folder"),
                 item("portal_contact", _("Contact"), "mail")]
         # Portal detail/approval pages share the list entry; other sections are separate.
         work[0]["active"] = request.path == work[0]["url"] or (
             request.path.startswith("/portal/") and not any(i["active"] for i in work[1:]))
         groups = [{"label": _("Client space"), "items": work}]
-        mobile = [work[0], work[1], work[3], work[4]]
+        mobile = [i for i in work if i["route"] in PORTAL_PHONE_BAR]
     else:
         # NAV-021: one flat list in this order, showing only built items the person may open.
         home = item("home", _("Home"), "home")
@@ -67,6 +72,7 @@ def navigation(request):
         "account": _("Account"), "mfa_setup": _("Security"),
         "mfa_verify": _("Security"), "notification_list": _("Notifications"),
         "task_create": _("Agenda"), "task_edit": _("Agenda"), "task_deleted": _("Agenda"),
+        "my_hours": _("Agenda"), "seasonal_dates": _("Agenda"),
         "brand_xray": _("Clients"),
     }
     route_name = request.resolver_match.url_name if request.resolver_match else ""

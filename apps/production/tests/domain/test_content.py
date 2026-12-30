@@ -90,6 +90,7 @@ class HappyPathTests(TestCase):
         self.assertEqual(content.state, ContentState.PUBLISHED)
         self.assertEqual(content.published_at, LATER)
 
+    # DAT-006
     def test_every_change_is_recorded_as_an_event_in_order(self):
         content = new_content()
         content.pull_events()

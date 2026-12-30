@@ -77,6 +77,7 @@ class OrganizationTimezoneTests(TestCase):
         OrganizationTimezoneMiddleware(view)(request)
         return seen["zone"]
 
+    # DAT-008, NFR-003
     def test_pages_use_the_organization_time_zone(self):
         self.agency.timezone = "America/Manaus"
         self.agency.save()

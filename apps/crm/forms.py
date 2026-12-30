@@ -7,8 +7,10 @@ from apps.accounts.permissions import Capability, has_capability
 from apps.clients.queries import visible_clients
 from apps.core.choices import translated_choices
 from apps.core.currency import company_currencies
+from apps.core.date_inputs import DayInput
 from apps.core.timezones import company_today
 
+from .duplicates import leads_like
 from .models import Lead, LeadFit, LeadSource, LeadStage, Proposal, ProposalStatus
 
 
@@ -29,11 +31,12 @@ class LeadForm(forms.ModelForm):
     class Meta:
         model = Lead
         fields = [
-            "name", "source", "stage", "contact", "next_action", "next_action_date", "notes",
+            "name", "source", "stage", "decline_reason", "contact", "next_action", "next_action_date", "notes",
             "lookup_date", "fit", "owner", "rationale",
         ]
         labels = {
             "name": _("Name"),
+            "decline_reason": _("Why the lead declined"),
             "contact": _("Contact"),
             "next_action": _("Next action"),
             "next_action_date": _("Next action date"),
@@ -41,9 +44,10 @@ class LeadForm(forms.ModelForm):
             "lookup_date": _("Lookup date"),
             "rationale": _("Rationale"),
         }
+        help_texts = {"contact": _("Email, profile (@name), website or phone.")}
         widgets = {
-            "next_action_date": forms.DateInput(attrs={"type": "date"}),
-            "lookup_date": forms.DateInput(attrs={"type": "date"}),
+            "next_action_date": DayInput(),
+            "lookup_date": DayInput(),
             "rationale": forms.Textarea(attrs={"rows": 3}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
@@ -51,7 +55,7 @@ class LeadForm(forms.ModelForm):
     def __init__(self, *args, membership, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["opted_out"].initial = self.instance.opted_out
-        organization = membership.organization
+        organization = self.organization = membership.organization
         # D-123, option 2A: the owner is one person who can see the CRM (D-16).
         people = [
             m.pk for m in Membership.objects.filter(organization=organization).select_related("user")
@@ -65,6 +69,21 @@ class LeadForm(forms.ModelForm):
         if not self.instance.fit:
             # Nothing is assessed until a person chooses it: no value is suggested, on an old lead without one either.
             self.fields["fit"].choices = [("", _("Choose the fit")), *self.fields["fit"].choices]
+
+    # The leads that look like this one, for the page to list (CRM-011).
+    duplicates = ()
+
+    def clean(self):
+        data = super().clean()
+        if data.get("stage") == LeadStage.DECLINED.value and not data.get("decline_reason"):
+            # A lead that declined before the reason existed can still be edited.
+            if self.instance._state.adding or self.initial.get("stage") != LeadStage.DECLINED.value:
+                self.add_error("decline_reason", _("Write why the lead declined."))
+        if self.instance._state.adding and not self.data.get("not_duplicate"):
+            self.duplicates = leads_like(self.organization, data.get("contact"))
+            if self.duplicates:
+                raise forms.ValidationError(_("There may already be a lead for this contact."))
+        return data
 
     def save(self, commit=True):
         """The checkbox records the time of the opt-out, and keeps the first time if it was already set."""

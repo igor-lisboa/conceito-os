@@ -76,6 +76,7 @@ class TaskDueSoonTests(TestCase):
             task.mark_done()
         return task
 
+    # CAL-029
     def test_a_task_due_within_the_default_three_days_reminds_its_owner(self):
         self.task(due_in=3)
 

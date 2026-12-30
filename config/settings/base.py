@@ -85,6 +85,8 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.crm",
     "apps.onboarding",
+    "apps.strategy",
+    "apps.ai",
     "apps.finance",
     "apps.holidays",
     "apps.boosts",
@@ -232,6 +234,12 @@ SITE_INDEXABLE = os.environ.get("SITE_INDEXABLE", "0").strip() == "1"
 
 # WhatsApp support button for team users (D-66, AUTH-042). Digits with country code; empty hides the button.
 SUPPORT_WHATSAPP_NUMBER = os.environ.get("SUPPORT_WHATSAPP_NUMBER", "")
+
+# The AI provider of the drafts (ARC-007, D-214). Empty turns every AI feature off. "simulated" writes fixed text on
+# this machine, to try the flow: it calls nobody and costs nothing. A real provider is not chosen yet.
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip()
+# How many texts one company can ask for in a month. PROPOSAL.
+AI_MONTHLY_CALLS = int(os.environ.get("AI_MONTHLY_CALLS", "100"))
 
 # Chats refresh by polling every N seconds (D-64, G-12). 0 turns polling off. A bad value falls back to 5.
 try:

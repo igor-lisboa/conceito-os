@@ -7,6 +7,7 @@
   <div class="xray-page">
   {% if client %}
     <h2>{{ client.name }}</h2>
+    <p><a class="button button-secondary" href="{% url 'client_answers' client.pk %}">{% trans "Client's briefing" %}</a></p>
     <form method="post" action="{% url 'brand_xray' %}?client={{ client.pk }}" class="card crud-form xray-cards">
       {% csrf_token %}
       <input type="hidden" name="client" value="{{ client.pk }}">

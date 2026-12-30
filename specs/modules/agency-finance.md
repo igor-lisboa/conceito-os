@@ -1,9 +1,9 @@
 ---
 id: fin
-status: draft
+status: partially-implemented
 phase: MVP (entries, cash flow, annual view) / P2 (contracts, hours, margin) / P3 (Pulse)
-version: 1.19
-updated: 2026-12-29
+version: 1.20
+updated: 2026-12-30
 ---
 
 # Agency finance
@@ -22,7 +22,7 @@ Owner only (D-38; [PRM-015](../product/01-roles-permissions.md)). A platform adm
 
 ### MVP: entries, cash flow and annual view (D-68 to D-71)
 
-- **FIN-010** Finance is one page with three tabs: **Entries**, **Cash flow** and **Annual view** (D-68). The page MUST be reachable only by the owner (FIN-007). The settings page (FIN-030) is owner only too.
+- **FIN-010** Finance is one page with three tabs: **Entries**, **Cash flow** and **Annual view** (D-68). The page MUST be reachable only by the owner (FIN-007). The settings page (FIN-030) is owner only too. *Since 2026-12-30 there are two more tabs, **Invoices** (FIN-031) and **Margin** (FIN-034), owner only too.*
 - **FIN-011** An entry has: description, type (income or expense), category (of that type, FIN-018), amount, due date, status (pending or paid), client (optional, any client of the organization) and notes (optional). PROPOSAL: description, type, category, amount and due date are required; amount is above zero.
 - **FIN-012** Status is set by hand to pending or paid, in the form or directly in the table row. Marking an entry paid records the paid date (PROPOSAL: today by default, editable). Setting it back to pending clears the paid date.
 - **FIN-013** "Overdue" ("Atrasado") is computed, never set by hand: a pending entry whose due date is before today in the agency's timezone (G-17 Claude's call). It shows as a status badge and as a status filter.
@@ -50,17 +50,22 @@ Owner only (D-38; [PRM-015](../product/01-roles-permissions.md)). A platform adm
 ### Rules kept from the source spec
 
 - **FIN-003** Record income and expenses, filter overdue items, and see the entries of one client. *Changed 2026-12-15 by D-68: the Entries tab filters by type, category, status (overdue included) and client. Reconciliation with a bank statement moved to P2 by D-68.*
-- **FIN-005** A **social media client's** late payment raises an alert/contract control; it MUST NOT automatically block the portal without an explicit contract rule and an agency decision. *Changed 2026-12-15 by D-68: in the MVP the alert is the client's entry shown as overdue (FIN-013); contract control stays P2. The rule that nothing is blocked stays.*
+- **FIN-005** A **social media client's** late payment raises an alert/contract control; it MUST NOT automatically block the portal without an explicit contract rule and an agency decision. *Changed 2026-12-15 by D-68: in the MVP the alert is the client's entry shown as overdue (FIN-013); contract control stays P2. The rule that nothing is blocked stays.* *Since 2026-12-30 the owners are also told (FIN-035).*
 - **FIN-007** Internal financial data (margins, costs, prices) NEVER visible to end clients or freelancers. *Changed 2026-12-15 by D-68 and D-38: finance pages, entries, totals and exports MUST be visible only to the owner; the backend answers every other role as forbidden ([PRM-015](../product/01-roles-permissions.md)). Finance amounts MUST NOT appear on the dashboard, in notifications or in the client portal.*
 - **FIN-009** Currency BRL; amounts stored as integer cents (or exact decimal), never floating point. PROPOSAL.
 
 ### Later phases
 
-- **FIN-001** Service contracts, installments, receipts, costs, freelancers and hours per client. *Moved to P2 by D-68.*
-- **FIN-002** Estimated margin per client; alerts for low profitability and for extra revisions beyond scope. *Moved to P2 by D-68.*
+- **FIN-001** Service contracts, installments, receipts, costs, freelancers and hours per client. *Moved to P2 by D-68.* *Built 2026-12-30: costs are the client's expense entries, hours are FIN-032 and the contract text is ONB-021. Instalments are entries that repeat (FIN-014).*
+- **FIN-002** Estimated margin per client; alerts for low profitability and for extra revisions beyond scope. *Moved to P2 by D-68.* *Built 2026-12-30: FIN-034.*
 - **FIN-004** Taxes and contract rules are parameterized and validated by qualified professionals. *Stays P2 (D-68): the MVP computes no taxes; "Impostos" is only a category.*
 - **FIN-006** A contract nearing expiry creates a renewal task; external messages only after approval. *Stays P2 (D-68): the MVP has no contract entity.*
 - **FIN-008** Pulse links hours/costs to commercial results only when the data supports it. *Moved to P3 by D-68 (Pulse is P3 in the [roadmap](../planning/roadmap.md)).*
+- **FIN-031** Agency invoices (D-11, D-202). The owner records an invoice issued outside the platform: number, date, optional link, and the income entries it covers, of one client and one currency. Its amount is their sum. Its state is computed: waiting, paid, overdue or canceled. An entry on an invoice MUST NOT change amount, currency, client or type, nor be deleted; fee changes and stopped repeats skip it. *Built 2026-12-30: `apps/finance/invoices.py`. Evidence: `test_invoices.py`.*
+- **FIN-032** Every person of the team records their own hours: client, day, hours and minutes, optional note. A day has at most 24 hours. A person sees and deletes only their own; the owner sees everybody's in FIN-034. *Built 2026-12-30: `apps/finance/hours.py`, `/hours/`. Evidence: `test_margin.py`.*
+- **FIN-033** The owner sets what an hour of each person costs, from a day on. Earlier days keep the earlier cost. Only the owner sees it. *Built 2026-12-30: `apps/finance/margin.py`, `/finance/rates/`.*
+- **FIN-034** Estimated margin per client and month: income due, minus the client's expenses due, minus hours at their cost. It MUST show N/D with the reason when a cost is missing or the amounts are in more than one currency. The owner may write, per client, a minimum margin, hours per month and revisions per post; an alert shows only past a limit that was written. Revisions are the times the client asked for changes on a post. *Built 2026-12-30: `/finance/margin/`.*
+- **FIN-035** The owners are notified once when a client's income entry passes its due date without being paid, without the amount (FIN-007). Nothing is blocked and nothing goes to the client (FIN-005). *Built 2026-12-30: `apps/finance/overdue.py`, daily.*
 
 ## Main flow
 
@@ -78,11 +83,11 @@ An entry is pending or paid; overdue is computed (FIN-013), not a state. Owned h
 
 MVP: `FinanceCategory`, `FinanceEntry`, `RecurringSeries` (kind `manual` or `client_fee`, with the client for a fee; day rule `day_of_month`, `business_day` or `weekday`), `MonthOpeningBalance` (per currency), `FinanceSettings` (business-day country), all with `organization_id`. The holiday calendar `Holiday` is country-agnostic and not per organization (CAL-041). See [data model](../technical/data-model.md).
 
-P2: `contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
+Built 2026-12-30: `AgencyInvoice`, `TimeEntry`, `PersonRate`, `ClientScope`. The contract is a `ProposalDocument` (ONB-021) and costs are expense entries, so there is no `contracts` or `costs` table.
 
 ## Screens
 
-`/finance/` with the three tabs (PROPOSAL routes: `/finance/`, `/finance/cash-flow/`, `/finance/annual/`), the entry form, category management (PROPOSAL `/finance/categories/`) and finance settings (`/finance/settings/`, FIN-030). See [screens](../ux/screens.md).
+`/finance/` with the three tabs (PROPOSAL routes: `/finance/`, `/finance/cash-flow/`, `/finance/annual/`), the entry form, category management (PROPOSAL `/finance/categories/`) and finance settings (`/finance/settings/`, FIN-030). See [screens](../ux/screens.md). Since 2026-12-30: `/finance/invoices/`, `/finance/margin/`, `/finance/margin/:client/`, `/finance/rates/` and, for the whole team, `/hours/`.
 
 ## Exceptions and errors
 
@@ -103,7 +108,7 @@ P2: `contracts`, `agency_invoices` (see D-11), `costs`, `time_entries`.
 
 ## Out of scope
 
-- MVP: contracts, hours, margin, taxes, bank reconciliation, Pulse (later phases above).
+- Taxes, bank reconciliation and Pulse (later phases above). Hours and margin were built on 2026-12-30.
 - Sending invoices or charging clients; any message to a client.
 
 ## Open decisions

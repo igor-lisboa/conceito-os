@@ -2,8 +2,8 @@
 id: aut
 status: draft
 phase: P3
-version: 1.1
-updated: 2026-10-30
+version: 1.2
+updated: 2026-12-30
 ---
 
 # Automations
@@ -25,7 +25,7 @@ Some triggers below (e.g. AUT-016 publishing failure) are needed before P3; thos
 | AUT-010 | New lead | Record, qualify, create next step | Outreach requires human review |
 | AUT-011 | Proposal accepted | Create client, onboarding, folder and tasks | Confirm signature and commercial data |
 | AUT-012 | Briefing completed | Generate preliminary diagnosis | Review of information and strategy |
-| AUT-013 | Strategy approved | Generate 30-day draft calendar | Editorial and capacity review |
+| AUT-013 | Strategy approved | Generate 30-day draft calendar. *Built 2026-12-30 as a button, not by itself (CAL-010, D-207)* | Editorial and capacity review |
 | AUT-014 | Content ready | Check scope, copy and guidelines | Internal and client approval |
 | AUT-015 | Client approves | Send to scheduling queue | Confirm connection and permissions |
 | AUT-016 | Publishing fails | Controlled retry, log and alert | Never hide the error |

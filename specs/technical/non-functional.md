@@ -2,8 +2,8 @@
 id: nfr
 status: draft
 phase: all
-version: 1.8
-updated: 2026-12-29
+version: 1.10
+updated: 2026-12-30
 ---
 
 # Non-functional requirements
@@ -14,7 +14,7 @@ New in the review. The source spec states several qualities without targets; thi
 
 - **NFR-001** The UI is available in English (default) and Brazilian Portuguese (pt-BR). Each visitor chooses the language on every page; the choice is kept per browser. Business messages are translated at the web edge, never in the domain. Other languages are not planned (D-24).
 - **NFR-002** Every entry in the pt-BR catalog has a translation; an untranslated entry fails the test suite. Strings missing from the catalog are a review item, not a test failure. Error pages (404, 403, 500) are translated the same way. Evidence: `apps/core/tests/test_i18n.py`, `apps/core/tests/test_error_pages.py`.
-- **NFR-004** Currency BRL; Brazilian date/number formats in the UI. PROPOSAL.
+- **NFR-004** Currency BRL; Brazilian date/number formats in the UI. PROPOSAL. Date and month fields drawn by the browser MUST open with the saved date in both UI languages: their value is always written as `2026-12-30`, and the browser shows it in the person's format. *Built 2026-12-30:* `apps/core/date_inputs.py`; test `apps/core/tests/test_date_inputs.py`.
 - **NFR-003** Timezone per organization, default `America/Sao_Paulo`; publishing date/time per channel. PROPOSAL for the default. Since 2026-12-15 (D-89) each user may also have their own time zone, and the list is the full IANA list ([AUTH-045 to AUTH-047](../modules/auth-organization.md)).
 
 ## Accessibility
@@ -24,7 +24,7 @@ New in the review. The source spec states several qualities without targets; thi
 
 ## Compatibility
 
-- **NFR-020** Current Chrome, Safari, Edge, Firefox; tested on Safari iPhone and Chrome Android ([NAV-005](../ux/navigation-responsive.md)).
+- **NFR-020** Current Chrome, Safari, Edge, Firefox; tested on Safari iPhone and Chrome Android ([NAV-005](../ux/navigation-responsive.md)). *Not checked by a test: see NAV-005.*
 
 ## Performance (targets TBD)
 
@@ -36,13 +36,13 @@ New in the review. The source spec states several qualities without targets; thi
 
 - **NFR-040** Backups with tested restore ([ARC-005](architecture.md)). Decided 2026-11-16 (D-22): daily backups kept 30 days; recovery point 24 hours; recovery time 4 hours.
 - **NFR-041** No loss of drafts on network error, edit conflict or integration failure (UC-EXC-001/002).
-- **NFR-042** Availability target (decided 2026-11-16, D-22): 99.5% per month.
+- **NFR-042** Availability target (decided 2026-11-16, D-22): 99.5% per month. *Not checked by a test: it is measured on the hosting after go-live.*
 
 ## Cost and observability
 
-- **NFR-050** AI cost tracked per task, client and organization ([AI-003](../modules/ai-intelligence.md)).
-- **NFR-051** Storage quotas per organization; video storage cost monitored.
-- **NFR-052** Structured logs and alerts for job, webhook and integration failures.
+- **NFR-050** AI cost tracked per task, client and organization ([AI-003](../modules/ai-intelligence.md)). *Not built: Phase 3, with the AI layer (DLV-301).*
+- **NFR-051** Storage quotas per organization; video storage cost monitored. *Not built: there is no file storage (D-106).*
+- **NFR-052** Structured logs and alerts for job, webhook and integration failures. *Built as logs only (D-100, D-120): `apps/core/tests/test_server_error_log.py`. Jobs, webhooks and integrations are not built.*
 - **NFR-053** On phones the page MUST keep its size: focusing a field MUST NOT zoom, and no page is wider than the screen. The deliberate two-finger zoom MUST stay available (WCAG 1.4.4). (D-180.) *Built 2026-12-29: fields use 16 px text on phones; `e2e/flow_pages.py` checks the width at 360 px. Not checked on a real phone.*
 
 ## Open decisions

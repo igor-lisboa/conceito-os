@@ -73,6 +73,7 @@ class CampaignTests(TestCase):
         )
         self.assertEqual(ContentItem.objects.get(title="Ovo de Pascoa").campaign_id, self.bakery_campaign.pk)
 
+    # DAT-012
     def test_a_piece_cannot_take_a_campaign_of_another_client(self):
         self.client.force_login(self.owner.user)
         self.client.post(

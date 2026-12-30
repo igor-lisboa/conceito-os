@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load filters i18n %}
+{% load filters i18n static %}
 
 {% block title %}{% if lead %}{% trans "Edit lead" %}{% else %}{% trans "New lead" %}{% endif %} · MídiaOS{% endblock %}
 
@@ -7,14 +7,22 @@
   <div class="page-header form-page-header"><div><h1>{% if lead %}{% trans "Edit lead" %}{% else %}{% trans "New lead" %}{% endif %}</h1></div></div>
   <form method="post" class="card crud-form">
     {% csrf_token %}
+    {% if form.duplicates %}
+      <div class="message message-warning" role="alert">
+        <p>{% trans "There may already be a lead for this contact:" %}</p>
+        <ul>{% for other in form.duplicates %}<li><a href="{% url 'lead_detail' other.pk %}" target="_blank" rel="noopener">{{ other.name }}</a> · {{ other.contact }} · {{ other.get_stage_display }}</li>{% endfor %}</ul>
+        <label><input type="checkbox" name="not_duplicate" value="1"> {% trans "It is another person or company: save it anyway" %}</label>
+      </div>
+    {% endif %}
     {# UXC-14: the lead form in sections, in the order the form declares them (same pattern as the client form, UXC-01). #}
     {% for field in form %}
       {% if field.name == "name" %}<h2 class="form-section-title" id="lead-section">{% trans "Lead details" %}</h2>{% endif %}
       {% if field.name == "next_action" %}<h2 class="form-section-title" id="next-section">{% trans "Next step" %}</h2>{% endif %}
       {% if field.name == "lookup_date" %}<h2 class="form-section-title" id="research-section">{% trans "Research" %}</h2>{% endif %}
       {% if field.name == "notes" %}<h2 class="form-section-title" id="notes-section">{% trans "Notes" %}</h2>{% endif %}
-      <p>{{ field.errors }}{% label field %} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+      <p{% if field.name == 'decline_reason' %} data-show-when="stage=declined"{% endif %}>{{ field.errors }}{% label field %} {{ field }}{% if field.help_text %} <span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
     {% endfor %}
     <div class="form-actions"><a class="button button-secondary" href="{% if lead %}{% url 'lead_detail' lead.pk %}{% else %}{% url 'lead_board' %}{% endif %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save lead" %}</button></div>
   </form>
+  <script src="{% static 'js/form-conditions.js' %}" defer></script>
 {% endblock %}

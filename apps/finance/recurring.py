@@ -249,7 +249,8 @@ def update_future(membership, entry_pk, fields):
     if entry.series_id is None:
         raise DomainError("This entry does not repeat.")
     count = 0
-    for other in series_future_pending(entry).exclude(pk=entry.pk):
+    # An entry on an invoice keeps its values (FIN-031).
+    for other in series_future_pending(entry).filter(invoice__isnull=True).exclude(pk=entry.pk):
         if any(name in fields and getattr(other, name) != fields[name] for name in ("amount", "currency")):
             other.edited_by_hand = True  # a later change of the client's fee leaves it as it is (FIN-017)
         for name, value in fields.items():
@@ -278,6 +279,7 @@ def stop_repeating(membership, entry_pk):
         series_id=entry.series_id,
         due_date__gt=entry.due_date,
         status=EntryStatus.PENDING.value,
+        invoice__isnull=True,
     )
     removed = 0
     future.update(fee_month=None)  # a stopped fee no longer holds its months: saving the fee again fills them

@@ -89,6 +89,12 @@ action names come from the code: constants and the events the content lifecycle 
 | `client.archived` | A client is archived |
 | `client.data_exported`, `client.data_imported` | A client is copied to or from another instance (`apps/transfer/`) |
 | `briefing.updated` | A client's brand briefing is saved |
+| `briefing.sent` | A client person sends the briefing; metadata holds the version number, never the answers (`apps/onboarding/briefing.py`) |
+| `proposal.document_created`, `proposal.document_sent`, `proposal.document_answered` | A version of a proposal or contract text is made, recorded as sent, or answered (`apps/crm/documents.py`) |
+| `document_template.created`, `.changed`, `.reviewed`, `.deleted` | A template changes |
+| `finance.invoice_recorded`, `finance.invoice_canceled` | An agency invoice is recorded or canceled (`apps/finance/invoices.py`) |
+| `finance.rate_set`, `finance.scope_set` | The hourly cost of a person, or what was agreed with a client, is saved; never the amounts |
+| `time.recorded`, `time.deleted` | A person records or deletes their own hours |
 | `content.created` | A piece is created |
 | `content.version_added` | A new version of a piece is saved |
 | `content.state_changed` | A piece changes state (this also sends notifications) |
@@ -122,3 +128,12 @@ Triggered by a state change (`NOTIFICATION_KINDS` in
 | `general_chat_message` | A new message in a client's general chat (NTF-014, DLV-045): a client person's message notifies the client's account managers; a team member's message notifies the client people with a login | Not the author; a link message names the typed name. Chat email at most once per chat per person per hour (NTF-015) |
 | `chat_message` | A new post-chat message (NTF-014): a client person's message notifies the assignees and the client's account managers; a team member's message notifies the client people with access to the brand | Not the author, not anyone the same message mentions by email (they get `mention`); only people who can open the post. Chat email at most once per chat per person per hour (NTF-015) |
 | `task_due_soon` | `python manage.py send_due_reminders` (run once a day): an open task with a responsible person is due within the company's reminder days (default 3) | The responsible person only, if they can see the task; once per task and due date |
+| `briefing_sent` | A client person sends the briefing (ONB-020); once per version | Owners and account managers with access to the client |
+| `strategy_sent` | The team sends a version of the strategy or of the visual identity to the client (STR-004, BRD-007); once per version | The people of the client who approve |
+| `identity_sent` | The team sends a version of the strategy or of the visual identity to the client (STR-004, BRD-007); once per version | The people of the client who approve |
+| `strategy_approved` | A person of the client answers in the portal; once per version | Owners and account managers with access to the client |
+| `strategy_returned` | A person of the client answers in the portal; once per version | Owners and account managers with access to the client |
+| `identity_approved` | A person of the client answers in the portal; once per version | Owners and account managers with access to the client |
+| `identity_returned` | A person of the client answers in the portal; once per version | Owners and account managers with access to the client |
+| `plan_assigned` | A 30-day plan is approved and its posts are created (CAL-010); once per plan, instead of one message per post | The person chosen for the posts |
+| `entry_overdue` | Once a day: a client's income entry passed its due date without being paid (FIN-035); once per entry and due date, without the amount | Owners |

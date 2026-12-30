@@ -4,7 +4,7 @@
 {% block title %}{% trans "Onboarding" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Onboarding" %}</h1></div></div>
+  <div class="page-header"><div><h1>{% trans "Onboarding" %}</h1></div>{% if can_edit_standard %}<div class="page-actions"><a class="button button-secondary" href="{% url 'onboarding_standard' %}?kind={{ kind }}">{% trans "Standard steps" %}</a></div>{% endif %}</div>
 
 
   <form method="get" action="{% url 'onboarding' %}" class="inline-editor">

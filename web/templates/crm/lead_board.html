@@ -27,6 +27,16 @@
       <div class="column-empty"{% if column.total or column.months %} hidden{% endif %}>{% include 'components/icon.html' with name='user' %}<small class="column-empty-text">{% trans "No prospects" %}</small></div>
     </section>
   {% endfor %}</div>
+  <dialog id="decline-dialog" class="move-dialog" aria-labelledby="decline-title">
+    <form method="dialog">
+      <h2 id="decline-title">{% trans "Why did this lead decline?" %}</h2>
+      <p><strong id="decline-lead"></strong></p>
+      <div class="move-field"><label for="decline-reason">{% trans "Reason" %}</label>
+        <textarea id="decline-reason" rows="2" maxlength="300" required></textarea></div>
+      <p class="button-row"><button value="move" class="button-primary">{% trans "Move to Declined" %}</button>
+        <button value="" class="button-secondary" formnovalidate>{% trans "Cancel" %}</button></p>
+    </form>
+  </dialog>
   <script src="{% static 'js/touch-drag.js' %}" defer></script>
   <script src="{% static 'js/lead-board.js' %}" defer></script>
   <script src="{% static 'js/lead-outcomes.js' %}" defer></script>

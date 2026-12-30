@@ -49,6 +49,7 @@ class ApiAccessTests(TestCase):
             for method, url in self.urls
         ]
 
+    # SEC-025, ARC-021
     def test_off_by_default_even_with_a_token_and_even_for_an_owner(self):
         self.http.force_login(self.sample.owner.user)
         self.assertEqual(self.statuses(), [404] * 4)
@@ -70,6 +71,7 @@ class ApiAccessTests(TestCase):
             self.assertEqual(self.statuses(token="x" * 32), [401] * 4)
             self.assertEqual(self.statuses(token="ção" * 12), [401] * 4)
 
+    # DTR-013
     def test_the_right_token_opens_it(self):
         with opened(self.sample.agency):
             self.assertEqual(self.statuses(), [200, 200, 200, 409])
@@ -78,6 +80,7 @@ class ApiAccessTests(TestCase):
         # SEC-007: each export is in the audit log.
         self.assertEqual(AuditEvent.objects.filter(action=EXPORTED, entity_id=self.sample.client.pk).count(), 2)
 
+    # DTR-010
     def test_another_organizations_client_is_not_found(self):
         """SEC-017."""
         with opened(make_organization("Outra")):

@@ -15,6 +15,7 @@
   </div>
   {% endif %}
   {% if lead.outcome_at %}<p class="lead-outcome-date"><time datetime="{{ lead.outcome_at|date:'c' }}">{{ lead.outcome_at|date:"j M Y" }}</time></p>{% elif lead.next_action %}<p class="lead-next"><small>{% trans "Next action" %}</small><span>{{ lead.next_action }}</span>{% if lead.next_action_date %}<time datetime="{{ lead.next_action_date|date:'c' }}">{{ lead.next_action_date|date:"d M" }}</time>{% endif %}</p>{% endif %}
+  {% if lead.stage == 'declined' and lead.decline_reason %}<p class="lead-next"><small>{% trans "Reason" %}</small><span>{{ lead.decline_reason }}</span></p>{% endif %}
   {% if not lead.is_anonymized %}
   {% if can_convert and lead.stage == 'closed' and not lead.client_id %}
   <form method="post" action="{% url 'lead_convert' lead.pk %}" class="lead-convert-form">

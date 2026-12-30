@@ -1,6 +1,6 @@
 """Calendar and board filters: client, network, assignee and state (CAL-001, NAV-014)."""
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.test import TestCase
 from django.urls import reverse
@@ -73,11 +73,13 @@ class PlanningFilterTests(TestCase):
         # D-73 and CAL-019: the calendar has no stage filter; stage shows as colour and in the legend.
         self.client.force_login(self.owner.user)
         month = self.in_month.strftime("%Y-%m")
+        # Both days are inside the month asked for, so the test also passes in the last days of a month.
+        in_month_at_noon = timezone.make_aware(datetime.combine(self.in_month, time(12)))
         ContentItem.objects.filter(pk=self.instagram_by_owner.pk).update(
-            state=ContentState.SCHEDULED.value, scheduled_for=timezone.now() + timedelta(days=1)
+            state=ContentState.SCHEDULED.value, scheduled_for=in_month_at_noon
         )
         ContentItem.objects.filter(pk=self.linkedin_by_ana.pk).update(
-            state=ContentState.PUBLISHED.value, scheduled_for=timezone.now() + timedelta(days=2)
+            state=ContentState.PUBLISHED.value, scheduled_for=in_month_at_noon + timedelta(days=1)
         )
 
         by_state = self.client.get(

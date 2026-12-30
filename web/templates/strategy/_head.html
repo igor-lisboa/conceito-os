@@ -1,0 +1,12 @@
+{% load i18n %}{# The title and the sections of a client's strategy. Freelancers have only the first one (role matrix). #}
+<div class="page-header"><div><h1>{{ page_title }}</h1><p>{{ client.name }}</p></div></div>
+{% if can_edit %}
+<nav class="segmented strategy-tabs" aria-label="{% trans 'Client strategy' %}">
+  <a href="{% url 'client_dna' client.pk %}"{% if tab == 'client_dna' %} aria-current="page"{% endif %}>DNA</a>
+  <a href="{% url 'client_research' client.pk %}"{% if tab == 'client_research' %} aria-current="page"{% endif %}>{% trans "Research" %}</a>
+  <a href="{% url 'client_strategy' client.pk %}"{% if tab == 'client_strategy' %} aria-current="page"{% endif %}>{% trans "Strategy" %}</a>
+  <a href="{% url 'client_identity' client.pk %}"{% if tab == 'client_identity' %} aria-current="page"{% endif %}>{% trans "Visual identity" %}</a>
+  <a href="{% url 'client_seasonal' client.pk %}"{% if tab == 'client_seasonal' %} aria-current="page"{% endif %}>{% trans "Seasonal dates" %}</a>
+  <a href="{% url 'client_month_plan' client.pk %}"{% if tab == 'client_month_plan' %} aria-current="page"{% endif %}>{% trans "30-day plan" %}</a>
+</nav>
+{% endif %}

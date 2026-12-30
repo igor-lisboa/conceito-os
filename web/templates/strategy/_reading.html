@@ -1,0 +1,17 @@
+{% load i18n %}{# A strategy or identity version in words, for the team and for the client. Usage: with reading=... #}
+{% if reading.recommendation %}
+  <section class="card"><h2>{% trans "Recommendation" %}</h2><p><strong>{{ reading.recommendation }}</strong></p><p>{{ reading.reason|linebreaksbr }}</p></section>
+{% endif %}
+<section class="card"><dl class="reading-list">
+  {% for row in reading.rows %}{% if row.text %}<div><dt>{{ row.label }}</dt><dd>{{ row.text|urlize|linebreaksbr }}</dd></div>{% endif %}{% endfor %}
+  {% if reading.pillars %}<div><dt>{% trans "Editorial pillars" %}</dt><dd><ul class="pillar-list">{% for pillar in reading.pillars %}<li><strong>{{ pillar.name }}</strong>{% if pillar.description %}<br>{{ pillar.description }}{% endif %}</li>{% endfor %}</ul></dd></div>{% endif %}
+</dl></section>
+{% if reading.audit %}
+  <section class="card"><h2>{% trans "Profile audit" %}</h2><dl class="reading-list">
+    {% for row in reading.audit %}<div><dt>{{ row.label }}</dt><dd><span class="state-badge{% if row.is_problem %} is-alert{% endif %}">{{ row.verdict }}</span>{% if row.note %} {{ row.note|linebreaksbr }}{% endif %}</dd></div>{% endfor %}
+  </dl></section>
+{% endif %}
+{% for direction in reading.directions %}
+  <section class="card"><h2>{% trans "Visual direction" %}: {{ direction.name }}</h2>
+    {% include "strategy/_direction.html" %}</section>
+{% endfor %}

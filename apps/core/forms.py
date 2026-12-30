@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.clients.models import Client
 
+from .date_inputs import DayInput
 from .models import AuditEvent
 
 
@@ -47,10 +48,10 @@ class AuditFilterForm(forms.Form):
         label=_("Action starts with"), max_length=80, required=False, help_text=_("For example: content. or client.")
     )
     date_from = forms.DateField(
-        label=_("From"), required=True, widget=forms.DateInput(attrs={"type": "date"})
+        label=_("From"), required=True, widget=DayInput()
     )
     date_to = forms.DateField(
-        label=_("To"), required=True, widget=forms.DateInput(attrs={"type": "date"})
+        label=_("To"), required=True, widget=DayInput()
     )
 
     def __init__(self, *args, organization, **kwargs):

@@ -289,3 +289,21 @@
     if (event.persisted) document.querySelectorAll("form[aria-busy]").forEach(release);
   });
 })();
+
+/* The briefing asks some questions only after a given answer (ONB-020). The server decides again when it saves;
+   without JavaScript every question is on the page. */
+(function () {
+  const form = document.querySelector("[data-briefing]");
+  if (!form) return;
+  function given(key) {
+    return Array.from(form.querySelectorAll('[name="' + key + '"]:checked')).map(function (input) { return input.value; });
+  }
+  function refresh() {
+    form.querySelectorAll("[data-needs]").forEach(function (question) {
+      const opening = question.dataset.opensWith.split(" ");
+      question.hidden = !given(question.dataset.needs).some(function (value) { return opening.includes(value); });
+    });
+  }
+  form.addEventListener("change", refresh);
+  refresh();
+})();

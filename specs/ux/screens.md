@@ -2,13 +2,13 @@
 id: scr
 status: draft
 phase: all
-version: 2.20
-updated: 2026-12-29
+version: 2.22
+updated: 2026-12-30
 ---
 
 # Screen inventory and behavior
 
-**SCR-001** Convention: every page implements empty, loading, success, recoverable-error and forbidden states. *Loading, built 2026-12-29 (D-176): the button of a form shows it is sending, a screen reader hears "Sending…", and a second tap sends nothing.* Actions that change sensitive data are audited. Filters live in the URL when possible. Breadcrumbs on desktop. Back preserves context. On mobile: step-by-step flows and reduced menus. Cards without a real action are not enough.
+**SCR-001** Convention: every page implements empty, loading, success, recoverable-error and forbidden states. *Loading, built 2026-12-29 (D-176): the button of a form shows it is sending, a screen reader hears "Sending…", and a second tap sends nothing.* *Empty, checked 2026-12-30: `apps/core/tests/test_empty_states.py` opens every page of a company with no data.* Actions that change sensitive data are audited. Filters live in the URL when possible. Breadcrumbs on desktop. Back preserves context. On mobile: step-by-step flows and reduced menus. Cards without a real action are not enough.
 
 Routes are user-facing and are in English. The source spec used pt-BR paths; they were changed on 2026-11-04 (see [CHANGELOG](../CHANGELOG.md)). Names below are the target paths.
 
@@ -26,25 +26,27 @@ Routes are user-facing and are in English. The source spec used pt-BR paths; the
 | `/clients` | List, filters, search, add, archive with confirmation. *Changed 2026-12-15 by D-67: counters, search, chips and cards (SCR-048)* | MVP |
 | `/clients/:id/summary` | Brand, owners, plan, status, links, invite authorized users. *Superseded 2026-12-15 by D-67: the client record tabs (SCR-048)* | MVP |
 | `/clients/:id/briefing` | Sectioned form, attachments, versions, gaps. *Superseded 2026-12-15 by D-78: the Brand X-ray (SCR-049). The old address redirects to it for the client.* | MVP |
-| `/clients/:id/identity` | Visual audit, change briefing, moodboards, proposals, before/after comparator, approval | P2 |
-| `/clients/:id/strategy` | Goals, positioning, DNA, pillars, competitors, approvals | P2 |
+| `/clients/:id/identity/` | Visual audit, change briefing, visual directions with links to moodboard and previews, versions and answer. *Built 2026-12-30* | P2 |
+| `/clients/:id/dna/`, `…/research/`, `…/strategy/`, `…/strategy/plan/`, `…/seasonal/` | One set of tabs per client: DNA, research and competitors, strategy versions, 30-day plan, chosen dates. *Built 2026-12-30* | P2 |
+| `/portal/strategy/` | The client reads the strategy and identity sent to them and answers. *Built 2026-12-30* | P2 |
 | `/calendar` | Month/week/list, channels, clients, status; drag date with validation. *Changed 2026-12-15 by D-73: month, week (Sun–Sat) and five-day views, no tasks (SCR-052). Changed 2026-12-23 by D-141: the Agenda is merged in, with tasks on their dates and a list of tasks without a date. Changed 2026-12-23 by D-148: a "People" month view (tasks by person and day, days side by side).* | MVP |
 | `/content/:id` | Preview, caption, hashtags, CTA, date, revisions, autosave. *Changed 2026-12-15 by D-59: on desktop the post opens in the four-tab modal (SCR-045)* | MVP |
 | `/content/:id/compare/` | Two versions side by side, read-only (PRO-004 PROPOSAL, TD-31) | P2 |
 | `/production` | Kanban with owners, due dates, files, comments, time logging. *Changed 2026-12-15 by D-54: the configurable board at `/content/board/` (SCR-044)* | MVP |
 | `/approvals` | Review queue, decisions, versions, history. *Changed 2026-12-15 by D-62: links panel, filters, grid or list (SCR-046)* | MVP |
 | `/crm` | Kanban funnel, source, next actions, filters. *Changed 2026-12-15 by D-74: six-column board (SCR-053)* | MVP |
-| `/crm/leads/:id` | Commercial diagnosis, history, approach, proposal | MVP basic / P2 (D-01) |
+| `/crm/leads/:id` | Commercial diagnosis, history, approach, proposal. *2026-12-30: why the lead declined (CRM-010) and, with the AI on, the draft of the first message (CRM-020)* | MVP basic / P2 (D-01) |
 | `/crm/leads/:id/` and `/crm/leads/:id/edit/` | Lead data and stage; edit form (not after anonymizing); anonymize action, shown once (CRM-012, CRM-013) | MVP basic |
 | `/proposals` | Templates, packages, PDF, versions, acceptance | MVP basic / P2 (D-01) |
 | `/contracts` | Templates, filling, history, link to client | P2 |
 | `/onboarding` | Checklist templates, pending items, triggers. *Changed 2026-12-15 by D-75: onboarding and offboarding checklists (SCR-054); moved to MVP* | MVP (checklists) / P2 (templates) |
-| `/seasonal` | Dates, segments, selection and preparation | P2 |
+| `/seasonal/` | All dates with source and year, days of preparation, the agency's own dates. *Built 2026-12-30* | P2 |
+| `/design/` | Design guide: tokens and components in use; platform administrator only (DSG-022). *Built 2026-12-30* | P2 |
 | `/metrics` | Network, period, series, source, export, connect account | MVP manual / P2 (D-01) |
 | `/reports` | Preview, reviewable text, export, history | MVP simple / P2 (D-01) |
 | `/finance` | Contracts, expenses, hours, margin, alerts. *Changed 2026-12-15 by D-68: entries, cash flow and annual view in the MVP (SCR-050); hours and margin stay P2* | MVP (entries) / P2 (hours, margin) |
 | `/library` | Files and templates per brand, search, permissions | P2 |
-| `/intelligence/dna` | Strategic memory, sources, decisions | P2 |
+| `/intelligence/dna` | Strategic memory, sources, decisions. *Built 2026-12-30 per client, at `/clients/:id/dna/`* | P2 |
 | `/intelligence/lab` | Hypotheses, experiments, indicators, learnings | P3 |
 | `/intelligence/radar` | Competitors and opportunities with sources | P3 |
 | `/intelligence/pulse` | Client health, results, capacity, profitability | P3 |
@@ -116,7 +118,7 @@ a mailto action plus a direct-address/answer fallback. Evidence:
 - **SCR-040** The dashboard is today first (D-65, G-13): greeting, five counters, today's posts with a quick preview, my tasks today with the overdue count, today's birthdays. Old blocks are removed (DLV-053). *Built 2026-12-21 (auto mode, calls G-100 to G-104): `apps/core/dashboard.py`, `web/templates/core/dashboard.html`, tests in `apps/core/tests/test_dashboard_today.py`. Claude's calls: G-100 the counters count the states the labels name (Waiting for the client = Client review, Approved, Asked for changes), each linking to the filtered content list; G-101 a post is today's when its scheduled date is today, or its planned date while it has no schedule; G-102 "Scheduled or published this month" uses the company's month on the scheduled or published date; G-103 the tick on a task goes to the task list (`task_toggle`); G-104 birthdays show the full name with a Team or Client label, and the block is hidden when empty (PROPOSAL). Productivity, Clients that need attention, Content performance and Mia Insights are removed from the dashboard; productivity returns with DLV-212. Not checked in a browser yet.*
 - **SCR-043** Every dashboard block MUST count and list only clients the person can see (client wall, [SEC-017](../technical/security-privacy.md); G-13). A client person never reaches the dashboard (redirect to the portal, unchanged).
 
-SCR-041 and SCR-042 below still apply. The table that follows is the earlier mockup layout, kept as history: *built in part; to change per D-65.*
+SCR-041 and SCR-042 below still apply. The table that follows is the earlier mockup layout, kept as history: *built in part; to change per D-65.* *Closed 2026-12-30 (D-210, Igor): the dashboard stays as built; these blocks do not come back.*
 
 #### Before 2026-12-15: dashboard candidate content (from mockups 2026-12-01)
 
@@ -137,8 +139,8 @@ are PROPOSAL where marked.
 
 Rules for every block:
 
-- **SCR-041** Figures in the mockup are **demo data**. A build or presentation that shows them MUST label them as demo (product rule: demo data always labeled). Real figures MUST NOT be shown as demo, and missing figures MUST show `N/D`.
-- **SCR-042** Each block implements the empty, loading, success, recoverable-error and forbidden states (SCR-001); the mockup shows only the success state.
+- **SCR-041** Figures in the mockup are **demo data**. A build or presentation that shows them MUST label them as demo (product rule: demo data always labeled). Real figures MUST NOT be shown as demo, and missing figures MUST show `N/D`. *Not checked by a test: it is a rule for mockups; missing figures as N/D are VIS-007.*
+- **SCR-042** Each block implements the empty, loading, success, recoverable-error and forbidden states (SCR-001); the mockup shows only the success state. *Not checked by a test: it describes the mockup; the rule is SCR-001.*
 
 Implementation status (2026-12-02; covers the layout before D-65; built, to change per D-65): **partially implemented.** Built: KPI cards (active clients, scheduled content, pending approvals, productivity), "Meu dia" (own open tasks due today or overdue), operations summary, and honest empty states for attention clients, content performance and Mia Insights. Not built: attention rules (thresholds N and X still to be supplied), Mia Insights generation, and the performance chart. Evidence: `apps/core/tests/test_dashboard_today.py` (productivity no-data and 50% cases, my-day scope), `apps/core/tests/test_client_wall.py` (dashboard counts visible only).
 
@@ -257,6 +259,14 @@ Six columns with counts, free drag with a move log, "make a client and start onb
 Client selector, Onboarding / Offboarding toggle, four areas with counters, steps with a tick and a note, custom steps inline, progress bar and "X of Y steps".
 
 *Built 2026-12-21 (DLV-062): `apps/onboarding/views.py`, `web/templates/onboarding/onboarding.html`. Route `/onboarding/`. Empty state, counters and forbidden states are tested; the browser and phone-width check is not done yet.*
+
+*Proposal and contract texts, built 2026-12-30 (ONB-021): `/crm/proposals/:id/` (texts by version), `/crm/documents/:id/` (editor while it is a draft; then sent and answered), `/crm/documents/:id/print/`, `/crm/templates/`. The client reads them at `/portal/documents/:id/`. Empty: "No text yet." and "No templates yet."*
+
+*Invoices, margin and hours, built 2026-12-30 (FIN-031 to FIN-034): `/finance/invoices/`, `/finance/margin/`, `/finance/margin/:client/`, `/finance/rates/`, and `/hours/` for the whole team, from the Agenda. Empty: "No invoices yet", "No hours this month"; a missing figure is N/D with its reason.*
+
+*Client's briefing, built 2026-12-30 (ONB-020): `/portal/briefing/` for the client (a brand chooser when the person has several; draft, sent, unsent changes, missing answers) and `/clients/:id/answers/` for the team, from the client record and the X-ray (empty: "The client has not sent the briefing yet"; older versions by number).*
+
+*Standard steps, built 2026-12-30 (ONB-019): `/onboarding/standard/`, owner only, from a button on this page. Same two tabs, one card per area. Empty area: "No steps in this area."*
 
 - Empty: "Choose a client" until one is picked; "Offboarding has not started." with "Start offboarding" for the owner.
 - Loading: placeholder areas.

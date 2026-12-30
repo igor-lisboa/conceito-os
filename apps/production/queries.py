@@ -66,9 +66,9 @@ def client_approval_progress(content, user_id=None):
     Returns None when the client has no rule to show (archived or missing). `mine` is True when the
     person asking already approved this version (PRO-007).
     """
-    from .adapters.django_repository import DjangoContentRepository
+    from .composition import client_approval_policy
 
-    policy = DjangoContentRepository().client_approval_policy(content.organization_id, content.client_id)
+    policy = client_approval_policy(content.organization_id, content.client_id)
     if policy is None:
         return None
     latest = content.versions.order_by("-number").first()

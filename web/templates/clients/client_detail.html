@@ -22,6 +22,8 @@
   <div class="actions">
     {% if can_edit %}<a class="button button-secondary" href="{% url 'client_edit' client.pk %}">{% trans "Edit client" %}</a>{% endif %}
     <a class="button button-secondary" href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a>
+    <a class="button button-secondary" href="{% url 'client_answers' client.pk %}">{% trans "Client's briefing" %}</a>
+    <a class="button button-secondary" href="{% url 'client_dna' client.pk %}">{% trans "DNA and strategy" %}</a>
     <a class="button button-secondary" href="{% url 'client_chat' client.pk %}">{% trans "General chat" %}</a>
     <a class="button" href="{% url 'content_create' %}?client={{ client.pk }}">{% trans "New content" %}</a>
   </div>

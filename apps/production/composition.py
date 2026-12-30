@@ -24,3 +24,8 @@ def build_content_service():
         notifier=DjangoNotifier(),
         tasks=DjangoTaskDates(),
     )
+
+
+def client_approval_policy(organization_id, client_id):
+    """How this client approves (ARC-014). For the read side, which has no use case to call (ARC-015)."""
+    return DjangoContentRepository().client_approval_policy(organization_id, client_id)

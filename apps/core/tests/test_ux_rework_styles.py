@@ -32,7 +32,7 @@ class CalendarStyleTests(SimpleTestCase):
 
     def test_task_labels_are_readable_and_not_uppercase(self):
         # UXC-40: labels at 12 px or more, weekday names not uppercase, no letter spacing.
-        self.assertRegex(rule(self.css, ".calendar-grid .event"), r"font-size: 12px")
+        self.assertRegex(rule(self.css, ".calendar-grid .event"), r"font-size: var\(--text-12\)")
         header = rule(self.css, ".calendar-grid th")
         self.assertNotIn("uppercase", header)
         self.assertIn("letter-spacing: 0", header)

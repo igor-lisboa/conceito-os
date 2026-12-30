@@ -2,8 +2,8 @@
 id: dsg
 status: draft
 phase: MVP
-version: 1.17
-updated: 2026-12-29
+version: 1.19
+updated: 2026-12-30
 ---
 
 # Conceito OS visual identity and design system
@@ -21,7 +21,7 @@ Derived from Conceito Co with a more technological character. Approved direction
 | `color.text` | `#1E1E24` | graphite |
 | Heading font | Playfair Display | check license and performance |
 | UI font | Montserrat | check license and legibility |
-| Logo | `Conceito OS` + symbol derived from C/light | final vector pending |
+| Logo | Pink tile with a dark M and the wordmark MídiaOS | final since 2026-12-30 (D-216, DSG-021) |
 | Theme | Light first; prepare dark mode | |
 
 > Colors are suggestions from the visual specification, **not** a certified color sample of the artwork.
@@ -65,7 +65,7 @@ Consequence (same rule as the approved direction): pink and teal-light MUST NOT 
 - **Principal logo** (preferred use): symbol (two overlapping wave-like strokes in teal and petroleum with a pink dot) + wordmark `MídiaOS`.
 - **Secondary logo** (typographic): `MídiaOS` wordmark only, for small or wide spaces.
 - **Icon / monogram**: the symbol alone on a dark rounded square (app icon, favicon, interface).
-- Final vector files are pending: **D-14** (human designer; the AI MUST NOT produce final logos, see BRD-010).
+- Final vector files are pending: **D-14** (human designer; the AI MUST NOT produce final logos, see BRD-010). *Superseded 2026-12-30 by D-216: the current logo is final, and this system is not used.*
 
 ### Candidate brand essence
 
@@ -77,10 +77,10 @@ Interfaces are intuitive; cards and strategic metrics; modular components; consi
 
 ### Candidate rules
 
-- **DSG-011** The candidate palette, fonts and logo system MUST NOT replace the reference tokens in code until D-33 and D-34 are decided.
-- **DSG-012** If adopted, the new fonts MUST be self-hosted under the OFL licence (same rule as D-15).
-- **DSG-013** Light and dark variants of the candidate palette MUST each pass the contrast table above before use; the dark variant uses `petrol-dark` as background.
-- **DSG-014** Pink and teal-light MUST NOT carry meaning alone (status must also use text or an icon), per DSG-009.
+- **DSG-011** The candidate palette, fonts and logo system MUST NOT replace the reference tokens in code until D-33 and D-34 are decided. *Not checked by a test: it is a rule for people.*
+- **DSG-012** If adopted, the new fonts MUST be self-hosted under the OFL licence (same rule as D-15). *Not checked by a test: it applies only if new fonts are adopted (D-34).*
+- **DSG-013** Light and dark variants of the candidate palette MUST each pass the contrast table above before use; the dark variant uses `petrol-dark` as background. *Not checked by a test: it applies only if the candidate palette is adopted (D-33).*
+- **DSG-014** Pink and teal-light MUST NOT carry meaning alone (status must also use text or an icon), per DSG-009. *Not checked by a test: each stage and status is written beside its colour (DSG-016); reviewed by eye.*
 
 ## Contrast check (estimated, verify with a tool)
 
@@ -95,13 +95,13 @@ Consequence: lilac, nude pink and gray are **fill colors**. They MUST NOT be use
 
 ## Requirements
 
-- **DSG-001** Centralized tokens (color, typography, spacing, radius, shadow) in a single place; components never use loose values.
+- **DSG-001** Centralized tokens (color, typography, spacing, radius, shadow) in a single place; components never use loose values. *Built 2026-12-30 for colours, text sizes, weights, corners, gaps and shadows; `apps/core/tests/test_design_tokens.py` fails on a loose value. Padding and margin are still written in each component.*
 - **DSG-002** Dark mode ships with the MVP (decided 2026-11-16, D-23, answer 10B). It follows the system setting through the colour tokens. The dark palette is a PROPOSAL until the designer confirms it; every text pair must meet WCAG AA 4.5:1 (checked by `apps/core/tests/test_theme_contrast.py`).
 - **DSG-003** WCAG 2.2 AA contrast verified for every text/background and UI-component/background pair (target level: [NFR-010](../technical/non-functional.md)).
 - **DSG-004** Accessible components: keyboard, visible focus, adequate touch targets, interaction states (hover, focus, active, disabled, error).
-- **DSG-005** Every screen has empty, loading, success, recoverable-error and forbidden states.
-- **DSG-006** Final guide to produce: SVG logo, typography, spacing, components, tokens, states, contrast.
-- **DSG-007** Images in the PDF are visual references, not UI code.
+- **DSG-005** Every screen has empty, loading, success, recoverable-error and forbidden states. *Not checked by a test: the rule is SCR-001 in [screens](screens.md).*
+- **DSG-006** Final guide to produce: SVG logo, typography, spacing, components, tokens, states, contrast. *Built 2026-12-30 as a page (DSG-022). The logo is `web/static/img/icon.svg`, final since D-216.*
+- **DSG-007** Images in the PDF are visual references, not UI code. *Not checked by a test: it is a rule for people.*
 - **DSG-010** The application uses grouped sidebar links with icons and active
   indicators, a quiet surface-colored header, a theme switch (in the person menu since NAV-028) and an
   account dropdown. The mobile bottom navigation has labeled icons and a selected
@@ -151,6 +151,7 @@ Approved by Beatriz on 2026-12-16 (D-90, answers 1A, 2A, 3A): the light Publicad
 - **DSG-019** The main action of a page is pink (`--color-strong`, `#ff91b5`) with petrol text (`--color-on-strong`, `#0e2f36`, 6.74:1), in both themes. Pink stays a fill, never text or a sole border (DSG-001). (D-181, Igor 2026-12-29.) *Built 2026-12-29: `apps/core/tests/test_theme_contrast.py`.*
 - **DSG-020** Shared parts: one filter panel (`filter_bar.html`), one period control with arrows (`period_nav.html`), one searchable picker (`picker.js`), one field layout (`field.html`) and choice chips. A new page MUST use them instead of its own version. Forms and their page titles share one left edge. (D-187.) *Built 2026-12-29.*
 - **DSG-021** The brand in the product is the pink tile with a dark M and the wordmark MídiaOS, with no tagline (D-195, Igor). Public pages use the interface font only, no text under 12 px, and a petrol band at the top in both themes. Every page of access (sign-in, code, password, activation, link states, 403, 404 and no organization) uses one card, `web/templates/components/access_page.html`. PROPOSAL for the layout. *Built 2026-12-29. Evidence: `apps/core/tests/test_access_pages.py`.*
+- **DSG-022** The design guide is a page of the product, `/design/`, for the platform administrator only. It reads the tokens from the stylesheet in use and shows the shared components in their states, so it cannot differ from the product. Text sizes are in `rem`, so the browser's own text size counts. (DLV-215, D-209.) *Built 2026-12-30: `apps/core/design_guide.py`, `apps/core/design_tokens.py`.*
 
 ## Visual reference
 
@@ -170,6 +171,8 @@ the table card labels and form/filter layout are CSS-responsive at 760 px.
 
 `Conceito_OS_Especificacao_Completa_Visual.pdf` (approved moodboard and wireframes) — not in this repository yet; suggested location: a folder under docs/ (not created yet).
 
+Evidence for DSG-001, DSG-004, DSG-006 and DSG-022: `apps/core/tests/test_design_tokens.py`, `apps/core/tests/test_theme_contrast.py`. 25 pages photographed before and after the tokens on a laptop and an emulated phone (2026-12-30): no page changed height by more than 5 px.
+
 ## Shared components (UI patterns, 2026-12-28)
 
 Built as Django includes in `web/templates/components/`. Use them instead of new markup, so every list and form looks and behaves the same on desktop, tablet and phone.
@@ -184,7 +187,7 @@ Loading rule (proposal, open in D-159): a list loads at once when a sensible def
 ## Open decisions
 
 - D-15 Font licensing and loading (both fonts are published under the SIL Open Font License on Google Fonts; confirm and decide self-hosting).
-- D-14 Final logo vector.
+- D-14 Final logo vector: closed 2026-12-30 by D-216.
 - D-23 Dark mode timing.
 - D-32 Product name (Conceito OS or MídiaOS).
 - D-33 Which visual identity is binding (approved lilac direction, MídiaOS candidate, or a separate agency brand).

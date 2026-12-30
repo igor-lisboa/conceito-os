@@ -6,6 +6,7 @@
 {% block content %}
   <div class="page-header calendar-header"><div><h1>{% trans "Calendar" %}</h1></div>
     {% if not needs_client %}<div class="page-actions">
+      <a class="button button-secondary" href="{% url 'my_hours' %}">{% trans "My hours" %}</a>
       {% if can_create_task %}<a class="button button-secondary" href="{% url 'task_create' %}?client={{ chosen_client.pk }}">{% trans "New task" %}</a>{% endif %}
       {% if can_create_post and chosen_client %}<a class="button button-primary" href="{% url 'content_create' %}?client={{ chosen_client.pk }}">{% trans "New post" %}</a>{% endif %}
     </div>{% endif %}
@@ -54,6 +55,7 @@
     </nav>
   </div>
 
+  {% if seasonal_dates %}<p class="seasonal-strip"><strong>{% trans "Dates of this client:" %}</strong> {% for date in seasonal_dates %}{{ date.day|date:"j M" }} · {{ date.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   {% if view == "month" %}
   <div class="calendar-shell calendar-month"><table class="calendar-grid" aria-label="{% trans 'Scheduled and planned content, month view' %}">
     <thead>

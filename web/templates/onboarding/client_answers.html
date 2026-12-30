@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Client's briefing" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Client's briefing" %}</h1><p>{% blocktrans with name=client.name %}What {{ name }} answered in the client portal.{% endblocktrans %}</p></div>
+    <a class="button button-secondary" href="{% url 'brand_xray' %}?client={{ client.pk }}">{% trans "Brand X-ray" %}</a></div>
+
+  {% if not shown %}
+    <p class="card">{% trans "The client has not sent the briefing yet. It is in the client portal, under Briefing." %}</p>
+  {% else %}
+    <p class="muted-text">{% blocktrans with date=shown.sent_at|date:"SHORT_DATETIME_FORMAT" number=shown.number %}Version {{ number }}, sent on {{ date }}.{% endblocktrans %}{% if shown.sent_by %} {{ shown.sent_by.get_full_name|default:shown.sent_by.email }}{% endif %}</p>
+    {% if versions|length > 1 %}
+      <nav class="segmented" aria-label="{% trans 'Versions' %}">
+        {% for version in versions %}<a href="?version={{ version.number }}"{% if version.pk == shown.pk %} aria-current="page"{% endif %}>{% blocktrans with number=version.number %}Version {{ number }}{% endblocktrans %}</a>{% endfor %}
+      </nav>
+    {% endif %}
+    <div class="briefing-answers">
+      {% for section in sections %}
+        <section class="card" aria-labelledby="answers-{{ section.key }}">
+          <h2 id="answers-{{ section.key }}">{{ section.label }}</h2>
+          <dl>{% for row in section.rows %}<div><dt>{{ row.label }}</dt><dd>{% if row.value %}{{ row.value|urlize|linebreaksbr }}{% else %}<span class="muted-text">{% trans "Not answered" %}</span>{% endif %}</dd></div>{% endfor %}</dl>
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

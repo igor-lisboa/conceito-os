@@ -172,6 +172,12 @@ class ContentService:
         require_capability(actor, Capability.EDIT_CONTENT)
         return self._change(actor, content_id, lambda c: c.move_to(ContentState(target)))
 
+    def send_new_to_review(self, actor, content_id):
+        """Take a new piece through the same steps the buttons do, up to internal review, all or nothing (PRO-063)."""
+        with self.transaction():
+            for target in (ContentState.PLANNED, ContentState.IN_PRODUCTION, ContentState.INTERNAL_REVIEW):
+                self.move_to(actor, content_id, target)
+
     def move_card(
         self, actor, content_id, *, column_id, reason="", when=None, link="", approver_ids=(), confirmed=False,
         links=None,

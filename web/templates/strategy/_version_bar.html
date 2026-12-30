@@ -1,0 +1,33 @@
+{% load i18n %}{# Which version is on the page, what happened to it, and what can be done next. #}
+{% if versions|length > 1 %}
+  <nav class="segmented" aria-label="{% trans 'Versions' %}">
+    {% for version in versions %}<a href="?version={{ version.number }}"{% if version.pk == shown.pk %} aria-current="page"{% endif %}>{% blocktrans with number=version.number %}Version {{ number }}{% endblocktrans %}</a>{% endfor %}
+  </nav>
+{% endif %}
+{% if not shown %}
+  <div class="empty-state"><h2>{% trans "Nothing written yet." %}</h2>
+    <form method="post">{% csrf_token %}<button class="button-primary" name="action" value="start">{% trans "Start the first version" %}</button></form></div>
+{% elif not editing %}
+  <section class="card version-facts">
+    <p><strong>{% blocktrans with number=shown.number %}Version {{ number }}{% endblocktrans %}</strong> <span class="state-badge">{{ shown.get_state_display }}</span></p>
+    <p class="muted-text">{% blocktrans with date=shown.sent_at|date:"SHORT_DATETIME_FORMAT" name=shown.sent_by|default:"—" %}Approved by the team and sent on {{ date }}, by {{ name }}.{% endblocktrans %}</p>
+    {% if shown.answered_at %}
+      <p class="muted-text">{% blocktrans with date=shown.answered_at|date:"SHORT_DATETIME_FORMAT" %}Answered on {{ date }}{% endblocktrans %}{% if shown.answered_name %}: {{ shown.answered_name }} ({% blocktrans with name=shown.recorded_by|default:"—" evidence=shown.evidence %}recorded by {{ name }}: {{ evidence }}{% endblocktrans %}){% elif shown.answered_by %}: {{ shown.answered_by }}{% endif %}</p>
+      {% if shown.answer_comment %}<blockquote>{{ shown.answer_comment|linebreaksbr }}</blockquote>{% endif %}
+    {% endif %}
+    {% if not has_draft %}<form method="post">{% csrf_token %}<button class="button-secondary" name="action" value="start">{% trans "Start a new version" %}</button></form>{% endif %}
+  </section>
+  {% if waiting and can_send %}
+    <details class="card content-disclosure"><summary>{% trans "The client answered outside the platform" %}</summary>
+      <form method="post" class="document-step-form record-answer">{% csrf_token %}
+        <input type="hidden" name="version" value="{{ shown.pk }}">
+        <div><label for="record-name">{% trans "Who answered" %}</label><input id="record-name" type="text" name="name" maxlength="160" required></div>
+        <div><label for="record-evidence">{% trans "How the answer was given" %}</label><input id="record-evidence" type="text" name="evidence" maxlength="500" required></div>
+        {% if reading.directions|length > 1 %}<div><label for="record-direction">{% trans "Chosen direction" %}</label><select id="record-direction" name="direction"><option value="">—</option>{% for direction in reading.directions %}<option value="{{ forloop.counter0 }}">{{ direction.name }}</option>{% endfor %}</select></div>{% endif %}
+        <div class="is-wide"><label for="record-comment">{% trans "What the client said (needed when they ask for changes)" %}</label><textarea id="record-comment" name="comment" rows="2" maxlength="2000"></textarea></div>
+        <input type="hidden" name="action" value="record">
+        <button class="button-primary" name="answer" value="approve">{% trans "Approved" %}</button>
+        <button class="button-secondary" name="answer" value="return">{% trans "Asked for changes" %}</button>
+      </form></details>
+  {% endif %}
+{% endif %}

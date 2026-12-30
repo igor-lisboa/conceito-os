@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ proposal.title }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{{ proposal.title }}</h1>
+    <p>{% if client %}{{ client.name }}{% elif proposal.lead %}{{ proposal.lead.name }}{% else %}{% trans "No client or lead" %}{% endif %} · {{ proposal.amount_display }} · <span class="state-badge">{{ proposal.get_status_display }}</span></p></div>
+    <div class="page-actions"><a class="button button-secondary" href="{% url 'document_template_list' %}">{% trans "Templates" %}</a></div></div>
+
+  <div class="document-blocks">
+  {% for block in blocks %}
+    <section class="card" aria-labelledby="documents-{{ block.kind }}">
+      <h2 id="documents-{{ block.kind }}">{{ block.label }}</h2>
+      {% if block.versions %}
+        <ul class="document-versions">
+          {% for version in block.versions %}
+            <li><a href="{% url 'proposal_document' version.pk %}">{% blocktrans with number=version.number %}Version {{ number }}{% endblocktrans %}</a>
+              <span class="muted-text">{% include "crm/_document_state.html" with document=version %}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted-text">{% trans "No text yet." %}</p>
+      {% endif %}
+      {% if not block.has_draft %}
+        {% if block.kind == "contract" and not block.templates and not block.versions %}
+          <p>{% trans "A contract starts from a template that a legal professional reviewed." %} <a href="{% url 'document_template_create' %}?kind=contract">{% trans "New template" %}</a></p>
+        {% else %}
+          <form method="post" action="{% url 'proposal_document_start' proposal.pk %}" class="inline-editor document-start">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="{{ block.kind }}">
+            <label for="template-{{ block.kind }}">{% trans "Start from" %}</label>
+            <select id="template-{{ block.kind }}" name="template">
+              {% if block.versions %}<option value="">{% trans "The last version" %}</option>{% elif block.kind == "proposal" %}<option value="">{% trans "An empty text" %}</option>{% endif %}
+              {% for template in block.templates %}<option value="{{ template.pk }}"{% if not template.is_ready %} disabled{% endif %}>{{ template.name }}{% if not template.is_ready %} ({% trans "needs a legal review" %}){% endif %}</option>{% endfor %}
+            </select>
+            <button class="button-primary">{% if block.versions %}{% trans "New version" %}{% else %}{% trans "Write the text" %}{% endif %}</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% endfor %}
+  </div>
+{% endblock %}

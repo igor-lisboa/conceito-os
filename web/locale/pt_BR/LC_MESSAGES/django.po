@@ -6819,3 +6819,1905 @@ msgid ""
 msgstr ""
 "Perguntado quando o cliente é desativado e tem lançamentos futuros "
 "pendentes. Os pagos nunca são removidos."
+
+msgid "Standard steps"
+msgstr "Etapas padrão"
+
+msgid ""
+"New checklists start with these steps. Checklists that already started do "
+"not change."
+msgstr ""
+"Os novos checklists começam com estas etapas. Os que já começaram não mudam."
+
+msgid "Restore the standard steps"
+msgstr "Restaurar as etapas padrão"
+
+msgid ""
+"Brings back the standard steps that were removed. Your own steps and names "
+"stay."
+msgstr ""
+"Traz de volta as etapas padrão que foram removidas. As suas etapas e os seus"
+" nomes continuam."
+
+msgid "Standard steps updated."
+msgstr "Etapas padrão atualizadas."
+
+msgid "No standard step is missing."
+msgstr "Nenhuma etapa padrão está faltando."
+
+msgid "What do you want most from social media?"
+msgstr "O que você mais quer com as redes sociais?"
+
+msgid "Sell more"
+msgstr "Vender mais"
+
+msgid "Be better known"
+msgstr "Ser mais conhecido"
+
+msgid "Get contacts of interested people"
+msgstr "Receber contatos de pessoas interessadas"
+
+msgid "Launch something new"
+msgstr "Lançar uma novidade"
+
+msgid "What is it?"
+msgstr "O que é?"
+
+msgid "What are you launching, and when?"
+msgstr "O que você vai lançar, e quando?"
+
+msgid "What would be a good result for you?"
+msgstr "O que seria um bom resultado para você?"
+
+msgid "Goals"
+msgstr "Objetivos"
+
+msgid "Who do you sell to?"
+msgstr "Para quem você vende?"
+
+msgid "Both"
+msgstr "Os dois"
+
+msgid "Who are these people? Age, city, what they like."
+msgstr "Quem são essas pessoas? Idade, cidade, do que gostam."
+
+msgid "What kind of company, and who decides there?"
+msgstr "Que tipo de empresa, e quem decide lá?"
+
+msgid "How should your brand sound?"
+msgstr "Como a sua marca deve falar?"
+
+msgid "Friendly"
+msgstr "Próxima"
+
+msgid "Formal"
+msgstr "Formal"
+
+msgid "Fun"
+msgstr "Divertida"
+
+msgid "Expert"
+msgstr "Especialista"
+
+msgid "I am not sure"
+msgstr "Não tenho certeza"
+
+msgid "Is there any word or subject we should avoid?"
+msgstr "Há alguma palavra ou assunto que devemos evitar?"
+
+msgid "Is there a competitor we should know about?"
+msgstr "Há algum concorrente que devemos conhecer?"
+
+msgid "Who are they, and what do they do well?"
+msgstr "Quem são, e o que fazem bem?"
+
+msgid "Products and services"
+msgstr "Produtos e serviços"
+
+msgid "What do you sell?"
+msgstr "O que você vende?"
+
+msgid "Should any of them get more attention?"
+msgstr "Algum deles deve receber mais atenção?"
+
+msgid "Which one, and why?"
+msgstr "Qual, e por quê?"
+
+msgid "Channels"
+msgstr "Canais"
+
+msgid "Which networks do you use today?"
+msgstr "Quais redes você usa hoje?"
+
+msgid "What has worked well there so far?"
+msgstr "O que já funcionou bem nelas?"
+
+msgid "Do you have a logo, photos or a brand guide to share?"
+msgstr "Você tem logo, fotos ou manual da marca para enviar?"
+
+msgid "Paste the links, one per line."
+msgstr "Cole os links, um por linha."
+
+msgid ""
+"Links only, for example to a shared folder. Never write a password here."
+msgstr ""
+"Somente links, por exemplo de uma pasta compartilhada. Nunca escreva uma "
+"senha aqui."
+
+msgid "Yes"
+msgstr "Sim"
+
+msgid "Some answers are missing. Your draft was saved."
+msgstr "Faltam algumas respostas. Seu rascunho foi salvo."
+
+msgid "One of the answers is too long: 2000 characters at most."
+msgstr "Uma das respostas é longa demais: no máximo 2000 caracteres."
+
+msgid ""
+"Someone else changed this briefing while you were writing. Copy your text "
+"and open the page again."
+msgstr ""
+"Outra pessoa mudou este briefing enquanto você escrevia. Copie o seu texto e"
+" abra a página de novo."
+
+msgid "Nothing changed since the last time you sent it."
+msgstr "Nada mudou desde a última vez que você enviou."
+
+msgid "Read the briefing and write the diagnosis"
+msgstr "Ler o briefing e escrever o diagnóstico"
+
+msgid "Client's briefing"
+msgstr "Briefing do cliente"
+
+msgid "Briefing sent."
+msgstr "Briefing enviado."
+
+msgid "Draft saved."
+msgstr "Rascunho salvo."
+
+msgid "{title} sent the briefing."
+msgstr "{title} enviou o briefing."
+
+msgid "A client sent the briefing"
+msgstr "Um cliente enviou o briefing"
+
+msgid ""
+"Your answers help the agency get to know your brand. Save a draft whenever "
+"you like and send it when it is ready."
+msgstr ""
+"Suas respostas ajudam a agência a conhecer a sua marca. Salve um rascunho "
+"quando quiser e envie quando estiver pronto."
+
+msgid "No brand is linked to your access yet. Ask the agency."
+msgstr "Nenhuma marca está ligada ao seu acesso ainda. Fale com a agência."
+
+msgid "Sent on %(date)s (version %(number)s)."
+msgstr "Enviado em %(date)s (versão %(number)s)."
+
+msgid "You have changes that were not sent yet."
+msgstr "Você tem mudanças que ainda não foram enviadas."
+
+msgid "You can change it and send it again."
+msgstr "Você pode mudar e enviar de novo."
+
+msgid "Answer this question to send the briefing."
+msgstr "Responda a esta pergunta para enviar o briefing."
+
+msgid "Save draft"
+msgstr "Salvar rascunho"
+
+msgid "Send to the agency"
+msgstr "Enviar para a agência"
+
+msgid "What %(name)s answered in the client portal."
+msgstr "O que %(name)s respondeu no portal do cliente."
+
+msgid ""
+"The client has not sent the briefing yet. It is in the client portal, under "
+"Briefing."
+msgstr ""
+"O cliente ainda não enviou o briefing. Ele fica no portal do cliente, em "
+"Briefing."
+
+msgid "Version %(number)s, sent on %(date)s."
+msgstr "Versão %(number)s, enviada em %(date)s."
+
+msgid "Version %(number)s"
+msgstr "Versão %(number)s"
+
+msgid "Not answered"
+msgstr "Sem resposta"
+
+msgid "Another goal"
+msgstr "Outro objetivo"
+
+msgid "Proposal"
+msgstr "Proposta"
+
+msgid "Short diagnosis"
+msgstr "Diagnóstico curto"
+
+msgid "Deliverables"
+msgstr "Entregas"
+
+msgid "Limits"
+msgstr "Limites"
+
+msgid "Pricing"
+msgstr "Preço"
+
+msgid "Terms"
+msgstr "Condições"
+
+msgid "Next steps"
+msgstr "Próximos passos"
+
+msgid "Contract text"
+msgstr "Texto do contrato"
+
+msgid "Name of the client or lead"
+msgstr "Nome do cliente ou lead"
+
+msgid "Legal name of the client"
+msgstr "Razão social do cliente"
+
+msgid "Company number of the client"
+msgstr "CNPJ do cliente"
+
+msgid "Address of the client"
+msgstr "Endereço do cliente"
+
+msgid "Name of the agency"
+msgstr "Nome da agência"
+
+msgid "Title of the proposal"
+msgstr "Título da proposta"
+
+msgid "Amount of the proposal"
+msgstr "Valor da proposta"
+
+msgid "Date the version was made"
+msgstr "Data em que a versão foi feita"
+
+msgid "Unknown document type."
+msgstr "Tipo de documento desconhecido."
+
+msgid "The text is too long."
+msgstr "O texto é longo demais."
+
+msgid "Enter a name for the template."
+msgstr "Digite um nome para o modelo."
+
+msgid "Write the text of the template."
+msgstr "Escreva o texto do modelo."
+
+msgid "Only contract templates need a legal review."
+msgstr "Só modelos de contrato precisam de revisão jurídica."
+
+msgid "Enter who reviewed the text."
+msgstr "Digite quem revisou o texto."
+
+msgid "Enter the date of the review, up to today."
+msgstr "Digite a data da revisão, até hoje."
+
+msgid "There is already a draft. Finish it first."
+msgstr "Já existe um rascunho. Termine-o primeiro."
+
+msgid "This template is for another type of document."
+msgstr "Este modelo é de outro tipo de documento."
+
+msgid ""
+"A legal professional must review this contract template before it is used."
+msgstr ""
+"Um profissional do direito precisa revisar este modelo de contrato antes do "
+"uso."
+
+msgid "Choose a contract template."
+msgstr "Escolha um modelo de contrato."
+
+msgid "This version was sent and cannot change. Start a new version."
+msgstr "Esta versão foi enviada e não pode mudar. Comece uma nova versão."
+
+msgid "This version was already sent."
+msgstr "Esta versão já foi enviada."
+
+msgid "Write the text before sending it."
+msgstr "Escreva o texto antes de enviar."
+
+msgid "Fill in what is missing in the text: {missing}"
+msgstr "Preencha o que falta no texto: {missing}"
+
+msgid "Enter the date it was sent, up to today."
+msgstr "Digite a data do envio, até hoje."
+
+msgid "Only a client has a portal. Link the proposal to a client first."
+msgstr "Só um cliente tem portal. Ligue a proposta a um cliente primeiro."
+
+msgid "Record that it was sent first."
+msgstr "Registre o envio primeiro."
+
+msgid "The answer to this version was already recorded."
+msgstr "A resposta a esta versão já foi registrada."
+
+msgid "Enter the name of the person who answered."
+msgstr "Digite o nome da pessoa que respondeu."
+
+msgid "Enter the date of the answer, between the day it was sent and today."
+msgstr "Digite a data da resposta, entre o dia do envio e hoje."
+
+msgid "Enter a valid web address for the signed PDF."
+msgstr "Digite um endereço web válido para o PDF assinado."
+
+msgid "Proposal text"
+msgstr "Texto da proposta"
+
+msgid "Text saved."
+msgstr "Texto salvo."
+
+msgid "Recorded as sent."
+msgstr "Envio registrado."
+
+msgid "Answer recorded."
+msgstr "Resposta registrada."
+
+msgid "Proposal templates"
+msgstr "Modelos de proposta"
+
+msgid "Contract templates"
+msgstr "Modelos de contrato"
+
+msgid "Templates"
+msgstr "Modelos"
+
+msgid "Template saved."
+msgstr "Modelo salvo."
+
+msgid "New template"
+msgstr "Novo modelo"
+
+msgid "Review recorded."
+msgstr "Revisão registrada."
+
+msgid "Template deleted."
+msgstr "Modelo excluído."
+
+msgid "No client or lead"
+msgstr "Sem cliente ou lead"
+
+msgid "No text yet."
+msgstr "Nenhum texto ainda."
+
+msgid "A contract starts from a template that a legal professional reviewed."
+msgstr ""
+"Um contrato começa de um modelo revisado por um profissional do direito."
+
+msgid "Start from"
+msgstr "Começar de"
+
+msgid "The last version"
+msgstr "A última versão"
+
+msgid "An empty text"
+msgstr "Um texto vazio"
+
+msgid "needs a legal review"
+msgstr "precisa de revisão jurídica"
+
+msgid "Write the text"
+msgstr "Escrever o texto"
+
+msgid "Signed by %(name)s on %(date)s"
+msgstr "Assinado por %(name)s em %(date)s"
+
+msgid "Accepted by %(name)s on %(date)s"
+msgstr "Aceito por %(name)s em %(date)s"
+
+msgid "Refused by %(name)s on %(date)s"
+msgstr "Recusado por %(name)s em %(date)s"
+
+msgid "Sent on %(date)s, waiting for an answer"
+msgstr "Enviado em %(date)s, esperando resposta"
+
+msgid "Print or save as PDF"
+msgstr "Imprimir ou salvar em PDF"
+
+msgid "Fill in before sending:"
+msgstr "Preencha antes de enviar:"
+
+msgid "Save text"
+msgstr "Salvar texto"
+
+msgid "I sent it"
+msgstr "Eu enviei"
+
+msgid ""
+"MídiaOS sends nothing. Save the PDF, send it yourself and record it here. "
+"After that this version no longer changes."
+msgstr ""
+"O MídiaOS não envia nada. Salve o PDF, envie você e registre aqui. Depois "
+"disso esta versão não muda mais."
+
+msgid "Sent on"
+msgstr "Enviado em"
+
+msgid ""
+"Also show it in the portal: everyone at %(name)s with access can read it"
+msgstr "Mostrar também no portal: todos de %(name)s com acesso podem ler"
+
+msgid "Record as sent"
+msgstr "Registrar envio"
+
+msgid "Record the answer"
+msgstr "Registrar a resposta"
+
+msgid "Answer"
+msgstr "Resposta"
+
+msgid "Signed"
+msgstr "Assinado"
+
+msgid "Refused"
+msgstr "Recusado"
+
+msgid "Who answered"
+msgstr "Quem respondeu"
+
+msgid "Link to the signed PDF (optional)"
+msgstr "Link do PDF assinado (opcional)"
+
+msgid "Open the signed PDF"
+msgstr "Abrir o PDF assinado"
+
+msgid "The client can read this version in the portal, under Files."
+msgstr "O cliente pode ler esta versão no portal, em Arquivos."
+
+msgid "All versions"
+msgstr "Todas as versões"
+
+msgid "Document"
+msgstr "Documento"
+
+msgid "To get a PDF, choose \"Save as PDF\" as the printer."
+msgstr "Para ter um PDF, escolha \"Salvar como PDF\" como impressora."
+
+msgid "Draft: not sent yet"
+msgstr "Rascunho: ainda não enviado"
+
+msgid ""
+"Texts to start a proposal or a contract from. Changing a template never "
+"changes a document already made."
+msgstr ""
+"Textos para começar uma proposta ou um contrato. Mudar um modelo nunca muda "
+"um documento já feito."
+
+msgid "Reviewed by %(name)s on %(date)s"
+msgstr "Revisado por %(name)s em %(date)s"
+
+msgid "Needs a legal review before use"
+msgstr "Precisa de revisão jurídica antes do uso"
+
+msgid "No templates yet."
+msgstr "Nenhum modelo ainda."
+
+msgid "New contract template"
+msgstr "Novo modelo de contrato"
+
+msgid "New proposal template"
+msgstr "Novo modelo de proposta"
+
+msgid "Words that are filled in by themselves"
+msgstr "Palavras preenchidas automaticamente"
+
+msgid "Save template"
+msgstr "Salvar modelo"
+
+msgid "Legal review"
+msgstr "Revisão jurídica"
+
+msgid "If the text changes, it needs a new review."
+msgstr "Se o texto mudar, precisa de nova revisão."
+
+msgid ""
+"This text cannot be used yet. A legal professional must review it first."
+msgstr ""
+"Este texto ainda não pode ser usado. Um profissional do direito precisa "
+"revisá-lo primeiro."
+
+msgid "Reviewed by"
+msgstr "Revisado por"
+
+msgid "Record the review"
+msgstr "Registrar a revisão"
+
+msgid "Delete this template? Documents already made from it stay as they are."
+msgstr ""
+"Excluir este modelo? Os documentos já feitos com ele ficam como estão."
+
+msgid "Delete template"
+msgstr "Excluir modelo"
+
+msgid "Proposals and contracts"
+msgstr "Propostas e contratos"
+
+msgid "Brand files"
+msgstr "Arquivos da marca"
+
+msgid "To get a PDF, choose “Save as PDF” as the printer."
+msgstr "Para ter um PDF, escolha “Salvar como PDF” como impressora."
+
+msgid "Client not found."
+msgstr "Cliente não encontrado."
+
+msgid "Enter the number of the invoice."
+msgstr "Digite o número da nota fiscal."
+
+msgid "The number is too long."
+msgstr "O número é longo demais."
+
+msgid "Enter the date of the invoice, up to today."
+msgstr "Digite a data da nota fiscal, até hoje."
+
+msgid "Enter a valid web address for the invoice."
+msgstr "Digite um endereço web válido para a nota fiscal."
+
+msgid "There is already an invoice with this number."
+msgstr "Já existe uma nota fiscal com este número."
+
+msgid "Choose at least one entry."
+msgstr "Escolha pelo menos um lançamento."
+
+msgid "One of the entries can no longer be invoiced. Choose again."
+msgstr ""
+"Um dos lançamentos não pode mais entrar na nota fiscal. Escolha de novo."
+
+msgid "An invoice has one currency. Choose entries of the same currency."
+msgstr "Uma nota fiscal tem uma só moeda. Escolha lançamentos da mesma moeda."
+
+msgid "This invoice is already canceled."
+msgstr "Esta nota fiscal já está cancelada."
+
+msgid "This entry is on invoice {number}. Cancel the invoice first."
+msgstr ""
+"Este lançamento está na nota fiscal {number}. Cancele a nota primeiro."
+
+msgid "Enter the time in hours and minutes."
+msgstr "Digite o tempo em horas e minutos."
+
+msgid "Choose a client."
+msgstr "Escolha um cliente."
+
+msgid "Enter the day, up to today."
+msgstr "Digite o dia, até hoje."
+
+msgid "The note is too long: 200 characters at most."
+msgstr "A nota é longa demais: no máximo 200 caracteres."
+
+msgid "This day would have more than 24 hours."
+msgstr "Este dia teria mais de 24 horas."
+
+msgid "Someone who worked on it has no hourly cost."
+msgstr "Alguém que trabalhou nele não tem custo por hora."
+
+msgid "The amounts are in more than one currency."
+msgstr "Os valores estão em mais de uma moeda."
+
+msgid "No income this month."
+msgstr "Nenhuma receita neste mês."
+
+msgid "Enter the day from which this cost applies."
+msgstr "Digite o dia a partir do qual este custo vale."
+
+msgid "Enter a whole number from 0 to {highest}, or leave it empty."
+msgstr "Digite um número inteiro de 0 a {highest}, ou deixe vazio."
+
+msgid "“{title}” of {client} was due on {due} and is not marked as paid."
+msgstr "“{title}” de {client} venceu em {due} e não está marcado como pago."
+
+msgid "A client's payment is late"
+msgstr "O pagamento de um cliente está atrasado"
+
+msgid "Margin below the minimum"
+msgstr "Margem abaixo do mínimo"
+
+msgid "More hours than agreed"
+msgstr "Mais horas que o combinado"
+
+msgid "More revisions than agreed"
+msgstr "Mais revisões que o combinado"
+
+msgid "Waiting for payment"
+msgstr "Aguardando pagamento"
+
+msgid "Invoices"
+msgstr "Notas fiscais"
+
+msgid "Record an invoice"
+msgstr "Registrar uma nota fiscal"
+
+msgid "Invoice recorded."
+msgstr "Nota fiscal registrada."
+
+msgid "Invoice canceled. Its entries can go on another one."
+msgstr "Nota fiscal cancelada. Os lançamentos dela podem entrar em outra."
+
+msgid "Agreement saved."
+msgstr "Combinado salvo."
+
+msgid "Margin"
+msgstr "Margem"
+
+msgid "Hourly cost"
+msgstr "Custo por hora"
+
+msgid "Hourly cost saved."
+msgstr "Custo por hora salvo."
+
+msgid "Hours saved."
+msgstr "Horas salvas."
+
+msgid "Hours deleted."
+msgstr "Horas excluídas."
+
+msgid "My hours"
+msgstr "Minhas horas"
+
+msgid ""
+"Invoices you issued in your own system. MídiaOS keeps the record: it issues "
+"and sends nothing."
+msgstr ""
+"Notas fiscais que você emitiu no seu próprio sistema. O MídiaOS guarda o "
+"registro: não emite nem envia nada."
+
+msgid "Choose the entries"
+msgstr "Escolher os lançamentos"
+
+msgid "Number"
+msgstr "Número"
+
+msgid ""
+"Cancel this invoice here? Cancel it in your own system too. The record "
+"stays, marked as canceled."
+msgstr ""
+"Cancelar esta nota fiscal aqui? Cancele também no seu sistema. O registro "
+"fica, marcado como cancelado."
+
+msgid "Cancel invoice"
+msgstr "Cancelar nota fiscal"
+
+msgid "No invoices yet"
+msgstr "Nenhuma nota fiscal ainda"
+
+msgid "What it covers"
+msgstr "O que ela cobre"
+
+msgid "The amount of the invoice is the sum of the entries you choose."
+msgstr "O valor da nota fiscal é a soma dos lançamentos que você escolher."
+
+msgid "Link to the invoice (optional)"
+msgstr "Link da nota fiscal (opcional)"
+
+msgid "Record the invoice"
+msgstr "Registrar a nota fiscal"
+
+msgid "This client has no income without an invoice."
+msgstr "Este cliente não tem receita sem nota fiscal."
+
+msgid ""
+"An estimate: income of the month, minus the client's expenses, minus the "
+"team's hours."
+msgstr ""
+"Uma estimativa: receita do mês, menos as despesas do cliente, menos as horas"
+" da equipe."
+
+msgid "Margin per client"
+msgstr "Margem por cliente"
+
+msgid "Hours"
+msgstr "Horas"
+
+msgid "Cost of the hours"
+msgstr "Custo das horas"
+
+msgid "Estimated margin"
+msgstr "Margem estimada"
+
+msgid "The month"
+msgstr "O mês"
+
+msgid "Who worked on it"
+msgstr "Quem trabalhou nele"
+
+msgid "No hours recorded this month."
+msgstr "Nenhuma hora registrada neste mês."
+
+msgid "Posts the client sent back this month"
+msgstr "Posts que o cliente devolveu neste mês"
+
+msgid "None."
+msgstr "Nenhum."
+
+msgid "Nothing recorded for this client this month."
+msgstr "Nada registrado para este cliente neste mês."
+
+msgid "What was agreed"
+msgstr "O que foi combinado"
+
+msgid ""
+"An alert shows when a month goes past one of these. Leave it empty for no "
+"alert."
+msgstr ""
+"Um alerta aparece quando o mês passa de um destes limites. Deixe vazio para "
+"não ter alerta."
+
+msgid "Minimum margin (%)"
+msgstr "Margem mínima (%)"
+
+msgid "Hours per month"
+msgstr "Horas por mês"
+
+msgid "Revisions per post"
+msgstr "Revisões por post"
+
+msgid ""
+"What one hour of each person costs the agency, in %(currency)s. Only the "
+"owner sees it."
+msgstr ""
+"Quanto custa para a agência uma hora de cada pessoa, em %(currency)s. Só a "
+"proprietária vê."
+
+msgid "Today:"
+msgstr "Hoje:"
+
+msgid "Cost per hour"
+msgstr "Custo por hora"
+
+msgid "From %(day)s: %(amount)s"
+msgstr "A partir de %(day)s: %(amount)s"
+
+msgid "The time you spent on each client. Only you and the owner see it."
+msgstr ""
+"O tempo que você dedicou a cada cliente. Só você e a proprietária veem."
+
+msgid "Add time"
+msgstr "Adicionar tempo"
+
+msgid "Minutes"
+msgstr "Minutos"
+
+msgid "Note (optional)"
+msgstr "Nota (opcional)"
+
+msgid "Total of the month:"
+msgstr "Total do mês:"
+
+msgid "Time"
+msgstr "Tempo"
+
+msgid "Delete this time?"
+msgstr "Excluir este tempo?"
+
+msgid "No hours this month"
+msgstr "Nenhuma hora neste mês"
+
+msgid "No clients yet."
+msgstr "Nenhum cliente ainda."
+
+msgid "Times sent back:"
+msgstr "Vezes que voltou:"
+
+msgid "Starting on"
+msgstr "A partir de"
+
+msgid "Minimum margin (percent)"
+msgstr "Margem mínima (por cento)"
+
+msgid "Date and networks"
+msgstr "Data e redes"
+
+msgid "Step {step} of {total}"
+msgstr "Etapa {step} de {total}"
+
+msgid "Not filled in"
+msgstr "Não preenchido"
+
+msgid "Check the post before you save it. Nothing goes to the client yet."
+msgstr "Confira o post antes de salvar. Nada vai para o cliente ainda."
+
+msgid "Create and send to internal review"
+msgstr "Criar e enviar para revisão interna"
+
+msgid "Sent to internal review."
+msgstr "Enviado para revisão interna."
+
+msgid "Media"
+msgstr "Mídia"
+
+msgid "30-day plan"
+msgstr "Plano de 30 dias"
+
+msgid ""
+"A draft is seen only by the team. When it is sent, it can no longer change, "
+"and the client answers in the portal."
+msgstr ""
+"Só a equipe vê um rascunho. Depois de enviado, ele não muda mais, e o "
+"cliente responde no portal."
+
+msgid ""
+"A fact needs the source and the date it was seen. Without them, record it as"
+" a hypothesis. Only the team sees this page."
+msgstr ""
+"Um fato precisa da fonte e da data em que foi visto. Sem elas, registre como"
+" hipótese. Só a equipe vê esta página."
+
+msgid ""
+"A redesign needs 2 or 3. Write colours as #RRGGBB to see them painted. Use "
+"only images and fonts the client has the right to use."
+msgstr ""
+"Um redesenho precisa de 2 ou 3. Escreva as cores como #RRGGBB para vê-las "
+"pintadas. Use só imagens e fontes que o cliente tem direito de usar."
+
+msgid "Add a date of the agency"
+msgstr "Adicionar uma data da agência"
+
+msgid "Add competitor"
+msgstr "Adicionar concorrente"
+
+msgid "All dates, their sources and the days of preparation"
+msgstr "Todas as datas, suas fontes e os dias de preparação"
+
+msgid "Approve and create the posts"
+msgstr "Aprovar e criar os posts"
+
+msgid "Approve and send to the client"
+msgstr "Aprovar e enviar ao cliente"
+
+msgid "Approved strategy"
+msgstr "Estratégia aprovada"
+
+msgid "Approved visual identity"
+msgstr "Identidade visual aprovada"
+
+msgid ""
+"Approving creates the posts as drafts. Nothing goes to the client or to a "
+"network."
+msgstr ""
+"Aprovar cria os posts como rascunhos. Nada vai para o cliente nem para uma "
+"rede."
+
+msgid "Ask for changes"
+msgstr "Pedir ajustes"
+
+msgid "Because of:"
+msgstr "Por causa de:"
+
+msgid "Choose"
+msgstr "Escolher"
+
+msgid "Chosen dates"
+msgstr "Datas escolhidas"
+
+msgid "Chosen direction"
+msgstr "Direção escolhida"
+
+msgid "Client strategy"
+msgstr "Estratégia do cliente"
+
+msgid "Comment (needed when you ask for changes)"
+msgstr "Comentário (necessário quando você pede ajustes)"
+
+msgid "Competitor (optional)"
+msgstr "Concorrente (opcional)"
+
+msgid "Create the tasks"
+msgstr "Criar as tarefas"
+
+msgid "DNA and strategy"
+msgstr "DNA e estratégia"
+
+msgid "Dates of this client:"
+msgstr "Datas deste cliente:"
+
+msgid "Days of preparation"
+msgstr "Dias de preparação"
+
+msgid "Decisions of the client"
+msgstr "Decisões do cliente"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid ""
+"Each line has a day, a pillar of the approved strategy and a working title. "
+"Change what you need and untick what you do not want."
+msgstr ""
+"Cada linha tem um dia, um pilar da estratégia aprovada e um título "
+"provisório. Mude o que precisar e desmarque o que não quiser."
+
+msgid "Earlier versions"
+msgstr "Versões anteriores"
+
+msgid "Editorial pillars"
+msgstr "Pilares editoriais"
+
+msgid "First day"
+msgstr "Primeiro dia"
+
+msgid "For:"
+msgstr "Para:"
+
+msgid "From:"
+msgstr "De:"
+
+msgid ""
+"How many days before the date each stage must be ready. 0 means no task."
+msgstr ""
+"Quantos dias antes da data cada etapa precisa estar pronta. 0 significa sem "
+"tarefa."
+
+msgid "How the answer was given"
+msgstr "Como a resposta foi dada"
+
+msgid "I reviewed the days and the titles."
+msgstr "Revisei os dias e os títulos."
+
+msgid "Keep"
+msgstr "Manter"
+
+msgid "Link (optional)"
+msgstr "Link (opcional)"
+
+msgid "Moves each year"
+msgstr "Muda a cada ano"
+
+msgid "No campaign yet."
+msgstr "Nenhuma campanha ainda."
+
+msgid "No competitor yet."
+msgstr "Nenhum concorrente ainda."
+
+msgid "No date chosen yet."
+msgstr "Nenhuma data escolhida ainda."
+
+msgid "No decision recorded yet."
+msgstr "Nenhuma decisão registrada ainda."
+
+msgid "No other date for this client this year."
+msgstr "Nenhuma outra data para este cliente neste ano."
+
+msgid "No request recorded yet."
+msgstr "Nenhum pedido registrado ainda."
+
+msgid "No source"
+msgstr "Sem fonte"
+
+msgid "Nothing recorded yet."
+msgstr "Nada registrado ainda."
+
+msgid "Nothing written yet."
+msgstr "Nada escrito ainda."
+
+msgid ""
+"One per line: the name, a colon and what it is about. The 30-day plan uses "
+"them in this order."
+msgstr ""
+"Um por linha: o nome, dois-pontos e do que se trata. O plano de 30 dias usa "
+"os pilares nesta ordem."
+
+msgid "Open the strategy"
+msgstr "Abrir a estratégia"
+
+msgid "Other dates"
+msgstr "Outras datas"
+
+msgid "Posts a week"
+msgstr "Posts por semana"
+
+msgid "Profile audit"
+msgstr "Auditoria do perfil"
+
+msgid "Recommendation"
+msgstr "Recomendação"
+
+msgid "Record what was found"
+msgstr "Registrar o que foi encontrado"
+
+msgid "Say what this client does to see suggestions."
+msgstr "Diga o que este cliente faz para ver sugestões."
+
+msgid "Seasonal dates"
+msgstr "Datas sazonais"
+
+msgid "Seen on"
+msgstr "Visto em"
+
+msgid "Source:"
+msgstr "Fonte:"
+
+msgid "Start a new version"
+msgstr "Começar uma nova versão"
+
+msgid "Start the first version"
+msgstr "Começar a primeira versão"
+
+msgid "Strategy"
+msgstr "Estratégia"
+
+msgid "Subject"
+msgstr "Assunto"
+
+msgid "Suggest it to clients of"
+msgstr "Sugerir a clientes de"
+
+msgid "Suggest the posts"
+msgstr "Sugerir os posts"
+
+msgid "Suggested for this client"
+msgstr "Sugeridas para este cliente"
+
+msgid "Suggested posts"
+msgstr "Posts sugeridos"
+
+msgid "Tasks created"
+msgstr "Tarefas criadas"
+
+msgid "The 30-day plan needs a strategy the client approved."
+msgstr "O plano de 30 dias precisa de uma estratégia aprovada pelo cliente."
+
+msgid "The agency has not sent a strategy yet. It will appear here."
+msgstr "A agência ainda não enviou uma estratégia. Ela vai aparecer aqui."
+
+msgid "The client answered outside the platform"
+msgstr "O cliente respondeu fora da plataforma"
+
+msgid ""
+"The dates are suggested by line of business. None goes to the client by "
+"itself."
+msgstr "As datas são sugeridas pelo ramo do cliente. Nenhuma entra sozinha."
+
+msgid "The load of the team"
+msgstr "A carga da equipe"
+
+msgid ""
+"The memory of the brand, read from what was approved and recorded. Nothing "
+"here was written by AI."
+msgstr ""
+"A memória da marca, lida do que foi aprovado e registrado. Nada aqui foi "
+"escrito por IA."
+
+msgid "The owner or an account manager approves the plan."
+msgstr "Quem aprova o plano é a dona da agência ou o atendimento."
+
+msgid ""
+"The plan uses the pillars of the approved strategy and the dates chosen for "
+"this client. You review it before any post is created."
+msgstr ""
+"O plano usa os pilares da estratégia aprovada e as datas escolhidas para "
+"este cliente. Você revisa antes de qualquer post ser criado."
+
+msgid "The team can do this much work."
+msgstr "A equipe dá conta deste volume."
+
+msgid "Time of the posts"
+msgstr "Horário dos posts"
+
+msgid "Visual direction"
+msgstr "Direção visual"
+
+msgid "Visual directions"
+msgstr "Direções visuais"
+
+msgid "Waiting for you"
+msgstr "Aguardando você"
+
+msgid ""
+"What the agency proposes for your brand. Read it, then approve it or ask for"
+" changes."
+msgstr ""
+"O que a agência propõe para a sua marca. Leia e depois aprove ou peça "
+"ajustes."
+
+msgid "What the client asked for"
+msgstr "O que o cliente pediu"
+
+msgid "What the client asked to change in posts"
+msgstr "O que o cliente pediu para mudar nos posts"
+
+msgid "What the client said (needed when they ask for changes)"
+msgstr "O que o cliente disse (necessário quando pede ajustes)"
+
+msgid "What this client does"
+msgstr "O que este cliente faz"
+
+msgid "What was found"
+msgstr "O que foi encontrado"
+
+msgid "Where this date comes from"
+msgstr "De onde vem esta data"
+
+msgid "Which direction do you prefer?"
+msgstr "Qual direção você prefere?"
+
+msgid "Who takes care of them"
+msgstr "Quem cuida deles"
+
+msgid "One of the texts is too long: 5000 characters at most."
+msgstr "Um dos textos é longo demais: no máximo 5000 caracteres."
+
+msgid "How we will measure (KPIs)"
+msgstr "Como vamos medir (KPIs)"
+
+msgid "Value proposition"
+msgstr "Proposta de valor"
+
+msgid "Positioning"
+msgstr "Posicionamento"
+
+msgid "Strategy for Instagram"
+msgstr "Estratégia para o Instagram"
+
+msgid "Strategy for TikTok"
+msgstr "Estratégia para o TikTok"
+
+msgid "Strategy for the other networks"
+msgstr "Estratégia para as outras redes"
+
+msgid "Limits: what the brand does not do"
+msgstr "Limites: o que a marca não faz"
+
+msgid "A strategy has 10 pillars at most."
+msgstr "Uma estratégia tem no máximo 10 pilares."
+
+msgid ""
+"Write the goals, the value proposition and at least one pillar before you "
+"send it."
+msgstr ""
+"Escreva os objetivos, a proposta de valor e pelo menos um pilar antes de "
+"enviar."
+
+msgid "Write the strategy of at least one network before you send it."
+msgstr "Escreva a estratégia de pelo menos uma rede antes de enviar."
+
+msgid "What the client wants to keep"
+msgstr "O que o cliente quer manter"
+
+msgid "What the client asked to change"
+msgstr "O que o cliente pediu para mudar"
+
+msgid "What to avoid"
+msgstr "O que evitar"
+
+msgid "References the client likes"
+msgstr "Referências de que o cliente gosta"
+
+msgid "Limits: budget, deadlines, rights"
+msgstr "Limites: orçamento, prazos, direitos"
+
+msgid "Bio"
+msgstr "Bio"
+
+msgid "Profile picture"
+msgstr "Foto de perfil"
+
+msgid "Highlights"
+msgstr "Destaques"
+
+msgid "Covers"
+msgstr "Capas"
+
+msgid "Visual coherence"
+msgstr "Coerência visual"
+
+msgid "Hierarchy"
+msgstr "Hierarquia"
+
+msgid "Legibility"
+msgstr "Legibilidade"
+
+msgid "Accessibility"
+msgstr "Acessibilidade"
+
+msgid "Fit of each format"
+msgstr "Adequação de cada formato"
+
+msgid "Same brand on Instagram and TikTok"
+msgstr "Mesma marca no Instagram e no TikTok"
+
+msgid "Not checked"
+msgstr "Não verificado"
+
+msgid "Works well"
+msgstr "Funciona bem"
+
+msgid "Has a problem"
+msgstr "Tem um problema"
+
+msgid "Strengths"
+msgstr "Pontos fortes"
+
+msgid "Problems observed"
+msgstr "Problemas observados"
+
+msgid "Hypotheses, not confirmed"
+msgstr "Hipóteses, não confirmadas"
+
+msgid "Keep the identity as it is"
+msgstr "Manter a identidade como está"
+
+msgid "Adjust part of it"
+msgstr "Ajustar uma parte"
+
+msgid "Redesign"
+msgstr "Redesenhar"
+
+msgid "Why this direction"
+msgstr "Por que esta direção"
+
+msgid "Colours"
+msgstr "Cores"
+
+msgid "Typography"
+msgstr "Tipografia"
+
+msgid "Graphic language"
+msgstr "Linguagem gráfica"
+
+msgid "Photo treatment"
+msgstr "Tratamento das fotos"
+
+msgid "Link to the moodboard"
+msgstr "Link do moodboard"
+
+msgid "Link to the applied previews"
+msgstr "Link das prévias aplicadas"
+
+msgid "Choose the recommendation and write the reason before you send it."
+msgstr "Escolha a recomendação e escreva o motivo antes de enviar."
+
+msgid "Describe each problem you marked."
+msgstr "Descreva cada problema que você marcou."
+
+msgid "A redesign needs 2 or 3 visual directions."
+msgstr "Um redesenho precisa de 2 ou 3 direções visuais."
+
+msgid ""
+"The recommendation is to keep the identity, so remove the visual directions."
+msgstr ""
+"A recomendação é manter a identidade, então remova as direções visuais."
+
+msgid ""
+"A pillar has a name of up to 60 characters and a description of up to 500."
+msgstr "Um pilar tem um nome de até 60 caracteres e uma descrição de até 500."
+
+msgid "Two pillars have the same name."
+msgstr "Dois pilares têm o mesmo nome."
+
+msgid "Each visual direction needs a name and the reason for it."
+msgstr "Cada direção visual precisa de um nome e do motivo dela."
+
+msgid "Fact"
+msgstr "Fato"
+
+msgid "Hypothesis"
+msgstr "Hipótese"
+
+msgid "Offers"
+msgstr "Ofertas"
+
+msgid "Discarded"
+msgstr "Descartado"
+
+msgid "Choose a first day from today on."
+msgstr "Escolha um primeiro dia a partir de hoje."
+
+msgid "Choose the time of the posts."
+msgstr "Escolha o horário dos posts."
+
+msgid "Choose from 1 to 7 posts a week."
+msgstr "Escolha de 1 a 7 posts por semana."
+
+msgid "Choose at least one format."
+msgstr "Escolha pelo menos um formato."
+
+msgid "Choose who takes care of the posts."
+msgstr "Escolha quem cuida dos posts."
+
+msgid "This plan is no longer a draft."
+msgstr "Este plano não é mais um rascunho."
+
+msgid "Confirm that you reviewed the posts and the team's load."
+msgstr "Confirme que você revisou os posts e a carga da equipe."
+
+msgid "Keep at least one post."
+msgstr "Mantenha pelo menos um post."
+
+msgid "One of the days has passed. Change it before you approve the plan."
+msgstr "Um dos dias já passou. Mude-o antes de aprovar o plano."
+
+msgid "Each day must be inside the 30 days of the plan."
+msgstr "Cada dia precisa estar dentro dos 30 dias do plano."
+
+msgid "Each post needs a title."
+msgstr "Cada post precisa de um título."
+
+msgid "Enter the name of the competitor, up to 120 characters."
+msgstr "Informe o nome do concorrente, com até 120 caracteres."
+
+msgid "Choose the type and the subject."
+msgstr "Escolha o tipo e o assunto."
+
+msgid "Write what was found."
+msgstr "Escreva o que foi encontrado."
+
+msgid ""
+"A fact needs its source and the date it was seen. Without them, record it as"
+" a hypothesis."
+msgstr ""
+"Um fato precisa da fonte e da data em que foi visto. Sem elas, registre como"
+" hipótese."
+
+msgid "The date it was seen cannot be in the future."
+msgstr "A data em que foi visto não pode ser no futuro."
+
+msgid "Enter a valid link, starting with https://."
+msgstr "Informe um link válido, começando com https://."
+
+msgid "Shooting"
+msgstr "Gravação"
+
+msgid "This date has passed."
+msgstr "Esta data já passou."
+
+msgid ""
+"Each stage must be ready on the same day as the one before it, or later."
+msgstr "Cada etapa precisa ficar pronta no mesmo dia da anterior ou depois."
+
+msgid "The tasks of this date were already created."
+msgstr "As tarefas desta data já foram criadas."
+
+msgid "No stage has a number of days. Set them in the seasonal dates page."
+msgstr "Nenhuma etapa tem número de dias. Defina na página de datas sazonais."
+
+msgid "Enter the name and the day of the date."
+msgstr "Informe o nome e o dia da data."
+
+msgid "Enter where this date comes from."
+msgstr "Informe de onde vem esta data."
+
+msgid "Added by the agency"
+msgstr "Adicionada pela agência"
+
+msgid "Enter a number of days from 0 to 365 for each stage."
+msgstr "Informe um número de dias de 0 a 365 para cada etapa."
+
+msgid "{stage}: {date}"
+msgstr "{stage}: {date}"
+
+msgid "National holiday"
+msgstr "Feriado nacional"
+
+msgid "Commercial date"
+msgstr "Data comercial"
+
+msgid "Date of one line of business"
+msgstr "Data de um ramo"
+
+msgid "Shops and fashion"
+msgstr "Lojas e moda"
+
+msgid "Food and drink"
+msgstr "Alimentação e bebidas"
+
+msgid "Beauty"
+msgstr "Beleza"
+
+msgid "Health"
+msgstr "Saúde"
+
+msgid "Fitness and sport"
+msgstr "Fitness e esporte"
+
+msgid "Pets"
+msgstr "Pets"
+
+msgid "Education"
+msgstr "Educação"
+
+msgid "Tourism and leisure"
+msgstr "Turismo e lazer"
+
+msgid "Professional services"
+msgstr "Serviços profissionais"
+
+msgid "New Year's Day"
+msgstr "Ano-Novo"
+
+msgid "Tiradentes"
+msgstr "Tiradentes"
+
+msgid "Labour Day"
+msgstr "Dia do Trabalho"
+
+msgid "Independence Day"
+msgstr "Independência do Brasil"
+
+msgid "Our Lady of Aparecida"
+msgstr "Nossa Senhora Aparecida"
+
+msgid "All Souls' Day"
+msgstr "Finados"
+
+msgid "Republic Day"
+msgstr "Proclamação da República"
+
+msgid "Black Awareness Day"
+msgstr "Dia da Consciência Negra"
+
+msgid "Christmas"
+msgstr "Natal"
+
+msgid "International Women's Day"
+msgstr "Dia Internacional da Mulher"
+
+msgid "Consumer Day"
+msgstr "Dia do Consumidor"
+
+msgid "Easter"
+msgstr "Páscoa"
+
+msgid "Mother's Day"
+msgstr "Dia das Mães"
+
+msgid "Valentine's Day (Brazil)"
+msgstr "Dia dos Namorados"
+
+msgid "Father's Day"
+msgstr "Dia dos Pais"
+
+msgid "Customer Day"
+msgstr "Dia do Cliente"
+
+msgid "Children's Day"
+msgstr "Dia das Crianças"
+
+msgid "Black Friday"
+msgstr "Black Friday"
+
+msgid "Hairdresser and Beautician Day"
+msgstr "Dia do Cabeleireiro e do Esteticista"
+
+msgid "World Health Day"
+msgstr "Dia Mundial da Saúde"
+
+msgid "World Book Day"
+msgstr "Dia Mundial do Livro"
+
+msgid "National Coffee Day"
+msgstr "Dia Nacional do Café"
+
+msgid "Psychologist's Day"
+msgstr "Dia do Psicólogo"
+
+msgid "Physical Education Professional's Day"
+msgstr "Dia do Profissional de Educação Física"
+
+msgid "Veterinarian's Day"
+msgstr "Dia do Médico Veterinário"
+
+msgid "World Tourism Day"
+msgstr "Dia Mundial do Turismo"
+
+msgid "World Mental Health Day"
+msgstr "Dia Mundial da Saúde Mental"
+
+msgid "Teachers' Day"
+msgstr "Dia dos Professores"
+
+msgid "World Food Day"
+msgstr "Dia Mundial da Alimentação"
+
+msgid "There is already a draft. Finish it before you start another version."
+msgstr "Já existe um rascunho. Termine-o antes de começar outra versão."
+
+msgid "This version was already sent. Start a new version to change it."
+msgstr "Esta versão já foi enviada. Comece uma nova versão para mudá-la."
+
+msgid ""
+"Someone else saved this draft while you were writing. Copy your text and "
+"open it again."
+msgstr ""
+"Outra pessoa salvou este rascunho enquanto você escrevia. Copie o seu texto "
+"e abra-o de novo."
+
+msgid "This version is no longer waiting for an answer."
+msgstr "Esta versão não está mais aguardando resposta."
+
+msgid "Write what you want to change."
+msgstr "Escreva o que você quer mudar."
+
+msgid "Enter who answered and how the answer was given."
+msgstr "Informe quem respondeu e como a resposta foi dada."
+
+msgid "Choose one of the visual directions."
+msgstr "Escolha uma das direções visuais."
+
+msgid "Recorded."
+msgstr "Registrado."
+
+msgid "Deleted."
+msgstr "Excluído."
+
+msgid "Draft started."
+msgstr "Rascunho começado."
+
+msgid "Sent to the client portal."
+msgstr "Enviado para o portal do cliente."
+
+msgid "Saved."
+msgstr "Salvo."
+
+msgid "Date chosen."
+msgstr "Data escolhida."
+
+msgid "Date removed. The tasks already created stay in the agenda."
+msgstr "Data removida. As tarefas já criadas continuam na agenda."
+
+msgid "Tasks created in the agenda."
+msgstr "Tarefas criadas na agenda."
+
+msgid "Plan discarded."
+msgstr "Plano descartado."
+
+msgid "Draft plan ready. Review it before you approve."
+msgstr "Rascunho do plano pronto. Revise antes de aprovar."
+
+msgid "Plan approved. The posts are drafts on the board and on the calendar."
+msgstr "Plano aprovado. Os posts são rascunhos no quadro e na agenda."
+
+msgid "Approved. Thank you!"
+msgstr "Aprovado. Obrigado!"
+
+msgid "Your request was sent."
+msgstr "Seu pedido foi enviado."
+
+msgid "The strategy of {title} is waiting for your approval."
+msgstr "A estratégia de {title} aguarda a sua aprovação."
+
+msgid "{title} approved the strategy."
+msgstr "{title} aprovou a estratégia."
+
+msgid "{title} asked for changes in the strategy."
+msgstr "{title} pediu ajustes na estratégia."
+
+msgid "The visual identity of {title} is waiting for your approval."
+msgstr "A identidade visual de {title} aguarda a sua aprovação."
+
+msgid "{title} approved the visual identity."
+msgstr "{title} aprovou a identidade visual."
+
+msgid "{title} asked for changes in the visual identity."
+msgstr "{title} pediu ajustes na identidade visual."
+
+msgid "The 30-day plan of {title} gave you posts to write: {count}."
+msgstr "O plano de 30 dias de {title} deu posts para você escrever: {count}."
+
+msgid "Strategy waiting for my approval"
+msgstr "Estratégia aguardando minha aprovação"
+
+msgid "Client approved the strategy"
+msgstr "Cliente aprovou a estratégia"
+
+msgid "Client asked for changes in the strategy"
+msgstr "Cliente pediu ajustes na estratégia"
+
+msgid "Visual identity waiting for my approval"
+msgstr "Identidade visual aguardando minha aprovação"
+
+msgid "Client approved the visual identity"
+msgstr "Cliente aprovou a identidade visual"
+
+msgid "Client asked for changes in the visual identity"
+msgstr "Cliente pediu ajustes na identidade visual"
+
+msgid "A 30-day plan gave me posts"
+msgstr "Um plano de 30 dias me deu posts"
+
+msgid "strategy version %(number)s, approved on %(date)s"
+msgstr "estratégia versão %(number)s, aprovada em %(date)s"
+
+msgid "identity version %(number)s, approved on %(date)s"
+msgstr "identidade versão %(number)s, aprovada em %(date)s"
+
+msgid "Direction %(number)s"
+msgstr "Direção %(number)s"
+
+msgid ""
+"In these 30 days %(name)s already has posts to finish: %(posts)s, and open "
+"tasks: %(tasks)s. This plan adds posts: %(new)s."
+msgstr ""
+"Nestes 30 dias, %(name)s já tem posts para terminar: %(posts)s, e tarefas "
+"abertas: %(tasks)s. Este plano acrescenta posts: %(new)s."
+
+msgid ""
+"Sources checked on %(date)s. Choose the dates of each client on the client's"
+" page."
+msgstr ""
+"Fontes verificadas em %(date)s. Escolha as datas de cada cliente na página "
+"do cliente."
+
+msgid "Approved by the team and sent on %(date)s, by %(name)s."
+msgstr "Aprovada pela equipe e enviada em %(date)s, por %(name)s."
+
+msgid "Answered on %(date)s"
+msgstr "Respondida em %(date)s"
+
+msgid "recorded by %(name)s: %(evidence)s"
+msgstr "registrado por %(name)s: %(evidence)s"
+
+msgid "{author} mentioned you on “{title}”."
+msgstr "{author} mencionou você em “{title}”."
+
+msgid "Sent to the client"
+msgstr "Enviada ao cliente"
+
+msgid "Where it was seen"
+msgstr "Onde foi visto"
+
+msgid "Visit"
+msgstr "Visitar"
+
+msgid "Competitors we follow"
+msgstr "Concorrentes que acompanhamos"
+
+msgid "No strategy sent yet. It will appear here when the agency sends one."
+msgstr ""
+"Nenhuma estratégia enviada ainda. Ela aparece aqui quando a agência enviar."
+
+msgid "Rule of the Gregorian calendar"
+msgstr "Regra do calendário gregoriano"
+
+msgid "Design guide"
+msgstr "Guia de design"
+
+msgid ""
+"The tokens and the shared components, read from the stylesheet in use. "
+"Change a value there and it changes here."
+msgstr ""
+"Os tokens e os componentes compartilhados, lidos da folha de estilos em uso."
+" Mude um valor lá e ele muda aqui."
+
+msgid "Provisional: the final drawing comes from a designer (D-14)."
+msgstr "Provisório: o desenho final vem de um designer (D-14)."
+
+msgid "Colours of the light theme"
+msgstr "Cores do tema claro"
+
+msgid "Colours of the dark theme"
+msgstr "Cores do tema escuro"
+
+msgid ""
+"Pink and the light fills are never text, a link or the only border of a "
+"field."
+msgstr ""
+"O rosa e os fundos claros nunca são texto, link ou a única borda de um "
+"campo."
+
+msgid "Contrast of text"
+msgstr "Contraste do texto"
+
+msgid ""
+"At least 4.5 to 1 in both themes. A test fails when a pair is under it."
+msgstr ""
+"Pelo menos 4,5 para 1 nos dois temas. Um teste falha quando um par fica "
+"abaixo disso."
+
+msgid "Surface"
+msgstr "Superfície"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Colours of the stages"
+msgstr "Cores das etapas"
+
+msgid "The name of the stage is always written beside the colour."
+msgstr "O nome da etapa sempre aparece escrito ao lado da cor."
+
+msgid "Text sizes"
+msgstr "Tamanhos de texto"
+
+msgid "Space, corners and shadows"
+msgstr "Espaços, cantos e sombras"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Buttons"
+msgstr "Botões"
+
+msgid "Main action"
+msgstr "Ação principal"
+
+msgid "Other action"
+msgstr "Outra ação"
+
+msgid "Small"
+msgstr "Pequeno"
+
+msgid "As a link"
+msgstr "Como link"
+
+msgid "Not available"
+msgstr "Indisponível"
+
+msgid ""
+"One main action per page. Use the Tab key to see the focus outline, and the "
+"pointer to see the hover."
+msgstr ""
+"Uma ação principal por página. Use a tecla Tab para ver o contorno de foco e"
+" o ponteiro para ver o destaque."
+
+msgid "Fields"
+msgstr "Campos"
+
+msgid "It worked: what was done."
+msgstr "Deu certo: o que foi feito."
+
+msgid "Attention: what to check."
+msgstr "Atenção: o que conferir."
+
+msgid "It did not work: why, and what to do."
+msgstr "Não deu certo: por quê e o que fazer."
+
+msgid "Nothing to show"
+msgstr "Nada para mostrar"
+
+msgid "Nothing here yet"
+msgstr "Nada aqui ainda"
+
+msgid "Empty field"
+msgstr "Campo vazio"
+
+msgid "The help text sits under the field."
+msgstr "O texto de ajuda fica abaixo do campo."
+
+msgid "Filled field"
+msgstr "Campo preenchido"
+
+msgid "Field with an error"
+msgstr "Campo com erro"
+
+msgid "Field that cannot change"
+msgstr "Campo que não pode mudar"
+
+msgid "What the person wrote"
+msgstr "O que a pessoa escreveu"
+
+msgid "First option"
+msgstr "Primeira opção"
+
+msgid "Second option"
+msgstr "Segunda opção"
+
+msgid "Choices"
+msgstr "Opções"
+
+msgid "Why the lead declined"
+msgstr "Por que o lead recusou"
+
+msgid "Email, profile (@name), website or phone."
+msgstr "E-mail, perfil (@nome), site ou telefone."
+
+msgid "Write why the lead declined."
+msgstr "Escreva por que o lead recusou."
+
+msgid "There may already be a lead for this contact."
+msgstr "Talvez já exista um lead para este contato."
+
+msgid "There may already be a lead for this contact:"
+msgstr "Talvez já exista um lead para este contato:"
+
+msgid "It is another person or company: save it anyway"
+msgstr "É outra pessoa ou empresa: salvar mesmo assim"
+
+msgid "Why did this lead decline?"
+msgstr "Por que este lead recusou?"
+
+msgid "Move to Declined"
+msgstr "Mover para Declinou"
+
+msgid "First message"
+msgstr "Primeira mensagem"
+
+msgid "This person asked for no new contact, so there is no draft."
+msgstr ""
+"Esta pessoa pediu para não receber novo contato, então não há rascunho."
+
+msgid "This person asked for no new contact."
+msgstr "Esta pessoa pediu para não receber novo contato."
+
+msgid "Simulated"
+msgstr "Simulado"
+
+msgid "No AI is connected. The text is a fixed example, to try the steps."
+msgstr ""
+"Nenhuma IA está conectada. O texto é um exemplo fixo, para testar os passos."
+
+msgid ""
+"The AI writes from the rationale only. You review and approve it, then copy "
+"it and send it yourself: the platform sends nothing."
+msgstr ""
+"A IA escreve só a partir da justificativa. Você revisa e aprova, depois "
+"copia e envia: a plataforma não envia nada."
+
+msgid "Written by the AI and changed by a person"
+msgstr "Escrito pela IA e alterado por uma pessoa"
+
+msgid "Written by the AI"
+msgstr "Escrito pela IA"
+
+msgid "Draft, not approved"
+msgstr "Rascunho, não aprovado"
+
+msgid "From the rationale of"
+msgstr "Da justificativa de"
+
+msgid "Approve message"
+msgstr "Aprovar mensagem"
+
+msgid "Write another draft"
+msgstr "Escrever outro rascunho"
+
+msgid "Write a draft"
+msgstr "Escrever um rascunho"
+
+msgid "Draft written. Read it before you use it."
+msgstr "Rascunho escrito. Leia antes de usar."
+
+msgid "Message approved. Copy it to send it yourself."
+msgstr "Mensagem aprovada. Copie para enviar você mesmo."
+
+msgid "Draft discarded."
+msgstr "Rascunho descartado."
+
+msgid "The AI drafts are turned off."
+msgstr "Os rascunhos de IA estão desligados."
+
+msgid "The company reached this month's limit of AI texts."
+msgstr "A empresa chegou ao limite de textos de IA deste mês."
+
+msgid ""
+"The draft could not be written now. Nothing you wrote was lost. Try again."
+msgstr ""
+"Não foi possível escrever o rascunho agora. Nada do que você escreveu se "
+"perdeu. Tente de novo."
+
+msgid "There is no draft waiting for approval."
+msgstr "Não há rascunho esperando aprovação."
+
+msgid ""
+"Write the rationale and the lookup date of the lead first: the draft is made"
+" from them."
+msgstr ""
+"Escreva primeiro a justificativa e a data da consulta do lead: o rascunho é "
+"feito a partir delas."
+
+msgid "The message cannot be empty."
+msgstr "A mensagem não pode ficar vazia."
+
+msgid ""
+"Hello! I am from {agency}. I looked at your work and noticed this: {evidence}\n"
+"\n"
+"I would like to show you an idea about it. Can we talk this week?"
+msgstr ""
+"Olá! Sou da {agency}. Vi o trabalho de vocês e notei isto: {evidence}\n"
+"\n"
+"Gostaria de mostrar uma ideia sobre isso. Podemos conversar esta semana?"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy message"
+msgstr "Copiar mensagem"

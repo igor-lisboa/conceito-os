@@ -73,8 +73,31 @@
     refreshColumns();
   }
 
-  function send(card, column, stage) {
-    var body = new URLSearchParams({ stage: stage, csrfmiddlewaretoken: csrfToken() });
+  // A lead goes to Declined only with the reason (CRM-010). Closing the question leaves the card where it was.
+  function move(card, home, stage) {
+    var dialog = document.getElementById("decline-dialog");
+    if (stage !== "declined" || !dialog || !dialog.showModal) {
+      send(card, home, stage, "");
+      return;
+    }
+    var reason = document.getElementById("decline-reason");
+    var name = card.querySelector(".lead-card-heading strong");
+    document.getElementById("decline-lead").textContent = name ? name.textContent.trim() : "";
+    reason.value = "";
+    dialog.returnValue = "";
+    dialog.addEventListener("close", function () {
+      if (dialog.returnValue === "move" && reason.value.trim()) {
+        send(card, home, stage, reason.value);
+      } else {
+        putBack(card, home);
+      }
+    }, { once: true });
+    dialog.showModal();
+    reason.focus();
+  }
+
+  function send(card, column, stage, reason) {
+    var body = new URLSearchParams({ stage: stage, reason: reason, csrfmiddlewaretoken: csrfToken() });
     fetch(card.getAttribute("data-move-url"), {
       method: "POST",
       credentials: "same-origin",
@@ -119,7 +142,7 @@
     if (!column || select.value === column.getAttribute("data-stage")) {
       return;
     }
-    send(card, card.parentNode, select.value);
+    move(card, card.parentNode, select.value);
   });
 
   board.addEventListener("dragstart", function (event) {
@@ -170,7 +193,7 @@
     }
     column.insertBefore(dragged, column.querySelector(".column-empty"));
     refreshColumns();
-    send(dragged, origin, column.getAttribute("data-stage"));
+    move(dragged, origin, column.getAttribute("data-stage"));
   });
 
   board.addEventListener("dragend", function () {

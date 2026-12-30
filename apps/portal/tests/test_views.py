@@ -64,6 +64,7 @@ class PortalTests(TestCase):
         self.assertContains(response, "Pão de queijo")
         self.assertNotContains(response, "Clareamento")
 
+    # POR-010
     def test_client_cannot_open_another_brands_piece(self):
         self.client.force_login(self.client_user.user)
         response = self.client.get(reverse("portal_detail", args=[self.clinic_piece.pk]))

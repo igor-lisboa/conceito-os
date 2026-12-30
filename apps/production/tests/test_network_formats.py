@@ -77,6 +77,7 @@ class NetworkFormatSaveTests(TestCase):
     def test_a_new_network_can_be_chosen_on_a_post(self):
         self.create(["whatsapp", "telegram"], ContentFormat.STORY.value)
 
+    # DAT-021, VIS-001
     def test_each_network_keeps_its_own_formats(self):
         formats = {"instagram": ["reels", "static"], "facebook": ["story"]}
         item = ContentItem.objects.get(pk=self.create(["facebook", "instagram"], network_formats=formats))

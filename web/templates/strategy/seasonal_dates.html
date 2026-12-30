@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Seasonal dates" %} · MídiaOS{% endblock %}
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Seasonal dates" %}</h1><p>{% blocktrans with date=checked_on|date:"SHORT_DATE_FORMAT" %}Sources checked on {{ date }}. Choose the dates of each client on the client's page.{% endblocktrans %}</p></div></div>
+  <div class="strategy-page">
+    <section class="card"><h2>{% trans "Days of preparation" %}</h2>
+      <p class="form-help">{% trans "How many days before the date each stage must be ready. 0 means no task." %}</p>
+      {% if can_change %}<form method="post" class="document-step-form">{% csrf_token %}<input type="hidden" name="action" value="lead">
+        {% for stage in stages %}<div class="is-short"><label for="lead-{{ stage.name }}">{{ stage.label }}</label><input id="lead-{{ stage.name }}" type="number" name="{{ stage.name }}" min="0" max="{{ max_days }}" value="{{ stage.days }}" required></div>{% endfor %}
+        <button class="button-secondary">{% trans "Save" %}</button></form>
+      {% else %}<dl class="stage-list">{% for stage in stages %}<div><dt>{{ stage.label }}</dt><dd>{{ stage.days }}</dd></div>{% endfor %}</dl>{% endif %}</section>
+    <nav class="segmented" aria-label="{% trans 'Year' %}">{% for item in years %}<a href="?year={{ item }}"{% if item == year %} aria-current="page"{% endif %}>{{ item }}</a>{% endfor %}</nav>
+    <section class="card"><h2>{{ year }}</h2><ul class="memory-list">
+      {% for row in rows %}<li class="date-row"><div><strong>{{ row.day|date:"SHORT_DATE_FORMAT" }} · {{ row.name }}</strong>{% if row.movable %} <span class="state-badge">{% trans "Moves each year" %}</span>{% endif %}{% if row.for %}<br><small>{% trans "For:" %} {{ row.for }}</small>{% endif %}<br>{% include "strategy/_source.html" %}</div>
+        {% if row.own and can_change %}<form method="post">{% csrf_token %}<input type="hidden" name="row" value="{{ row.key }}"><button class="link-button" name="action" value="delete">{% trans "Delete" %} <span class="visually-hidden">{{ row.name }}</span></button></form>{% endif %}</li>{% endfor %}</ul></section>
+    {% if can_change %}<form method="post" class="card crud-form">{% csrf_token %}<input type="hidden" name="action" value="add">
+      <h2>{% trans "Add a date of the agency" %}</h2>
+      <div class="field-row"><div><label for="own-name">{% trans "Name" %}</label><input id="own-name" type="text" name="name" maxlength="120" value="{{ typed.name }}" required></div>
+        <div><label for="own-day">{% trans "Day" %}</label><input id="own-day" type="date" name="day" value="{{ typed.day }}" required></div></div>
+      <p><label for="own-source">{% trans "Where this date comes from" %}</label><input id="own-source" type="text" name="source" maxlength="200" value="{{ typed.source }}" required></p>
+      <fieldset class="form-field form-chip-group"><legend>{% trans "Suggest it to clients of" %}</legend><div class="form-chip-list">{% for code, label in segments %}<label class="form-chip"><input type="checkbox" name="segment" value="{{ code }}"{% if code in typed_segments %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+      <div class="form-actions"><button class="button-primary">{% trans "Save" %}</button></div></form>{% endif %}
+  </div>
+{% endblock %}

@@ -25,14 +25,33 @@ from apps.clients.models import (
     ClientNetworkHandle,
     XrayActionItem,
 )
-from apps.crm.models import Lead, Proposal
-from apps.finance.models import FinanceCategory, FinanceEntry, MonthOpeningBalance
+from apps.crm.models import DocumentTemplate, Lead, Proposal, ProposalDocument
+from apps.finance.models import (
+    AgencyInvoice,
+    ClientScope,
+    FinanceCategory,
+    FinanceEntry,
+    MonthOpeningBalance,
+    PersonRate,
+    TimeEntry,
+)
 from apps.notifications.models import Notification, NotificationPreference
-from apps.onboarding.models import Checklist, ChecklistStep
+from apps.onboarding.models import BriefingVersion, Checklist, ChecklistStep, StandardStep
 from apps.portal.models import ApprovalLink, ClientChatMessage
 from apps.production.domain.states import ContentState
 from apps.production.models import ApprovalView, BoardColumn, Comment, ContentItem
 from apps.reports.models import MetricEntry
+from apps.strategy.models import (
+    AgencyDate,
+    Competitor,
+    IdentityVersion,
+    MonthPlan,
+    ResearchClaim,
+    SeasonalLeadTime,
+    SeasonalPick,
+    SeasonalProfile,
+    StrategyVersion,
+)
 from apps.tasks.models import Task
 
 from .world import LINK_VISITOR
@@ -130,6 +149,7 @@ action("UCR-030", "organization_settings",
        done=lambda w: reloaded(w.agency).name == "Agência Nova")
 page("UCR-031", "audit_log")
 page("UCR-032", "organization_list")
+page("UCR-034", "design_guide")
 action("UCR-033", "organization_create",
        data=lambda w: {"name": "Outra empresa", "timezone": "America/Sao_Paulo", "owner_name": "Lia",
                        "owner_email": "lia@example.com"},
@@ -320,6 +340,13 @@ action("UCR-145", "onboarding_step_delete", args=lambda w: [w.own_step.pk],
 action("UCR-146", "onboarding_start", data=lambda w: {"client": w.bakery.pk, "kind": "offboarding"},
        done=lambda w: Checklist.objects.filter(kind="offboarding").exists())
 
+page("UCR-147", "onboarding_standard")
+action("UCR-148", "onboarding_standard_change",
+       data=lambda w: {"kind": "onboarding", "action": "add", "area": "financial", "title": "Pedir a nota fiscal"},
+       done=lambda w: StandardStep.objects.filter(name="Pedir a nota fiscal").exists())
+
+page("UCR-149", "client_answers", args=lambda w: [w.bakery.pk])
+
 # --- leads and proposals ---------------------------------------------------------------------------------------------
 
 page("UCR-150", "lead_board")
@@ -339,12 +366,46 @@ action("UCR-155", "lead_convert", args=lambda w: [w.signed_lead.pk],
 download("UCR-156", "lead_data_export", args=lambda w: [w.lead.pk])
 action("UCR-157", "lead_anonymize", args=lambda w: [w.lead.pk],
        done=lambda w: reloaded(w.lead).anonymized_at is not None)
+action("UCR-281", "lead_draft", args=lambda w: [w.lead.pk], first=lambda w, b: w.outreach(None),
+       data=lambda w: {"action": "write"}, done=lambda w: w.lead.drafts.exists())
+action("UCR-282", "lead_draft", args=lambda w: [w.lead.pk], first=lambda w, b: w.outreach("Oi"),
+       data=lambda w: {"action": "save", "text": "Olá"}, done=lambda w: w.lead.drafts.filter(text="Olá").exists())
+action("UCR-283", "lead_draft", args=lambda w: [w.lead.pk], first=lambda w, b: w.outreach("Oi"),
+       data=lambda w: {"action": "approve", "text": "Oi"},
+       done=lambda w: w.lead.drafts.filter(approved_at__isnull=False).exists())
+action("UCR-284", "lead_draft", args=lambda w: [w.lead.pk], first=lambda w, b: w.outreach("Oi"),
+       data=lambda w: {"action": "discard"}, done=lambda w: not w.lead.drafts.exists())
 page("UCR-158", "lead_outcome_month", args=lambda w: ["closed", w.now.strftime("%Y-%m")])
 page("UCR-159", "proposal_list")
 action("UCR-160", "proposal_create", data=lambda w: {"title": "Plano anual", "amount": "1200", "status": "draft"},
        done=lambda w: Proposal.objects.filter(title="Plano anual").exists())
 action("UCR-161", "proposal_status", args=lambda w: [w.proposal.pk], data=lambda w: {"status": "sent"},
        done=lambda w: reloaded(w.proposal).status == "sent")
+
+page("UCR-162", "proposal_detail", args=lambda w: [w.sent_document.proposal_id])
+action("UCR-163", "proposal_document_start", args=lambda w: [w.sent_document.proposal_id],
+       data=lambda w: {"kind": "proposal", "template": w.template.pk},
+       done=lambda w: ProposalDocument.objects.filter(proposal=w.sent_document.proposal, number=2).exists())
+action("UCR-164", "proposal_document", args=lambda w: [w.draft_document.pk], data=lambda w: {"goals": "Vender o dobro"},
+       done=lambda w: reloaded(w.draft_document).sections == {"goals": "Vender o dobro"})
+page("UCR-165", "proposal_document_print", args=lambda w: [w.sent_document.pk])
+action("UCR-166", "proposal_document_sent", args=lambda w: [w.draft_document.pk], data=lambda w: {"on": day(w, -1)},
+       done=lambda w: reloaded(w.draft_document).sent_on is not None)
+action("UCR-167", "proposal_document_answer", args=lambda w: [w.sent_document.pk],
+       data=lambda w: {"answer": "accepted", "name": "Dona Rosa", "on": day(w, -1)},
+       done=lambda w: reloaded(w.sent_document).accepted is True)
+page("UCR-168", "document_template_list")
+action("UCR-169", "document_template_create", data=lambda w: {"name": "Outro modelo", "goals": "Crescer"},
+       done=lambda w: DocumentTemplate.objects.filter(name="Outro modelo").exists())
+action("UCR-183", "document_template", args=lambda w: [w.template.pk],
+       data=lambda w: {"name": "Modelo novo", "goals": "Crescer"},
+       done=lambda w: reloaded(w.template).name == "Modelo novo")
+action("UCR-184", "document_template_delete", args=lambda w: [w.template.pk],
+       done=lambda w: reloaded(w.template).deleted_at is not None)
+page("UCR-185", "proposal_document", args=lambda w: [w.contract.pk])
+action("UCR-186", "document_template_review", args=lambda w: [w.contract_template.pk],
+       data=lambda w: {"reviewer": "Dr. Caio", "on": day(w, -1)},
+       done=lambda w: reloaded(w.contract_template).reviewed_by == "Dr. Caio")
 
 # --- finance ---------------------------------------------------------------------------------------------------------
 
@@ -398,6 +459,26 @@ action("UCR-195", "metric_entry",
                        "month": w.now.strftime("%Y-%m"), "value": "100"},
        done=lambda w: MetricEntry.objects.exists())
 
+# --- invoices, margin and hours --------------------------------------------------------------------------------------
+
+page("UCR-250", "finance_invoices")
+action("UCR-251", "finance_invoice_create",
+       data=lambda w: {"client": w.bakery.pk, "number": "NF 77", "issued_on": day(w, -1), "entry": [w.income.pk]},
+       done=lambda w: AgencyInvoice.objects.filter(number="NF 77").exists())
+action("UCR-252", "finance_invoice_cancel", args=lambda w: [w.invoice.pk],
+       done=lambda w: reloaded(w.invoice).canceled_at is not None)
+page("UCR-253", "finance_margin")
+action("UCR-254", "finance_client_margin", args=lambda w: [w.bakery.pk], data=lambda w: {"minimum_margin": "30"},
+       done=lambda w: ClientScope.objects.filter(minimum_margin=30).exists())
+action("UCR-255", "finance_rates",
+       data=lambda w: {"person": w.colleague.pk, "amount": "50,00", "starts_on": day(w, -1)},
+       done=lambda w: PersonRate.objects.exists())
+action("UCR-256", "my_hours",
+       data=lambda w: {"client": w.bakery.pk, "day": day(w, -1), "hours": "1", "minutes": "30"},
+       done=lambda w: TimeEntry.objects.filter(minutes=90).exists())
+action("UCR-257", "my_hours_delete", args=lambda w: [w.it.pk], first=lambda w, b: w.my_time(),
+       done=lambda w: not TimeEntry.objects.filter(minutes=45).exists())
+
 # --- the client portal -----------------------------------------------------------------------------------------------
 
 page("UCR-200", "portal_list")
@@ -433,6 +514,11 @@ page("UCR-216", "portal_results")
 page("UCR-217", "portal_files")
 page("UCR-218", "portal_contact")
 page("UCR-219", "portal_detail", args=lambda w: [w.draft.pk])
+page("UCR-220", "portal_briefing")
+page("UCR-222", "portal_document", args=lambda w: [w.sent_document.pk])
+action("UCR-221", "portal_briefing", data=lambda w: {
+    "action": "send", "revision": "0", "goal": "sell", "sells_to": "people", "audience_people": "Vizinhos",
+    "products": "Pão"}, done=lambda w: BriefingVersion.objects.exists())
 
 # --- the approval link -----------------------------------------------------------------------------------------------
 
@@ -479,6 +565,71 @@ action("UCR-241", "approval_link_seen", args=lambda w: [w.token],
 action("UCR-242", "approval_link_decide", args=lambda w: [w.token, w.draft.pk],
        data=lambda w: {"decision": "approve", "typed_name": "Maria"},
        done=lambda w: w.state(w.draft) == ContentState.APPROVED.value)
+
+# --- strategy, identity and seasonal dates ---------------------------------------------------------------------------
+
+
+def bakery(w):
+    return [w.bakery.pk]
+
+
+def strategy_is(state):
+    return lambda w: StrategyVersion.objects.filter(state=state).exists()
+
+
+page("UCR-260", "client_dna", args=bakery)
+page("UCR-261", "client_research", args=bakery)
+action("UCR-262", "client_research", args=bakery,
+       data=lambda w: {"action": "claim", "kind": "hypothesis", "topic": "brand", "text": "Cor escura"},
+       done=lambda w: ResearchClaim.objects.exists())
+action("UCR-263", "client_research", args=bakery, data=lambda w: {"action": "competitor", "name": "Rival"},
+       done=lambda w: Competitor.objects.exists())
+page("UCR-264", "client_strategy", args=bakery)
+action("UCR-265", "client_strategy", args=bakery, data=lambda w: {"action": "start"}, done=strategy_is("draft"))
+action("UCR-266", "client_strategy", args=bakery, first=lambda w, b: w.strategy("draft"),
+       data=lambda w: {"action": "save", "version": w.it.pk, "revision": 0, "goals": "Novo objetivo"},
+       done=lambda w: StrategyVersion.objects.filter(content__goals="Novo objetivo").exists())
+action("UCR-267", "client_strategy", args=bakery, first=lambda w, b: w.strategy("draft"),
+       data=lambda w: {"action": "send", "version": w.it.pk, "revision": 0, "goals": "Vender",
+                       "value_proposition": "Pão", "instagram": "Reels", "pillars": "Receitas"},
+       done=strategy_is("sent"))
+action("UCR-268", "client_strategy", args=bakery, first=lambda w, b: w.strategy("sent"),
+       data=lambda w: {"action": "record", "version": w.it.pk, "answer": "approve", "name": "Rosa",
+                       "evidence": "Reunião"},
+       done=strategy_is("approved"))
+page("UCR-269", "client_identity", args=bakery)
+action("UCR-270", "client_identity", args=bakery,
+       first=lambda w, b: IdentityVersion.objects.create(organization=w.agency, client=w.bakery, number=1),
+       data=lambda w: {"action": "save", "version": w.it.pk, "revision": 0, "keep": "O nome"},
+       done=lambda w: IdentityVersion.objects.filter(content__keep="O nome").exists())
+page("UCR-271", "client_seasonal", args=bakery)
+action("UCR-272", "client_seasonal", args=bakery, data=lambda w: {"action": "segments", "segment": ["food"]},
+       done=lambda w: SeasonalProfile.objects.filter(segments=["food"]).exists())
+action("UCR-273", "client_seasonal", args=bakery,
+       data=lambda w: {"action": "pick", "key": "christmas", "year": w.now.year + 1},
+       done=lambda w: SeasonalPick.objects.filter(key="christmas").exists())
+action("UCR-274", "client_seasonal", args=bakery, first=lambda w, b: w.seasonal_pick(),
+       data=lambda w: {"action": "tasks", "row": w.it.pk},
+       done=lambda w: Task.objects.filter(title__contains="Festa").exists())
+page("UCR-275", "seasonal_dates")
+action("UCR-276", "seasonal_dates",
+       data=lambda w: {"action": "lead", "planning": 9, "shooting": 8, "design": 7, "review": 6, "approval": 5},
+       done=lambda w: SeasonalLeadTime.objects.filter(planning=9).exists())
+action("UCR-277", "seasonal_dates",
+       data=lambda w: {"action": "add", "name": "Feira", "day": day(w, 9), "source": "Prefeitura"},
+       done=lambda w: AgencyDate.objects.filter(name="Feira").exists())
+page("UCR-278", "client_month_plan", args=bakery)
+action("UCR-279", "client_month_plan", args=bakery, first=lambda w, b: w.strategy("approved"),
+       data=lambda w: {"action": "create", "starts_on": day(w, 2), "post_time": "10:00", "per_week": 2,
+                       "formats": ["instagram:reels"], "assignee": w.owner.user_id},
+       done=lambda w: MonthPlan.objects.exists())
+action("UCR-280", "client_month_plan", args=bakery, first=lambda w, b: w.month_plan(),
+       data=lambda w: {"action": "approve", "plan": w.it.pk, "keep0": 1, "title0": "Do plano",
+                       "day0": w.it.rows[0]["day"], "editorial": 1, "capacity": 1},
+       done=lambda w: ContentItem.objects.filter(title="Do plano").exists())
+page("UCR-223", "portal_strategy")
+action("UCR-224", "portal_strategy", first=lambda w, b: w.strategy("sent"),
+       data=lambda w: {"document": "strategy", "version": w.it.pk, "answer": "approve"}, done=strategy_is("approved"))
 
 # Routes with no use case of their own, and why. Every other route must have a case (see test_by_role.py).
 ROUTES_WITHOUT_A_CASE = {

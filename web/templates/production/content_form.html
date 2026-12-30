@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "New content" %} · MídiaOS{% endblock %}
 
@@ -38,23 +38,32 @@
     </div>
   </details>
 
-  <form method="post" class="card crud-form content-form">
+  <form method="post" class="card crud-form content-form" data-steps="{% trans 'Text' %}|{% trans 'Media' %}|{% trans 'Date and networks' %}|{% trans 'Review' %}">
     {% csrf_token %}
     {{ form.non_field_errors }}
+    {# On a phone the form comes in steps (PRO-063, form-steps.js). Without JavaScript it is one page. #}
+    <div class="steps-bar" data-steps-bar data-count="{% trans 'Step {step} of {total}' %}" hidden>
+      <p class="muted-text" data-steps-count></p>
+      <h2 tabindex="-1" data-steps-title></h2>
+    </div>
 
     <section class="content-group" aria-labelledby="piece-title">
       <h2 id="piece-title">{% trans "The piece" %}</h2>
       <div class="form-grid">
+        <div class="step-part" data-step="1">
         {% include "components/field.html" with field=form.client %}
         {% include "components/field.html" with field=form.title %}
+        </div>
+        <div class="step-part" data-step="3">
         {% include "components/field.html" with field=form.planned_for %}
         {% include "components/chips.html" with field=form.networks %}
         {% include "components/network_formats.html" with form=form %}
         {% include "components/people_picker.html" with field=form.assignees %}
+        </div>
       </div>
     </section>
 
-    <details class="content-disclosure">
+    <details class="content-disclosure" data-step="2">
       <summary>{% trans "Campaign and internal details (optional)" %}</summary>
       <div class="form-grid">
         {% include "components/field.html" with field=form.campaign %}
@@ -66,16 +75,29 @@
     <section class="content-group" aria-labelledby="text-title">
       <h2 id="text-title">{% trans "Text and media" %}</h2>
       <div class="form-grid">
+        <div class="step-part" data-step="1">
         {% include "components/field.html" with field=form.caption %}
         {% include "components/field.html" with field=form.cta %}
         {% include "components/field.html" with field=form.script %}
+        </div>
+        <div class="step-part" data-step="2">
         {% include "components/field.html" with field=form.media_url %}
+        </div>
       </div>
+    </section>
+
+    <section class="steps-review" data-steps-review data-empty="{% trans 'Not filled in' %}" hidden>
+      <p class="muted-text">{% trans "Check the post before you save it. Nothing goes to the client yet." %}</p>
+      <dl></dl>
     </section>
 
     <div class="form-actions">
       <a class="button button-secondary" href="{% url 'content_list' %}">{% trans "Cancel" %}</a>
-      <button type="submit" class="button-primary">{% trans "Create content" %}</button>
+      <button type="button" class="button-secondary" data-steps-back hidden>{% trans "Back" %}</button>
+      <button type="button" class="button-primary" data-steps-next hidden>{% trans "Next" %}</button>
+      <button type="submit" class="button-primary" data-steps-final>{% trans "Create content" %}</button>
+      <button type="submit" class="button-secondary" name="send_to_review" value="1" data-steps-only hidden>{% trans "Create and send to internal review" %}</button>
     </div>
   </form>
+  <script src="{% static 'js/form-steps.js' %}" defer></script>
 {% endblock %}

@@ -15,6 +15,7 @@ from apps.production.domain.states import (
 
 
 class TransitionTableTests(TestCase):
+    # EVT-004
     def test_every_state_has_an_entry(self):
         self.assertEqual(set(ALLOWED_TRANSITIONS), set(ContentState))
 

@@ -23,6 +23,7 @@ class FilterBarComponentTests(TestCase):
         self.owner = make_owner(self.agency)
         self.client.force_login(self.owner.user)
 
+    # DSG-020
     def test_the_filter_bar_is_collapsed_on_a_list_with_no_filter_set(self):
         # NAV-014: closed by default.
         response = self.client.get(reverse("content_list"))

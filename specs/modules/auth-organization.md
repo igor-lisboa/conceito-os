@@ -2,8 +2,8 @@
 id: auth
 status: partially-implemented
 phase: MVP
-version: 2.19
-updated: 2026-12-29
+version: 2.20
+updated: 2026-12-30
 ---
 
 # Authentication, organization and team administration
@@ -39,7 +39,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 ### Administration
 
 - **AUTH-020** Audit log view filterable by actor, action, client and period (owner only). *Implemented 2026-12-09: filters by actor ("who", listed from the people who appear in the log), client (the client record, its briefing and its pieces) and period (day, organization time zone), plus action (prefix).* *Changed 2026-12-28 (UXC-09, UXC-10; D-157 open for Igor): nothing is listed on arrival; results come only after Filter, and the client and both dates are required. Who and action stay optional. Five events a page, the pagination always at the bottom. Built; `apps/core/tests/test_audit_filters.py` and `test_audit_view.py`.*
-- **AUTH-021** Integrations page: connected accounts, token status, reconnect, revoke ([INT](social-integrations.md)).
+- **AUTH-021** Integrations page: connected accounts, token status, reconnect, revoke ([INT](social-integrations.md)). *Not built: Phase 2, with the network connections (DLV-210).*
 - **AUTH-022** Webhook and policy configuration (P2+).
 - **AUTH-023** Every admin action returns to the originating area with confirmation.
 - **AUTH-024** Removing a member is a soft delete: the row and its client links are kept, and the person is hidden everywhere. Inviting the same person again restores the same membership (decided 2026-11-16, DAT-007). Built 2026-12-23 (DLV-217, D-124): the owner restores a removed person from "Pessoas removidas" with the same role and client access; not after anonymization; clients archived since the removal stay hidden. Removal asks for confirmation. An owner may anonymize a removed person's personal data (name, email, authenticator switched off; the account can no longer sign in). Records are kept and point at the anonymized account (decided 2026-11-16, DAT-011, D-17). Anonymization is audited and cannot be done to an active person.
@@ -64,7 +64,7 @@ Owner/admin manages everything here. Other roles only manage their own session a
 - **AUTH-037** A team member's profile holds job title, birthday (day and month, no year), phone, responsibilities and notes. Birthday and phone are optional (D-86). The job title is picked from a list (Diretor, Head de operações, Head de conteúdo, Atendimento, Assistente de atendimento, Social media, Planejamento de conteúdo, Designer, Videomaker, Editor de vídeos, Fotógrafo, Produtor audiovisual) plus "Other". (D-76, answer 25A, Igor Lisboa, 2026-12-15; G-24 Claude's call; pending Beatriz's confirmation.) Entry (DLV-217, UXC-34, UXC-35): birthday as a day dropdown and a month-name dropdown; phone as a country selector and then the number, stored as one string with the country code. PROPOSAL (Claude's call): the selector lists 12 common codes, Brazil first; any other country is typed with its own "+"; a number has 6 to 15 digits. *Changed 2026-12-29 (D-182): the free text shows only when Other is chosen.*
 - **AUTH-038** A client person with a login has job title (typed), birthday (day and month, no year), phone and notes. Birthday and phone are optional (D-86). (D-76; G-24.)
 - **AUTH-039** A profile is edited only by the person and the owner. Team members who can see a client see the profiles of that client's people (SEC-017). Client people MUST NOT see team members' phones or birthdays. Checked on the backend. (G-24.)
-- **AUTH-040** Phones and birthdays of real people are entered only after the D-45 lawyer gate ([risks](../planning/risks-open-decisions.md)). The data types and their legal basis are recorded in [`docs/data-types.md`](../../docs/data-types.md) (G-28). Today's birthdays on the dashboard are listed in [screens](../ux/screens.md) (G-13).
+- **AUTH-040** Phones and birthdays of real people are entered only after the D-45 lawyer gate ([risks](../planning/risks-open-decisions.md)). The data types and their legal basis are recorded in [`docs/data-types.md`](../../docs/data-types.md) (G-28). Today's birthdays on the dashboard are listed in [screens](../ux/screens.md) (G-13). *Not checked by a test: it is a rule for people. The gate was waived by Beatriz (D-91).*
 - **AUTH-043** On a person's birthday, in their own time zone (AUTH-046), each full page load shows them a short fireworks and "Happy birthday" animation, under 3 seconds, that never blocks clicks or covers focus. A "Stop for today" button turns it off until the end of that day (remembered in the browser). With the system's "reduce motion" setting on, a static birthday banner replaces the animation. (D-87, Igor's rule; G-39.)
 - **AUTH-044** On a person's birthday, a 🎂 follows their name wherever names are shown (team list, assignees, chat, agenda, history), with an accessible label "Birthday today". It is shown only to people allowed to see that person's birthday (AUTH-039); client people never see it for team members. No birthday filled in, no celebration. (D-87; G-39.)
 

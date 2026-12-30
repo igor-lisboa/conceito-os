@@ -52,9 +52,9 @@ def team_progress(content, state):
     `content` is the piece's row; `state` its technical state. Approvals removed by the team stop counting
     (PRO-024); the history of them is kept and not shown here.
     """
-    from .adapters.django_repository import DjangoContentRepository
+    from .composition import client_approval_policy
 
-    policy = DjangoContentRepository().client_approval_policy(content.organization_id, content.client_id)
+    policy = client_approval_policy(content.organization_id, content.client_id)
     if policy is None:
         return None
     latest = content.versions.order_by("-number").first()

@@ -1,9 +1,9 @@
 ---
 id: bst
-status: draft
+status: partially-implemented
 phase: MVP
-version: 1.3
-updated: 2026-12-23
+version: 1.4
+updated: 2026-12-30
 ---
 
 # Paid boosts

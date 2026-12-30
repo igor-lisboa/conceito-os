@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+    {% include "strategy/_version_bar.html" %}
+    {% if editing %}
+      <form method="post" class="card crud-form">{% csrf_token %}
+        <h2>{% blocktrans with number=shown.number %}Version {{ number }}{% endblocktrans %} <span class="state-badge">{{ shown.get_state_display }}</span></h2>
+        <input type="hidden" name="version" value="{{ shown.pk }}"><input type="hidden" name="revision" value="{{ revision }}">
+        <p><label for="strategy-pillars">{% trans "Editorial pillars" %}</label><textarea id="strategy-pillars" name="pillars" rows="5" aria-describedby="pillars-help">{{ pillars_text }}</textarea>
+          <span class="helptext" id="pillars-help">{% trans "One per line: the name, a colon and what it is about. The 30-day plan uses them in this order." %}</span></p>
+        {% for field in fields %}<p><label for="strategy-{{ field.key }}">{{ field.label }}</label><textarea id="strategy-{{ field.key }}" name="{{ field.key }}" rows="3" maxlength="5000">{{ field.text }}</textarea></p>{% endfor %}
+        {% include "strategy/_draft_actions.html" %}
+      </form>
+    {% elif shown %}{% include "strategy/_reading.html" %}{% endif %}
+  </div>
+{% endblock %}

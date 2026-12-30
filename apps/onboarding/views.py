@@ -9,17 +9,19 @@ from uuid import UUID
 from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import TemplateView
 
 from apps.accounts.mixins import CapabilityRequiredMixin
-from apps.accounts.permissions import Capability
+from apps.accounts.permissions import Capability, has_capability
 from apps.accounts.roles import Role
 from apps.clients.queries import visible_clients
+from apps.core.breadcrumbs import crumbs
 from apps.core.exceptions import NotFound
 from apps.core.http import run_action
 
-from . import services
+from . import briefing, services, standard_steps
 from .models import ChecklistKind
 
 
@@ -63,6 +65,7 @@ class OnboardingView(CapabilityRequiredMixin, TemplateView):
             "show_hidden": show_hidden,
             "can_manage": client is not None and services.can_manage(membership, client),
             "can_start_offboarding": membership.role == Role.OWNER,
+            "can_edit_standard": has_capability(membership, Capability.EDIT_STANDARD_STEPS),
         })
         if client is not None:
             checklist = services.checklist_for(membership, client, kind)
@@ -149,3 +152,85 @@ class StepAddView(_ChecklistAction):
 
     def act(self, membership, request, pk):
         services.add_step(membership, pk, request.POST.get("area", ""), request.POST.get("title", ""))
+
+
+def _kind_or_404(value):
+    if value not in ChecklistKind.values():
+        raise Http404("Not found.")
+    return value
+
+
+class StandardStepsView(CapabilityRequiredMixin, TemplateView):
+    """The list every new checklist starts from. Owner only (ONB-019)."""
+
+    required_capability = Capability.EDIT_STANDARD_STEPS
+    template_name = "onboarding/standard_steps.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        kind = _kind_or_404(self.request.GET.get("kind", ChecklistKind.ONBOARDING.value))
+        context.update({
+            "kind": kind,
+            "areas": standard_steps.areas_for_editing(self.request.membership, kind),
+            "breadcrumbs": crumbs((_("Onboarding"), reverse("onboarding")), (_("Standard steps"), None)),
+        })
+        return context
+
+
+class StandardStepsChangeView(CapabilityRequiredMixin, View):
+    """One POST per change; the service checks the rules and the owner's capability."""
+
+    required_capability = Capability.EDIT_STANDARD_STEPS
+    http_method_names = ["post"]
+
+    def post(self, request):
+        kind = _kind_or_404(request.POST.get("kind"))
+        membership, title = request.membership, request.POST.get("title", "")
+        action = request.POST.get("action")
+        if action in ("rename", "up", "down", "remove"):
+            try:
+                step = UUID(request.POST.get("step", ""))
+            except ValueError:
+                raise Http404("Not found.") from None
+        calls = {
+            "add": lambda: standard_steps.add(membership, kind, request.POST.get("area"), title),
+            "rename": lambda: standard_steps.rename(membership, step, title),
+            "up": lambda: standard_steps.move(membership, step, up=True),
+            "down": lambda: standard_steps.move(membership, step, up=False),
+            "remove": lambda: standard_steps.remove(membership, step),
+            "restore": lambda: standard_steps.restore(membership, kind),
+        }
+        if action not in calls:
+            raise Http404("Not found.")
+        run_action(request, calls[action], "Standard steps updated.")
+        return redirect(f"{reverse('onboarding_standard')}?kind={kind}")
+
+
+class ClientAnswersView(CapabilityRequiredMixin, TemplateView):
+    """What the client answered in the portal, and every version before (ONB-020). Only what was sent."""
+
+    required_capability = Capability.ACCESS_INTERNAL
+    template_name = "onboarding/client_answers.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        client = _visible_client_or_404(self.request.membership, self.kwargs["pk"])
+        versions = list(briefing.versions_for_team(self.request.membership, client))
+        asked = self.request.GET.get("version")
+        shown = versions[0] if versions else None
+        if asked:
+            shown = next((version for version in versions if str(version.number) == asked), None)
+            if shown is None:
+                raise Http404("Not found.")
+        context.update({
+            "client": client,
+            "versions": versions,
+            "shown": shown,
+            "sections": briefing.answers_to_read(shown.answers) if shown else [],
+            "breadcrumbs": crumbs(
+                (_("Clients"), reverse("client_list")),
+                (client.name, reverse("client_detail", args=[client.pk])),
+                (_("Client's briefing"), None),
+            ),
+        })
+        return context

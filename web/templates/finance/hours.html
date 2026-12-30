@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My hours" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "My hours" %}</h1><p>{% trans "The time you spent on each client. Only you and the owner see it." %}</p></div></div>
+  <section class="card" aria-labelledby="hours-new"><h2 id="hours-new">{% trans "Add time" %}</h2>
+    {% if clients %}
+      <form method="post" class="document-step-form">
+        {% csrf_token %}
+        <div><label for="hours-client">{% trans "Client" %}</label><select id="hours-client" name="client" required>{% for client in clients %}<option value="{{ client.pk }}"{% if typed.client == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}</option>{% endfor %}</select></div>
+        <div><label for="hours-day">{% trans "Day" %}</label><input id="hours-day" type="date" name="day" value="{{ day }}" max="{{ today|date:'Y-m-d' }}" required></div>
+        <div><label for="hours-hours">{% trans "Hours" %}</label><input id="hours-hours" type="number" name="hours" min="0" max="24" value="{{ typed.hours }}" placeholder="0"></div>
+        <div><label for="hours-minutes">{% trans "Minutes" %}</label><input id="hours-minutes" type="number" name="minutes" min="0" max="59" value="{{ typed.minutes }}" placeholder="0"></div>
+        <div><label for="hours-note">{% trans "Note (optional)" %}</label><input id="hours-note" type="text" name="note" maxlength="200" value="{{ typed.note }}"></div>
+        <button class="button-primary">{% trans "Save" %}</button>
+      </form>
+    {% else %}<p class="muted-text">{% trans "No clients yet." %}</p>{% endif %}
+  </section>
+  {% trans "Month" as period_label %}{% trans "Previous month" as previous_label %}{% trans "Next month" as next_label %}
+  {% include "components/period_nav.html" with label=period_label title=month_first|date:"F Y" %}
+  {% if rows %}
+    <p>{% trans "Total of the month:" %} <strong>{{ total }}</strong></p>
+    <div class="table-wrap"><table class="data-table"><caption class="visually-hidden">{% trans "My hours" %}</caption>
+      <thead><tr><th scope="col">{% trans "Day" %}</th><th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "Time" %}</th><th scope="col">{% trans "Note" %}</th><th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <td data-label="{% trans 'Day' %}">{{ row.day|date:"d/m/Y" }}</td><td data-label="{% trans 'Client' %}">{{ row.client.name }}</td><td data-label="{% trans 'Time' %}">{{ row.duration }}</td><td data-label="{% trans 'Note' %}">{{ row.note }}</td>
+        <td class="row-actions"><form method="post" action="{% url 'my_hours_delete' row.pk %}" data-confirm="{% trans 'Delete this time?' %}">{% csrf_token %}<button class="link-button danger-link">{% trans "Delete" %}</button></form></td></tr>{% endfor %}</tbody></table>
+      {% trans "My hours" as list_label %}{% include "components/pagination.html" with page=rows label=list_label %}</div>
+  {% else %}<div class="empty-state"><h2>{% trans "No hours this month" %}</h2></div>{% endif %}
+{% endblock %}

@@ -2,8 +2,8 @@
 id: cli
 status: partially-implemented
 phase: MVP
-version: 1.26
-updated: 2026-12-29
+version: 1.27
+updated: 2026-12-30
 ---
 
 # Clients, brands and briefing
@@ -63,7 +63,7 @@ Duplicate client name; briefing with missing required sections (show gaps, allow
 
 ## Acceptance criteria
 
-- [ ] Briefing creates a structured record with files and history.
+- [x] Briefing creates a structured record with files and history. *Evidence 2026-12-30: ONB-020, `apps/onboarding/tests/test_client_briefing.py`; files are links (D-106).*
 - [x] A user only lists clients they are assigned to. *Evidence 2026-12-29: `test_scope.py`, `test_client_list.py`.*
 - [ ] A private file cannot be opened without a valid signed URL.
 - [x] Archiving asks for confirmation and keeps all data. *Evidence 2026-12-29: `test_client_record_tabs.py`; the question was checked in a browser (a "no" sends nothing).*

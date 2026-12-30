@@ -36,6 +36,7 @@ class WebsiteLanguageTests(TestCase):
     def test_the_language_endpoint_only_takes_post(self):
         self.assertEqual(self.client.get(reverse("website_language")).status_code, 405)
 
+    # NFR-001
     def test_anonymous_people_change_the_website_language_only(self):
         self.client.logout()
 

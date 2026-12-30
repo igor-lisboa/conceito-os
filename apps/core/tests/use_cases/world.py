@@ -25,9 +25,9 @@ from apps.clients.models import Campaign, CampaignMessage, Client, ClientAccess,
 from apps.clients.services import add_xray_action
 from apps.core.actors import actor_for
 from apps.core.testing import make_membership, make_organization, make_owner
-from apps.crm.models import Lead, Proposal
+from apps.crm.models import DocumentTemplate, Lead, OutreachDraft, Proposal, ProposalDocument
 from apps.finance.entries import create_entry
-from apps.finance.models import FinanceCategory, FinanceEntry
+from apps.finance.models import AgencyInvoice, FinanceCategory, FinanceEntry, TimeEntry
 from apps.finance.recurring import create_recurring
 from apps.finance.services import ensure_default_categories
 from apps.notifications.models import KIND_MESSAGES, Notification
@@ -40,6 +40,7 @@ from apps.production.composition import build_content_service
 from apps.production.domain.content import ContentFormat, VersionData
 from apps.production.domain.states import ContentState
 from apps.production.models import BoardColumn, ContentItem
+from apps.strategy.models import MonthPlan, SeasonalPick, StrategyVersion
 from apps.tasks.models import Task
 
 OWNER, MANAGER, CRM_MANAGER = "Owner", "Manager", "Manager + CRM"
@@ -146,6 +147,20 @@ class World:
         self.lead = Lead.objects.create(organization=agency, name="Lead", contact="lead@example.com")
         self.signed_lead = Lead.objects.create(organization=agency, name="Lead assinado", stage="closed")
         self.proposal = Proposal.objects.create(organization=agency, title="Proposta", amount=100, lead=self.lead)
+        self.template = DocumentTemplate.objects.create(
+            organization=agency, kind="proposal", name="Modelo", sections={"goals": "Vender mais"})
+        self.contract_template = DocumentTemplate.objects.create(
+            organization=agency, kind="contract", name="Contrato padrão", sections={"text": "Cláusula 1"},
+            reviewed_by="Dra. Ana", reviewed_on=(self.now - dt.timedelta(days=2)).date())
+        self.draft_document, self.contract = (
+            ProposalDocument.objects.create(
+                organization=agency, proposal=self.proposal, kind=kind, number=1, sections=sections)
+            for kind, sections in (("proposal", {"goals": "Vender"}), ("contract", {"text": "Cláusula 1"})))
+        self.sent_document = ProposalDocument.objects.create(
+            organization=agency, kind="proposal", number=1, sections={"goals": "Vender"},
+            sent_on=(self.now - dt.timedelta(days=2)).date(),
+            in_portal=True, proposal=Proposal.objects.create(
+                organization=agency, title="Enviada", amount=100, client=self.bakery))
         ensure_default_categories(owner)
         self.category = FinanceCategory.objects.filter(organization=agency, type="expense").first()
         create_entry(
@@ -153,6 +168,11 @@ class World:
             due_date=self.now.date(),
         )
         self.entry = FinanceEntry.objects.get()
+        self.income = FinanceEntry.objects.create(
+            organization=agency, client=self.bakery, description="Fotos", type="income", amount=300,
+            due_date=self.now.date(), category=FinanceCategory.objects.filter(organization=agency, type="income")[0])
+        self.invoice = AgencyInvoice.objects.create(
+            organization=agency, client=self.bakery, number="NF 1", issued_on=self.now.date(), amount=100)
         self.boost = create_boost(owner, client_pk=bakery.pk, date=self.now.date(), metric="followers",
                                   status="active")
 
@@ -182,6 +202,38 @@ class World:
         return Task.objects.create(
             organization=self.agency, title="Renovar o domínio", due_date=self.now.date(), owner=other.user
         )
+
+    def my_time(self):
+        """45 minutes of the person in front of the screen. The owner's, for somebody outside the team."""
+        return TimeEntry.objects.create(
+            organization=self.agency, client=self.bakery, day=self.now.date(), minutes=45,
+            membership=self.people.get(self.kind, self.owner))
+
+    def outreach(self, text):
+        """The lead with what a draft needs, and a draft with this text when there is one."""
+        Lead.objects.filter(pk=self.lead.pk).update(rationale="Bio sem link", lookup_date=self.now.date())
+        if text:
+            OutreachDraft.objects.create(organization=self.agency, lead=self.lead, text=text, evidence="Bio sem link",
+                                         evidence_date=self.now.date(), provider="simulated")
+
+    def strategy(self, state):
+        """The only strategy of the bakery, in this state. Complete, so it can be sent."""
+        return StrategyVersion.objects.create(
+            organization=self.agency, client=self.bakery, number=1, state=state, sent_at=self.now,
+            content={"goals": "Vender", "value_proposition": "Pão bom", "instagram": "Reels",
+                     "pillars": [{"name": "Receitas", "description": ""}]})
+
+    def seasonal_pick(self):
+        return SeasonalPick.objects.create(
+            organization=self.agency, client=self.bakery, key="caso", name="Festa", source="Caso",
+            day=self.now.date() + dt.timedelta(days=60))
+
+    def month_plan(self):
+        day = self.now.date() + dt.timedelta(days=3)
+        return MonthPlan.objects.create(
+            organization=self.agency, client=self.bakery, strategy=self.strategy("approved"), starts_on=day,
+            post_time=dt.time(10), posts_per_week=1, network_formats={"instagram": ["reels"]}, assignee=self.owner.user,
+            rows=[{"day": day.isoformat(), "title": "Do plano", "pillar": "Receitas", "seasonal": "", "keep": True}])
 
     def pending_mfa(self):
         """Two-step sign-in started and not confirmed; gives the code the person's app would show now."""

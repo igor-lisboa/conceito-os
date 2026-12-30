@@ -22,6 +22,15 @@ KIND_MESSAGES = {
     "chat_message": "{author} wrote on “{title}” for {client}.",
     "piece_assigned": "You were added to “{title}” for {client}.",
     "general_chat_message": "{author} wrote in the general chat for {client}.",
+    "entry_overdue": "“{title}” of {client} was due on {due} and is not marked as paid.",
+    "briefing_sent": "{title} sent the briefing.",
+    "strategy_sent": "The strategy of {title} is waiting for your approval.",
+    "strategy_approved": "{title} approved the strategy.",
+    "strategy_returned": "{title} asked for changes in the strategy.",
+    "identity_sent": "The visual identity of {title} is waiting for your approval.",
+    "identity_approved": "{title} approved the visual identity.",
+    "identity_returned": "{title} asked for changes in the visual identity.",
+    "plan_assigned": "The 30-day plan of {title} gave you posts to write: {count}.",
 }
 
 # The name of each kind on the email settings page (NTF-005).
@@ -39,6 +48,15 @@ KIND_LABELS = {
     "chat_message": gettext_lazy("New message in a post chat"),
     "piece_assigned": gettext_lazy("I was added to a piece"),
     "general_chat_message": gettext_lazy("New message in a client's general chat"),
+    "entry_overdue": gettext_lazy("A client's payment is late"),
+    "briefing_sent": gettext_lazy("A client sent the briefing"),
+    "strategy_sent": gettext_lazy("Strategy waiting for my approval"),
+    "strategy_approved": gettext_lazy("Client approved the strategy"),
+    "strategy_returned": gettext_lazy("Client asked for changes in the strategy"),
+    "identity_sent": gettext_lazy("Visual identity waiting for my approval"),
+    "identity_approved": gettext_lazy("Client approved the visual identity"),
+    "identity_returned": gettext_lazy("Client asked for changes in the visual identity"),
+    "plan_assigned": gettext_lazy("A 30-day plan gave me posts"),
 }
 
 

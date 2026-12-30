@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ document.get_kind_display }} · {{ proposal.title }} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{{ document.get_kind_display }}: {{ proposal.title }}</h1>
+    <p>{% blocktrans with number=document.number %}Version {{ number }}{% endblocktrans %} · {% include "crm/_document_state.html" %}</p></div>
+    <div class="page-actions"><a class="button button-secondary" href="{% url 'proposal_document_print' document.pk %}">{% trans "Print or save as PDF" %}</a></div></div>
+
+  {% if document.is_draft %}
+    {% if missing %}<p class="card" role="status">{% trans "Fill in before sending:" %} {% for name in missing %}<code>{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    <form method="post" class="card crud-form">
+      {% csrf_token %}
+      {% for field in fields %}
+        <p><label for="section-{{ field.key }}">{{ field.label }}</label>
+          <textarea id="section-{{ field.key }}" name="{{ field.key }}" rows="{% if document.kind == 'contract' %}24{% else %}5{% endif %}">{{ field.text }}</textarea></p>
+      {% endfor %}
+      <div class="form-actions"><button type="submit" class="button-primary">{% trans "Save text" %}</button></div>
+    </form>
+    <section class="card document-step" aria-labelledby="document-sent">
+      <h2 id="document-sent">{% trans "I sent it" %}</h2>
+      <p class="form-help">{% trans "MídiaOS sends nothing. Save the PDF, send it yourself and record it here. After that this version no longer changes." %}</p>
+      <form method="post" action="{% url 'proposal_document_sent' document.pk %}" class="document-step-form">
+        {% csrf_token %}
+        <div><label for="sent-on">{% trans "Sent on" %}</label><input id="sent-on" type="date" name="on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></div>
+        {% if client %}<label class="document-check"><input type="checkbox" name="in_portal" value="1"> {% blocktrans with name=client.name %}Also show it in the portal: everyone at {{ name }} with access can read it{% endblocktrans %}</label>{% endif %}
+        <button class="button-primary">{% trans "Record as sent" %}</button>
+      </form>
+    </section>
+  {% else %}
+    {% if document.accepted is None %}
+      <section class="card document-step" aria-labelledby="document-answer">
+        <h2 id="document-answer">{% trans "Record the answer" %}</h2>
+        <form method="post" action="{% url 'proposal_document_answer' document.pk %}" class="document-step-form">
+          {% csrf_token %}
+          <div><label for="answer">{% trans "Answer" %}</label><select id="answer" name="answer"><option value="accepted">{% if document.kind == "contract" %}{% trans "Signed" %}{% else %}{% trans "Accepted" %}{% endif %}</option><option value="refused">{% trans "Refused" %}</option></select></div>
+          <div><label for="answer-name">{% trans "Who answered" %}</label><input id="answer-name" type="text" name="name" maxlength="160" required></div>
+          <div><label for="answer-on">{% trans "Date" %}</label><input id="answer-on" type="date" name="on" value="{{ today|date:'Y-m-d' }}" min="{{ document.sent_on|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></div>
+          <div><label for="signed-url">{% trans "Link to the signed PDF (optional)" %}</label><input id="signed-url" type="url" name="signed_url" maxlength="500"></div>
+          <button class="button-primary">{% trans "Record the answer" %}</button>
+        </form>
+      </section>
+    {% elif document.signed_url %}
+      <p class="card"><a href="{{ document.signed_url }}" rel="noopener noreferrer" target="_blank">{% trans "Open the signed PDF" %}</a></p>
+    {% endif %}
+    {% if document.in_portal %}<p class="muted-text">{% trans "The client can read this version in the portal, under Files." %}</p>{% endif %}
+    <div class="card document-text">
+      {% for label, text in sections %}<h2>{{ label }}</h2>{{ text|linebreaks }}{% endfor %}
+    </div>
+    <p><a class="button button-secondary" href="{% url 'proposal_detail' proposal.pk %}">{% trans "All versions" %}</a></p>
+  {% endif %}
+{% endblock %}

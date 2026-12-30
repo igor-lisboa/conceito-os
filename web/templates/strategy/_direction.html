@@ -1,0 +1,4 @@
+{% load i18n %}
+{% if direction.swatches %}<ul class="swatches">{% for colour in direction.swatches %}<li><svg width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="{{ colour }}"></rect></svg><span>{{ colour }}</span></li>{% endfor %}</ul>{% endif %}
+<dl class="reading-list">{% for row in direction.rows %}{% if row.text %}<div><dt>{{ row.label }}</dt><dd>{{ row.text|linebreaksbr }}</dd></div>{% endif %}{% endfor %}</dl>
+{% for link in direction.links %}<p><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></p>{% endfor %}

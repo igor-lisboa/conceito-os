@@ -1,9 +1,9 @@
 ---
 id: cal
-status: draft
+status: partially-implemented
 phase: MVP (content calendar and team agenda) / P2 (seasonal and assisted generation)
-version: 1.30
-updated: 2026-12-29
+version: 1.31
+updated: 2026-12-30
 ---
 
 # Editorial calendar, team agenda and seasonality
@@ -18,7 +18,7 @@ updated: 2026-12-29
 - **CAL-002** On mobile: daily/weekly agenda and compact filters. *Changed 2026-12-15 by D-73: on a phone the calendar MUST show the daily agenda, with the client filter and "More filters" (CAL-019).*
 - **CAL-003** Drag to change date MUST validate rules (e.g. can't move an approved piece without re-approval if the date is part of what was approved — PROPOSAL); the change updates the related task. Built for planned dates: drag opens a form that needs a reason, and pieces at or after client review and scheduled pieces cannot be dragged ([PRO-015](production-approval.md), [PRO-016](production-approval.md)). Tasks follow the piece (built): an open task of the piece that was due on the old planned day moves to the new day; other tasks keep their date. PROPOSAL, pending product owner confirmation. *Note 2026-12-15 (D-58, G-21): every date change by drag, in any view, asks for the reason, every time. Which pieces may move is owned by [PRO-016](production-approval.md).*
 - **CAL-004** Duplicate a piece and open the editor from the calendar.
-- **CAL-005** Each entry contains: goal, audience, pillar, format, hook, script/copy, CTA, date, media and status.
+- **CAL-005** Each entry contains: goal, audience, pillar, format, hook, script/copy, CTA, date, media and status. *Built without goal, audience and pillar on the post itself (the campaign holds goal and audience, CLI-025). Pillars belong to the strategy (STR-003); a post of the 30-day plan has its pillar in the title, not in a field.*
 - **CAL-012** The calendar also lists tasks with a due date in the month, next to the pieces. Every entry shows its status: a piece shows its stage; a task shows open, done or overdue (past its due date and not done). Client and owner filters apply to tasks; the channel, stage and campaign filters hide them. The calendar explains what it shows (pieces with a planned or scheduled date, tasks with a due date). *Decided 2026-12-09 (answer 2A, Igor Lisboa); pending Beatriz's confirmation. Built.* *Superseded 2026-12-15 by D-73: tasks leave the content calendar (CAL-020) and live in the team agenda (CAL-021 to CAL-030). Built; to remove per D-73.*
 - **CAL-013** Each calendar entry shows its status as an emoji and a colour, not as printed words: the full label stays in the entry for screen readers, and a legend above the grid explains every icon and colour. Entries whose planned date is locked by PRO-016 are dimmed and say so in their tooltip. *Built 2026-12-09 (UX change requested by Igor Lisboa); pending Beatriz's confirmation.* *Changed 2026-12-15 by D-73: the colour follows the post's board column (CAL-015). Built; to change per D-73.*
 - **CAL-006** 30/60/90-day planning per client, platform, format, owner and campaign.
@@ -56,10 +56,11 @@ Decided by D-72 (answer 21A by Igor Lisboa, 2026-12-15) and G-20 (Claude's call)
 
 ### Seasonal and assisted generation (P2)
 
-- **CAL-007** Database of Brazilian dates: fixed, movable and industry-specific, each with source and year.
-- **CAL-008** Dates selected by relevance to the client profile; MUST NOT insert holidays indiscriminately.
-- **CAL-009** Configurable lead time for planning, shooting, design, review and approval.
-- **CAL-010** An approved strategy generates a **draft** 30-day calendar; it requires editorial and capacity review before use.
+- **CAL-007** Database of Brazilian dates: fixed, movable and industry-specific, each with source and year. *Built 2026-12-30: 29 dates in `apps/strategy/seasonal_dates.py`, each with its source and the day it was checked; the page shows the year. A date whose source could not be read was left out. An owner or account manager adds the agency's own dates, with a source (`/seasonal/`).*
+- **CAL-008** Dates selected by relevance to the client profile; MUST NOT insert holidays indiscriminately. *Built 2026-12-30: the team says what the client does (nine lines of business) and the page suggests only the dates of those. Nothing goes in by itself.*
+- **CAL-009** Configurable lead time for planning, shooting, design, review and approval. *Built 2026-12-30: days before the date for each of the five stages, one setting per agency. The first values (30, 20, 14, 10 and 7) are a PROPOSAL. "Create tasks" makes one agenda task per stage, once.*
+- **CAL-010** An approved strategy generates a **draft** 30-day calendar; it requires editorial and capacity review before use. *Built 2026-12-30 (D-207): needs a strategy approved by the client. The rows are a suggestion (day, pillar, chosen date) with no invented text. The person who approves ticks the editorial review and the capacity review, next to the posts and tasks the assignee already has. Then the posts are created as drafts, all or none, and follow the normal review.*
+- **CAL-046** A date is chosen for one client, and can be taken off. The calendar of that client names its chosen dates in the period shown. (D-205.) *Built 2026-12-30.*
 
 ### Holiday calendar (MVP for finance; D-156, answer C, 2026-12-28)
 
@@ -89,8 +90,8 @@ Used by agency finance for business-day repeats (FIN-014 rule C). It is not the 
 - [x] A new agenda task needs a title and a date; the person defaults to its creator (CAL-021, CAL-022). *Built 2026-12-21 (DLV-050): the date is required on create and edit (G-105); the person defaults to the creator (G-106).*
 - [x] The agenda shows people × days and month views, filtered by person and client, within the client wall (CAL-024 to CAL-026). *Built 2026-12-21 (DLV-050); the phone layout and a browser check are not done yet.*
 - [x] Existing tasks without a tag still show and can be ticked; reminders still go out (CAL-028, CAL-029). *Built 2026-12-21 (DLV-050, tests in `apps/tasks/tests/test_agenda.py`).*
-- [ ] Each seasonal date shows source and year.
-- [ ] A generated calendar is never used without a recorded human approval.
+- [x] Each seasonal date shows source and year. *Evidence 2026-12-30: `apps/strategy/tests/test_seasonal.py`.*
+- [x] A generated calendar is never used without a recorded human approval. *Evidence 2026-12-30: `apps/strategy/tests/test_month_plan.py`.*
 
 ## Open decisions
 
@@ -126,3 +127,5 @@ The calendar evidence below covers the behaviour before D-73 (2026-12-15), and t
 - Task deadline not before the expected date (D-134, DLV-220): `apps/tasks/tests/test_task_dates_and_links.py`.
 - Team agenda (CAL-021 to CAL-030): `apps/tasks/tests/test_agenda.py` and `apps/tasks/tests/test_tasks.py`; the date rule is also in `apps/notifications/tests/test_task_and_email_settings.py`
 - Calendar legend explains every colour and icon (CAL-015), DLV-084 coverage pass 2026-12-28: `apps/production/tests/test_calendar_status_icons.py` (`test_legend_explains_every_icon`).
+
+- Seasonal dates, chosen dates, days of preparation and their tasks (CAL-007 to CAL-009, CAL-046): `apps/strategy/tests/test_seasonal.py`. 30-day plan (CAL-010): `apps/strategy/tests/test_month_plan.py`. Pages looked at on a laptop and an emulated phone, 2026-12-30.

@@ -58,6 +58,7 @@ class FlatNavigationTests(TestCase):
         self.assertEqual(response.context["person_links"], [])
 
     # NAV-023 (merged Agenda, D-133): the phone bar is Home, Clients, Agenda, More. The 1024 px breakpoint is CSS.
+    # NAV-018
     def test_phone_bar_is_home_clients_agenda_then_more(self):
         self.client.force_login(self.owner.user)
         response = self.client.get(reverse("home"))

@@ -10,7 +10,7 @@ The rules live here, not in the page:
 
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext
 
 from apps.accounts.roles import Role
 from apps.clients.models import ClientAccess
@@ -19,6 +19,7 @@ from apps.core.audit import record_event
 from apps.core.exceptions import DomainError, Forbidden, NotFound
 
 from .models import Checklist, ChecklistArea, ChecklistKind, ChecklistStep
+from .standard_steps import TITLE_MAX_LENGTH, titles_for_new_checklist
 
 CHECKLIST_STARTED = "onboarding.started"
 STEP_ADDED = "onboarding.step_added"
@@ -30,53 +31,6 @@ STEP_HIDDEN = "onboarding.step_hidden"
 STEP_SHOWN = "onboarding.step_shown"
 
 NOTE_MAX_LENGTH = 1000
-TITLE_MAX_LENGTH = 200
-
-# The standard lists (ONB-013, D-81). Titles are English identifiers, translated when shown.
-DEFAULT_STEPS = {
-    ChecklistKind.ONBOARDING: {
-        ChecklistArea.ADMINISTRATIVE: [
-            gettext_noop("Contract signed"),
-            gettext_noop("Briefing received"),
-            gettext_noop("Client registered"),
-        ],
-        ChecklistArea.FINANCIAL: [
-            gettext_noop("Invoice (NF) data collected"),
-            gettext_noop("Fee entered in finance"),
-            gettext_noop("First payment set up"),
-        ],
-        ChecklistArea.CLIENT_SERVICE: [
-            gettext_noop("Kickoff meeting"),
-            gettext_noop("WhatsApp group created"),
-            gettext_noop("Social network access requested"),
-            gettext_noop("Meta Business Suite access requested"),
-        ],
-        ChecklistArea.OPERATIONAL: [
-            gettext_noop("First content plan created"),
-            gettext_noop("Visual identity mapped"),
-            gettext_noop("Accesses granted"),
-        ],
-    },
-    ChecklistKind.OFFBOARDING: {
-        ChecklistArea.ADMINISTRATIVE: [
-            gettext_noop("Termination signed"),
-            gettext_noop("End date set"),
-        ],
-        ChecklistArea.FINANCIAL: [
-            gettext_noop("Financial items settled"),
-            gettext_noop("Last invoice issued"),
-        ],
-        ChecklistArea.CLIENT_SERVICE: [
-            gettext_noop("Closing meeting held"),
-            gettext_noop("Final feedback collected"),
-        ],
-        ChecklistArea.OPERATIONAL: [
-            gettext_noop("Social network access returned or removed"),
-            gettext_noop("Files delivered to the client"),
-            gettext_noop("Accesses removed"),
-        ],
-    },
-}
 
 
 # --- who may do what -------------------------------------------------------------------------------------------
@@ -138,18 +92,15 @@ def _create_checklist(organization, client, kind, by_user):
     checklist = Checklist.objects.create(
         organization=organization, client=client, kind=kind, started_by=by_user
     )
-    position = 0
-    for area, titles in DEFAULT_STEPS[kind].items():
-        for title in titles:
-            position += 1
-            ChecklistStep.objects.create(
-                organization=organization,
-                checklist=checklist,
-                area=area.value,
-                title=title,
-                is_default=True,
-                position=position,
-            )
+    for position, (area, title) in enumerate(titles_for_new_checklist(organization, kind), start=1):
+        ChecklistStep.objects.create(
+            organization=organization,
+            checklist=checklist,
+            area=area,
+            title=title,
+            is_default=True,
+            position=position,
+        )
     record_event(
         organization=organization,
         actor=by_user,

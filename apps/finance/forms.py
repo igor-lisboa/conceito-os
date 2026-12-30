@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import translated_choices
 from apps.core.currency import Currency
+from apps.core.date_inputs import DayInput
 from apps.core.exceptions import DomainError
 
 from .models import CategoryType, EntryStatus, FinanceCategory, RecurringFrequency
@@ -44,11 +45,11 @@ class EntryForm(forms.Form):
     currency = forms.ChoiceField(
         label=_("Currency"), required=False, choices=translated_choices(Currency), initial=Currency.BRL.value,
     )
-    due_date = forms.DateField(label=_("Due date"), widget=forms.DateInput(attrs={"type": "date"}))
+    due_date = forms.DateField(label=_("Due date"), widget=DayInput())
     client = forms.ModelChoiceField(label=_("Client"), queryset=None, required=False, empty_label=_("No client"))
     status = forms.ChoiceField(label=_("Status"), choices=translated_choices(EntryStatus))
     paid_on = forms.DateField(
-        label=_("Paid on"), required=False, widget=forms.DateInput(attrs={"type": "date"}),
+        label=_("Paid on"), required=False, widget=DayInput(),
         help_text=_("Leave empty to use today"),
     )
     notes = forms.CharField(label=_("Notes"), required=False, max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))

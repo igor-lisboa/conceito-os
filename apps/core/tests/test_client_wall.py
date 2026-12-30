@@ -65,6 +65,7 @@ class ClientWallTests(TestCase):
 
     # --- detail pages: another client's record is "not found" ----------------------------
 
+    # DAT-002, VIS-002
     def test_another_clients_detail_pages_are_not_found(self):
         self.sign_in_as_ana()
         urls = [
@@ -143,6 +144,7 @@ class ClientWallTests(TestCase):
         self.assertNotContains(response, "Logo da Loja")
         self.assertNotContains(response, "Loja Secreta")
 
+    # POR-001
     def test_the_client_portal_of_the_shop_never_shows_the_bakery(self):
         shop_user = make_membership(self.agency, Role.CLIENT, username="cliente-loja")
         ClientAccess.objects.create(organization=self.agency, client=self.shop, membership=shop_user)

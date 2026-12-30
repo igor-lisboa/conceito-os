@@ -40,6 +40,7 @@ class SoftDeleteTaskTests(TestCase):
         self.client.force_login(membership.user)
         return self.client.post(reverse("task_delete", args=[self.task.pk]))
 
+    # CAL-037
     def test_deleting_keeps_the_record_with_who_and_when(self):
         self.delete_as(self.creative)
 

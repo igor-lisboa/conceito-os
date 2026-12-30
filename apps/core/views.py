@@ -15,6 +15,7 @@ from apps.clients.models import ClientBriefing
 from apps.clients.queries import client_from_query
 from apps.core import dashboard
 from apps.core.pagination import LIST_PAGE_SIZE, paged
+from apps.onboarding.models import Briefing
 from apps.production.models import ContentItem
 
 from .forms import AuditFilterForm, ContactForm
@@ -78,6 +79,7 @@ def _client_events_q(organization, client):
     return (
         Q(entity_type="Client", entity_id=client.pk)
         | Q(entity_type="ClientBriefing", entity_id__in=briefings)
+        | Q(entity_type="Briefing", entity_id__in=Briefing.objects.filter(client=client).values("pk"))
         | Q(entity_type="ContentItem", entity_id__in=pieces)
     )
 

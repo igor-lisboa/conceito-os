@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Record an invoice" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% trans "Record an invoice" %}</h1><p>{{ client.name }}</p></div></div>
+  {% if entries %}
+    <form method="post" class="card crud-form">
+      {% csrf_token %}
+      <input type="hidden" name="client" value="{{ client.pk }}">
+      <fieldset class="invoice-entries"><legend>{% trans "What it covers" %}</legend>
+        {% for entry in entries %}
+          <label><input type="checkbox" name="entry" value="{{ entry.pk }}"{% if entry.chosen %} checked{% endif %}>
+            <span>{{ entry.description }}</span> <small class="muted-text">{{ entry.due_date|date:"d/m/Y" }}</small> <strong>{{ entry.money }}</strong></label>
+        {% endfor %}
+      </fieldset>
+      <p class="form-help">{% trans "The amount of the invoice is the sum of the entries you choose." %}</p>
+      <p><label for="invoice-number">{% trans "Number" %}</label><input id="invoice-number" type="text" name="number" maxlength="40" value="{{ typed.number }}" required></p>
+      <p><label for="invoice-date">{% trans "Date" %}</label><input id="invoice-date" type="date" name="issued_on" value="{{ issued_on }}" max="{{ today|date:'Y-m-d' }}" required></p>
+      <p><label for="invoice-url">{% trans "Link to the invoice (optional)" %}</label><input id="invoice-url" type="url" name="url" maxlength="500" value="{{ typed.url }}"></p>
+      <div class="form-actions"><a class="button button-secondary" href="{% url 'finance_invoices' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save" %}</button></div>
+    </form>
+  {% else %}
+    <div class="empty-state"><h2>{% trans "This client has no income without an invoice." %}</h2><a class="button button-primary" href="{% url 'finance_entry_create' %}">{% trans "New entry" %}</a></div>
+  {% endif %}
+{% endblock %}

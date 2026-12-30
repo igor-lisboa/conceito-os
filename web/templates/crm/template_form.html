@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if template %}{{ template.name }}{% else %}{% trans "New template" %}{% endif %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header form-page-header"><div><h1>{% if template %}{{ template.name }}{% elif kind == "contract" %}{% trans "New contract template" %}{% else %}{% trans "New proposal template" %}{% endif %}</h1></div></div>
+  <form method="post" class="card crud-form">
+    {% csrf_token %}
+    <p><label for="template-name">{% trans "Name" %}</label><input id="template-name" type="text" name="name" maxlength="120" value="{{ name }}" required></p>
+    <details class="document-placeholders"><summary>{% trans "Words that are filled in by themselves" %}{% include "components/disclosure_hint.html" %}</summary>
+      <dl>{% for code, label in placeholders %}<div><dt><code>{{ code }}</code></dt><dd>{{ label }}</dd></div>{% endfor %}</dl></details>
+    {% for field in fields %}
+      <p><label for="section-{{ field.key }}">{{ field.label }}</label>
+        <textarea id="section-{{ field.key }}" name="{{ field.key }}" rows="{% if kind == 'contract' %}24{% else %}5{% endif %}">{{ field.text }}</textarea></p>
+    {% endfor %}
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'document_template_list' %}">{% trans "Cancel" %}</a><button type="submit" class="button-primary">{% trans "Save template" %}</button></div>
+  </form>
+  {% if template and kind == "contract" %}
+    <section class="card document-step" aria-labelledby="template-review">
+      <h2 id="template-review">{% trans "Legal review" %}</h2>
+      <p class="form-help">{% if template.is_ready %}{% blocktrans with name=template.reviewed_by date=template.reviewed_on|date:"SHORT_DATE_FORMAT" %}Reviewed by {{ name }} on {{ date }}{% endblocktrans %}. {% trans "If the text changes, it needs a new review." %}{% else %}{% trans "This text cannot be used yet. A legal professional must review it first." %}{% endif %}</p>
+      <form method="post" action="{% url 'document_template_review' template.pk %}" class="document-step-form">
+        {% csrf_token %}
+        <div><label for="reviewer">{% trans "Reviewed by" %}</label><input id="reviewer" type="text" name="reviewer" maxlength="160" required></div>
+        <div><label for="review-on">{% trans "Date" %}</label><input id="review-on" type="date" name="on" max="{{ today|date:'Y-m-d' }}" required></div>
+        <button class="button-primary">{% trans "Record the review" %}</button>
+      </form>
+    </section>
+  {% endif %}
+  {% if template %}
+    <form method="post" action="{% url 'document_template_delete' template.pk %}" class="document-step" data-confirm="{% trans 'Delete this template? Documents already made from it stay as they are.' %}">
+      {% csrf_token %}<button class="button-secondary">{% trans "Delete template" %}</button></form>
+  {% endif %}
+{% endblock %}

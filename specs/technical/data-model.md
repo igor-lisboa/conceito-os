@@ -2,8 +2,8 @@
 id: dat
 status: draft
 phase: all
-version: 1.43
-updated: 2026-12-29
+version: 1.45
+updated: 2026-12-30
 ---
 
 # Data model — initial entities
@@ -15,10 +15,10 @@ updated: 2026-12-29
 | `organizations` | Companies/agencies; future subscriptions |
 | `users`, `memberships`, `roles` | Users and permissions |
 | `clients`, `social_accounts` | Clients and authorized social accounts |
-| `brand_dna`, `strategies`, `strategy_versions` | Knowledge and versioned strategy |
-| `competitors`, `research_sources` | Research with source and date |
+| `brand_dna`, `strategies`, `strategy_versions` | Knowledge and versioned strategy. *Strategy versions built 2026-12-30 as `StrategyVersion`; no `brand_dna` table (D-208).* |
+| `competitors`, `research_sources` | Research with source and date. *Built 2026-12-30 as `Competitor` and `ResearchClaim`.* |
 | `content_items`, `assets`, `content_versions` | Content, media and revisions |
-| `calendar_entries`, `campaigns`, `seasonal_events` | Schedule, campaigns, seasonality |
+| `calendar_entries`, `campaigns`, `seasonal_events` | Schedule, campaigns, seasonality. *Seasonal dates built 2026-12-30, see below.* |
 | `tasks`, `comments`, `approvals`, `audit_events` | Operations, feedback and trails |
 | `platform_metrics`, `metric_snapshots` | Metrics, source and period |
 | `leads`, `interactions`, `deals`, `proposals` | Prospecting and sales |
@@ -34,8 +34,8 @@ updated: 2026-12-29
 | `invitations` | Expiring invitations with role, client scope, flags | AUTH-011, PRM-007 |
 | `member_client_access` | Which clients each member can access (could also live in `memberships`) | PRM-002 |
 | `notification_preferences` | Per-user preferences by type/channel | NTF-005 |
-| `brand_identity_versions` | Versioned identity proposals and approvals | BRD-008 |
-| `proposal_templates`, `contract_templates` | Reusable templates | ONB-001, ONB-003 |
+| `brand_identity_versions` | Versioned identity proposals and approvals. *Built 2026-12-30 as `IdentityVersion`.* | BRD-008 |
+| `proposal_templates`, `contract_templates` | Reusable templates. *Built as one table, `document_templates`.* | ONB-001, ONB-003 |
 | `onboarding_checklists` | Checklist templates and per-client instances | ONB-006 |
 | `subscriptions`, `platform_invoices`, `payment_events` | SaaS billing kept separate from agency finance | BIL-*, D-11 |
 | `agency_invoices` | Rename of `invoices` for context A if D-11 splits them | FIN-*, D-11 |
@@ -57,7 +57,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | `ApprovalView` (`approval_views`) | content_item, version, viewer (user) or approval_link with typed_name, created_at | "Who saw" a version. Built 2026-12-17 (DLV-035): one append-only row per open with the viewer and the version (migration `0013_approval_views`); first and last seen are derived from the rows, not stored (G-63). The link viewer built 2026-12-29 (migration `0020_view_through_link`): the link and the typed name are kept in the row, as in `comments`. | D-55, D-61 |
 | `ApprovalLink` (`approval_links`) | client, token_hash (lookup), token (encrypted at rest; for Copy, G-29), created_by, created_at, revoked_at, revoked_by | One active link per client (DAT-016): a partial unique index on client where revoked_at is null. Built 2026-12-18 (DLV-040; `apps/portal/models.py`, migration `portal/0001_initial`). Expiry is not stored: created_at plus the client's days, or none (POR-020, G-71). | [POR](../modules/client-portal.md), D-62, G-09 |
 | `ApprovalLinkAccess` (`approval_link_accesses`) | approval_link, at, ip_address, user_agent, typed_name | One row per opening. Personal data (G-28). Built 2026-12-18 (DLV-041; migration `portal/0002`): append-only in the model; the link page writes it. | D-62, G-08 |
-| `ChatMessage` (`chat_messages`) | organization, client, content_item (null = the client's general chat), author (user, nullable), link_name, via_link, body, edited_at, deleted_at | Text and links only (G-11). Internal notes stay in `comments` (team only). | D-63, G-11 | *Divergence, not decided (2026-12-18). General chat built 2026-12-21 (DLV-045): `apps/portal/models.py` `ClientChatMessage`, table `chat_messages`, client set, content_item not used yet (G-88, pending confirmation).* the chat was built as `comments.kind` = chat, with `typed_name` and `approval_link` on `comments` (DLV-044; [POR](../modules/client-portal.md) G-82). This row describes the separate table. Igor and Beatriz to choose; the general chat (DLV-045) depends on it.*
+| `ChatMessage` (`chat_messages`) | organization, client, content_item (null = the client's general chat), author (user, nullable), link_name, via_link, body, edited_at, deleted_at | Text and links only (G-11). Internal notes stay in `comments` (team only). | D-63, G-11 | *Decided 2026-12-30 (D-198): this table holds the client's general chat only (`ClientChatMessage`; G-88). The chat of a post is in `comments` with `kind` = chat, `typed_name` and `approval_link`; internal notes have `kind` = note.* |
 | `ClientNetworkHandle` (`client_network_handles`) | client, network, handle, enabled | Several rows per network (CLI-027, D-186). `enabled` false: taken off the client, kept for the posts that name it. No password field, ever (SEC-014, D-80). | D-67, G-15, D-186 |
 | `FinanceCategory` (`finance_categories`) | organization, type (`income`, `expense`), name, archived_at | A category in use is archived, never deleted (G-18). *Built 2026-12-21 (DLV-070): `apps/finance/models.py`, migration `finance/0001_finance_categories`.* | [FIN](../modules/agency-finance.md), D-70 |
 | `FinanceSettings` (`finance_settings`) | organization (one per organization), business_day_country (ISO alpha-2, blank allowed) | *Added 2026-12-28 (D-156, FIN-030).* |
@@ -67,6 +67,26 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | `MonthOpeningBalance` (`finance_month_opening_balances`) | organization, year, month, currency, amount | *Changed 2026-12-28 (D-158): one per organization, month and currency; no conversion.* | Only for a typed override; other months carry over (G-19). Every override is audited. *Built 2026-12-22 (DLV-074); unique per organization and month. No `typed_by` column: the actor is in the audit event (D-121).* | D-71, G-19 |
 | `Checklist` (`checklists`) | client, kind (`onboarding`, `offboarding`), started_at, started_by | Replaces the PROPOSAL `onboarding_checklists` above. | [ONB](../modules/proposals-contracts-onboarding.md), D-75, G-23 |
 | `ChecklistStep` (`checklist_steps`) | checklist, area (`administrative`, `financial`, `client_service`, `operational`), title, is_default, position, done_at, done_by, note, hidden_at, hidden_by | Progress % = done steps ÷ steps not hidden. Only default steps are hidden; custom steps are deleted (ONB-014). *Built 2026-12-21 (DLV-062): `apps/onboarding/models.py`, migration `onboarding/0001_initial`; the table names are `checklists` and `checklist_steps`.* | D-75, D-82 |
+| `StandardStep` (`checklist_standard_steps`) | organization, kind, area, standard_title (the step of ONB-013 it comes from, or empty), name (what the owner wrote, or empty), position, deleted_at | The list new checklists start from. Written the first time the owner opens it. Not copied with a client (DTR-003). *Built 2026-12-30.* | [ONB](../modules/proposals-contracts-onboarding.md), D-199 |
+| `Briefing` (`briefings`) | organization, client (one each), answers (the draft), revision, updated_at | What the client writes in the portal. The team never reads the draft. *Built 2026-12-30.* | [ONB-020](../modules/proposals-contracts-onboarding.md) |
+| `BriefingVersion` (`briefing_versions`) | organization, briefing, number, answers, sent_by, sent_at | One per send; never changed. *Built 2026-12-30.* | ONB-020 |
+| `StrategyVersion` | organization, client, number, state (`draft`, `sent`, `approved`, `returned`), content, revision, who sent and answered, evidence | One row per version. *Built 2026-12-30.* | [STR](../modules/diagnosis-strategy.md), STR-009 |
+| `IdentityVersion` | The same, plus chosen_direction | *Built 2026-12-30.* | [BRD](../modules/brand-identity.md) |
+| `Competitor` | organization, client, name, link, notes, observation date | *Built 2026-12-30.* | STR-007 |
+| `ResearchClaim` | organization, client, kind (`fact`, `hypothesis`), topic, text, source, date | The database refuses a fact without source and date. *Built 2026-12-30.* | STR-002 |
+| `SeasonalProfile` | organization, client (one each), segments | *Built 2026-12-30.* | [CAL](../modules/calendar-seasonal.md), CAL-008 |
+| `SeasonalPick` | organization, client, key, name, day, source | *Built 2026-12-30.* | CAL-046 |
+| `SeasonalLeadTime` | organization (one each), five numbers of days | Not copied with a client. *Built 2026-12-30.* | CAL-009 |
+| `AgencyDate` | organization, name, day, source | Not copied with a client. *Built 2026-12-30.* | CAL-007 |
+| `MonthPlan` | organization, client, strategy, starts_on, formats, assignee, rows, state (`draft`, `approved`, `discarded`), approved_by, posts_created | *Built 2026-12-30.* | CAL-010 |
+| `OutreachDraft` | organization, lead, text, evidence and its date, provider, edited_at, approved_by, approved_at | One not approved per lead. Deleted when the lead is anonymized. *Built 2026-12-30.* | [CRM-020](../modules/crm-prospecting.md) |
+| `AiCall` | organization, task, provider, units, cost, worked, who and when | Never the text. Not copied with a client. *Built 2026-12-30.* | AI-003 |
+| `DocumentTemplate` (`document_templates`) | organization, kind (`proposal`, `contract`), name, sections, reviewed_by, reviewed_on, deleted_at | Not copied with a client. *Built 2026-12-30.* | ONB-021 |
+| `ProposalDocument` (`proposal_documents`) | organization, proposal, kind, number, sections, created_by, sent_on, sent_by, in_portal, accepted, answered_on, answered_by, signed_url, recorded_by | One row per version; frozen once sent. *Built 2026-12-30.* | ONB-021 |
+| `AgencyInvoice` (`agency_invoices`) | organization, client, number, issued_on, amount, currency, url, canceled_at | `FinanceEntry.invoice` points to it. The number is unique among the ones not canceled. *Built 2026-12-30.* | [FIN-031](../modules/agency-finance.md) |
+| `TimeEntry` (`time_entries`) | organization, client, membership, day, minutes, note, deleted_at | *Built 2026-12-30.* | FIN-032 |
+| `PersonRate` (`person_rates`) | organization, membership, starts_on, amount, currency | Not copied with a client. *Built 2026-12-30.* | FIN-033 |
+| `ClientScope` (`client_scopes`) | organization, client, minimum_margin, monthly_hours, revisions_per_post | All optional. *Built 2026-12-30.* | FIN-034 |
 | `BrandXray` (`brand_xrays`) | client, diagnosis, persona, competition, objective, tone_of_voice | One per client; replaces the briefing (D-78). Edits audited (G-27). | [CLI](../modules/clients-briefing.md), D-78, G-27 |
 | `XrayActionItem` (`clients_xrayactionitem`) | organization, xray, text (200), status (`todo`, `in_progress`, `done`), position | The action plan of the brand X-ray (CLI-021). Every change audited (CLI-024). Done 2026-12-16. |  |
 | `XrayActionItem` (`xray_action_items`) | xray, text, status (`todo`, `in_progress`, `done`), position | | D-78 |
@@ -80,7 +100,7 @@ Decided 2026-12-15 (D-52 to D-80, answers by Igor Lisboa; gaps filled by Claude'
 | `Approval` (`approvals`) | Adds `method` (`portal`, `link`, `manual`), `recorded_by` (the team member, for `manual`), `reason` (for `manual`), `typed_name`, `ip_address`, `user_agent`, `approval_link`. Built 2026-12-17 (DLV-034): `method` and `recorded_by` (migration `0012_board_moves`); the reason is the approval's comment. Built 2026-12-18 (DLV-043; migration `production/0014`): the evidence of a link decision (typed name, IP, device and browser, link), kept on the row (G-78). | D-55, D-61, G-03, G-08 |
 | `Client` (`clients`) | Approval section (DLV-022): `approval_without_login`, `link_expires`, `link_valid_days` (default 30, 1 to 365). General: logo (link), contact person, company name, legal name, CNPJ, niche, phone, email, address, postal code (renamed from CEP, D-144; migration `clients.0010`). Administrative: plan, monthly fee, fee currency (D-197), start date, contract period (months), due day, contract (link or text), notes, active. Approval settings: `approval_required` (today `client_approval_required`), `approval_without_login`, `approval_rule` (today `approval_mode`), `approval_minimum`, `link_expires`, `link_valid_days` (default 30, 1 to 365). | D-61, D-62, D-67, G-09, G-15 |
 | `Task` (`tasks`) | Adds `tag` (`planning`, `art`, `capture`, `editing`, `approval`, `scheduling`; empty for tasks moved from before) and `notes`. This is the team agenda ("Pauta"). Added 2026-12-23 (DLV-220, D-134): `deadline` (optional, not before `due_date`, which is the expected date), `boost` (optional link to a boost of the same client) and `xray_item` (optional link to an X-ray action of the same client). | [CAL](../modules/calendar-seasonal.md), D-72, G-20 | *Built 2026-12-21 (DLV-050, migration `tasks/0002_agenda_tag_notes`).* Added 2026-12-23 (D-137): `canceled_at`, `cancel_reason` (for example `post_deleted`), `cancel_details` (the facts known at deletion); migration `tasks/0004_task_canceled`. A canceled task cannot be marked done. Added 2026-12-28 (answer 13A, D-137): soft delete with `deleted_at` and `deleted_by` (CAL-037), migration `tasks/0007_task_deleted_at_task_deleted_by`. Tasks are hidden from every list when deleted; restore clears both. Migration `tasks/0008_lead_next_action_tasks` makes a task from each lead's next action (CRM-018; data migration, no reverse).
-| `Lead` (`leads`) | Adds `lookup_date`, `fit` (`low`, `medium`, `high`; required on the form), `owner` (a membership that can see the CRM; required on the form, nullable for older leads), `rationale` (optional; cleared on anonymize). Stage values become `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (mapping from today's values in G-22). Every move goes to a lead move log (`lead_moves`: lead, from_stage, to_stage, actor, at; append only, like DAT-015). Table name PROPOSAL; the brief named no entity for it. *Built 2026-12-21 (DLV-060): `apps/crm/models.py` (`Lead.opted_out_at`, `LeadMove` as the table `crm_leadmove`), migration `crm/0003_lead_six_stages` with the stage mapping. The table name `lead_moves` is not used yet. Built 2026-12-21 (DLV-061): `Lead.client` link (set on conversion, CRM-008), migration `crm/0004_lead_client`.* | [CRM](../modules/crm-prospecting.md), D-74, G-22 |
+| `Lead` (`leads`) | Adds `decline_reason` (CRM-010, cleared on anonymize), `lookup_date`, `fit` (`low`, `medium`, `high`; required on the form), `owner` (a membership that can see the CRM; required on the form, nullable for older leads), `rationale` (optional; cleared on anonymize). Stage values become `to_contact`, `cold`, `warm`, `hot`, `closed`, `declined` (mapping from today's values in G-22). Every move goes to a lead move log (`lead_moves`: lead, from_stage, to_stage, actor, at; append only, like DAT-015). Table name PROPOSAL; the brief named no entity for it. *Built 2026-12-21 (DLV-060): `apps/crm/models.py` (`Lead.opted_out_at`, `LeadMove` as the table `crm_leadmove`), migration `crm/0003_lead_six_stages` with the stage mapping. The table name `lead_moves` is not used yet. Built 2026-12-21 (DLV-061): `Lead.client` link (set on conversion, CRM-008), migration `crm/0004_lead_client`.* | [CRM](../modules/crm-prospecting.md), D-74, G-22 |
 | `Membership` (`memberships`) | Profile fields: `job_title`, `birthday_day`, `birthday_month` (no year), `phone`, `responsibilities` (team only), `notes`. Client people with a login get the same fields except `responsibilities`. | [AUTH](../modules/auth-organization.md), D-76, G-24 |
 | `User` (`users`) | `timezone` (optional IANA name; empty = use the organization's). On the person's account, not per company, because one person may belong to several companies. | [AUTH-045](../modules/auth-organization.md), D-89, G-40 |
 
@@ -92,7 +112,7 @@ Every new table MUST be listed in `apps/transfer/registry.py`: copied with the c
 
 - **DAT-001** Every business table has `organization_id`; every query filters on it.
 - **DAT-002** Authorization by organization, user and client; RLS tested where applicable.
-- **DAT-003** Private storage; versions; audit; no secrets in the browser.
+- **DAT-003** Private storage; versions; audit; no secrets in the browser. *Not checked by a test: there is no file storage (D-106); versions, audit and secrets have their own rules (DAT-005, DAT-006, SEC-005).*
 - **DAT-004** Researched records store `source` and `observed_at`; metrics store source, window and availability.
 - **DAT-005** Versioned records (strategy, content, identity) are append-only per version.
 - **DAT-006** Relevant events record actor, timestamps, version, rationale and external ID.

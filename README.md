@@ -48,8 +48,10 @@ Built by and for **Conceito Co**, with **Beatriz** as product owner.
 | Dashboard counts | Working | `apps/core/views.py` |
 | Publishing to Instagram / TikTok | **Not built.** Publishing is marked manually. | specs/modules/social-integrations.md |
 | Production board, calendar, tasks | Working | `apps/production/`, `apps/tasks/` |
-| CRM (leads, board, manual proposals), onboarding steps | Working | `apps/crm/`, `apps/onboarding/` |
-| Finance (owner only), paid boosts ledger | Working, entered by hand | `apps/finance/`, `apps/boosts/` |
+| CRM (leads, board, proposal and contract texts), onboarding steps, client's briefing | Working | `apps/crm/`, `apps/onboarding/` |
+| Strategy, visual identity, DNA, seasonal dates, 30-day plan | Working, without AI | `apps/strategy/` |
+| AI drafts in the CRM | Off by default; only a simulated provider exists | `apps/ai/`, `apps/crm/drafts.py` |
+| Finance, invoices, hours and margin; paid boosts ledger | Working, entered by hand | `apps/finance/`, `apps/boosts/` |
 | Monthly metrics and report | Working, entered by hand; missing values show N/D | `apps/reports/` |
 | Notifications, in the app and by email | Working; production email needs an SMTP account | `apps/notifications/` |
 | Contracts, SaaS billing, AI engines, automations | **Not built.** Specified only. | specs/modules/ |

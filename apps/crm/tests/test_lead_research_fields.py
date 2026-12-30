@@ -36,6 +36,7 @@ class LeadResearchFieldTests(TestCase):
         self.assertEqual(form.initial["lookup_date"], company_today(self.agency))
         self.assertEqual(form.initial["owner"], self.owner.pk)
 
+    # CRM-009, DAT-004
     def test_a_lead_saves_its_lookup_date_fit_owner_and_rationale(self):
         self.client.post(reverse("lead_create"), self.payload())
 

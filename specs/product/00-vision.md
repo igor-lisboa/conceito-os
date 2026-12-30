@@ -2,8 +2,8 @@
 id: vis
 status: draft
 phase: all
-version: 1.1
-updated: 2026-10-30
+version: 1.2
+updated: 2026-12-30
 ---
 
 # Product vision
@@ -22,12 +22,12 @@ Conceito Co is the first operating user. An evolution into a **multi-company Saa
 
 - **VIS-001** Instagram and TikTok are handled natively (different formats and metrics), with room to add other networks.
 - **VIS-002** Information is reliable, historical and segregated per client.
-- **VIS-003** AI is an explainable copilot, never an unrestricted executor.
-- **VIS-004** Routines are automated, but publishing, external prospecting outreach and contracts require human approval.
-- **VIS-005** Differentiators are validated with users before claiming market novelty.
+- **VIS-003** AI is an explainable copilot, never an unrestricted executor. *Not built: there is no AI yet (Phase 3).*
+- **VIS-004** Routines are automated, but publishing, external prospecting outreach and contracts require human approval. *Not checked by a test: the approval rules are PRO-013 and PRM-006; no automation, outreach or contract sending is built.*
+- **VIS-005** Differentiators are validated with users before claiming market novelty. *Not checked by a test: it is a task for people (DLV-404).*
 - **VIS-006** The full vision is delivered in phases with verifiable criteria.
 - **VIS-007** No fictitious number is ever presented as real; missing data shows as `N/D` ("não disponível").
-- **VIS-008** Manual fallback wherever a network's API doesn't support publishing or a metric.
+- **VIS-008** Manual fallback wherever a network's API doesn't support publishing or a metric. *Not checked by a test: every publication and metric is typed by hand today (PRO-062, MET-012).*
 
 ## Scope
 

@@ -27,6 +27,7 @@ class EditConflictTests(PostEditBase):
         self.assertEqual(self.item().title, "Post novo")
         self.assertEqual(self.versions(), 2)
 
+    # NFR-041
     def test_a_stale_save_is_refused_and_keeps_the_typed_text(self):
         # Ana and Bruno both open the post on version 1. Ana saves first.
         self.client.post(self.url_edit(), self.information(title="Da Ana", base_version=1))

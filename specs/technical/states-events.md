@@ -2,8 +2,8 @@
 id: evt
 status: draft
 phase: all
-version: 1.10
-updated: 2026-12-29
+version: 1.12
+updated: 2026-12-30
 ---
 
 # States and events
@@ -94,6 +94,12 @@ Leaving `internal_review` requires a decision with a comment when rejecting.
 
 - Every approval or change request records its method: `portal`, `link` or `manual` (D-61, G-03, [PRO-043](../modules/production-approval.md)). `manual` keeps the team member and the reason; `link` keeps the typed name, IP address, device and browser, and the link ([POR-017](../modules/client-portal.md)). All are bound to one version (PRO-008).
 - Views: the first and last time each approver (or link access) opened a version ([POR-027](../modules/client-portal.md)). A view never changes a state.
+
+## Strategy and visual identity versions
+
+`draft → sent → approved | returned`
+
+Built 2026-12-30 ([STR-009](../modules/diagnosis-strategy.md)). An answered version never changes; the next one starts as a new draft. The 30-day plan goes `draft → approved | discarded` ([CAL-010](../modules/calendar-seasonal.md)); asking for another plan discards the draft. Events: `strategy.*` and `identity.*` (`started`, `saved`, `sent`, `approved`, `returned`), `month_plan.*` (`created`, `approved`, `discarded`).
 
 ## Approval link
 
@@ -192,6 +198,7 @@ Changed 2026-12-15 by D-74 (answer 23A, Igor Lisboa; reverses CRM-001 answer 13A
 | `board.columns_changed` | A column is added, renamed, moved or removed | column, before and after |
 | `board.columns_reset` | "Restore standard columns" | — |
 | `lead.moved` | A lead changes stage | from and to stage |
+| `outreach_draft.written` / `.approved` / `.discarded` | The AI draft of a first message (CRM-020) | lead and provider, never the text |
 
 ## Open decisions
 

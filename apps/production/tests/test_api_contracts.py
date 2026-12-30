@@ -28,6 +28,7 @@ class InternalContractsTests(SimpleTestCase):
     def setUp(self):
         self.text = DOC.read_text(encoding="utf-8")
 
+    # EVT-003
     def test_content_transitions_match_the_code(self):
         rows = re.findall(r"^\| `([a-z_]+)` \| `([a-z_]+)` \|$", section(self.text, "Content states"), re.MULTILINE)
         documented = {(source, target) for source, target in rows}

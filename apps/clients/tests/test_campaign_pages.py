@@ -44,6 +44,7 @@ class CampaignBase(TestCase):
 
 
 class CampaignChoiceTests(CampaignBase):
+    # CLI-025
     def test_past_and_deleted_campaigns_cannot_be_chosen_anywhere(self):
         offered = {self.active, self.upcoming}
 
@@ -133,6 +134,7 @@ class CampaignChatTests(CampaignBase):
 
         self.assertContains(self.client.get(self.url("campaign_detail", self.active)), "Vamos de receita?")
 
+    # CLI-026
     def test_the_client_never_reaches_the_campaign_or_its_chat(self):
         message = self.message()
         self.client.force_login(self.person.user)

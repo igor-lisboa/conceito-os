@@ -10,6 +10,7 @@ from apps.production.forms import ContentVersionForm
 
 
 class ParseMoneyTests(SimpleTestCase):
+    # NFR-004
     def test_reads_brazilian_format(self):
         self.assertEqual(parse_money("1.500,00"), Decimal("1500.00"))
         self.assertEqual(parse_money("R$ 1.234,56"), Decimal("1234.56"))

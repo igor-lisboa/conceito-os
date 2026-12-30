@@ -2,8 +2,8 @@
 id: arc
 status: partially-implemented
 phase: all
-version: 1.6
-updated: 2026-12-29
+version: 1.8
+updated: 2026-12-30
 ---
 
 # Technical architecture
@@ -38,8 +38,8 @@ The product owner chose this stack. It supersedes the suggestion from the source
 Decided 2026-12-15 (D-64, answer 13A by Igor Lisboa; G-12 and G-14 Claude's calls; pending Beatriz's confirmation).
 
 - **ARC-017** The chats and the approval progress MUST refresh by polling every `REALTIME_POLL_SECONDS` seconds (default 5, PROPOSAL). A poll MUST pass the same backend authorization as the page it serves (SEC-017, SEC-020). The board refreshes on load only.
-- **ARC-018** When `REALTIME_POLL_SECONDS` is 0, the browser MUST try a websocket connection first. This needs an ASGI, websocket-capable host other than Vercel, or a separate small service; choosing it is a hosting task in the [delivery plan](../planning/delivery-plan.md). Until such a host exists, 0 always falls back (ARC-019).
-- **ARC-019** If the websocket cannot be opened, or drops, the browser MUST fall back to polling every 5 seconds, and the fallback MUST be logged on the server (one structured log line per page load, PROPOSAL; ARC-006).
+- **ARC-018** When `REALTIME_POLL_SECONDS` is 0, the browser MUST try a websocket connection first. This needs an ASGI, websocket-capable host other than Vercel, or a separate small service; choosing it is a hosting task in the [delivery plan](../planning/delivery-plan.md). Until such a host exists, 0 always falls back (ARC-019). *Not built (checked 2026-12-30): there is no websocket code; 0 turns the refresh off. It waits for DLV-098.*
+- **ARC-019** If the websocket cannot be opened, or drops, the browser MUST fall back to polling every 5 seconds, and the fallback MUST be logged on the server (one structured log line per page load, PROPOSAL; ARC-006). *Not built (checked 2026-12-30): it comes with ARC-018 (DLV-098).*
 - **ARC-020** These settings come from environment variables only (ARC-004); the phone number is never written in the code:
   - `REALTIME_POLL_SECONDS`: a whole number, 0 or more; default 5. An invalid value uses the default and raises a system check warning (PROPOSAL).
   - `SUPPORT_WHATSAPP_NUMBER`: digits with the country code. The team's WhatsApp support button opens `https://wa.me/<number>` in a new tab and is hidden when the variable is empty (D-66, G-14). The initial value is set in the hosting settings.
@@ -53,7 +53,7 @@ Decided 2026-12-15 (D-64, answer 13A by Igor Lisboa; G-12 and G-14 Claude's call
 - **ARC-004** Separate environments; secrets outside code and the browser (environment variables only).
 - **ARC-005** Versioned migrations; backups with **tested restore** (not yet done: no database).
 - **ARC-006** Observability: structured logs, metrics, alerts on job and integration failures (not yet done).
-- **ARC-007** AI behind an internal interface (swap provider without touching modules), recording cost per task (AI not built).
+- **ARC-007** AI behind an internal interface (swap provider without touching modules), recording cost per task (built 2026-12-30 with a simulated provider: `apps/ai/providers.py`, D-214).
 - **ARC-008** Abstract social-network layer (Instagram/TikTok as implementations) (not built).
 - **ARC-009** All business rules (state transitions, permissions, suspension) live server-side in one place, testable without the UI. Met for content and permissions; billing not built.
 

@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.choices import translated_choices
 from apps.core.countries import COUNTRIES
 from apps.core.currency import Currency
+from apps.core.date_inputs import DayInput, MonthInput
 from apps.core.numbers import parse_money
 from apps.core.phone import PhoneField
 from apps.production.domain.content import CLIENT_APPROVAL_ANY, CLIENT_APPROVAL_MINIMUM
@@ -178,8 +179,8 @@ class CampaignForm(forms.ModelForm):
         }
         widgets = {
             "brief": forms.Textarea(attrs={"rows": 6}),
-            "starts_on": forms.DateInput(attrs={"type": "date"}),
-            "ends_on": forms.DateInput(attrs={"type": "date"}),
+            "starts_on": DayInput(),
+            "ends_on": DayInput(),
         }
 
     def clean(self):
@@ -241,7 +242,7 @@ class ClientAdministrativeForm(forms.Form):
     starts_on = forms.DateField(
         required=False,
         label=_("Start date"),
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=DayInput(),
     )
     contract_months = forms.IntegerField(required=False, min_value=1, label=_("Contract period (months)"))
     due_day = forms.IntegerField(
@@ -262,7 +263,7 @@ class ClientAdministrativeForm(forms.Form):
         required=False,
         input_formats=["%Y-%m", "%Y-%m-%d"],
         label=_("Fee changes from (month)"),
-        widget=forms.DateInput(attrs={"type": "month"}),
+        widget=MonthInput(),
         help_text=_(
             "Needed when the fee, its currency or the due day changes. "
             "Pending entries from this month take the new values."

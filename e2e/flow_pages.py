@@ -40,6 +40,7 @@ class PageFlow(BrowserTestCase):
             page.wait_for_url(f"**{reverse(start)}")
             expect(page.locator("h1").first).to_be_visible()
 
+    # NAV-004, NAV-012, PRO-059 (the board scrolls inside its own area)
     def test_the_teams_pages_fit_a_phone(self):
         post = self.create_post(state=ContentState.CLIENT_REVIEW)
         page = self.open_browser(self.owner, PHONE)

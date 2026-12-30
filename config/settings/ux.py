@@ -26,3 +26,5 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0
+# Demo people only: no email ever leaves this server, whatever the .env file says.
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"

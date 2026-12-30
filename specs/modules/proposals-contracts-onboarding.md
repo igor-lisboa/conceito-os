@@ -1,9 +1,9 @@
 ---
 id: onb
-status: draft
+status: partially-implemented
 phase: MVP basic / P2 (see D-01)
-version: 1.6
-updated: 2026-12-29
+version: 1.7
+updated: 2026-12-30
 ---
 
 # Proposals, contracts, briefing and onboarding
@@ -18,16 +18,16 @@ Admin and commercial issue proposals/contracts; the manager runs onboarding; the
 
 ## Requirements
 
-- **ONB-001** Reusable proposal templates: short diagnosis, goals, deliverables, limits, pricing, terms, next steps.
-- **ONB-002** Proposal PDF generation, versions and recording of sending/acceptance.
-- **ONB-003** Parameterized contract templates; they MUST be reviewed by a legal professional before use. Taxes and clauses are parameterized and validated by qualified professionals.
-- **ONB-004** Signature via in-house or external solution (D-07).
-- **ONB-005** Briefing with conditional questions: goals, audience, tone of voice, competitors, products, channels, files. See [CLI](clients-briefing.md).
-- **ONB-006** Configurable onboarding checklist: documents, OAuth authorizations, initial schedule. Superseded 2026-12-15 by D-75: the MVP has onboarding and offboarding checklists with fixed default steps plus custom steps per client (ONB-011 to ONB-017). Editing the default step list for the whole agency stays P2.
+- **ONB-001** Reusable proposal templates: short diagnosis, goals, deliverables, limits, pricing, terms, next steps. *Built 2026-12-30: ONB-021.*
+- **ONB-002** Proposal PDF generation, versions and recording of sending/acceptance. *Built 2026-12-30: ONB-021.*
+- **ONB-003** Parameterized contract templates; they MUST be reviewed by a legal professional before use. Taxes and clauses are parameterized and validated by qualified professionals. *Built 2026-12-30: ONB-021.*
+- **ONB-004** Signature via in-house or external solution (D-07). *Built 2026-12-30: ONB-021.*
+- **ONB-005** Briefing with conditional questions: goals, audience, tone of voice, competitors, products, channels, files. See [CLI](clients-briefing.md). *Built 2026-12-30: ONB-020.*
+- **ONB-006** Configurable onboarding checklist: documents, OAuth authorizations, initial schedule. Superseded 2026-12-15 by D-75: the MVP has onboarding and offboarding checklists with fixed default steps plus custom steps per client (ONB-011 to ONB-017). Editing the default step list for the whole agency is ONB-019 (built 2026-12-30).
 - **ONB-007** The system MUST NOT ask for social network passwords in forms nor store them; access is via OAuth/secure flow. Changed 2026-12-15 by D-80: this covers the password of any tool, not only social networks; there is no "logins and passwords" page, and the checklist says "accesses granted" and "accesses removed" ([SEC-014](../technical/security-privacy.md)).
 - **ONB-008** An accepted proposal creates client, onboarding, folder and tasks **after confirming signature and commercial data** ([AUT-011](automations.md)). Since 2026-12-15 the CRM column "Contrato fechado" also offers "make a client and start onboarding"; that rule is owned by [CRM](crm-prospecting.md) (D-74).
-- **ONB-009** A completed briefing creates a diagnosis task ([STR](diagnosis-strategy.md)).
-- **ONB-010** Offboarding: on contract end, export the client's data and revoke integrations and portal access (journey step 11). PROPOSAL — the source mentions it only in the journey. Since 2026-12-15 the offboarding checklist (ONB-013) tracks these steps by hand (D-75).
+- **ONB-009** A completed briefing creates a diagnosis task ([STR](diagnosis-strategy.md)). *Built 2026-12-30 with ONB-020: the first time the briefing is sent, one task for the client, due that day, with no person on it. The diagnosis itself is DLV-207.*
+- **ONB-010** Offboarding: on contract end, export the client's data and revoke integrations and portal access (journey step 11). PROPOSAL — the source mentions it only in the journey. Since 2026-12-15 the offboarding checklist (ONB-013) tracks these steps by hand (D-75). *The export and the revocations are not built.*
 
 ### Onboarding and offboarding checklists (MVP, D-75)
 
@@ -56,6 +56,24 @@ Decided 2026-12-15: D-75, answer 24B, Igor Lisboa; details are G-23 (Claude's ca
 - **ONB-016** The checklist shows its progress as a percentage, a bar and "X of Y steps".
 - **ONB-017** Onboarding starts automatically when a client is created ([CLI-006](clients-briefing.md)). Offboarding starts when the owner chooses "Start offboarding" for a client. Only the owner and the client's account managers tick steps, add steps and write notes; the backend refuses everyone else (G-23).
 - **ONB-018** A proposal's amount has its own currency, chosen from the company's currencies (Organization settings); the first one is preselected. The list shows each amount with its currency, and nothing is converted (D-130). Proposals from before keep reais. *Built 2026-12-29 (D-195, Igor): `Proposal.currency`, migration `crm/0006_proposal_currency`. Evidence: `apps/crm/tests/test_proposal_currency.py`.*
+- **ONB-019** The owner edits the agency's standard steps, for onboarding and for offboarding: add, rename, reorder inside an area, remove, and restore the standard steps of ONB-013 that were removed. Only checklists that start afterwards use the new list; one that already started MUST NOT change. Without changes the lists of ONB-013 apply. Every change is audited without its text. (DLV-202, D-199.) *Built 2026-12-30: `apps/onboarding/standard_steps.py`, page `/onboarding/standard/`, migration `onboarding/0002_standard_steps`. Evidence: `apps/onboarding/tests/test_standard_steps.py`.*
+- **ONB-020** The client fills in the briefing in the portal, by the seven topics of ONB-005 (DLV-203, D-200). *Built 2026-12-30: `apps/onboarding/briefing.py`, `briefing_questions.py`, `apps/portal/briefing.py`, migration `onboarding/0003_briefing`. Evidence: `apps/onboarding/tests/test_client_briefing.py`.*
+  - A question may depend on an earlier answer. The backend decides which questions are asked; an answer to a question that is not asked is not kept.
+  - The client can save a draft at any time. Sending needs every asked required question; a refused send keeps the text and marks what is missing.
+  - Each send is a new version that never changes. The team reads the versions and MUST NOT see the draft.
+  - A new version notifies the owners and the client's account managers ([NTF](notifications.md)). The audit trail holds the version number, never the answers.
+  - Files are links only (D-106), and the page says never to write a password (ONB-007).
+  - The Brand X-ray stays the team's own page and is never shown to the client ([CLI-023](clients-briefing.md)); nothing is copied into it by itself.
+- **ONB-021** The texts of a proposal and of its contract (DLV-204, D-201; D-07, D-106, D-109). *Built 2026-12-30: `apps/crm/documents.py`, `document_views.py`, migration `crm/0007_document_templates`. Evidence: `apps/crm/tests/test_documents.py`.*
+  - A text starts from a template of the agency, or from the last version. A template of a proposal has the seven sections of ONB-001; a contract is one text.
+  - A template may hold placeholders (`{client}`, `{legal_name}`, `{cnpj}`, `{address}`, `{contact}`, `{agency}`, `{title}`, `{amount}`, `{date}`). A value we do not have stays open, and a text with an open placeholder MUST NOT be recorded as sent.
+  - A contract template MUST NOT be used before the owner records who reviewed it and when. Changing its text asks for a new review.
+  - The platform sends nothing. A person records the date it was sent; from then on that version MUST NOT change, and a change is a new version.
+  - The answer is recorded once per version: accepted or refused, the person's name and the date. For a contract, "accepted" is "signed", with an optional link to the signed PDF.
+  - The PDF is the browser's "save as PDF" of the print page.
+  - The client reads a sent version in the portal, under Files, only when the person who recorded it chose so.
+  - Proposals: people with CRM access. Contracts and their templates: the owner only (D-38).
+  - Anonymizing a lead that did not become a client also cleans its documents (DAT-011); the copy of a lead's data includes them (SEC-009).
 
 ## Main flow
 
@@ -65,7 +83,7 @@ Proposal → acceptance → reviewed/signed contract → client created → chec
 
 PROPOSAL: MVP = proposal from a simple template + PDF + acceptance record + onboarding checklist; P2 = contract templates, e-signature integration, conditional briefing logic.
 
-Decided 2026-12-15 (D-75): the onboarding and offboarding checklists (ONB-011 to ONB-017) are in the MVP. An agency-wide editable step list stays P2 (ONB-006).
+Decided 2026-12-15 (D-75): the onboarding and offboarding checklists (ONB-011 to ONB-017) are in the MVP. An agency-wide editable step list is ONB-019, built 2026-12-30.
 
 ## Data
 
@@ -83,7 +101,7 @@ Acceptance with incomplete commercial data; OAuth authorization denied or expire
 
 ## Acceptance criteria
 
-- [ ] A proposal produces a versioned PDF and records acceptance with date/actor.
+- [x] A proposal produces a versioned PDF and records acceptance with date/actor. *Evidence 2026-12-30: ONB-021, `test_documents.py`; the PDF is printed by the browser (D-109).*
 - [ ] No field or flow collects a social network password.
 - [ ] ~~Onboarding only advances once mandatory checklist items are done.~~ Dropped 2026-12-15 by D-75: the MVP checklists have no mandatory or blocking steps (G-36 Claude's call); progress is shown as % (ONB-016).
 - [x] A new client gets an onboarding checklist with the default steps in four areas (ONB-013, ONB-017).
@@ -91,6 +109,8 @@ Acceptance with incomplete commercial data; OAuth authorization denied or expire
 - [x] Ticking a step records who and when, and the progress percentage updates (ONB-015, ONB-016).
 - [x] A custom step added to one client does not appear for another client (ONB-014).
 - [x] No checklist step or note field asks for a password (ONB-007).
+- [x] The client sends the briefing; the team reads each version and never the draft (ONB-020). *Evidence 2026-12-30: `test_client_briefing.py`.*
+- [x] A change of the standard steps reaches new checklists and leaves the started ones as they are (ONB-019). *Evidence 2026-12-30: `test_standard_steps.py`.*
 
 ## Open decisions
 

@@ -14,6 +14,7 @@ class ApprovalFlow(BrowserTestCase):
     def accept_questions(self, page):
         page.on("dialog", lambda dialog: dialog.accept())
 
+    # POR-007
     def test_from_a_new_post_to_the_clients_approval(self):
         """PRO-046 to PRO-049, PRO-010, POR-013, PRO-044."""
         team = self.open_browser(self.owner)

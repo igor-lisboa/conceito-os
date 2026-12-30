@@ -1,4 +1,4 @@
-"""Public introduction and email inquiry (NAV-015, NAV-016, SCR-030)."""
+"""Public introduction and email inquiry (NAV-015, NAV-016, SCR-030, DSG-010)."""
 
 from urllib.parse import parse_qs, urlsplit
 

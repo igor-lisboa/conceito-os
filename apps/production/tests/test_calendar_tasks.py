@@ -35,6 +35,7 @@ class CalendarTasksTests(TestCase):
             created_by=self.owner.user, **extra,
         )
 
+    # CAL-025
     def test_an_open_task_is_listed_on_its_date_and_links_to_its_edit_page(self):
         task = self.make_task("Mandar briefing", dt.date(2030, 3, 14))
 

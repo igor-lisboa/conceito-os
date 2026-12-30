@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} · {{ client.name }} · MídiaOS{% endblock %}
+{% block content %}
+  {% include "strategy/_head.html" %}
+  <div class="strategy-page">
+    <form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="segments"><input type="hidden" name="year" value="{{ year }}">
+      <fieldset class="form-field form-chip-group"><legend>{% trans "What this client does" %}</legend><div class="form-chip-list">
+        {% for item in segments %}<label class="form-chip"><input type="checkbox" name="segment" value="{{ item.code }}"{% if item.checked %} checked{% endif %}><span>{{ item.label }}</span></label>{% endfor %}</div>
+        <span class="helptext">{% trans "The dates are suggested by line of business. None goes to the client by itself." %}</span></fieldset>
+      <button class="button-secondary">{% trans "Save" %}</button></form>
+    <section class="card"><h2>{% trans "Chosen dates" %}</h2>
+      {% if picks %}<ul class="memory-list">{% for item in picks %}<li><strong>{{ item.pick.day|date:"SHORT_DATE_FORMAT" }} · {{ item.pick.label }}</strong><br><small class="muted-text">{% trans "Source:" %} {{ item.pick.source_label }}</small>
+        {% if item.stages %}<dl class="stage-list">{% for stage in item.stages %}<div><dt>{{ stage.label }}</dt><dd>{{ stage.due|date:"SHORT_DATE_FORMAT" }}</dd></div>{% endfor %}</dl>{% endif %}
+        <form method="post" class="inline-actions">{% csrf_token %}<input type="hidden" name="row" value="{{ item.pick.pk }}"><input type="hidden" name="year" value="{{ year }}">
+          {% if item.pick.tasks_created_at %}<span class="state-badge">{% trans "Tasks created" %}</span>{% else %}<button class="button-secondary button-small" name="action" value="tasks">{% trans "Create the tasks" %} <span class="visually-hidden">{{ item.pick.label }}</span></button>{% endif %}
+          <button class="link-button" name="action" value="remove">{% trans "Remove" %} <span class="visually-hidden">{{ item.pick.label }}</span></button></form></li>{% endfor %}</ul>
+      {% else %}<p class="muted-text">{% trans "No date chosen yet." %}</p>{% endif %}</section>
+    <nav class="segmented" aria-label="{% trans 'Year' %}">{% for item in years %}<a href="?year={{ item }}"{% if item == year %} aria-current="page"{% endif %}>{{ item }}</a>{% endfor %}</nav>
+    <section class="card"><h2>{% trans "Suggested for this client" %}</h2>
+      {% if suggested %}{% include "strategy/_date_rows.html" with dates=suggested %}
+      {% elif has_segments %}<p class="muted-text">{% trans "No other date for this client this year." %}</p>
+      {% else %}<p class="muted-text">{% trans "Say what this client does to see suggestions." %}</p>{% endif %}</section>
+    {% if others %}<details class="card content-disclosure"><summary>{% trans "Other dates" %}</summary><div class="disclosure-body">{% include "strategy/_date_rows.html" with dates=others %}</div></details>{% endif %}
+    <p><a href="{% url 'seasonal_dates' %}">{% trans "All dates, their sources and the days of preparation" %}</a></p>
+  </div>
+{% endblock %}

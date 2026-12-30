@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Templates" %} · MídiaOS{% endblock %}
+
+{% block content %}
+  <div class="page-header"><div><h1>{% trans "Templates" %}</h1><p>{% trans "Texts to start a proposal or a contract from. Changing a template never changes a document already made." %}</p></div></div>
+  <div class="document-blocks">
+  {% for block in blocks %}
+    <section class="card" aria-labelledby="templates-{{ block.kind }}">
+      <h2 id="templates-{{ block.kind }}">{{ block.label }}</h2>
+      {% if block.templates %}
+        <ul class="document-versions">
+          {% for template in block.templates %}
+            <li><a href="{% url 'document_template' template.pk %}">{{ template.name }}</a>
+              {% if template.kind == "contract" %}<span class="muted-text">{% if template.is_ready %}{% blocktrans with name=template.reviewed_by date=template.reviewed_on|date:"SHORT_DATE_FORMAT" %}Reviewed by {{ name }} on {{ date }}{% endblocktrans %}{% else %}{% trans "Needs a legal review before use" %}{% endif %}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="muted-text">{% trans "No templates yet." %}</p>{% endif %}
+      <p><a class="button button-secondary" href="{% url 'document_template_create' %}?kind={{ block.kind }}">{% trans "New template" %}</a></p>
+    </section>
+  {% endfor %}
+  </div>
+{% endblock %}

@@ -16,6 +16,7 @@ from apps.portal.link_views import (
     LinkSeenView,
 )
 from apps.production.approvals_page import ApprovalsView
+from apps.strategy.views import SeasonalDatesView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -50,7 +51,9 @@ urlpatterns = [
     path("notifications/", include("apps.notifications.urls")),
     path("crm/", include("apps.crm.urls")),
     path("onboarding/", include("apps.onboarding.urls")),
+    path("seasonal/", SeasonalDatesView.as_view(), name="seasonal_dates"),
     path("finance/", include("apps.finance.urls")),
+    path("hours/", include("apps.finance.hours_urls")),
     path("boosts/", include("apps.boosts.urls")),
     path("reports/", include("apps.reports.urls")),
     path("tasks/", include("apps.tasks.urls")),

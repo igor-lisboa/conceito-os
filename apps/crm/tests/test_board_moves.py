@@ -55,6 +55,7 @@ class BoardColumnTests(BoardTestBase):
 
 
 class MoveLogTests(BoardTestBase):
+    # EVT-006
     def test_a_move_is_logged_with_who_from_and_to(self):
         self.move(LeadStage.WARM.value)
 
@@ -102,7 +103,7 @@ class MoveLogTests(BoardTestBase):
         self.client.post(reverse("lead_edit", args=[self.lead.pk]), {
             "name": "Clínica Sorriso", "fit": "medium", "owner": self.owner.pk,
             "lookup_date": "2026-12-01", "source": "other", "stage": "declined", "contact": "", "next_action": "",
-            "notes": "",
+            "notes": "", "decline_reason": "Preço",
         })
 
         self.assertEqual(LeadMove.objects.get(lead=self.lead).to_stage, "declined")

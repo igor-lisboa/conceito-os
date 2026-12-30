@@ -20,6 +20,7 @@ class CrmAccessTests(TestCase):
         self.client.force_login(self.manager.user)
         self.assertEqual(self.client.get(reverse("lead_board")).status_code, 403)
 
+    # PRM-008
     def test_the_owner_can_grant_and_stop_crm_access(self):
         team.set_crm_access(self.owner, self.manager, allowed=True)
         self.client.force_login(self.manager.user)

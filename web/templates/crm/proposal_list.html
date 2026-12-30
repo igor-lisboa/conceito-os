@@ -4,7 +4,7 @@
 {% block title %}{% trans "Proposals" %} · MídiaOS{% endblock %}
 
 {% block content %}
-  <div class="page-header"><div><h1>{% trans "Proposals" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Leads" %}</a><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
+  <div class="page-header"><div><h1>{% trans "Proposals" %}</h1></div><div class="page-actions"><a class="button button-secondary" href="{% url 'lead_board' %}">{% trans "Leads" %}</a><a class="button button-secondary" href="{% url 'document_template_list' %}">{% trans "Templates" %}</a><a class="button button-primary" href="{% url 'proposal_create' %}">{% trans "New proposal" %}{% include 'components/icon.html' with name='arrow' %}</a></div></div>
 
   {% if proposals %}
     <div class="table-shell"><table aria-label="{% trans "Proposals" %}" class="data-table">
@@ -14,7 +14,7 @@
           <tr>
             <td data-label="{% trans 'Title' %}">
               <div>
-                <strong>{{ proposal.title }}</strong>
+                <a href="{% url 'proposal_detail' proposal.pk %}"><strong>{{ proposal.title }}</strong></a>
                 {% if proposal.client or proposal.lead %}
                   <br><small class="muted">{% if proposal.client %}{{ proposal.client.name }}{% else %}{{ proposal.lead.name }}{% endif %}</small>
                 {% endif %}

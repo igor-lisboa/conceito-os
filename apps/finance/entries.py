@@ -21,6 +21,7 @@ from apps.core.currency import Currency
 from apps.core.exceptions import DomainError, NotFound
 from apps.core.timezones import company_today, company_zone
 
+from .invoices import refuse_when_invoiced
 from .models import CategoryType, EntryStatus, FinanceEntry
 from .services import category_for_entry
 
@@ -160,6 +161,8 @@ def update_entry(membership, entry, *, description, entry_type, category_pk, amo
     else:
         category = category_for_entry(membership, category_pk, entry_type)
     client = _client_for(membership, client_pk)
+    refuse_when_invoiced(
+        entry, amount=amount, currency=currency, type=entry_type, client_id=client.pk if client else None)
 
     before = {
         "description": entry.description,
@@ -234,6 +237,7 @@ def set_status(membership, entry_pk, status, paid_on=None):
 def delete_entry(membership, entry_pk):
     require_capability(membership, Capability.MANAGE_FINANCE)
     entry = scoped_entry(membership, entry_pk)
+    refuse_when_invoiced(entry)
     record_event(
         organization=membership.organization,
         actor=membership.user,
